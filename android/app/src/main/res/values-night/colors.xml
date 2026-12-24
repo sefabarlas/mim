@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mim_theme.dart, koyu tema: zeminMarka ve zemin. -->
+<resources>
+    <color name="acilis">#262D4E</color>
+    <color name="zemin">#10131F</color>
+</resources>

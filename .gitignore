@@ -5,6 +5,8 @@ build/
 node_modules/
 *.jks
 *.keystore
+*.p12
+*.p8
 key.properties
 .env*
 design/kaynak/bundle.js

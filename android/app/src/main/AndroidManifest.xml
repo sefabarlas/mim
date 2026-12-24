@@ -1,7 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- allowBackup: görevler telefonun kendi yedeğine girer (docs/urun/ilk-surum.md, Veri ve yedek). -->
     <application
         android:label="Mim"
         android:name="${applicationName}"
+        android:allowBackup="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
