@@ -1,0 +1,1269 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T18:40:00Z"
+ },
+ "title": "Mim Uygulama Tasarımları",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Acilis.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Açılış",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AcilisKoyu.dc.html": {
+   "x": 5020,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Açılış · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunIlk.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · ilk açılış",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunIlkKoyu.dc.html": {
+   "x": 5490,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · ilk açılış · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün (düğmeler çalışır)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "MainKoyu.dc.html": {
+   "x": 5020,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün (düğmeler çalışır) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunGeriAl.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · görev tamamlandı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunGeriAlKoyu.dc.html": {
+   "x": 5490,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · görev tamamlandı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunYarina.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · yarına alındı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunYarinaKoyu.dc.html": {
+   "x": 5960,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · yarına alındı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunSilindi.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · görev silindi",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunSilindiKoyu.dc.html": {
+   "x": 6430,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · görev silindi · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunUyari.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · hatırlatma ayarı kapalı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunUyariKoyu.dc.html": {
+   "x": 6900,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · hatırlatma ayarı kapalı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunBitti.dc.html": {
+   "x": 2350,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · bütün işler bitti",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunBittiKoyu.dc.html": {
+   "x": 7370,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · bütün işler bitti · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunBuyuk.dc.html": {
+   "x": 2820,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · yazı boyutu 2 kat",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunBuyukKoyu.dc.html": {
+   "x": 7840,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Bugün · yazı boyutu 2 kat · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Yaz.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · boş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazKoyu.dc.html": {
+   "x": 5020,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · boş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazZaman.dc.html": {
+   "x": 470,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tarih ve saat",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazZamanKoyu.dc.html": {
+   "x": 5490,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tarih ve saat · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazTekrar.dc.html": {
+   "x": 940,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tekrarlayan",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazTekrarKoyu.dc.html": {
+   "x": 5960,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tekrarlayan · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazEtiket.dc.html": {
+   "x": 1410,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · etiket ve öncelik",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazEtiketKoyu.dc.html": {
+   "x": 6430,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · etiket ve öncelik · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazTarihsiz.dc.html": {
+   "x": 1880,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tarih yok",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazTarihsizKoyu.dc.html": {
+   "x": 6900,
+   "y": 2528,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · tarih yok · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Gelen.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Gelen kutusu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GelenKoyu.dc.html": {
+   "x": 5020,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Gelen kutusu · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GelenBos.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Gelen kutusu · boş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GelenBosKoyu.dc.html": {
+   "x": 5490,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Gelen kutusu · boş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Yaklasan.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yaklaşan",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YaklasanKoyu.dc.html": {
+   "x": 5960,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yaklaşan · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YaklasanBos.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yaklaşan · boş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YaklasanBosKoyu.dc.html": {
+   "x": 6430,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yaklaşan · boş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Listeler.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Listeler",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListelerKoyu.dc.html": {
+   "x": 6900,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Listeler · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Liste.dc.html": {
+   "x": 2350,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Liste",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeKoyu.dc.html": {
+   "x": 7370,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Liste · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeBos.dc.html": {
+   "x": 2820,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Liste · boş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeBosKoyu.dc.html": {
+   "x": 7840,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Liste · boş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeDuzenle.dc.html": {
+   "x": 3290,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yeni liste (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeDuzenleKoyu.dc.html": {
+   "x": 8310,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Yeni liste (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Etiket.dc.html": {
+   "x": 3760,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Etiket",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "EtiketKoyu.dc.html": {
+   "x": 8780,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "Etiket · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Ara.dc.html": {
+   "x": 0,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Arama · sonuç",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AraKoyu.dc.html": {
+   "x": 5020,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Arama · sonuç · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AraYok.dc.html": {
+   "x": 470,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Arama · sonuç yok",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AraYokKoyu.dc.html": {
+   "x": 5490,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Arama · sonuç yok · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Tamamlanan.dc.html": {
+   "x": 940,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Tamamlananlar",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "TamamlananKoyu.dc.html": {
+   "x": 5960,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Tamamlananlar · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Cop.dc.html": {
+   "x": 1410,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöp kutusu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CopKoyu.dc.html": {
+   "x": 6430,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöp kutusu · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CopBosalt.dc.html": {
+   "x": 1880,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöpü boşalt (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CopBosaltKoyu.dc.html": {
+   "x": 6900,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöpü boşalt (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CopBos.dc.html": {
+   "x": 2350,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöp kutusu · boş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "CopBosKoyu.dc.html": {
+   "x": 7370,
+   "y": 5056,
+   "w": 390,
+   "h": 844,
+   "title": "Çöp kutusu · boş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Gorev.dc.html": {
+   "x": 0,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Görev",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevKoyu.dc.html": {
+   "x": 5020,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Görev · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevZaman.dc.html": {
+   "x": 470,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Zaman (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevZamanKoyu.dc.html": {
+   "x": 5490,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Zaman (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevTekrar.dc.html": {
+   "x": 940,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Tekrar (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevTekrarKoyu.dc.html": {
+   "x": 5960,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Tekrar (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevTekrarOzel.dc.html": {
+   "x": 1410,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Özel tekrar (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevTekrarOzelKoyu.dc.html": {
+   "x": 6430,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Özel tekrar (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevListe.dc.html": {
+   "x": 1880,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Liste seç (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevListeKoyu.dc.html": {
+   "x": 6900,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Liste seç (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevOncelik.dc.html": {
+   "x": 2350,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Öncelik (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevOncelikKoyu.dc.html": {
+   "x": 7370,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Öncelik (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevEtiket.dc.html": {
+   "x": 2820,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Etiketler (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevEtiketKoyu.dc.html": {
+   "x": 7840,
+   "y": 6320,
+   "w": 390,
+   "h": 960,
+   "title": "Etiketler (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevBekliyor.dc.html": {
+   "x": 3290,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "Görev · bildirimden açıldı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevBekliyorKoyu.dc.html": {
+   "x": 8310,
+   "y": 6320,
+   "w": 390,
+   "h": 844,
+   "title": "Görev · bildirimden açıldı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Bildirimler.dc.html": {
+   "x": 0,
+   "y": 7700,
+   "w": 390,
+   "h": 1010,
+   "title": "Bildirimler (metin ve düğmeler)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BildirimlerKoyu.dc.html": {
+   "x": 5020,
+   "y": 7700,
+   "w": 390,
+   "h": 1010,
+   "title": "Bildirimler (metin ve düğmeler) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolAndroid.dc.html": {
+   "x": 470,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatma kontrolü · Android (Xiaomi)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolAndroidKoyu.dc.html": {
+   "x": 5490,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatma kontrolü · Android (Xiaomi) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolIphone.dc.html": {
+   "x": 940,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatma kontrolü · iPhone",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolIphoneKoyu.dc.html": {
+   "x": 5960,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatma kontrolü · iPhone · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolDeneme.dc.html": {
+   "x": 1410,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Deneme hatırlatması",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolDenemeKoyu.dc.html": {
+   "x": 6430,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Deneme hatırlatması · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolGelmedi.dc.html": {
+   "x": 1880,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Deneme gelmedi",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolGelmediKoyu.dc.html": {
+   "x": 6900,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Deneme gelmedi · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolTamam.dc.html": {
+   "x": 2350,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatmalar hazır",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KontrolTamamKoyu.dc.html": {
+   "x": 7370,
+   "y": 7700,
+   "w": 390,
+   "h": 844,
+   "title": "Hatırlatmalar hazır · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Haftalik.dc.html": {
+   "x": 0,
+   "y": 9130,
+   "w": 390,
+   "h": 860,
+   "title": "Haftalık bakış",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HaftalikKoyu.dc.html": {
+   "x": 5020,
+   "y": 9130,
+   "w": 390,
+   "h": 860,
+   "title": "Haftalık bakış · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Ayarlar.dc.html": {
+   "x": 470,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Ayarlar",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarlarKoyu.dc.html": {
+   "x": 5490,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Ayarlar · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarBildirim.dc.html": {
+   "x": 940,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Günlük bildirimler",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarBildirimKoyu.dc.html": {
+   "x": 5960,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Günlük bildirimler · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarGun.dc.html": {
+   "x": 1410,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Gün bölümleri",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarGunKoyu.dc.html": {
+   "x": 6430,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Gün bölümleri · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarTema.dc.html": {
+   "x": 1880,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Tema (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarTemaKoyu.dc.html": {
+   "x": 6900,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Tema (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Yedek.dc.html": {
+   "x": 2350,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedek",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YedekKoyu.dc.html": {
+   "x": 7370,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedek · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YedekYukle.dc.html": {
+   "x": 2820,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedekten yükle (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YedekYukleKoyu.dc.html": {
+   "x": 7840,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedekten yükle (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YedekHata.dc.html": {
+   "x": 3290,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedek · klasöre ulaşılamadı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YedekHataKoyu.dc.html": {
+   "x": 8310,
+   "y": 9130,
+   "w": 390,
+   "h": 844,
+   "title": "Yedek · klasöre ulaşılamadı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliAndroid.dc.html": {
+   "x": 0,
+   "y": 10410,
+   "w": 390,
+   "h": 980,
+   "title": "Android",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliAndroidKoyu.dc.html": {
+   "x": 5020,
+   "y": 10410,
+   "w": 390,
+   "h": 980,
+   "title": "Android · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliIphone.dc.html": {
+   "x": 470,
+   "y": 10410,
+   "w": 390,
+   "h": 900,
+   "title": "iPhone",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliIphoneKoyu.dc.html": {
+   "x": 5490,
+   "y": 10410,
+   "w": 390,
+   "h": 900,
+   "title": "iPhone · koyu",
+   "is_interactive": true,
+   "radius": 28
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Acilis.dc.html",
+  "BugunIlk.dc.html",
+  "BugunGeriAl.dc.html",
+  "BugunYarina.dc.html",
+  "BugunSilindi.dc.html",
+  "BugunUyari.dc.html",
+  "BugunBitti.dc.html",
+  "BugunBuyuk.dc.html",
+  "Yaz.dc.html",
+  "YazZaman.dc.html",
+  "YazTekrar.dc.html",
+  "YazEtiket.dc.html",
+  "YazTarihsiz.dc.html",
+  "Gelen.dc.html",
+  "GelenBos.dc.html",
+  "Yaklasan.dc.html",
+  "YaklasanBos.dc.html",
+  "Listeler.dc.html",
+  "Liste.dc.html",
+  "ListeBos.dc.html",
+  "ListeDuzenle.dc.html",
+  "Etiket.dc.html",
+  "Ara.dc.html",
+  "AraYok.dc.html",
+  "Tamamlanan.dc.html",
+  "Cop.dc.html",
+  "CopBosalt.dc.html",
+  "CopBos.dc.html",
+  "Gorev.dc.html",
+  "GorevZaman.dc.html",
+  "GorevTekrar.dc.html",
+  "GorevTekrarOzel.dc.html",
+  "GorevListe.dc.html",
+  "GorevOncelik.dc.html",
+  "GorevEtiket.dc.html",
+  "GorevBekliyor.dc.html",
+  "Bildirimler.dc.html",
+  "KontrolAndroid.dc.html",
+  "KontrolIphone.dc.html",
+  "KontrolDeneme.dc.html",
+  "KontrolGelmedi.dc.html",
+  "KontrolTamam.dc.html",
+  "Haftalik.dc.html",
+  "Ayarlar.dc.html",
+  "AyarBildirim.dc.html",
+  "AyarGun.dc.html",
+  "AyarTema.dc.html",
+  "Yedek.dc.html",
+  "YedekYukle.dc.html",
+  "YedekHata.dc.html",
+  "HizliAndroid.dc.html",
+  "HizliIphone.dc.html",
+  "AcilisKoyu.dc.html",
+  "BugunIlkKoyu.dc.html",
+  "MainKoyu.dc.html",
+  "BugunGeriAlKoyu.dc.html",
+  "BugunYarinaKoyu.dc.html",
+  "BugunSilindiKoyu.dc.html",
+  "BugunUyariKoyu.dc.html",
+  "BugunBittiKoyu.dc.html",
+  "BugunBuyukKoyu.dc.html",
+  "YazKoyu.dc.html",
+  "YazZamanKoyu.dc.html",
+  "YazTekrarKoyu.dc.html",
+  "YazEtiketKoyu.dc.html",
+  "YazTarihsizKoyu.dc.html",
+  "GelenKoyu.dc.html",
+  "GelenBosKoyu.dc.html",
+  "YaklasanKoyu.dc.html",
+  "YaklasanBosKoyu.dc.html",
+  "ListelerKoyu.dc.html",
+  "ListeKoyu.dc.html",
+  "ListeBosKoyu.dc.html",
+  "ListeDuzenleKoyu.dc.html",
+  "EtiketKoyu.dc.html",
+  "AraKoyu.dc.html",
+  "AraYokKoyu.dc.html",
+  "TamamlananKoyu.dc.html",
+  "CopKoyu.dc.html",
+  "CopBosaltKoyu.dc.html",
+  "CopBosKoyu.dc.html",
+  "GorevKoyu.dc.html",
+  "GorevZamanKoyu.dc.html",
+  "GorevTekrarKoyu.dc.html",
+  "GorevTekrarOzelKoyu.dc.html",
+  "GorevListeKoyu.dc.html",
+  "GorevOncelikKoyu.dc.html",
+  "GorevEtiketKoyu.dc.html",
+  "GorevBekliyorKoyu.dc.html",
+  "BildirimlerKoyu.dc.html",
+  "KontrolAndroidKoyu.dc.html",
+  "KontrolIphoneKoyu.dc.html",
+  "KontrolDenemeKoyu.dc.html",
+  "KontrolGelmediKoyu.dc.html",
+  "KontrolTamamKoyu.dc.html",
+  "HaftalikKoyu.dc.html",
+  "AyarlarKoyu.dc.html",
+  "AyarBildirimKoyu.dc.html",
+  "AyarGunKoyu.dc.html",
+  "AyarTemaKoyu.dc.html",
+  "YedekKoyu.dc.html",
+  "YedekYukleKoyu.dc.html",
+  "YedekHataKoyu.dc.html",
+  "HizliAndroidKoyu.dc.html",
+  "HizliIphoneKoyu.dc.html"
+ ],
+ "notes": {
+  "r0": {
+   "x": 0,
+   "y": -300,
+   "text": "İlk açılış",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "k0": {
+   "x": 5020,
+   "y": -300,
+   "text": "Koyu tema · İlk açılış",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "n0": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "fill": "orange",
+   "text": "İlk açılış\n• Hesap, tanıtım turu ve izin isteği yok; uygulama doğrudan Bugün ekranına gelir.\n• İzinler ilk saatli görev kaydedilirken istenir, çünkü nedeni o an bellidir."
+  },
+  "r1": {
+   "x": 0,
+   "y": 964,
+   "text": "Bugün",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "k1": {
+   "x": 5020,
+   "y": 964,
+   "text": "Koyu tema · Bugün",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "n1": {
+   "x": 3290,
+   "y": 1264,
+   "w": 390,
+   "fill": "orange",
+   "text": "Bugün\n• Koyu blok tek işi gösterir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra sıradaki saatli, sonra saatsiz. Bloktaki iş listede tekrar etmez.\n• Liste sırası: geciken, saatli (saate göre), saatsiz (önceliğe göre).\n• Tamamla’ya basınca nokta halkaya oturur, tik çizilir ve sıradaki iş gelir.\n• Safran nokta: hatırlatma geldi, yanıt bekliyor.\n• Sağa kaydırma tamamlar, sola kaydırma yarına alır. Aynı eylemler görev ekranında düğme olarak da var.\n• Geri al 5 saniye durur; ekran okuyucu açıkken 10 saniye."
+  },
+  "r2": {
+   "x": 0,
+   "y": 2228,
+   "text": "Yazma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "k2": {
+   "x": 5020,
+   "y": 2228,
+   "text": "Koyu tema · Yazma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n2": {
+   "x": 2350,
+   "y": 2528,
+   "w": 390,
+   "fill": "orange",
+   "text": "Yazma\n• Yalnız ad gerekir; simgelerin hiçbiri zorunlu değil. Bilgi verilince simgenin yerini çip alır.\n• Tanınan sözcük işaretlenir. İşarete veya çipteki çarpıya dokununca bilgi kalkar, sözcük adda kalır.\n• Kaydettikten sonra alan boşalır ve açık kalır. Aşağı kaydırmak kapatır.\n• “3 yumurta al” içindeki 3 saat sayılmaz."
+  },
+  "r3": {
+   "x": 0,
+   "y": 3492,
+   "text": "Diğer sekmeler ve listeler",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "k3": {
+   "x": 5020,
+   "y": 3492,
+   "text": "Koyu tema · Diğer sekmeler ve listeler",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "n3": {
+   "x": 4230,
+   "y": 3792,
+   "w": 390,
+   "fill": "orange",
+   "text": "Listeler\n• Gelen kutusu yalnız hem tarihsiz hem listesiz görevleri gösterir; rozet sayısı da odur.\n• Liste silinince içindeki görevler silinmez, listesiz kalır.\n• “Tamamlananlar” ekranı tasarım metninde yoktu; tamamlanan işin görülecek bir yeri olsun diye eklendi.\n• Liste ve etiket düzenleme aynı alt sayfadır: ad ve renk; var olanda ayrıca “Sil”."
+  },
+  "r4": {
+   "x": 0,
+   "y": 4756,
+   "text": "Arama, tamamlananlar ve çöp kutusu",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "k4": {
+   "x": 5020,
+   "y": 4756,
+   "text": "Koyu tema · Arama, tamamlananlar ve çöp kutusu",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "r5": {
+   "x": 0,
+   "y": 6020,
+   "text": "Görev ayrıntısı",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "k5": {
+   "x": 5020,
+   "y": 6020,
+   "text": "Koyu tema · Görev ayrıntısı",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "n5": {
+   "x": 3760,
+   "y": 6320,
+   "w": 390,
+   "fill": "orange",
+   "text": "Görev ayrıntısı\n• Kaydet düğmesi yok: değişiklik anında kaydedilir.\n• Tarih ve saat seçici her platformun kendi seçicisidir, bu yüzden çizilmedi.\n• Ana görev tamamlanınca açık alt görevler de tamamlanır; geri alınca eski hâline döner.\n• Erteleme yalnız o seferi kaydırır, tekrarın düzenini değiştirmez."
+  },
+  "r6": {
+   "x": 0,
+   "y": 7400,
+   "text": "Hatırlatma",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "k6": {
+   "x": 5020,
+   "y": 7400,
+   "text": "Koyu tema · Hatırlatma",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "n6": {
+   "x": 2820,
+   "y": 7700,
+   "w": 390,
+   "fill": "orange",
+   "text": "Hatırlatma\n• Saatli görev üç kez hatırlatır: zamanında, 10 dakika ve 1 saat sonra. Sonrakiler aynı bildirimi yeniler.\n• Kontrol ekranı ilk saatli görev kaydedilince açılır. Görev bu sırada zaten kaydedilmiştir.\n• “Sonra bakarım” denirse Bugün ekranında uyarı kalır.\n• 4. adım yalnız Xiaomi telefonlarda görünür; diğer Android’lerde metin “üç ayar” der. Ayar adları telefon sürümüne göre değişebilir; Redmi Note 15 üzerinde doğrulanacak."
+  },
+  "r7": {
+   "x": 0,
+   "y": 8830,
+   "text": "Haftalık bakış ve ayarlar",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "k7": {
+   "x": 5020,
+   "y": 8830,
+   "text": "Koyu tema · Haftalık bakış ve ayarlar",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "n7": {
+   "x": 3760,
+   "y": 9130,
+   "w": 390,
+   "fill": "orange",
+   "text": "Ayarlar ve yedek\n• iPhone’da klasör satırı yoktur; yedek Dosyalar uygulamasındaki Mim klasörüne yazılır.\n• Yedek dosyası iki platformda aynıdır.\n• Rahatsız Etmeyin ve Odak ayarları Hatırlatma kontrolü içindedir."
+  },
+  "r8": {
+   "x": 0,
+   "y": 10110,
+   "text": "Hızlı erişim",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "k8": {
+   "x": 5020,
+   "y": 10110,
+   "text": "Koyu tema · Hızlı erişim",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "n8": {
+   "x": 940,
+   "y": 10410,
+   "w": 390,
+   "fill": "orange",
+   "text": "Hızlı erişim\n• Hepsi yazma alanını klavye açık olarak getirir; amaç 5 saniyede kayıt.\n• Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.\n• Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var."
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Mim Mobil Sistemi",
+   "namespace": "mimmobil",
+   "artifact": "https://claude.ai/artifact/161PREeBGkN3CJYcAKLKhq",
+   "version": "1798138543-eb7b",
+   "copiedAt": "2026-12-24T18:56:00Z"
+  }
+ ]
+}

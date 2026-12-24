@@ -1,1 +1,44 @@
-# mim
+# Mim
+
+Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
+
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Uygulama kodu henüz yok; Omvila yayını oturunca Dilim 1 ile başlar.
+
+| Yer | Ne |
+| --- | --- |
+| [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
+| [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Sıradaki iş: ilk dilimin görev görev planı |
+| [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
+| [design/ekranlar](design/ekranlar) | 53 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
+| [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
+| [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |
+| [design/kaynak](design/kaynak) | Bunları üreten betikler |
+
+## Tasarımın asıl yeri
+
+- [Uygulama tasarımları](https://claude.ai/artifact/RG7vxychtxiSbpiSgbvLdG)
+- [Mobil Sistem](https://claude.ai/artifact/161PREeBGkN3CJYcAKLKhq)
+- [Marka Sistemi](https://claude.ai/artifact/CMCFsEWeqkMc7vVMD4a8Xg)
+- [Ürün dokümanı](https://claude.ai/artifact/B8Z364EMg6oiz8HKph3W4r)
+
+Görünümü değiştiren iş önce tasarımda yapılır, sonra kodda. Buradaki kopya aynı değişiklikle güncellenir.
+
+## Tasarım dosyalarını yeniden üretmek
+
+```bash
+pip install fonttools brotli playwright
+design/kaynak/uret.sh                 # sistemler, Flutter teması, tuval ekranları
+python3 design/kaynak/goruntu.py      # design/ekranlar görüntüleri; Chrome ister
+```
+
+`design/sistem` ve `design/tuval/project` elle düzenlenmez; değişiklik `design/kaynak` ve `design/tuval/ekranlar.cjs` içinde yapılır.
+
+## Sabit kararlar
+
+- Uygulama kimliği `com.sefabarlas.mim`; ilk yayından sonra değişmez.
+- Android 10 ve üstü, iOS 17 ve üstü. İki platform birlikte.
+- Görev metni günlüğe yazılmaz. İlk sürümde hesap, sunucu ve analitik yoktur.
+
+## Lisanslar
+
+Onest yazı tipi SIL OFL ile, Lucide ikonları ISC ile kullanılır. Metinleri `design/sistem/*/lisans` ve `design/kaynak/ikonlar/LICENSE` içindedir.
