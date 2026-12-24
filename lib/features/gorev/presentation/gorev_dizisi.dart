@@ -14,7 +14,13 @@ import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Listedeki bir görev. `zaman` boşsa sütun boş kalır, `null` ise açılmaz.
-typedef DiziSatiri = ({Gorev gorev, String? zaman, bool geciken});
+/// `bekliyor`, hatırlatmanın yanıtlanmadığını söyler.
+typedef DiziSatiri = ({
+  Gorev gorev,
+  String? zaman,
+  bool geciken,
+  bool bekliyor,
+});
 
 /// Kaydırılan görev listesi. Halka ve sağa kaydırma tamamlar, sola kaydırma
 /// yarına alır.
@@ -120,7 +126,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
         return i < 0 ? null : i;
       },
       itemBuilder: (context, i) {
-        final (:gorev, :zaman, :geciken) = gorunen[i];
+        final (:gorev, :zaman, :geciken, :bekliyor) = gorunen[i];
         final bitiyor = _bitenler.containsKey(gorev.kimlik);
         return Dismissible(
           key: _anahtar(gorev),
@@ -147,7 +153,11 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
             ad: gorev.ad,
             zaman: zaman,
             geciken: geciken,
-            durum: bitiyor ? HalkaDurumu.tamam : HalkaDurumu.bos,
+            durum: bitiyor
+                ? HalkaDurumu.tamam
+                : bekliyor
+                ? HalkaDurumu.bekliyor
+                : HalkaDurumu.bos,
             oncelik: gorev.oncelik,
             etiketler: [for (final e in gorev.etiketler) e.ad],
             onHalka: () => _halka(gorev),

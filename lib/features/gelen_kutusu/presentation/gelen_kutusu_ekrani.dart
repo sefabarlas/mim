@@ -37,7 +37,8 @@ class GelenKutusuEkrani extends ConsumerWidget {
       icerik: [
         GorevDizisi(
           satirlar: [
-            for (final g in gorevler) (gorev: g, zaman: null, geciken: false),
+            for (final g in gorevler)
+              (gorev: g, zaman: null, geciken: false, bekliyor: false),
           ],
         ),
       ],

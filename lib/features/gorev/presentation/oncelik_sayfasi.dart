@@ -22,7 +22,8 @@ Future<Oncelik?> oncelikSor(BuildContext context, {required Oncelik secili}) =>
             ),
           const SizedBox(height: MimBosluk.b2),
           Text(
-            'Saatsiz görevlerin sırasını belirler.',
+            'Saatsiz görevlerin sırasını belirler. Hatırlatma sayısını '
+            'değiştirmez.',
             style: MimYazi.ikincil.copyWith(
               color: context.mimRenkler.metinIkincil,
             ),

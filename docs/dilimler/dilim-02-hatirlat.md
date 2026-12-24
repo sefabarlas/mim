@@ -171,13 +171,13 @@ abstract interface class Bildirimler {
 
 **Dosyalar:** `lib/features/hatirlatma/presentation/hatirlatma_kontrolu.dart`, `lib/features/hatirlatma/domain/izinler.dart`, `lib/shared/bilesenler/izin_adimi.dart`, `ayar_satiri.dart`
 
-- [ ] Test yaz: Xiaomi’de dört, öteki Android’de üç, iPhone’da bir adım; metin sayıyı söyler
-- [ ] Test yaz: ayardan dönünce adım kendiliğinden “Açık” olur; hepsi açılınca deneme kurulur ve “Gelmesi gereken saat 15:06” yazar
-- [ ] Test yaz: Geldi → hazır ekranı; Gelmedi → iki ayar ve “Yeniden dene”; deneme bildirimine dokunmak Geldi sayılır
-- [ ] Test yaz: ilk saatli görev kaydedilince ekran bir kez açılır ve görev zaten kayıtlıdır; saatsiz görevde ve ikinci saatlide açılmaz
-- [ ] Test yaz: “Rahatsız Etmeyin’de de göster” ve “Odak açıkken de göster” açılıp kapanır
-- [ ] Golden: beş ekran, açık ve koyu; 2 kat yazıda taşma yok
-- [ ] Commit: `feat(hatirlatma): Hatırlatma kontrolü`
+- [x] Test yaz: Xiaomi’de dört, öteki Android’de üç, iPhone’da bir adım; metin sayıyı söyler
+- [x] Test yaz: ayardan dönünce adım kendiliğinden “Açık” olur; hepsi açılınca deneme kurulur ve “Gelmesi gereken saat 15:06” yazar
+- [x] Test yaz: Geldi → hazır ekranı; Gelmedi → iki ayar ve “Yeniden dene”; deneme bildirimine dokunmak Geldi sayılır
+- [x] Test yaz: ilk saatli görev kaydedilince ekran bir kez açılır ve görev zaten kayıtlıdır; saatsiz görevde ve ikinci saatlide açılmaz
+- [x] Test yaz: “Rahatsız Etmeyin’de de göster” ve “Odak açıkken de göster” açılıp kapanır
+- [x] Golden: beş ekran, açık ve koyu; 2 kat yazıda taşma yok
+- [x] Commit: `feat(hatirlatma): Hatırlatma kontrolü`
 
 ## Görev 7: Bugün, görev ekranı ve cümleler
 
@@ -185,12 +185,12 @@ abstract interface class Bildirimler {
 
 **Dosyalar:** `bugun_ekrani.dart`, `gorev_dizisi.dart`, `gorev_ekrani.dart`, `zaman_sayfasi.dart`, `oncelik_sayfasi.dart`, `lib/shared/bilesenler/uyari_seridi.dart`
 
-- [ ] Test yaz: blokta “15:00’te hatırlattı” ve nokta; listede bekleyen görevin halkası noktalı
-- [ ] Test yaz: kapalı her ayarın kendi uyarısı var, düğmesi kontrolü açar; ayar açılınca uyarı kalkar; hiç saatli görev yokken uyarı yok
-- [ ] Test yaz: bekleyen görevde “15:00’te hatırlattı”, “Bir şey seçmezsen 15:10’da yeniden hatırlatır.”, 1 saat sonra, Yarın, Başka zaman
-- [ ] Test yaz: BugunIlk, “Ne zaman?” ve Öncelik cümleleri tuvaldeki gibidir
-- [ ] Golden: Bugün (bekleyen, uyarılı) ve bekleyen görev, açık ve koyu
-- [ ] Commit: `feat(bugun): hatırlatan görev ve ayar uyarısı`
+- [x] Test yaz: blokta “15:00’te hatırlattı” ve nokta; listede bekleyen görevin halkası noktalı
+- [x] Test yaz: kapalı her ayarın kendi uyarısı var, düğmesi kontrolü açar; ayar açılınca uyarı kalkar; hiç saatli görev yokken uyarı yok
+- [x] Test yaz: bekleyen görevde “15:00’te hatırlattı”, “Bir şey seçmezsen 15:10’da yeniden hatırlatır.”, 1 saat sonra, Yarın, Başka zaman
+- [x] Test yaz: BugunIlk, “Ne zaman?” ve Öncelik cümleleri tuvaldeki gibidir
+- [x] Golden: Bugün (bekleyen, uyarılı) ve bekleyen görev, açık ve koyu
+- [x] Commit: `feat(bugun): hatırlatan görev ve ayar uyarısı`
 
 ## Görev 8: Deneme ve kapanış
 
