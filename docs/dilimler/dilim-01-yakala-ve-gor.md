@@ -4,7 +4,7 @@
 
 Bu dilimin sonunda aklına geleni tek satırda yazar, Bugün ve Gelen kutusu’nda görür, tamamlar ve geri alırsın. Hatırlatma ikinci dilimde gelir; günlük kullanım o zaman başlar.
 
-**Dayanak:** İlk sürüm tasarımı sekmesi, [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbpiSgbvLdG) ve [Mim Mobil Sistemi](https://claude.ai/artifact/161PREeBGkN3CJYcAKLKhq).
+**Dayanak:** [İlk sürüm tasarımı](../urun/ilk-surum.md), [ekran görüntüleri](../../design/ekranlar/README.md) ve [Mobil Sistem](../../design/sistem/mobil/README.md).
 
 **Mimari:** Tek Flutter uygulaması, özellik bazlı klasörler. Çözücü, Flutter’a ve veritabanına bağlı olmayan saf Dart kodudur. Ekranlar veriyi yalnız `GorevDeposu` üzerinden, akış olarak okur.
 

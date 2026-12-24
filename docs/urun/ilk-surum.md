@@ -206,7 +206,7 @@ Her dilim Android ve iPhone’da denenmeden kapanmaz. İkinci dilimden sonra uyg
 
 Ekran tasarımları ilk dilimden önce Omvila’daki gibi tasarım tuvalinde hazırlanır ve onayına sunulur.
 
-Ekranlar: [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbpiSgbvLdG). İlk dilimin ayrıntılı planı: Yapım planı: Dilim 1.
+Ekranlar: [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbpiSgbvLdG). İlk dilimin ayrıntılı planı: [Dilim 1](../dilimler/dilim-01-yakala-ve-gor.md).
 
 ### Telefona kurulum
 

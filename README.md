@@ -6,6 +6,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Uygulama kod
 
 | Yer | Ne |
 | --- | --- |
+| [AGENTS.md](AGENTS.md) | Kod yazan ajanın kuralları; Claude Code kendiliğinden okur |
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Sıradaki iş: ilk dilimin görev görev planı |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |

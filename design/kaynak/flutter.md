@@ -1,6 +1,6 @@
 # Flutter
 
-Belirteçler `flutter/mim_theme.dart.txt` dosyasında hazırdır. Sayfa `.dart` uzantısı sunamadığı için `.txt` ile saklanır; projeye `lib/tema/mim_theme.dart` adıyla konur. Dosya `tokens.json`'dan üretilir, elle düzenlenmez.
+Belirteçler `flutter/mim_theme.dart.txt` dosyasında hazırdır. Sayfa `.dart` uzantısı sunamadığı için `.txt` ile saklanır; projeye `lib/shared/tema/mim_theme.dart` adıyla konur. Dosya `tokens.json`'dan üretilir, elle düzenlenmez.
 
 ## Kurulum
 
@@ -42,5 +42,5 @@ MaterialApp(
 
 - Ekranda `Color(0x…)` ve `Colors.*` yazılmaz; renk `mimRenkler`'den gelir.
 - Saat ve sayıda `MimYazi.zaman` veya `FontFeature.tabularFigures()` kullanılır.
-- Bileşen kılavuzlarındaki Türkçe widget adları `packages/mim_ui` içinde toplanır.
+- Bileşen kılavuzlarındaki Türkçe widget adları `lib/shared/bilesenler/` içinde toplanır.
 - Her widget açık ve koyu tema ile 1× ve 2× yazı boyutunda görüntü testinden geçer.
