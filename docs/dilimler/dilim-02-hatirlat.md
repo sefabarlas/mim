@@ -158,12 +158,12 @@ abstract interface class Bildirimler {
 
 **Dosyalar:** `lib/features/hatirlatma/data/arka_plan.dart`, `YenidenKurAlicisi.kt`, `AppDelegate.swift`, `lib/app/yonlendirme.dart`
 
-- [ ] Test yaz: `Tamamla` görevi bitirir, `1 saat` şu andan bir saat sonraya, `Yarın` ertesi gün aynı saate alır; üçünde de plan yenilenir
-- [ ] Test yaz: bitmiş veya silinmiş görevde düğme bir şey değiştirmez
-- [ ] Test yaz: açık ekran, başka bir veritabanı bağlantısının yazdığını hemen gösterir
-- [ ] Test yaz: bildirime dokununca görev, Bugün’ün üstünde açılır; görev artık yoksa Bugün açılır
-- [ ] Android’de telefon açılınca, saat dilimi değişince, uygulama güncellenince ve alarm izni verilince yeniden kur
-- [ ] Commit: `feat(hatirlatma): bildirim düğmeleri ve yeniden başlatma`
+- [x] Test yaz: `Tamamla` görevi bitirir, `1 saat` şu andan bir saat sonraya, `Yarın` ertesi gün aynı saate alır; üçünde de plan yenilenir
+- [x] Test yaz: bitmiş veya silinmiş görevde düğme bir şey değiştirmez
+- [x] Test yaz: açık ekran, başka bir veritabanı bağlantısının yazdığını hemen gösterir
+- [x] Test yaz: bildirime dokununca görev, Bugün’ün üstünde açılır; görev artık yoksa Bugün açılır
+- [x] Android’de telefon açılınca, saat dilimi değişince, uygulama güncellenince ve alarm izni verilince yeniden kur
+- [x] Commit: `feat(hatirlatma): bildirim düğmeleri ve yeniden başlatma`
 
 ## Görev 6: Hatırlatma kontrolü
 

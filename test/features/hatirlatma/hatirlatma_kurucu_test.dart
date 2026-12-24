@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
@@ -276,6 +277,55 @@ void main() {
     }
     expect(yanitCoz('bozuk', null), isNull);
     expect(yanitCoz(null, null), isNull);
+  });
+
+  group('bildirim düğmesi', () {
+    Future<void> bas(String k, BildirimEylemi e) async {
+      await eylemiUygula(depo, (tur: BildirimTuru.gorev, gorev: k, eylem: e));
+      await kur();
+    }
+
+    test('Tamamla bitirir ve kalan hatırlatmaları kaldırır', () async {
+      final k = await ekle('ara', 15);
+      await kur();
+      gelsin(15, 0);
+      await bas(k, BildirimEylemi.tamamla);
+      expect(telefon.kurulu, isEmpty);
+      expect((await depo.bugun(an).first).siradaki, isNull);
+    });
+
+    test('1 saat, şu andan bir saat sonraya alır', () async {
+      final k = await ekle('ara', 15);
+      await kur();
+      gelsin(15, 7);
+      await bas(k, BildirimEylemi.birSaat);
+      expect(telefon.liste, ['ara 16:07', 'ara 16:17', 'ara 17:07']);
+      expect(telefon.ekranda, isEmpty);
+    });
+
+    test('Yarın, ertesi gün aynı saate alır', () async {
+      final k = await ekle('ara', 15);
+      await kur();
+      gelsin(15, 7);
+      await bas(k, BildirimEylemi.yarin);
+      final g = await gorev(k);
+      expect((g.$1, g.$2), (const Gun(2026, 12, 25), const GunSaati(15, 0)));
+      expect(telefon.kurulu.values.first.an, DateTime(2026, 12, 25, 15));
+    });
+
+    test('bitmiş veya silinmiş görevi değiştirmez', () async {
+      final biten = await ekle('biten', 15);
+      final silinen = await ekle('silinen', 15);
+      await depo.tamamla(biten);
+      await depo.sil(silinen);
+      final once = await vt.select(vt.gorevler).get();
+      for (final k in [biten, silinen, 'olmayan']) {
+        for (final e in BildirimEylemi.values) {
+          await bas(k, e);
+        }
+      }
+      expect(await vt.select(vt.gorevler).get(), once);
+    });
   });
 }
 
