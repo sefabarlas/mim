@@ -1,11 +1,12 @@
 // Üretildi: Mim Mobil Sistemi, tokens.json. Elle düzenlemeyin.
+// dart format off
 // ignore_for_file: lines_longer_than_80_chars, public_member_api_docs
 import 'package:material_ui/material_ui.dart';
 
 /// Semantik renkler: `context.mimRenkler.marka`.
 @immutable
 class MimRenkler extends ThemeExtension<MimRenkler> {
-  const MimRenkler({
+  const new({
     required this.zemin,
     required this.zeminYukseltilmis,
     required this.zeminIkincil,
@@ -319,7 +320,7 @@ class MimRenkler extends ThemeExtension<MimRenkler> {
 /// Gölgeler: `context.mimGolge.lg`.
 @immutable
 class MimGolge extends ThemeExtension<MimGolge> {
-  const MimGolge({required this.sm, required this.lg});
+  const new({required this.sm, required this.lg});
 
   static const acik = MimGolge(sm: [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x14171C36))], lg: [BoxShadow(offset: Offset(0, 2), blurRadius: 6, color: Color(0x1A171C36)), BoxShadow(offset: Offset(0, 16), blurRadius: 40, color: Color(0x24171C36))]);
   static const koyu = MimGolge(sm: [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x66000000))], lg: [BoxShadow(offset: Offset(0, 2), blurRadius: 6, color: Color(0x80000000)), BoxShadow(offset: Offset(0, 16), blurRadius: 40, color: Color(0x99000000))]);
@@ -493,6 +494,7 @@ abstract final class MimTema {
           disabledBackgroundColor: r.zeminIkincil,
           disabledForegroundColor: r.metinDevreDisi,
           minimumSize: enAz,
+          padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b6),
           textStyle: MimYazi.etiket,
           shape: const StadiumBorder(),
         ),
@@ -502,6 +504,7 @@ abstract final class MimTema {
           foregroundColor: r.metin,
           side: BorderSide(color: r.cizgiGuclu, width: 1.5),
           minimumSize: enAz,
+          padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b6),
           textStyle: MimYazi.etiket,
           shape: const StadiumBorder(),
         ),

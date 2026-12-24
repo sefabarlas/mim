@@ -14,8 +14,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Durum
 
 - Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Ürün sahibi aynı gün Dilim 1'i başlattı; biten görevler planda işaretlidir.
-- `design/sistem/mobil/flutter/mim_theme.dart.txt` hiç derlenmedi. Görev 2'de derlenir; hata çıkarsa projedeki kopya değil, `design/kaynak/tema.py` veya `tema-kuyruk.dart.txt` düzeltilir ve tema yeniden üretilir.
-- Uygulama Onest'in değişken TTF dosyasını ister. Depodaki `woff2` dosyaları yalnız web önizlemesi içindir; TTF, Google Fonts'tan lisansıyla birlikte alınır.
+- Tema elle düzenlenmez. Değişiklik `design/kaynak/tema.py` veya `tema-kuyruk.dart.txt` içinde yapılır, tema yeniden üretilir ve `design/sistem/mobil/flutter/mim_theme.dart.txt` olduğu gibi `lib/shared/tema/mim_theme.dart` üstüne kopyalanır; test ikisinin aynı olduğunu denetler.
 
 ## Değişmez kurallar
 
@@ -35,6 +34,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 - Görünümü değiştiren iş önce tasarımda yapılır ve onaylanır, sonra kodlanır.
 - Flutter sürümü `.fvmrc` içindedir; komutlar `fvm` ile çalışır (`fvm flutter test`).
 - Bitti demek için `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos` ve `flutter test` uyarısız geçer.
+- Görünüm bilerek değiştiyse golden görüntüleri `fvm flutter test --update-goldens test/goldens` ile yenilenir. Tuvalle karşılaştırmak için başına `MIM_PLATFORM_GOLDENS=1` eklenir; gerçek yazı tipli görüntüler `test/goldens/goldens/macos` altına çıkar, depoya girmez.
 - Her iş ayrı dalda ve PR ile gelir. Commit biçimi `tür(kapsam): özet`, Türkçe. Ana dala doğrudan yazılmaz.
 - Dilim, Redmi Note 15 ve bir iPhone'da denenip ürün sahibi onaylayınca kapanır.
 

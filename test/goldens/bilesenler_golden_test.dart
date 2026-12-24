@@ -1,0 +1,202 @@
+@Tags(['golden'])
+library;
+
+import 'package:alchemist/alchemist.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/bolum_basligi.dart';
+import 'package:mim/shared/bilesenler/bos_durum.dart';
+import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
+import 'package:mim/shared/bilesenler/geri_al.dart';
+import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
+import 'package:mim/shared/bilesenler/gorev_satiri.dart';
+import 'package:mim/shared/bilesenler/sekme_cubugu.dart';
+import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tema/mim_theme.dart';
+
+void _hicbirSey() {}
+
+/// Bileşenleri 390 genişlikte, solda açık sağda koyu temada çizer.
+Future<void> _golden(
+  String dosya,
+  List<Widget> bilesenler, {
+  double yazi = 1,
+}) => goldenTest(
+  dosya,
+  fileName: dosya,
+  constraints: const BoxConstraints(maxWidth: 780),
+  builder: () => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final tema in [MimTema.acik(), MimTema.koyu()])
+        Theme(
+          data: tema,
+          child: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(yazi)),
+              child: Container(
+                width: MimBoyut.ekranGenislik,
+                color: context.mimRenkler.zemin,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: bilesenler,
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  ),
+);
+
+Widget _blok({
+  required String ust,
+  required String ad,
+  String? alt,
+  bool bekliyor = false,
+}) => Padding(
+  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+  child: SiradakiIs(
+    ust: ust,
+    ad: ad,
+    alt: alt,
+    bekliyor: bekliyor,
+    onTamamla: () async {},
+    onBirSaat: _hicbirSey,
+    onYarin: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+);
+
+const _satirlar = [
+  GorevSatiri(
+    ad: 'Elektrik faturasını öde',
+    zaman: 'Dün',
+    geciken: true,
+    etiketler: ['fatura'],
+    onHalka: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+  GorevSatiri(
+    ad: 'Market alışverişi',
+    zaman: '18:30',
+    durum: HalkaDurumu.bekliyor,
+    oncelik: Oncelik.dusuk,
+    etiketler: ['alışveriş', 'ev'],
+    onHalka: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+  GorevSatiri(
+    ad: 'Rapor gönder',
+    zaman: 'Saatsiz',
+    oncelik: Oncelik.yuksek,
+    onHalka: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+  GorevSatiri(
+    ad: 'Kitap siparişi ver',
+    zaman: '',
+    durum: HalkaDurumu.tamam,
+    onHalka: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+  GorevSatiri(
+    ad: 'Can’a doğum günü hediyesi seç ve kargoya ver',
+    oncelik: Oncelik.orta,
+    onHalka: _hicbirSey,
+    onBas: _hicbirSey,
+  ),
+];
+
+Future<void> main() async {
+  await _golden('gorev_halkasi', const [
+    Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        GorevHalkasi(durum: HalkaDurumu.bos, onBas: _hicbirSey),
+        GorevHalkasi(durum: HalkaDurumu.bekliyor, onBas: _hicbirSey),
+        GorevHalkasi(durum: HalkaDurumu.tamam, onBas: _hicbirSey),
+      ],
+    ),
+  ]);
+
+  await _golden('gorev_satiri', _satirlar);
+  await _golden('gorev_satiri_2x', _satirlar, yazi: 2);
+
+  final bloklar = [
+    _blok(ust: '15:00’te hatırlattı', ad: 'Ayşe’yi ara', bekliyor: true),
+    _blok(
+      ust: 'Dünden kaldı',
+      ad: 'Elektrik faturasını öde',
+      alt: 'Ev, fatura',
+    ),
+  ];
+  await _golden('siradaki_is', bloklar);
+  await _golden('siradaki_is_2x', bloklar, yazi: 2);
+
+  for (final (ad, an) in [('oturma', 0.3), ('tamam', 1.0)]) {
+    await _golden('siradaki_halka_$ad', [
+      Builder(
+        builder: (context) => ColoredBox(
+          color: context.mimRenkler.zeminMarka,
+          child: SiradakiHalka(
+            hareket: AlwaysStoppedAnimation(an),
+            bekliyor: true,
+          ),
+        ),
+      ),
+    ]);
+  }
+
+  await _golden('sekme_cubugu', const [
+    SekmeCubugu(secili: 0, gelenSayisi: 4, onSec: _sec, onEkle: _hicbirSey),
+    SekmeCubugu(
+      secili: 1,
+      onSec: _sec,
+      onEkle: _hicbirSey,
+      sekmeler: [Sekme.bugun, Sekme.gelen],
+    ),
+  ]);
+
+  await _golden('bolum_basligi', const [
+    BolumBasligi(ad: 'Geciken', sayi: 2, geciken: true),
+    BolumBasligi(ad: 'Yarın', sayi: 3),
+  ]);
+
+  await _golden('bos_durum', [
+    BosDurum(
+      baslik: 'Aklındakini buraya bırak',
+      metin: 'Zamanını da yazarsan vakti gelince üç kez hatırlatır.',
+      mim: true,
+      eylem: FilledButton.icon(
+        onPressed: _hicbirSey,
+        icon: const Icon(LucideIcons.plus, size: 20),
+        label: const Text('İlk görevi yaz'),
+      ),
+    ),
+    const BosDurum(
+      baslik: 'Bugünlük bu kadar',
+      metin: 'Bugün 8 iş bitti. Yarın 2 iş var.',
+      tamam: true,
+    ),
+  ]);
+
+  await _golden('ekle_dugmesi', const [EkleDugmesi(onBas: _hicbirSey)]);
+
+  await _golden('geri_al', const [
+    Padding(
+      padding: EdgeInsets.all(12),
+      child: GeriAlCubugu(
+        metin: 'Tamamlandı: Ayşe’yi ara',
+        onGeriAl: _hicbirSey,
+      ),
+    ),
+  ]);
+}
+
+void _sec(int sira) {}

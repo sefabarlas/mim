@@ -93,11 +93,11 @@ void geriAlGoster(BuildContext context, String metin, GeriAlma geriAl)
 
 `SiradakiIs` hareketi: Tamamla’ya basınca nokta halkaya oturur (240 ms), halka kapanır ve tik çizilir; toplam 640 ms. Hareket azaltma açıkken iş hemen değişir.
 
-- [ ] Golden testleri yaz: her bileşen açık ve koyu; `GorevSatiri` ayrıca yazı boyutu 2 kat iken
-- [ ] Test yaz: `yazı 2 kat iken zaman adın üstüne çıkar, bloktaki halka gizlenir ve hiçbir şey taşmaz`
-- [ ] Test yaz: `halkanın dokunma alanı en az 48 × 48` ve ekran okuyucu etiketi “Tamamla”
-- [ ] Bileşenleri yaz, golden görüntülerini tuvalle karşılaştırıp onayla
-- [ ] Commit: `feat(tema): Mim teması ve temel bileşenler`
+- [x] Golden testleri yaz: her bileşen açık ve koyu; `GorevSatiri` ayrıca yazı boyutu 2 kat iken
+- [x] Test yaz: `yazı 2 kat iken zaman adın üstüne çıkar, bloktaki halka gizlenir ve hiçbir şey taşmaz`
+- [x] Test yaz: `halkanın dokunma alanı en az 48 × 48` ve ekran okuyucu etiketi “Tamamla”
+- [x] Bileşenleri yaz, golden görüntülerini tuvalle karşılaştırıp onayla
+- [x] Commit: `feat(tema): Mim teması ve temel bileşenler`
 
 ## Görev 3: Tarih ve saat tipleri
 

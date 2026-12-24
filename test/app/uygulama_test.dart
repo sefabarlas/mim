@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/uygulama.dart';
+import 'package:mim/shared/tema/mim_theme.dart';
 
 void main() {
   Future<BuildContext> ac(WidgetTester tester) async {
@@ -33,12 +34,12 @@ void main() {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     final context = await ac(tester);
     expect(Theme.of(context).brightness, Brightness.light);
+    expect(context.mimRenkler, MimRenkler.acik);
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    expect(
-      Theme.of(tester.element(find.text('Bugün'))).brightness,
-      Brightness.dark,
-    );
+    final koyu = tester.element(find.text('Bugün'));
+    expect(Theme.of(koyu).brightness, Brightness.dark);
+    expect(koyu.mimRenkler, MimRenkler.koyu);
   });
 }

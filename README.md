@@ -54,4 +54,4 @@ python3 design/kaynak/goruntu.py      # design/ekranlar görüntüleri; Chrome i
 
 ## Lisanslar
 
-Onest yazı tipi SIL OFL ile, Lucide ikonları ISC ile kullanılır. Metinleri `design/sistem/*/lisans` ve `design/kaynak/ikonlar/LICENSE` içindedir.
+Onest yazı tipi SIL OFL ile, Lucide ikonları ISC ile kullanılır. Metinleri `fonts/OFL.txt`, `design/sistem/*/lisans` ve `design/kaynak/ikonlar/LICENSE` içindedir.

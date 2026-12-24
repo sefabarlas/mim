@@ -13,13 +13,20 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  lucide_icons_flutter: ^4.0.5
   # Flutter 3.50'de package:flutter/material.dart kullanımdan kalktı; yerine bu paket geçti.
   material_ui: ^1.13.0
 
 dev_dependencies:
+  alchemist: ^0.15.0
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
 
 flutter:
   uses-material-design: true
+  fonts:
+    # Google Fonts, SIL OFL (fonts/OFL.txt). Ağırlık değişken eksenden gelir.
+    - family: Onest
+      fonts:
+        - asset: fonts/Onest-Variable.ttf
