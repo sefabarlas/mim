@@ -1,0 +1,143 @@
+# Ekranlar
+
+Tuvaldeki her ekranın 2× görüntüsü. Koyu tema aynı adın sonuna `Koyu` eklenmiş dosyadadır (`Main.png`, `MainKoyu.png`). Ekran 390 genişliktedir.
+
+Turuncu notlardaki davranış kuralları her bölümün altındadır.
+
+## İlk açılış
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Acilis](Acilis.png) | Açılış | 1 |
+| [BugunIlk](BugunIlk.png) | Bugün · ilk açılış | 1 |
+
+- Hesap, tanıtım turu ve izin isteği yok; uygulama doğrudan Bugün ekranına gelir.
+- İzinler ilk saatli görev kaydedilirken istenir, çünkü nedeni o an bellidir.
+
+## Bugün
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Main](Main.png) | Bugün (düğmeler çalışır) | 1 |
+| [BugunGeriAl](BugunGeriAl.png) | Bugün · görev tamamlandı | 1 |
+| [BugunYarina](BugunYarina.png) | Bugün · yarına alındı | 1 |
+| [BugunSilindi](BugunSilindi.png) | Bugün · görev silindi | 1 |
+| [BugunUyari](BugunUyari.png) | Bugün · hatırlatma ayarı kapalı | 2 |
+| [BugunBitti](BugunBitti.png) | Bugün · bütün işler bitti | 1 |
+| [BugunBuyuk](BugunBuyuk.png) | Bugün · yazı boyutu 2 kat | 1 |
+
+- Koyu blok tek işi gösterir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra sıradaki saatli, sonra saatsiz. Bloktaki iş listede tekrar etmez.
+- Liste sırası: geciken, saatli (saate göre), saatsiz (önceliğe göre).
+- Tamamla’ya basınca nokta halkaya oturur, tik çizilir ve sıradaki iş gelir.
+- Safran nokta: hatırlatma geldi, yanıt bekliyor.
+- Sağa kaydırma tamamlar, sola kaydırma yarına alır. Aynı eylemler görev ekranında düğme olarak da var.
+- Geri al 5 saniye durur; ekran okuyucu açıkken 10 saniye.
+
+## Yazma
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Yaz](Yaz.png) | Yazma · boş | 1 |
+| [YazZaman](YazZaman.png) | Yazma · tarih ve saat | 1 |
+| [YazTekrar](YazTekrar.png) | Yazma · tekrarlayan | 3 |
+| [YazEtiket](YazEtiket.png) | Yazma · etiket ve öncelik | 1 |
+| [YazTarihsiz](YazTarihsiz.png) | Yazma · tarih yok | 1 |
+
+- Yalnız ad gerekir; simgelerin hiçbiri zorunlu değil. Bilgi verilince simgenin yerini çip alır.
+- Tanınan sözcük işaretlenir. İşarete veya çipteki çarpıya dokununca bilgi kalkar, sözcük adda kalır.
+- Kaydettikten sonra alan boşalır ve açık kalır. Aşağı kaydırmak kapatır.
+- “3 yumurta al” içindeki 3 saat sayılmaz.
+
+## Diğer sekmeler ve listeler
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Gelen](Gelen.png) | Gelen kutusu | 1 |
+| [GelenBos](GelenBos.png) | Gelen kutusu · boş | 1 |
+| [Yaklasan](Yaklasan.png) | Yaklaşan | 4 |
+| [YaklasanBos](YaklasanBos.png) | Yaklaşan · boş | 4 |
+| [Listeler](Listeler.png) | Listeler | 4 |
+| [Liste](Liste.png) | Liste | 4 |
+| [ListeBos](ListeBos.png) | Liste · boş | 4 |
+| [ListeDuzenle](ListeDuzenle.png) | Yeni liste (alt sayfa) | 4 |
+| [Etiket](Etiket.png) | Etiket | 4 |
+
+- Gelen kutusu yalnız hem tarihsiz hem listesiz görevleri gösterir; rozet sayısı da odur.
+- Liste silinince içindeki görevler silinmez, listesiz kalır.
+- “Tamamlananlar” ekranı tasarım metninde yoktu; tamamlanan işin görülecek bir yeri olsun diye eklendi.
+- Liste ve etiket düzenleme aynı alt sayfadır: ad ve renk; var olanda ayrıca “Sil”.
+
+## Arama, tamamlananlar ve çöp kutusu
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Ara](Ara.png) | Arama · sonuç | 4 |
+| [AraYok](AraYok.png) | Arama · sonuç yok | 4 |
+| [Tamamlanan](Tamamlanan.png) | Tamamlananlar | 4 |
+| [Cop](Cop.png) | Çöp kutusu | 7 |
+| [CopBosalt](CopBosalt.png) | Çöpü boşalt (alt sayfa) | 7 |
+| [CopBos](CopBos.png) | Çöp kutusu · boş | 7 |
+
+## Görev ayrıntısı
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Gorev](Gorev.png) | Görev | 1 |
+| [GorevZaman](GorevZaman.png) | Zaman (alt sayfa) | 1 |
+| [GorevTekrar](GorevTekrar.png) | Tekrar (alt sayfa) | 3 |
+| [GorevTekrarOzel](GorevTekrarOzel.png) | Özel tekrar (alt sayfa) | 3 |
+| [GorevListe](GorevListe.png) | Liste seç (alt sayfa) | 4 |
+| [GorevOncelik](GorevOncelik.png) | Öncelik (alt sayfa) | 4 |
+| [GorevEtiket](GorevEtiket.png) | Etiketler (alt sayfa) | 4 |
+| [GorevBekliyor](GorevBekliyor.png) | Görev · bildirimden açıldı | 2 |
+
+- Kaydet düğmesi yok: değişiklik anında kaydedilir.
+- Tarih ve saat seçici her platformun kendi seçicisidir, bu yüzden çizilmedi.
+- Ana görev tamamlanınca açık alt görevler de tamamlanır; geri alınca eski hâline döner.
+- Erteleme yalnız o seferi kaydırır, tekrarın düzenini değiştirmez.
+
+## Hatırlatma
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Bildirimler](Bildirimler.png) | Bildirimler (metin ve düğmeler) | 2 |
+| [KontrolAndroid](KontrolAndroid.png) | Hatırlatma kontrolü · Android (Xiaomi) | 2 |
+| [KontrolIphone](KontrolIphone.png) | Hatırlatma kontrolü · iPhone | 2 |
+| [KontrolDeneme](KontrolDeneme.png) | Deneme hatırlatması | 2 |
+| [KontrolGelmedi](KontrolGelmedi.png) | Deneme gelmedi | 2 |
+| [KontrolTamam](KontrolTamam.png) | Hatırlatmalar hazır | 2 |
+
+- Saatli görev üç kez hatırlatır: zamanında, 10 dakika ve 1 saat sonra. Sonrakiler aynı bildirimi yeniler.
+- Kontrol ekranı ilk saatli görev kaydedilince açılır. Görev bu sırada zaten kaydedilmiştir.
+- “Sonra bakarım” denirse Bugün ekranında uyarı kalır.
+- 4. adım yalnız Xiaomi telefonlarda görünür; diğer Android’lerde metin “üç ayar” der. Ayar adları telefon sürümüne göre değişebilir; Redmi Note 15 üzerinde doğrulanacak.
+
+## Haftalık bakış ve ayarlar
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Haftalik](Haftalik.png) | Haftalık bakış | 5 |
+| [Ayarlar](Ayarlar.png) | Ayarlar | 5 |
+| [AyarBildirim](AyarBildirim.png) | Günlük bildirimler | 5 |
+| [AyarGun](AyarGun.png) | Gün bölümleri | 5 |
+| [AyarTema](AyarTema.png) | Tema (alt sayfa) | 5 |
+| [Yedek](Yedek.png) | Yedek | 7 |
+| [YedekYukle](YedekYukle.png) | Yedekten yükle (alt sayfa) | 7 |
+| [YedekHata](YedekHata.png) | Yedek · klasöre ulaşılamadı | 7 |
+
+- iPhone’da klasör satırı yoktur; yedek Dosyalar uygulamasındaki Mim klasörüne yazılır.
+- Yedek dosyası iki platformda aynıdır.
+- Rahatsız Etmeyin ve Odak ayarları Hatırlatma kontrolü içindedir.
+
+## Hızlı erişim
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [HizliAndroid](HizliAndroid.png) | Android | 6 |
+| [HizliIphone](HizliIphone.png) | iPhone | 6 |
+
+- Hepsi yazma alanını klavye açık olarak getirir; amaç 5 saniyede kayıt.
+- Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.
+- Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var.
+
+Dilim 1'de `Main` ekranındaki "15:00’te hatırlattı" hâli yoktur; blok gecikeni veya sıradakini gösterir. Görev ekranında yalnız ad, not, zaman, tamamla, yarına al ve sil bulunur.
