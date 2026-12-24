@@ -1,0 +1,342 @@
+# Yapım planı: Dilim 1, Yakala ve gör
+
+24 Ara 2026 · @Sefa Barlas
+
+Bu dilimin sonunda aklına geleni tek satırda yazar, Bugün ve Gelen kutusu’nda görür, tamamlar ve geri alırsın. Hatırlatma ikinci dilimde gelir; günlük kullanım o zaman başlar.
+
+**Dayanak:** İlk sürüm tasarımı sekmesi, [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbpiSgbvLdG) ve [Mim Mobil Sistemi](https://claude.ai/artifact/161PREeBGkN3CJYcAKLKhq).
+
+**Mimari:** Tek Flutter uygulaması, özellik bazlı klasörler. Çözücü, Flutter’a ve veritabanına bağlı olmayan saf Dart kodudur. Ekranlar veriyi yalnız `GorevDeposu` üzerinden, akış olarak okur.
+
+**Teknolojiler:** Flutter 3.50.2 (FVM), `material_ui`, Riverpod 3, go\_router 18, Drift, `lucide_icons_flutter`, `very_good_analysis` 11, `alchemist`. Sürümler Omvila ile aynıdır; Drift’in sürümü Görev 7’de sabitlenir.
+
+## Onaylanan kararlar
+
+Ekranlar, bu plan ve aşağıdaki iki karar 24 Ara 2026 tarihinde onaylandı.
+
+- **Uygulama kimliği:** `com.sefabarlas.mim`. Mağazada ve telefonda uygulamayı bu ad tanıtır; ilk yayından sonra değişmez.
+- **Depo:** `sefabarlas/mim`, gizli GitHub deposu. Kod yazımı Omvila yayını oturduktan sonra başlar.
+
+## Her görevde geçerli kurallar
+
+- En düşük sürümler Android 10 (API 29) ve iOS 17. Hiçbir özellik internet istemez.
+- Önce test yazılır ve düştüğü görülür, sonra kod yazılır. Her görev yeşil testler ve tek commit ile biter.
+- Bitti demek için: `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos` ve `flutter test` uyarısız geçer.
+- Renk, ölçü ve yazı yalnız `mim_theme.dart` içinden gelir. Ekran, tuvaldeki açık ve koyu görüntüyle yan yana karşılaştırılır.
+- Metinler “sen” diliyledir; ünlem, emoji ve suçlama yoktur. Dokunma alanı en az 48 × 48.
+- Şu anki zaman yalnız `saatSaglayici` üzerinden okunur; kodda `DateTime.now()` tek yerdedir.
+- Görev metni günlüğe yazılmaz.
+
+## Özellikle denenecek durumlar
+
+Tasarım metninde yazmayan, ama seni rahatsız edecek beş durum. Her birinin testi parantezdeki görevdedir.
+
+1. **Büyük İ:** “İstanbul biletini yarın al” yazınca işaret tam “yarın” sözcüğüne düşer, kaymaz (Görev 6).
+2. **Gece yarısı:** uygulama açık kalıp gün değişince Bugün ekranı kendiliğinden yeni güne geçer (Görev 10).
+3. **Adsız görev:** yalnız “yarın 15’te” yazılınca kaydet kapalı kalır, çünkü ortada iş yoktur (Görev 9).
+4. **Yanlışlıkla kapatma:** yazma alanı aşağı kayınca yazdığın kaybolmaz, yeniden açınca durur (Görev 9).
+5. **Çift dokunma:** kaydete veya halkaya hızlıca iki kez dokunmak tek görev ekler, tek kez tamamlar (Görev 8 ve 9).
+
+## Dosyalar
+
+| Yer | Görevi |
+| --- | --- |
+| `lib/app/` | Uygulama, yönlendirme, sağlayıcılar |
+| `lib/shared/tema/mim_theme.dart` | Mobil Sistem’den gelen tema; elle düzenlenmez |
+| `lib/shared/bilesenler/` | Halka, görev satırı, bölüm başlığı, boş durum, geri al çubuğu |
+| `lib/shared/zaman/` | `Gun`, `GunSaati`, tarih metinleri |
+| `lib/features/yazma/domain/` | Türkçe çözücü |
+| `lib/features/yazma/presentation/` | Yazma alanı |
+| `lib/features/gorev/` | Görev modeli, veritabanı, depo, görev ekranı |
+| `lib/features/bugun/`, `lib/features/gelen_kutusu/` | İki liste ekranı |
+
+## Görev 1: Depo, denetim ve boş uygulama
+
+**Sonuç:** İki platformda açılan boş uygulama ve her değişiklikte çalışan otomatik denetim.
+
+**Dosyalar:** `.fvmrc` (3.50.2), `pubspec.yaml`, `analysis_options.yaml`, `lib/main.dart`, `lib/app/uygulama.dart`, `.github/workflows/ci.yml`, `docs/` (bu doküman), `design/ekranlar/` (tuval görüntüleri)
+
+**Verdiği:** `class MimUygulamasi extends ConsumerWidget`, `final saatSaglayici = Provider<DateTime Function()>(…)`
+
+- [ ] Projeyi `android,ios` platformlarıyla ve onaylanan kimlikle kur; `minSdk 29`, iOS hedefi `17.0`
+- [ ] Test yaz: `uygulama Bugün başlığıyla açılır` → `find.text('Bugün')` bir tane; düştüğünü gör
+- [ ] Uygulamayı `Locale('tr', 'TR')` ve sistem temasıyla kur, testi geçir
+- [ ] CI: biçim, analiz, test, `flutter build apk --debug`, `flutter build ios --no-codesign`
+- [ ] Commit: `chore: projeyi kur`
+
+## Görev 2: Tema ve temel bileşenler
+
+**Sonuç:** Tasarım sistemindeki parçalar Flutter’da, açık ve koyu temada tuvalle aynı görünür. Tema dosyası ilk kez burada derlenir; çıkan hatalar Mobil Sistem’de de düzeltilir.
+
+**Dosyalar:** `lib/shared/tema/mim_theme.dart`, `fonts/`, `lib/shared/bilesenler/*.dart`, `test/goldens/`
+
+**Verdiği:**
+
+```dart
+enum HalkaDurumu { bos, bekliyor, tamam }
+GorevHalkasi({required HalkaDurumu durum, required VoidCallback onBas})
+GorevSatiri({required String ad, String? zaman, bool geciken = false,
+    HalkaDurumu durum = HalkaDurumu.bos, Oncelik oncelik = Oncelik.yok,
+    List<String> etiketler = const [], required VoidCallback onHalka,
+    required VoidCallback onBas, VoidCallback? onYarina})   // zaman solda, halka sağda
+SiradakiIs({required String ust, required String ad, String? alt, bool bekliyor = false,
+    required Future<void> Function() onTamamla, required VoidCallback onBirSaat,
+    required VoidCallback onYarin, required VoidCallback onBas})
+SekmeCubugu({required int secili, required ValueChanged<int> onSec,
+    int gelenSayisi = 0, required VoidCallback onEkle})      // yüzen çubuk ve + düğmesi
+BolumBasligi({required String ad, int? sayi, bool geciken = false})
+BosDurum({required String baslik, required String metin, bool mim = false,
+    bool tamam = false, Widget? eylem})
+EkleDugmesi({required VoidCallback onBas})
+void geriAlGoster(BuildContext context, String metin, GeriAlma geriAl)
+```
+
+`SiradakiIs` hareketi: Tamamla’ya basınca nokta halkaya oturur (240 ms), halka kapanır ve tik çizilir; toplam 640 ms. Hareket azaltma açıkken iş hemen değişir.
+
+- [ ] Golden testleri yaz: her bileşen açık ve koyu; `GorevSatiri` ayrıca yazı boyutu 2 kat iken
+- [ ] Test yaz: `yazı 2 kat iken zaman adın üstüne çıkar, bloktaki halka gizlenir ve hiçbir şey taşmaz`
+- [ ] Test yaz: `halkanın dokunma alanı en az 48 × 48` ve ekran okuyucu etiketi “Tamamla”
+- [ ] Bileşenleri yaz, golden görüntülerini tuvalle karşılaştırıp onayla
+- [ ] Commit: `feat(tema): Mim teması ve temel bileşenler`
+
+## Görev 3: Tarih ve saat tipleri
+
+**Sonuç:** Tarih ve saat ayrı, yerel ve saat diliminden bağımsız tutulur.
+
+**Dosyalar:** `lib/shared/zaman/gun.dart`, `gun_saati.dart`, `zaman_metni.dart`
+
+**Verdiği:**
+
+```dart
+final class Gun implements Comparable<Gun> {
+  const Gun(this.yil, this.ay, this.gun);
+  factory Gun.an(DateTime an);
+  factory Gun.coz(String iso);      // '2026-12-24'
+  Gun ekle(int gunSayisi);
+  int get haftaGunu;                // pazartesi 1, pazar 7
+  String get iso;
+}
+final class GunSaati { const GunSaati(this.saat, this.dakika); String get metin; }
+String satirZamani(Gun tarih, GunSaati? saat, {required Gun bugun, bool gunBasligiVar = false});
+String uzunGun(Gun g);              // '24 Aralık Perşembe'
+```
+
+- [ ] Test yaz: `Gun(2026, 12, 31).ekle(1)` → `2027-01-01`; `Gun(2028, 2, 28).ekle(1)` → `2028-02-29`; `Gun(2026, 12, 24).haftaGunu` → `4`
+- [ ] Test yaz, bugün 24 Aralık 2026 iken `satirZamani`: dün → “Dün”; bugün 15:00 → “15:00”; yarın 10:30 → “Yarın 10:30”; 1 Ocak → “1 Oca”; bugün saatsiz → “Saatsiz”
+- [ ] Tipleri yaz, testleri geçir
+- [ ] Commit: `feat(zaman): gün ve saat tipleri`
+
+## Görev 4: Çözücü, tarih
+
+**Sonuç:** Cümledeki gün anlaşılır ve yeri işaretlenir.
+
+**Dosyalar:** `lib/features/yazma/domain/cozucu.dart`, `cozum.dart`, `turkce.dart`
+
+**Verdiği:**
+
+```dart
+enum IsaretTuru { zaman, etiket, oncelik }
+enum Oncelik { yok, dusuk, orta, yuksek }
+typedef Isaret = ({int bas, int son, IsaretTuru tur, String metin});
+final class Cozum {
+  final String ad; final Gun? tarih; final GunSaati? saat;
+  final List<String> etiketler; final Oncelik oncelik; final List<Isaret> isaretler;
+}
+Cozum coz(String metin, {required DateTime simdi,
+    GunBolumleri bolumler = const GunBolumleri(), Set<String> yoksay = const {}});
+String kucult(String s);   // Türkçe küçük harf, uzunluk hiç değişmez
+```
+
+Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
+
+| Yazılan | Beklenen tarih |
+| --- | --- |
+| bugün ekmek al | 24 Ara 2026 |
+| yarın kargo | 25 Ara 2026 |
+| öbür gün spor | 26 Ara 2026 |
+| cuma elektrik faturası | 25 Ara 2026 |
+| perşembe toplantı | 31 Ara 2026 |
+| haftaya cuma dişçi | 1 Oca 2027 |
+| haftaya rapor | 28 Ara 2026, gelecek haftanın pazartesisi |
+| 3 gün sonra ilaç | 27 Ara 2026 |
+| 5 ocak vergi | 5 Oca 2027 |
+| ayın 15’inde aidat | 15 Oca 2027 |
+
+- [ ] Tablodaki her satırı `test/features/yazma/tarih_test.dart` içine ad ve tarih beklentisiyle yaz; düştüğünü gör
+- [ ] Test yaz: “yarınki toplantı notları” tarih almaz, çünkü tanıma yalnız tam sözcüktedir
+- [ ] Çözücüyü yaz: sözcüklere ayır, soldan sağa en uzun kalıbı eşle, eşleşen aralığı işaretle, kalan metni ad yap
+- [ ] Commit: `feat(yazma): Türkçe tarih çözücü`
+
+## Görev 5: Çözücü, saat
+
+**Sonuç:** Saat yalnız açıkça yazıldığında alınır.
+
+**Kullandığı:** Görev 4’teki `coz`. **Verdiği:** `GunBolumleri({GunSaati sabah = 09:00, oglen = 12:30, aksam = 19:00, gece = 22:00})`
+
+| Yazılan | Beklenen |
+| --- | --- |
+| yarın 15’te Ayşe’yi ara | 25 Ara 15:00 |
+| yarın 15te Ayşe’yi ara | 25 Ara 15:00, kesme işareti şart değil |
+| haftaya cuma dişçi 10:30 | 1 Oca 10:30 |
+| yarın saat 9 spor | 25 Ara 09:00 |
+| yarın 3’te kahve | 25 Ara 15:00 |
+| yarın sabah 5’te uçak | 25 Ara 05:00 |
+| 8’de ilaç | 25 Ara 08:00, çünkü bugünün 08:00’i ve 20:00’si geçti |
+| 2 saat sonra çamaşırı as | 24 Ara 22:00 |
+| yarın akşam annemi ara | 25 Ara 19:00 |
+| bu akşam ütü | 24 Ara, saatsiz; akşam saati geçti |
+| 3 yumurta al | tarih ve saat yok |
+| gece lambası al | tarih ve saat yok |
+
+- [ ] Tabloyu `saat_test.dart` içine yaz; düştüğünü gör
+- [ ] Test yaz: şu an 07:00 iken “8’de ilaç” → bugün 08:00; şu an 10:00 iken → bugün 20:00
+- [ ] Kuralları ekle. Gün bölümü yalnız bir gün sözcüğünün veya “bu”nun yanında saat sayılır
+- [ ] Commit: `feat(yazma): Türkçe saat çözücü`
+
+## Görev 6: Çözücü, etiket, öncelik ve 200 cümle
+
+**Sonuç:** Çözücü 200 örnek cümleyi hatasız geçer.
+
+**Dosyalar:** `cozucu.dart`, `test/features/yazma/ornekler.csv` (yazılan, şu an, ad, tarih, saat, etiketler, öncelik)
+
+- [ ] Test yaz: “yarın rapor gönder #iş !yüksek” → ad “rapor gönder”, etiket `iş`, öncelik yüksek, 25 Ara saatsiz
+- [ ] Test yaz: “!dusuk” ve “!düşük” aynı sonucu verir; “C# kursu” etiket almaz; aynı etiket iki kez yazılırsa bir kez eklenir
+- [ ] Test yaz: “İstanbul biletini yarın al” → işaretin kapsadığı metin tam olarak “yarın”
+- [ ] Test yaz: işaret kapatılınca (`yoksay: {'yarın'}`) tarih boş, ad “yarın kargo”
+- [ ] Test yaz: “her pazartesi 9’da haftalık plan” olduğu gibi ad olur ve tarih almaz. Tekrar üçüncü dilimde geleceği için yarım anlaşılmasın
+- [ ] 200 satırlık örnek dosyasını yaz; tasarım metnindeki örnekler, yanlış anlaşılmaya açık cümleler ve büyük harfli yazımlar içinde olsun
+- [ ] Dosyanın her satırını tek testte dolaş, hatalıları listele, sıfıra indir
+- [ ] Commit: `feat(yazma): etiket, öncelik ve örnek cümleler`
+
+## Görev 7: Veritabanı ve listeler
+
+**Sonuç:** Görevler telefonda kalır; Bugün ve Gelen kutusu doğru sırayla okunur.
+
+**Dosyalar:** `lib/features/gorev/data/veritabani.dart`, `gorev_deposu.dart`, `lib/features/gorev/domain/gorev.dart`
+
+**Tablolar:** `gorev`, `etiket`, `gorev_etiket`, `degisiklik`. Tarih `YYYY-MM-DD`, saat `HH:MM`, tamamlanma ve silinme UTC. Liste, alt görev ve tekrar kendi dilimlerinde geçişle eklenir.
+
+**Verdiği:**
+
+```dart
+final class Gorev { final String kimlik, ad; final String? not; final Gun? tarih;
+  final GunSaati? saat; final Oncelik oncelik; final List<Etiket> etiketler; }
+enum SiradakiNeden { geciken, saatli, saatsiz }   // bekliyor ikinci dilimde eklenir
+typedef BugunListesi = ({Gorev? siradaki, SiradakiNeden? neden, List<Gorev> kalan});
+class GorevDeposu {
+  GorevDeposu(Veritabani vt, {required DateTime Function() simdi, required String Function() kimlikUret});
+  Future<Gorev> ekle(Cozum c);
+  Future<void> guncelle(String kimlik, {String? ad, String? not, (Gun?, GunSaati?)? zaman});
+  Stream<BugunListesi> bugun(DateTime an);
+  Stream<List<Gorev>> gelenKutusu();
+  Stream<Gorev?> gorev(String kimlik);
+}
+```
+
+- [ ] Testleri bellek içi veritabanıyla yaz; `simdi` sabit, 24 Aralık 2026 15:05
+- [ ] Test yaz: dünün görevi ve bugün 13:00 gecikmiştir (üstünden 1 saat geçti); bugün 15:00 henüz gecikmemiştir
+- [ ] Test yaz: `siradaki` en eski gecikendir; geciken yoksa ilk saatli, o da yoksa ilk saatsiz görevdir; hiç görev yoksa `null`
+- [ ] Test yaz: `siradaki` olan görev `kalan` içinde yer almaz
+- [ ] Test yaz: `kalan` sırası gecikenler, 15:00, 18:30, sonra saatsizlerden yüksek öncelikli, sonra önceliksiz
+- [ ] Test yaz: tarihsiz görev yalnız `gelenKutusu` içinde; yeni eklenen en üstte
+- [ ] Test yaz: var olan `İş` etiketi varken `#iş` ikinci etiket açmaz
+- [ ] Test yaz: her ekleme ve güncelleme, değişen alan kadar `degisiklik` satırı yazar; ikisi aynı işlemdedir
+- [ ] Drift’i ekle ve sürümünü sabitle, şemanın 1. sürümünü `drift_dev schema dump` ile kaydet, depoyu yaz
+- [ ] Commit: `feat(gorev): yerel veritabanı ve depo`
+
+## Görev 8: Tamamlama, erteleme, silme ve geri alma
+
+**Sonuç:** Dört eylem de geri alınabilir ve iki kez uygulanmaz.
+
+**Verdiği:**
+
+```dart
+typedef GeriAlma = Future<void> Function();
+// GorevDeposu içine; görev uygun durumda değilse null döner
+Future<GeriAlma?> tamamla(String kimlik);
+Future<GeriAlma?> birSaatErtele(String kimlik);
+Future<GeriAlma?> yarinaAl(String kimlik);
+Future<GeriAlma?> sil(String kimlik);
+```
+
+- [ ] Test yaz: `tamamla` sonra geri al → görev aynı yerinde ve aynı sırada
+- [ ] Test yaz: aynı göreve iki kez `tamamla` → ikincisi `null`, tek `degisiklik` satırı
+- [ ] Test yaz: `birSaatErtele` görevin saatine değil şu ana 1 saat ekler: 15:05 → 16:05; 23:30 → ertesi gün 00:30; saatsiz görev bugün 16:05 olur
+- [ ] Test yaz: `yarinaAl` geciken görevi bugünün ertesi gününe taşır, saati korur; tarihsiz görevde yarına saatsiz yazar
+- [ ] Test yaz: `sil` kaydı veritabanından atmaz, `silinme` zamanını yazar; geri alınca listeye döner
+- [ ] Eylemleri yaz, testleri geçir
+- [ ] Commit: `feat(gorev): tamamla, ertele, sil, geri al`
+
+## Görev 9: Yazma alanı
+
+**Sonuç:** + düğmesinden kayda en kısa yol. Tuvalde “Yazma” satırındaki boş, tarih ve saat, etiket ve öncelik, tarih yok ekranları.
+
+**Dosyalar:** `lib/features/yazma/presentation/hizli_ekleme.dart`, `isaretli_denetleyici.dart`, `yazma_saglayicisi.dart`
+
+**Verdiği:** `Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref)`, `final taslakSaglayici` (yazılan metin ve kapatılan işaretler)
+
+- [ ] Test yaz: “yarın 10:30’da dişçi” yazılınca “Yarın 10:30” çipi görünür; çipteki çarpı tarihi kaldırır, metin değişmez
+- [ ] Test yaz: klavyedeki tamam tuşu kaydeder, alanı boşaltır ve açık bırakır
+- [ ] Test yaz: boş alanda ve yalnız “yarın 15’te” yazılıyken kaydet kapalıdır
+- [ ] Test yaz: aşağı kaydırıp yeniden açınca yazılan metin durur
+- [ ] Test yaz: kaydete art arda iki dokunuş tek görev ekler
+- [ ] Yüzen kartı yaz. Zaman, Etiket ve Öncelik simgeleri elle seçim açar, bilgi verilince yerlerini çip alır; Liste simgesi dördüncü dilime kadar gösterilmez
+- [ ] Commit: `feat(yazma): hızlı ekleme alanı`
+
+## Görev 10: Bugün ve Gelen kutusu
+
+**Sonuç:** İki liste, sekme çubuğu, boş hâller ve geri al. Tuvalde “İlk açılış”, “Bugün” (hatırlatma uyarısı dışında) ve Gelen kutusu ekranları.
+
+**Dosyalar:** `lib/app/yonlendirme.dart`, `lib/features/bugun/presentation/bugun_ekrani.dart`, `lib/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart`, `lib/shared/zaman/an_saglayici.dart`
+
+**Verdiği:** `final anSaglayici` (her dakika ve uygulama öne gelince yenilenen `DateTime`; Bugün listesi `depo.bugun(an)` ile bunu izler)
+
+- [ ] Test yaz: saat 23:59’dan 00:01’e geçince başlık “25 Aralık Cuma” olur ve dünkü görev blokta “Dünden kaldı” diye görünür
+- [ ] Test yaz: blokta Tamamla’ya basınca hareket biter, sonra sıradaki iş bloğa gelir ve listeden çıkar; “Geri al” önceki işi bloğa döndürür
+- [ ] Test yaz: “1 saat” ve “Yarın” aynı biçimde çalışır; metinler “16:05’e alındı: …” ve “Yarına alındı: …”
+- [ ] Test yaz: “Saatsiz” yalnız ilk saatsiz görevde yazar
+- [ ] Test yaz: listede halkaya dokununca görev 600 ms yerinde kalır, sonra çıkar; “Tamamlandı: …” ve “Geri al” 5 saniye, ekran okuyucu açıkken 10 saniye durur
+- [ ] Test yaz: sağa kaydırma tamamlar, sola kaydırma yarına alır
+- [ ] Test yaz: hiç görev eklenmemişken “Aklındakini buraya bırak”, o günün işleri bitince “Bugünlük bu kadar”
+- [ ] Test yaz: rozet, Gelen kutusu’ndaki görev sayısıdır; sıfırsa görünmez
+- [ ] Golden: Bugün ve Gelen kutusu, açık ve koyu
+- [ ] Ekranları yaz. Yaklaşan ve Listeler sekmeleri dördüncü dilime kadar gizlidir
+- [ ] Commit: `feat(bugun): Bugün ve Gelen kutusu`
+
+## Görev 11: Görev ekranı
+
+**Sonuç:** Yazdığın bir şeyi düzeltebilir, zamanını değiştirebilir ve silebilirsin. Tekrar, liste, öncelik, etiket ve alt görev satırları kendi dilimlerinde eklenir.
+
+**Dosyalar:** `lib/features/gorev/presentation/gorev_ekrani.dart`, `zaman_sayfasi.dart`
+
+- [ ] Test yaz: ad değişince kaydet düğmesi olmadan kaydedilir; ad boş bırakılırsa eski ad korunur
+- [ ] Test yaz: “Ne zaman?” sayfasında Yarın → tarih 25 Aralık, saat korunur; “Tarihi kaldır” → tarih ve saat boş
+- [ ] Test yaz: sil → önceki ekrana döner ve “Silindi: …” geri al ile görünür
+- [ ] Ekranı ve zaman sayfasını yaz; tarih ve saat seçici platformun kendi seçicisidir
+- [ ] Commit: `feat(gorev): görev ekranı`
+
+## Görev 12: Telefona kurulum ve kapanış
+
+**Sonuç:** Uygulama Redmi Note 15’inde ve bir iPhone’da çalışır.
+
+**Dosyalar:** `.github/workflows/apk.yml`, `.github/workflows/ios.yml`, uygulama ikonları, açılış ekranı
+
+- [ ] İmza anahtarını üret ve GitHub gizli değerlerine koy; anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
+- [ ] İmzalı APK üreten iş akışını yaz; aynı anahtarla ikinci sürümü üstüne kurup görevlerin durduğunu gör
+- [ ] TestFlight iş akışını Omvila’daki örnekten uyarla
+- [ ] İki telefonda elle dene: uçak modunda ekle, tamamla, geri al, uygulamayı kapatıp aç, büyük yazı, koyu tema
+- [ ] Tuvalle yan yana karşılaştır, farkları `docs/dilimler/dilim-01-tasarim-karsilastirma.md` içine yaz
+- [ ] Sana göster; onayınla dilim kapanır
+
+## Sonraki dilimler
+
+Her dilimin ayrıntılı planı, önceki dilim kapanırken yazılır.
+
+| Dilim | Tuvaldeki ekranlar |
+| --- | --- |
+| 2. Hatırlat | Bildirimler, Hatırlatma kontrolü, deneme, Bugün’deki uyarı, bildirimden açılan görev |
+| 3. Tekrarla | Yazma · tekrarlayan, Tekrar ve Özel tekrar |
+| 4. Düzenle | Yaklaşan, Listeler, Liste, Etiket, Arama, Tamamlananlar, alt görev, öncelik |
+| 5. Ritim | Haftalık bakış, Ayarlar, Günlük bildirimler, Gün bölümleri, Tema |
+| 6. Hızlı erişim | Widget’lar, Hızlı Ayarlar, simge kısayolu, Siri |
+| 7. Koru | Yedek, yedekten yükleme, Çöp kutusu |

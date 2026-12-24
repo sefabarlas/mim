@@ -1,0 +1,14 @@
+__pycache__/
+.dart_tool/
+.fvm/
+build/
+node_modules/
+*.jks
+*.keystore
+key.properties
+.env*
+design/kaynak/bundle.js
+design/kaynak/assets.json
+design/kaynak/comps.json
+design/kaynak/ortak.json
+design/kaynak/mobil-tokens.json

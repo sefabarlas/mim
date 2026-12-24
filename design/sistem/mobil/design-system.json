@@ -1,0 +1,25 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-24T18:25:24Z"
+ },
+ "title": "Mim Mobil Sistemi",
+ "namespace": "Mim",
+ "libraries": [],
+ "sections": {},
+ "groups": [],
+ "assetGroups": {},
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Sefa Barlas",
+  "via": "Claude",
+  "at": "2026-12-24T18:52:19Z",
+  "note": "Yeni görünüm: sıradaki iş bloğu, yüzen çubuk, nötr zemin"
+ }
+}
