@@ -64,6 +64,8 @@ Future<void> _elleSec(
         simdi: simdi,
       );
       if (z != null && z != (c.tarih, c.saat)) denetim.zamanSec(z.$1, z.$2);
+    case IsaretTuru.tekrar:
+      break;
     case IsaretTuru.etiket:
       final e = await etiketSor(context, secili: c.etiketler);
       if (e != null) denetim.etiketleriSec(e);

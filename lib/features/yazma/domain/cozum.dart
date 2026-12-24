@@ -8,6 +8,9 @@ enum IsaretTuru {
   /// Tarih veya saat.
   zaman,
 
+  /// Tekrar.
+  tekrar,
+
   /// Etiket.
   etiket,
 

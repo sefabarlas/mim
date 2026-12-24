@@ -116,28 +116,4 @@ void main() {
       expect(isaretler(s), ['yarın 15’te']);
     });
   });
-
-  group('tekrar üçüncü dilimde gelecek, yarım anlaşılmaz', () {
-    for (final metin in [
-      'her pazartesi 9’da haftalık plan',
-      'her gün 09:00 ilaç',
-      'her ayın 1’inde kira',
-      'her akşam 9’da ilaç',
-      'her 2 günde bir çiçekleri sula 10’da',
-      'her iki haftada bir cuma temizlik',
-      'ilaç 10:30 her gün',
-      'her yıl 5 ocak doğum günü',
-    ]) {
-      test(metin, () {
-        final s = c('$metin #ev');
-        expect((s.ad, s.tarih, s.saat), (metin, null, null));
-        expect(s.etiketler, ['ev']);
-      });
-    }
-
-    test('tekrar olmayan "her" zamanı engellemez', () {
-      final s = c('her şeyi yarın topla');
-      expect((s.ad, s.tarih?.iso), ('her şeyi topla', '2026-12-25'));
-    });
-  });
 }

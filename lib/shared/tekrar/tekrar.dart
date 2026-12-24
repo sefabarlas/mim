@@ -41,7 +41,8 @@ sealed class Tekrar {
   /// Kaç günde, haftada, ayda veya yılda bir.
   final int aralik;
 
-  /// Kurala uyan ilk gün; [enErken] uyuyorsa odur.
+  /// Kurala uyan ilk gün; [enErken] uyuyorsa odur. Düzen buradan başlar, bu
+  /// yüzden aralık beklenmez.
   Gun ilk(Gun enErken);
 
   /// [sefer] gününün düzeninde, hem ondan hem [sonra] gününden sonraki ilk gün.
@@ -136,14 +137,14 @@ final class HaftalikTekrar extends Tekrar {
   final List<int> gunler;
 
   @override
-  Gun ilk(Gun enErken) => _bul(_pazartesi(enErken), enErken);
+  Gun ilk(Gun enErken) => _bul(_pazartesi(enErken), enErken, 1);
 
   @override
   Gun sonraki(Gun sefer, {required Gun sonra}) =>
-      _bul(_pazartesi(sefer), _enGec(sefer, sonra).ekle(1));
+      _bul(_pazartesi(sefer), _enGec(sefer, sonra).ekle(1), aralik);
 
   /// [hafta] pazartesisinin düzeninde, [enErken] gününden önce olmayan ilk gün.
-  Gun _bul(Gun hafta, Gun enErken) {
+  Gun _bul(Gun hafta, Gun enErken, int aralik) {
     var h = enErken.farki(hafta) ~/ 7 ~/ aralik * aralik;
     while (true) {
       for (final g in gunler) {
@@ -174,13 +175,13 @@ final class AylikTekrar extends Tekrar {
   final int? gun;
 
   @override
-  Gun ilk(Gun enErken) => _bul(enErken, enErken);
+  Gun ilk(Gun enErken) => _bul(enErken, enErken, 1);
 
   @override
   Gun sonraki(Gun sefer, {required Gun sonra}) =>
-      _bul(sefer, _enGec(sefer, sonra).ekle(1));
+      _bul(sefer, _enGec(sefer, sonra).ekle(1), aralik);
 
-  Gun _bul(Gun duzen, Gun enErken) {
+  Gun _bul(Gun duzen, Gun enErken, int aralik) {
     final gecen = _ay(enErken) - _ay(duzen);
     var i = gecen ~/ aralik * aralik;
     while (true) {
@@ -206,13 +207,13 @@ final class YillikTekrar extends Tekrar {
   final int gun;
 
   @override
-  Gun ilk(Gun enErken) => _bul(enErken.yil, enErken);
+  Gun ilk(Gun enErken) => _bul(enErken.yil, enErken, 1);
 
   @override
   Gun sonraki(Gun sefer, {required Gun sonra}) =>
-      _bul(sefer.yil, _enGec(sefer, sonra).ekle(1));
+      _bul(sefer.yil, _enGec(sefer, sonra).ekle(1), aralik);
 
-  Gun _bul(int duzen, Gun enErken) {
+  Gun _bul(int duzen, Gun enErken, int aralik) {
     var yil = duzen + (enErken.yil - duzen) ~/ aralik * aralik;
     while (true) {
       final g = _aydaki(yil * 12 + ay - 1, gun);

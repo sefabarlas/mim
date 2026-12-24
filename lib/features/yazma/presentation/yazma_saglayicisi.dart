@@ -47,6 +47,7 @@ final class Taslak {
       ad: c.ad,
       tarih: tarih,
       saat: saat,
+      tekrar: c.tekrar,
       etiketler: [
         ...c.etiketler,
         for (final e in etiketler)

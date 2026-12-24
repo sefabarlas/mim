@@ -1,5 +1,6 @@
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/domain/saat_kaliplari.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -44,6 +45,48 @@ typedef _Aday = ({int gun, int saat});
     }
   }
   return (bugun, null);
+}
+
+/// Tekrarın her seferindeki saati. Yazıldığı ana bağlı değildir: "her gün
+/// 9’da" akşam yazılsa da 09:00'dur. `ertesi`, "her cuma gece 12’de" gibi
+/// takvimde ertesi güne düşen saattir.
+({GunSaati saat, bool ertesi}) tekrarSaati(
+  YazilanSaat yazilan,
+  GunBolumleri bolumler,
+) {
+  final saat = yazilan.saat;
+  if (saat == null) {
+    return (saat: bolumler.saati(yazilan.bolum!), ertesi: false);
+  }
+  final adaylar = _adaylar(saat, yazilan);
+  return (
+    saat: GunSaati(adaylar.first.saat, yazilan.dakika),
+    ertesi: adaylar.last.gun > 0,
+  );
+}
+
+/// [baslangic] gününden başlayan tekrarın kuralı ve ilk seferi. O gün saat
+/// geçmişse sonraki seferdir.
+(Tekrar, Gun, GunSaati?) tekrarSec(
+  Tekrar Function(Gun) kur, {
+  required Gun baslangic,
+  required YazilanSaat? yazilan,
+  required DateTime simdi,
+  required GunBolumleri bolumler,
+}) {
+  final kural = kur(baslangic);
+  if (yazilan == null) return (kural, kural.ilk(baslangic), null);
+
+  final (:saat, :ertesi) = tekrarSaati(yazilan, bolumler);
+  final tekrar = ertesi && kural is HaftalikTekrar
+      ? HaftalikTekrar([for (final g in kural.gunler) g % 7 + 1], kural.aralik)
+      : kural;
+  final ilk = tekrar.ilk(baslangic);
+  return (
+    tekrar,
+    _gelecekte(ilk, saat, simdi) ? ilk : tekrar.ilk(ilk.ekle(1)),
+    saat,
+  );
 }
 
 /// [saat] yazımının gösterebileceği anlar, erkenden geçe.

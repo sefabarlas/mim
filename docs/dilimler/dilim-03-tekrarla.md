@@ -112,12 +112,12 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Dosyalar:** `tekrar_kaliplari.dart`, `cozucu.dart`, `cozum.dart`, `ornekler.csv` (yeni sütun: tekrar)
 
-- [ ] Test yaz: “her pazartesi 9’da haftalık plan” ve “her ayın 1’inde kira” belgedeki gibi
-- [ ] Test yaz: her gün, iş günü, hafta sonu, “pazartesi, çarşamba ve cuma”, “2 haftada bir cuma”, “her akşam 9’da”, “her yıl 5 ocak”, “bitince 3 gün sonra”
-- [ ] Test yaz: tekrarın saati yazıldığı ana göre değişmez; “her gün 9’da” akşam yazılsa da sabah 9’dur
-- [ ] Test yaz: tanınmayan tekrar bütünüyle adda kalır ve zaman almaz: “her saat su iç”, “her ayın ilk pazartesi”, “haftada 3 gün spor”
-- [ ] Var olan örneklerden tekrar içermeyenler aynı sonucu verir
-- [ ] Commit: `feat(yazma): tekrar ifadeleri`
+- [x] Test yaz: “her pazartesi 9’da haftalık plan” ve “her ayın 1’inde kira” belgedeki gibi
+- [x] Test yaz: her gün, iş günü, hafta sonu, “pazartesi, çarşamba ve cuma”, “2 haftada bir cuma”, “her akşam 9’da”, “her yıl 5 ocak”, “bitince 3 gün sonra”
+- [x] Test yaz: tekrarın saati yazıldığı ana göre değişmez; “her gün 9’da” akşam yazılsa da sabah 9’dur
+- [x] Test yaz: tanınmayan tekrar bütünüyle adda kalır ve zaman almaz: “her saat su iç”, “her ayın ilk pazartesi”, “haftada 3 gün spor”
+- [x] Var olan örneklerden tekrar içermeyenler aynı sonucu verir
+- [x] Commit: `feat(yazma): tekrar ifadeleri`
 
 ## Görev 6: Tekrar ve Özel tekrar sayfaları
 
