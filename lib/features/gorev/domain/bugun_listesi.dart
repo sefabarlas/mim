@@ -63,10 +63,10 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
   if (sirali.isEmpty) return (siradaki: null, neden: null, kalan: const []);
   final bekleyenler = [
     for (final (g, _, _) in sirali)
-      if (yanitBekliyor(g, an)) g,
-  ]..sort((a, b) => a.an!.compareTo(b.an!));
+      if (bekleyenHal(g, an) case final hal?) (g, hal.gorevAni),
+  ]..sort((a, b) => a.$2.compareTo(b.$2));
   final (siradaki, neden) = switch (bekleyenler) {
-    [final ilk, ...] => (ilk, SiradakiNeden.bekliyor),
+    [(final ilk, _), ...] => (ilk, SiradakiNeden.bekliyor),
     _ => (sirali.first.$1, sirali.first.$2),
   };
   return (

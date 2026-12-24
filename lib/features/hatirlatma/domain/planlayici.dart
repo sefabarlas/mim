@@ -65,7 +65,8 @@ typedef HatirlatmaPlani = ({
 ///
 /// Önce 48 saat içindeki görevlerin ilk hatırlatması, sonra aynı görevlerin
 /// ikinci ve üçüncüsü; ardından uzaktakilerin ilki ve sonrakileri. Her
-/// kümede en yakın olan öndedir. Anı geçmiş hatırlatma kurulmaz.
+/// kümede en yakın olan öndedir. Anı geçmiş hatırlatma kurulmaz. Bir görevin
+/// gelecekteki [tekrarZamani] zamanından sonrası, sığmayan sayılır.
 HatirlatmaPlani planla(
   Iterable<Hatirlatilacak> isler, {
   required DateTime simdi,
@@ -75,9 +76,21 @@ HatirlatmaPlani planla(
   final numaralar = <int>{};
   final hepsi = <({Hatirlatilacak i, int taban, int sira, DateTime an})>[];
   final sirali = isler.toList()..sort(_karsilastir);
+  final gelecek = <String, int>{};
+  DateTime? sigmayan;
+  void sigmadi(DateTime an) {
+    if (sigmayan == null || an.isBefore(sigmayan!)) sigmayan = an;
+  }
+
   for (final i in sirali) {
     final son = i.an.add(hatirlatmaAraliklari.last);
     if (!son.isAfter(simdi)) continue;
+    if (i.an.isAfter(simdi) &&
+        gelecek.update(i.kimlik, (n) => n + 1, ifAbsent: () => 1) >
+            tekrarZamani) {
+      sigmadi(i.an);
+      continue;
+    }
     final taban = _taban(i, numaralar);
     for (final (sira, aralik) in hatirlatmaAraliklari.indexed) {
       final an = i.an.add(aralik);
@@ -100,10 +113,23 @@ HatirlatmaPlani planla(
 
   final siganlar = hepsi.take(kapasite).toList();
   final kurulu = {for (final h in siganlar) (h.taban, h.sira)};
-  DateTime? sigmayan;
   for (final h in hepsi.skip(kapasite)) {
-    if (sigmayan == null || h.an.isBefore(sigmayan)) sigmayan = h.an;
+    sigmadi(h.an);
   }
+  // Son hatırlatmayı, aynı görevin sonraki zamanı kaldırır.
+  final ilkler = <String, List<DateTime>>{};
+  for (final h in siganlar) {
+    if (h.sira == 0) (ilkler[h.i.kimlik] ??= []).add(h.an);
+  }
+  DateTime? sonraki(({Hatirlatilacak i, int taban, int sira, DateTime an}) h) {
+    if (h.sira == hatirlatmaAraliklari.length - 1) {
+      return ilkler[h.i.kimlik]?.where((an) => an.isAfter(h.an)).firstOrNull;
+    }
+    return kurulu.contains((h.taban, h.sira + 1))
+        ? h.i.an.add(hatirlatmaAraliklari[h.sira + 1])
+        : null;
+  }
+
   return (
     kurulacak: [
       for (final h in siganlar)
@@ -113,12 +139,10 @@ HatirlatmaPlani planla(
           ad: h.i.ad,
           gorevAni: h.i.an,
           sira: h.sira,
-          sonraki: kurulu.contains((h.taban, h.sira + 1))
-              ? h.i.an.add(hatirlatmaAraliklari[h.sira + 1])
-              : null,
+          sonraki: sonraki(h),
         ),
     ],
-    uygulamayiAc: sigmayan == null ? null : _uyariAni(sigmayan, simdi),
+    uygulamayiAc: sigmayan == null ? null : _uyariAni(sigmayan!, simdi),
   );
 }
 

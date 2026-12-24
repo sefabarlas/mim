@@ -89,6 +89,7 @@ void main() {
       expect((l.siradaki?.ad, l.neden), ('ilaç', SiradakiNeden.bekliyor));
       expect(adlar(l.kalan), ['eski']);
       expect(hatirlatmaHali(l.siradaki!, simdi), (
+        gorevAni: DateTime(2026, 12, 24, 15),
         son: DateTime(2026, 12, 24, 15),
         sonraki: DateTime(2026, 12, 24, 15, 10),
       ));

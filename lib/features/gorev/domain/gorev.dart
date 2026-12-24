@@ -61,10 +61,13 @@ final class Gorev {
     _ => null,
   };
 
+  /// [an]; saatsiz görevde gününün sonu, tarihsizde `null`.
+  DateTime? get sonAn => an ?? tarih?.saatte(const GunSaati(23, 59));
+
   /// "Yarın" denince görevin saati. Bu sefer başka saate ertelenmiş olsa da
   /// serinin sonraki zamanı geldiyse onun saatidir.
   GunSaati? yarinSaati(DateTime simdi) {
-    final an = this.an;
+    final an = sonAn;
     if (an == null) return saat;
     final sonraki = seri?.sonrakiler(sonra: an, enErken: an).firstOrNull;
     return sonraki == null || sonraki.isAfter(simdi) ? saat : seri!.saat;

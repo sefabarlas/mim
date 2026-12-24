@@ -23,6 +23,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   /// Yapılanlar, sırasıyla: "kur Ayşe’yi ara 15:00", "kaldır 17".
   final islemler = <String>[];
 
+  /// Bir bildirim kurulmadan hemen önce bir kez çalışır.
+  Future<void> Function()? kurulurken;
+
   /// Bu numaralar kurulurken hata verir.
   final bozuk = <int>{};
 
@@ -85,6 +88,10 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   @override
   Future<void> kur(Bildirim b) async {
+    if (kurulurken case final yap?) {
+      kurulurken = null;
+      await yap();
+    }
     if (bozuk.contains(b.no)) throw StateError('olmadı: ${b.baslik}');
     islemler.add('kur ${_yaz(b)}');
     kurulu[b.no] = b;

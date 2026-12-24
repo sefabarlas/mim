@@ -149,11 +149,23 @@ class HatirlatmaKurucu {
           ),
     ];
     if (silinecek.isEmpty && eklenecek.isEmpty) return;
-    await _vt.batch((b) {
-      for (final no in silinecek) {
-        b.deleteWhere(_vt.hatirlatmalar, (h) => h.bildirim.equals(no));
-      }
-      b.insertAllOnConflictUpdate(_vt.hatirlatmalar, eklenecek);
+    await _vt.transaction(() async {
+      // Kurulurken "Geri al" ile kaldırılan sefer yazılmaz; sıradaki tur
+      // bildirimini de kaldırır.
+      final gorevler = _vt.selectOnly(_vt.gorevler)
+        ..addColumns([_vt.gorevler.kimlik]);
+      final duran = {
+        for (final g in await gorevler.get()) g.read(_vt.gorevler.kimlik),
+      };
+      await _vt.batch((b) {
+        for (final no in silinecek) {
+          b.deleteWhere(_vt.hatirlatmalar, (h) => h.bildirim.equals(no));
+        }
+        b.insertAllOnConflictUpdate(_vt.hatirlatmalar, [
+          for (final k in eklenecek)
+            if (duran.contains(k.gorev)) k,
+        ]);
+      });
     });
   }
 

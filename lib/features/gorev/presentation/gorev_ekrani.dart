@@ -160,7 +160,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     setState(() => _isliyor = _tamam = false);
   }
 
-  Future<void> _zamanSor(Gorev g) async {
+  /// Yeni zamanı sorar. [erteleme], tekrarlayan görevin yalnız bu seferini
+  /// kaydırır.
+  Future<void> _zamanSor(Gorev g, {bool erteleme = false}) async {
     FocusScope.of(context).unfocus();
     final zaman = await zamanSor(
       context,
@@ -170,7 +172,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     );
     if (zaman == null) return;
     try {
-      await _depo.guncelle(widget.kimlik, zaman: zaman);
+      await _depo.guncelle(widget.kimlik, zaman: zaman, erteleme: erteleme);
     } on Object catch (hata, iz) {
       kaydedilemediGoster(_mesajlar);
       return hatayiBildir(hata, iz);
@@ -249,13 +251,13 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     OzellikSatiri(
       ikon: LucideIcons300.sunrise,
       ad: 'Yarın',
-      deger: g.saat!.metin,
+      deger: g.yarinSaati(an)?.metin,
       onBas: () => unawaited(_uygula(GorevEylemi.yarin)),
     ),
     OzellikSatiri(
       ikon: LucideIcons300.calendar,
       ad: 'Başka zaman',
-      onBas: () => unawaited(_zamanSor(g)),
+      onBas: () => unawaited(_zamanSor(g, erteleme: true)),
     ),
   ];
 
@@ -337,6 +339,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                   final s? =>
                     'Bir şey seçmezsen ${saatinde(_saat(s))} yeniden '
                         'hatırlatır.',
+                  null when g.tekrar != null =>
+                    'Bu seferin son hatırlatmasıydı. Yeni bir zaman '
+                        'seçebilirsin.',
                   null => 'Bu son hatırlatmaydı. Yeni bir zaman seçebilirsin.',
                 },
               ),

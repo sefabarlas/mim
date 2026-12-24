@@ -11,6 +11,7 @@ import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -248,6 +249,54 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('1 saat sonra'), findsOneWidget);
+    });
+
+    group('tekrarlayan görevde', () {
+      Future<void> gunluk(WidgetTester tester, DateTime sonra) async {
+        await depo.ekle(
+          const Cozum(
+            ad: 'ilaç',
+            tarih: bugun,
+            saat: GunSaati(15, 0),
+            tekrar: GunlukTekrar(),
+          ),
+        );
+        await ac(tester, sonra: sonra);
+        telefon.dokun((tur: BildirimTuru.gorev, gorev: 'k1', eylem: null));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('son hatırlatma bu seferindir', (tester) async {
+        await gunluk(tester, DateTime(2026, 12, 24, 16, 1));
+        expect(
+          find.text(
+            'Bu seferin son hatırlatmasıydı. Yeni bir zaman seçebilirsin.',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('ertesi gün onun saati yazar', (tester) async {
+        await gunluk(tester, DateTime(2026, 12, 25, 15, 1));
+        expect(find.text('15:00’te hatırlattı'), findsOneWidget);
+        expect(
+          find.text('Bir şey seçmezsen 15:10’da yeniden hatırlatır.'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('Başka zaman yalnız bu seferi kaydırır', (tester) async {
+        await gunluk(tester, besGece);
+        await tester.tap(find.text('Başka zaman'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hafta sonu'));
+        await tester.pump();
+        await tester.tap(find.text('Tamam'));
+        await tester.pumpAndSettle();
+        final g = await vt.select(vt.gorevler).getSingle();
+        expect((g.tarih, g.saat), (bugun.ekle(2), const GunSaati(15, 0)));
+        expect((g.seriTarih, g.seriSaat), (bugun, const GunSaati(15, 0)));
+      });
     });
 
     testWidgets('2 kat yazıda sığar', (tester) async {

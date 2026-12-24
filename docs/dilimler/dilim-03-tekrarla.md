@@ -87,14 +87,14 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Dosyalar:** `planlayici.dart`, `hatirlatma_hali.dart`, `hatirlatma_kurucu.dart`, `gorev_deposu.dart`, `bugun_listesi.dart`
 
-- [ ] Test yaz: tekrarlayan görevin sonraki üç zamanı, üçer kez kurulur; “bitince” seferi bitmeden yalnız kendisi
-- [ ] Test yaz: kapasite sınırları tekrarlayan görevlerle de aşılmaz (390 ve 54)
-- [ ] Test yaz: bildirimden Tamamla sonraki seferi kurar; 1 saat ve Yarın yalnız o seferi kaydırır
-- [ ] Test yaz: dünkü sefer açıkken bugünkü hatırlatma gelince görev bloktadır ve o saati söyler
-- [ ] Test yaz: ekranda aynı görevin tek bildirimi durur
-- [ ] Test yaz: geri alınan seferin bildirimi kalmaz, kurma çakışsa da
-- [ ] Test yaz: dördüncü zamandan önce “Mim’i bir kez aç” kurulur
-- [ ] Commit: `feat(hatirlatma): tekrarlayan görevin sonraki üç zamanı`
+- [x] Test yaz: tekrarlayan görevin sonraki üç zamanı, üçer kez kurulur; “bitince” seferi bitmeden yalnız kendisi
+- [x] Test yaz: kapasite sınırları tekrarlayan görevlerle de aşılmaz (390 ve 54)
+- [x] Test yaz: bildirimden Tamamla sonraki seferi kurar; 1 saat ve Yarın yalnız o seferi kaydırır
+- [x] Test yaz: dünkü sefer açıkken bugünkü hatırlatma gelince görev bloktadır ve o saati söyler
+- [x] Test yaz: ekranda aynı görevin tek bildirimi durur
+- [x] Test yaz: geri alınan seferin bildirimi kalmaz, kurma çakışsa da
+- [x] Test yaz: dördüncü zamandan önce “Mim’i bir kez aç” kurulur
+- [x] Commit: `feat(hatirlatma): tekrarlayan görevin sonraki üç zamanı`
 
 ## Görev 4: Bir ay boyunca
 
