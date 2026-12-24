@@ -1,0 +1,43 @@
+# Mim: ajan rehberi
+
+Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Amaç tektir: aklına geleni birkaç saniyede yazdırmak ve zamanı gelince sen ilgilenene kadar hatırlatmak. Ürün sahibi Sefa Barlas'tır; onunla Türkçe ve "sen" diliyle yazışılır.
+
+## Başlarken
+
+1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı.
+2. Sıradaki dilimin planı: [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
+4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
+
+Çelişki görürsen öncelik: `docs/urun/ilk-surum.md`, sonra dilim planı, sonra ekran görüntüleri, sonra bileşen kılavuzları. Çelişkiyi belgede düzelt; ürün kararıysa sor.
+
+## Durum
+
+- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Uygulama kodu henüz yok.
+- Dilim 1 için planlanan başlangıç, Omvila'nın 26 Aralık yayını oturduktan sonradır. Ürün sahibi "başla" derse başla.
+- `design/sistem/mobil/flutter/mim_theme.dart.txt` hiç derlenmedi. Görev 2'de derlenir; hata çıkarsa projedeki kopya değil, `design/kaynak/tema.py` veya `tema-kuyruk.dart` düzeltilir ve tema yeniden üretilir.
+- Uygulama Onest'in değişken TTF dosyasını ister. Depodaki `woff2` dosyaları yalnız web önizlemesi içindir; TTF, Google Fonts'tan lisansıyla birlikte alınır.
+
+## Değişmez kurallar
+
+- Uygulama kimliği `com.sefabarlas.mim`. Android 10 ve üstü, iOS 17 ve üstü; her özellik iki platformda birlikte çıkar.
+- İlk sürümde hesap, sunucu, analitik ve internet gerektiren özellik yoktur.
+- Görev metni günlüğe veya hata raporuna yazılmaz.
+- Görev yazarken yalnız ad gerekir. Hiçbir özellik tek satırlık yazmayı uzatmaz.
+- Türkçe çözücü kurallarla çalışır, tahmin etmez; anlamadığı sözcük görev adında kalır.
+- Safran (`isaret`) yalnız "buna bak" demektir. Koyu blok ekranda bir kez, sıradaki iş için kullanılır.
+- Metinlerde ünlem, emoji ve suçlama olmaz.
+
+## Çalışma düzeni
+
+- Önce test yazılır ve düştüğü görülür, sonra kod yazılır.
+- Şu anki zaman yalnız `saatSaglayici` üzerinden okunur.
+- Ekranda `Color(0x…)` ve `Colors.*` yazılmaz; renk, ölçü ve yazı `mim_theme.dart` içinden gelir.
+- Görünümü değiştiren iş önce tasarımda yapılır ve onaylanır, sonra kodlanır.
+- Bitti demek için `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos` ve `flutter test` uyarısız geçer.
+- Her iş ayrı dalda ve PR ile gelir. Commit biçimi `tür(kapsam): özet`, Türkçe. Ana dala doğrudan yazılmaz.
+- Dilim, Redmi Note 15 ve bir iPhone'da denenip ürün sahibi onaylayınca kapanır.
+
+## Üretilen dosyalar
+
+`design/sistem` ve `design/tuval/project` üretilmiş dosyalardır, elle düzenlenmez. Kaynakları ve yeniden üretme komutları [README.md](README.md) içindedir. Tasarımın düzenlenebilir aslı claude.ai üzerindedir; bağlantıları da oradadır.
