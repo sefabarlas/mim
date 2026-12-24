@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 1, Yakala ve gör
 
-24 Ara 2026 · @Sefa Barlas
+24 Ara 2026 · @Sefa Barlas · **Kapandı: 25 Ara 2026**, sürüm 0.1.0
 
 Bu dilimin sonunda aklına geleni tek satırda yazar, Bugün ve Gelen kutusu’nda görür, tamamlar ve geri alırsın. Hatırlatma ikinci dilimde gelir; günlük kullanım o zaman başlar.
 
@@ -370,9 +370,9 @@ Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez h
 - [x] TestFlight iş akışını Omvila’daki örnekten uyarla
 - [x] App Store Connect kaydını aç ve gizli değerleri ekle; iki iş akışını ilk kez çalıştır
 - [x] Uygulama ikonu ve açılış ekranı; görevler telefonun kendi yedeğine girer (senin kararın, 24 Aralık 2026)
-- [ ] İki telefonda elle dene: uçak modunda ekle, tamamla, geri al, uygulamayı kapatıp aç, büyük yazı, koyu tema
+- [x] İki telefonda elle dene: uçak modunda ekle, tamamla, geri al, uygulamayı kapatıp aç, büyük yazı, koyu tema (Redmi Note 15 ve iPhone, 25 Aralık 2026)
 - [x] Tuvalle yan yana karşılaştır, farkları `docs/dilimler/dilim-01-tasarim-karsilastirma.md` içine yaz
-- [ ] Sana göster; onayınla dilim kapanır
+- [x] Sana göster; onayınla dilim kapanır
 
 ## Sonraki dilimler
 

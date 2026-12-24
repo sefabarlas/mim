@@ -2,13 +2,13 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 yapılıyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026); sırada Dilim 2, Hatırlat var.
 
 | Yer | Ne |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Kod yazan ajanın kuralları; Claude Code kendiliğinden okur |
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
-| [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Sıradaki iş: ilk dilimin görev görev planı |
+| [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
