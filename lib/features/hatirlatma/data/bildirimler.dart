@@ -1,0 +1,37 @@
+import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+
+/// Telefonun bildirimleri. Uygulama bildirim paketini yalnız buradan kullanır;
+/// testler sahtesini verir.
+abstract interface class Bildirimler {
+  /// Görev hatırlatmalarına ayrılan yer.
+  int get kapasite;
+
+  /// Bildirimleri hazırlar; uygulama açıkken dokunulan bildirim [onDokun] ile
+  /// gelir.
+  Future<void> baslat({void Function(BildirimYaniti)? onDokun});
+
+  /// Uygulamayı açan bildirim; yoksa `null`.
+  Future<BildirimYaniti?> acilis();
+
+  /// Bildirim gösterilebiliyor mu.
+  Future<bool> izinVar();
+
+  /// Tam dakikasında kurulabiliyor mu.
+  Future<bool> kesinOlur();
+
+  /// Kurulu bildirimler: numara ve imza.
+  Future<Map<int, String>> bekleyenler();
+
+  /// Ekranda duran bildirimlerin numaraları.
+  Future<Set<int>> gorunenler();
+
+  /// Bildirimi kurar; aynı numaralı varsa yerine geçer.
+  Future<void> kur(Bildirim b);
+
+  /// Kurulu veya ekranda olan bildirimi kaldırır.
+  Future<void> kaldir(int no);
+
+  /// Kurulu bildirimleri telefona yeniden verir. Android, uygulama durmaya
+  /// zorlanınca ve telefon kapanınca alarmları siler.
+  Future<void> tazele();
+}

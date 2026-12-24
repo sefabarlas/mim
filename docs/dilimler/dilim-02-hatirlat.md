@@ -106,37 +106,39 @@ Future<List<Hatirlatilacak>> GorevDeposu.hatirlatilacaklar();   // dünden başl
 
 **Sonuç:** İki platformda bildirim kurulur, izinler okunur ve ayarlar açılır.
 
-**Dosyalar:** `lib/features/hatirlatma/data/bildirimler.dart`, `telefon_bildirimleri.dart`, `telefon_ayarlari.dart`; Android bildirimi, Kotlin, simge ve yedek kuralları; iOS yetkisi ve `AppDelegate.swift`
+**Dosyalar:** `lib/features/hatirlatma/data/bildirimler.dart`, `telefon_bildirimleri.dart`, `telefon_izinleri.dart`, `ayar_deposu.dart`; Android bildirimi, Kotlin, simge ve yedek kuralları; iOS yetkisi ve `AppDelegate.swift`
 
 **Verdiği:**
 
 ```dart
 abstract interface class Bildirimler {
-  Future<void> baslat(void Function(BildirimYaniti) onDokun);
+  int get kapasite;
+  Future<void> baslat({void Function(BildirimYaniti)? onDokun});
   Future<BildirimYaniti?> acilis();
-  Future<IzinDurumu> izinler();
-  Future<Map<int, String>> bekleyenler();   // numara → veri
+  Future<bool> izinVar();
+  Future<bool> kesinOlur();
+  Future<Map<int, String>> bekleyenler();   // numara → imza (başlık, metin, veri)
   Future<Set<int>> gorunenler();
-  Future<void> kur(KurulacakBildirim b);
-  Future<void> kaldir(int bildirim);
+  Future<void> kur(Bildirim b);
+  Future<void> kaldir(int no);
   Future<void> tazele();                    // Android: kurulu alarmları telefona yeniden verir
 }
 ```
 
-- [ ] Test yaz: bildirim paketinin alıcıları ve izinleri Android bildiriminde; internet izni yine yok
-- [ ] Test yaz: paketin kendi listesi telefonun yedeğine girmez, veritabanı girer
-- [ ] Test yaz: bildirimin verisinde görevin adı yoktur
-- [ ] Bildirim simgesini Mim’in tek renk ikonundan yap; yayın derlemesinde atılmasın
-- [ ] Android: `Tamamla`, `1 saat`, `Yarın`; kanal `hatirlatma`; sonraki hatırlatma kuruluysa önceki onun zamanında kalkar
-- [ ] iPhone: aynı üç düğme; bir görevin hatırlatmaları tek grupta durur
-- [ ] İki platformun derlendiğini gör
-- [ ] Commit: `feat(hatirlatma): bildirimler ve telefon ayarları`
+- [x] Test yaz: bildirim paketinin alıcıları ve izinleri Android bildiriminde; internet izni yine yok
+- [x] Test yaz: paketin kendi listesi telefonun yedeğine girmez, veritabanı girer
+- [x] Test yaz: bildirimin verisinde görevin adı yoktur
+- [x] Bildirim simgesini Mim’in tek renk ikonundan yap; yayın derlemesinde atılmasın
+- [x] Android: `Tamamla`, `1 saat`, `Yarın`; kanal `hatirlatma`; sonraki hatırlatma kuruluysa önceki onun zamanında kalkar
+- [x] iPhone: aynı üç düğme; bir görevin hatırlatmaları tek grupta durur
+- [x] İki platformun derlendiğini gör
+- [x] Commit: `feat(hatirlatma): bildirimler ve telefon ayarları`
 
 ## Görev 4: Kurucu
 
 **Sonuç:** Telefonda kurulu olan her zaman plana eşittir.
 
-**Dosyalar:** `lib/features/hatirlatma/data/hatirlatma_kurucu.dart`, `hatirlatma_saglayicilari.dart`, `lib/app/uygulama.dart`
+**Dosyalar:** `lib/features/hatirlatma/data/hatirlatma_kurucu.dart`, `hatirlatma_saglayicilari.dart`, `lib/app/hatirlatma_bekcisi.dart`
 
 **Verdiği:** `class HatirlatmaKurucu { Future<void> kur({bool tazele = false}); }`; aynı anda bir kez çalışır, bu sırada gelen istek bir kez daha çalıştırır
 

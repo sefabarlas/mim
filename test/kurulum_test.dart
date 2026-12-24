@@ -59,6 +59,55 @@ void main() {
     expect(bildirim, contains('android:allowBackup="true"'));
   });
 
+  test('kurulu bildirimlerin listesi telefonun yedeğine girmez', () {
+    final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+    for (final (ozellik, dosya) in [
+      ('fullBackupContent', 'yedek_android11'),
+      ('dataExtractionRules', 'yedek'),
+    ]) {
+      expect(bildirim, contains('android:$ozellik="@xml/$dosya"'));
+      final kural = oku('$res/xml/$dosya.xml');
+      // Yalnız dışarıda bırakılan yazılırsa kalan her şey yedeğe girer.
+      expect(kural, isNot(contains('<include')));
+      expect(kural, contains('<exclude domain="sharedpref" path="."/>'));
+      expect(kural, isNot(contains('domain="file"')));
+    }
+  });
+
+  test('Android hatırlatmayı kurabilir ve yeniden kurabilir', () {
+    final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+    for (final parca in [
+      'permission.SCHEDULE_EXACT_ALARM',
+      'permission.RECEIVE_BOOT_COMPLETED',
+      'permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+      'permission.ACCESS_NOTIFICATION_POLICY',
+      '.ScheduledNotificationReceiver"',
+      '.ActionBroadcastReceiver"',
+      '.YenidenKurAlicisi"',
+      'action.BOOT_COMPLETED',
+      'action.MY_PACKAGE_REPLACED',
+      'action.TIMEZONE_CHANGED',
+      'SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED',
+    ]) {
+      expect(bildirim, contains(parca));
+    }
+    // Yayın derlemesi, adı yalnız Dart'ta geçen ikonu atmaz.
+    expect(oku('$res/raw/keep.xml'), contains('@drawable/bildirim_ikonu'));
+    expect(File('$res/drawable/bildirim_ikonu.xml').existsSync(), isTrue);
+  });
+
+  test('iPhone “Zamana duyarlı” bildirim gönderebilir', () {
+    expect(
+      oku('ios/Runner/Runner.entitlements'),
+      contains('com.apple.developer.usernotifications.time-sensitive'),
+    );
+    final proje = oku('ios/Runner.xcodeproj/project.pbxproj');
+    expect(
+      'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'.allMatches(proje),
+      hasLength(3),
+    );
+  });
+
   test('yayın paketi internet izni istemez', () {
     expect(
       oku('android/app/src/main/AndroidManifest.xml'),

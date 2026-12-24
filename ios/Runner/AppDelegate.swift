@@ -1,5 +1,7 @@
 import Flutter
 import UIKit
+import UserNotifications
+import flutter_local_notifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -7,10 +9,34 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Bildirim düğmesi, uygulama kapalıyken kendi motorunda çalışır; eklentiler ona da gerekir.
+    FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
+      GeneratedPluginRegistrant.register(with: registry)
+    }
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+  }
+
+  override func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    // Paket işin bitmesini beklemeden tamamlandı der; görev yazılıp hatırlatmalar yeniden
+    // kurulana kadar iPhone uygulamayı durdurmasın.
+    var is_ = UIBackgroundTaskIdentifier.invalid
+    let bitir = {
+      guard is_ != .invalid else { return }
+      UIApplication.shared.endBackgroundTask(is_)
+      is_ = .invalid
+    }
+    is_ = UIApplication.shared.beginBackgroundTask(withName: "bildirim", expirationHandler: bitir)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: bitir)
+    super.userNotificationCenter(
+      center, didReceive: response, withCompletionHandler: completionHandler)
   }
 }

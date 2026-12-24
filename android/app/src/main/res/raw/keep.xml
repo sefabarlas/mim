@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim ikonu yalnız Dart'tan adıyla istenir; yayın derlemesi onu atmasın. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/bildirim_ikonu"/>
