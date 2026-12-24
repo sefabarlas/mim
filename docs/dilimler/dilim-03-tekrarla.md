@@ -102,9 +102,9 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Dosyalar:** `test/features/hatirlatma/bir_ay_test.dart`
 
-- [ ] Günlük 09:00 ve 23:50 görevini gün gün yürüt: tamamla, 1 saat, Yarın, hiç dokunma, geç tamamla, geri al. Her adımda tek açık sefer, kurulu bir sonraki hatırlatma ve serinin kendi saati denetlenir
-- [ ] Aynı ay haftalık, ayın 31’i ve “bitince 3 gün sonra” ile
-- [ ] Commit: `test(tekrar): bir ay boyunca seri kopmaz`
+- [x] Günlük 09:00 ve 23:50 görevini gün gün yürüt: tamamla, 1 saat, Yarın, hiç dokunma, geç tamamla, geri al. Her adımda tek açık sefer, kurulu bir sonraki hatırlatma ve serinin kendi saati denetlenir
+- [x] Aynı ay haftalık, ayın 31’i ve “bitince 3 gün sonra” ile
+- [x] Commit: `test(tekrar): bir ay boyunca seri kopmaz`
 
 ## Görev 5: Türkçe çözücü
 

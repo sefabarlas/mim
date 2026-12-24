@@ -389,6 +389,25 @@ void main() {
       );
     });
 
+    test('hatırlatmalar yeniden kurulunca o uyarı kalkar', () async {
+      final k = await gunluk();
+      an = DateTime(2026, 12, 26, 13);
+      telefon.gelsin(an);
+      expect(telefon.ekranda, contains(uygulamayiAcBildirimi));
+      await kur();
+      expect(telefon.ekranda, isNot(contains(uygulamayiAcBildirimi)));
+      expect(telefon.kurulu[uygulamayiAcBildirimi], isNotNull);
+
+      // Eskisi ekrandayken yenisi de kuruluysa yalnız eskisi gider.
+      telefon.ekranda.add(uygulamayiAcBildirimi);
+      await kur();
+      expect(telefon.ekranda, isNot(contains(uygulamayiAcBildirimi)));
+      expect(telefon.kurulu[uygulamayiAcBildirimi], isNotNull);
+      await depo.sil(k);
+      await kur();
+      expect(telefon.kurulu, isEmpty);
+    });
+
     test('Tamamla bitirir ve sonraki tekrarı kurar', () async {
       final k = await gunluk();
       gelsin(9, 0);

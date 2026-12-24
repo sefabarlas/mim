@@ -74,7 +74,7 @@ class HatirlatmaKurucu {
     final gelenler = _gecerliGelenler(isler, kayitlar.values, simdi);
 
     // Önce boşaltılır: iPhone 64'ten fazlasını tutmaz.
-    final bekleyen = await _bildirimler.bekleyenler();
+    final bekleyen = {...await _bildirimler.bekleyenler()};
     for (final no in bekleyen.keys) {
       final kalsin =
           istenen.containsKey(no) ||
@@ -85,6 +85,12 @@ class HatirlatmaKurucu {
     for (final no in await _bildirimler.gorunenler()) {
       if (no >= ayrilmisBildirim && !gelenler.contains(no)) {
         await _dene(() => _bildirimler.kaldir(no));
+      }
+      // Hatırlatmalar şimdi kuruluyor. Aynı numarayla kurulu olan da kalkar,
+      // aşağıda yeniden kurulur.
+      if (no == uygulamayiAcBildirimi) {
+        await _dene(() => _bildirimler.kaldir(no));
+        bekleyen.remove(no);
       }
     }
 
