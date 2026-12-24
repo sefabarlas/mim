@@ -131,7 +131,7 @@ String uzunGun(Gun g);              // '24 Aralık Perşembe'
 
 **Sonuç:** Cümledeki gün anlaşılır ve yeri işaretlenir.
 
-**Dosyalar:** `lib/features/yazma/domain/cozucu.dart`, `cozum.dart`, `turkce.dart`
+**Dosyalar:** `lib/features/yazma/domain/cozucu.dart`, `cozum.dart`, `tarih_kaliplari.dart`, `turkce.dart`
 
 **Verdiği:**
 
@@ -163,10 +163,11 @@ Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
 | 5 ocak vergi | 5 Oca 2027 |
 | ayın 15’inde aidat | 15 Oca 2027 |
 
-- [ ] Tablodaki her satırı `test/features/yazma/tarih_test.dart` içine ad ve tarih beklentisiyle yaz; düştüğünü gör
-- [ ] Test yaz: “yarınki toplantı notları” tarih almaz, çünkü tanıma yalnız tam sözcüktedir
-- [ ] Çözücüyü yaz: sözcüklere ayır, soldan sağa en uzun kalıbı eşle, eşleşen aralığı işaretle, kalan metni ad yap
-- [ ] Commit: `feat(yazma): Türkçe tarih çözücü`
+- [x] Tablodaki her satırı `test/features/yazma/tarih_test.dart` içine ad ve tarih beklentisiyle yaz; düştüğünü gör
+- [x] Test yaz: “yarınki toplantı notları” tarih almaz, çünkü tanıma yalnız tam sözcüktedir
+- [x] Test yaz, tabloda olmayan hâller: “cuma günü” ve “gelecek hafta cuma” bütün olarak alınır; “haftaya bugün” yedi gün sonrasıdır; “5 ocak 2028” yılıyla okunur, geçmiş yıl ve olmayan gün (30 şubat) tarih sayılmaz; cümlede iki tarih varsa ilki alınır
+- [x] Çözücüyü yaz: sözcüklere ayır, soldan sağa en uzun kalıbı eşle, eşleşen aralığı işaretle, kalan metni ad yap
+- [x] Commit: `feat(yazma): Türkçe tarih çözücü`
 
 ## Görev 5: Çözücü, saat
 

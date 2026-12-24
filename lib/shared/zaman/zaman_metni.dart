@@ -1,7 +1,8 @@
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
-const _aylar = [
+/// Ay adları, ocaktan başlayarak.
+const ayAdlari = [
   'Ocak',
   'Şubat',
   'Mart',
@@ -16,7 +17,8 @@ const _aylar = [
   'Aralık',
 ];
 
-const _gunler = [
+/// Gün adları, pazartesiden başlayarak.
+const gunAdlari = [
   'Pazartesi',
   'Salı',
   'Çarşamba',
@@ -41,11 +43,11 @@ String satirZamani(
 
   final gun = tarih == bugun.ekle(1)
       ? 'Yarın'
-      : '${tarih.gun} ${_aylar[tarih.ay - 1].substring(0, 3)}';
+      : '${tarih.gun} ${ayAdlari[tarih.ay - 1].substring(0, 3)}';
   final gecmis = tarih.compareTo(bugun) < 0;
   return saat == null || gecmis ? gun : '$gun ${saat.metin}';
 }
 
 /// "24 Aralık Perşembe".
 String uzunGun(Gun g) =>
-    '${g.gun} ${_aylar[g.ay - 1]} ${_gunler[g.haftaGunu - 1]}';
+    '${g.gun} ${ayAdlari[g.ay - 1]} ${gunAdlari[g.haftaGunu - 1]}';

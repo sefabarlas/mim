@@ -1,0 +1,49 @@
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+/// Cümlede tanınan bilginin türü.
+enum IsaretTuru {
+  /// Tarih veya saat.
+  zaman,
+
+  /// Etiket.
+  etiket,
+
+  /// Öncelik.
+  oncelik,
+}
+
+/// Yazılan metinde tanınan aralık; `metin`, `bas` ile `son` arasıdır.
+typedef Isaret = ({int bas, int son, IsaretTuru tur, String metin});
+
+/// Yazılan cümleden anlaşılanlar.
+final class Cozum {
+  /// Çözümü kurar.
+  const new({
+    required this.ad,
+    this.tarih,
+    this.saat,
+    this.etiketler = const [],
+    this.oncelik = Oncelik.yok,
+    this.isaretler = const [],
+  });
+
+  /// Tanınan sözcükler çıkınca kalan metin; görevin adı.
+  final String ad;
+
+  /// Görevin günü.
+  final Gun? tarih;
+
+  /// Görevin saati.
+  final GunSaati? saat;
+
+  /// Etiketler, yazıldığı sırayla.
+  final List<String> etiketler;
+
+  /// Öncelik.
+  final Oncelik oncelik;
+
+  /// Tanınan aralıklar, metindeki sırayla.
+  final List<Isaret> isaretler;
+}
