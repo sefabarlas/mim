@@ -8,6 +8,7 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_dizisi.dart';
+import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
@@ -153,7 +154,8 @@ class _BlokDurumu extends ConsumerState<_Blok> {
     await eylemUygula(
       context,
       depo: ref.read(gorevDeposuSaglayici),
-      gorev: g,
+      kimlik: g.kimlik,
+      ad: g.ad,
       eylem: eylem,
       simdi: ref.read(saatSaglayici)(),
     );
@@ -186,8 +188,7 @@ class _BlokDurumu extends ConsumerState<_Blok> {
           onTamamla: () => _uygula(g, GorevEylemi.tamamla),
           onBirSaat: () => ertele(GorevEylemi.birSaat),
           onYarin: () => ertele(GorevEylemi.yarin),
-          // Görev ekranı Görev 11'de gelir.
-          onBas: () {},
+          onBas: () => gorevAc(context, g),
         ),
       ),
     );

@@ -23,16 +23,26 @@ enum HalkaDurumu {
   final String etiket;
 }
 
-/// Görev kutusu: 26 çizilir, 48 × 48 dokunulur.
+/// Görev kutusu: listede 26 çizilir, 48 × 48 dokunulur.
 class GorevHalkasi extends StatelessWidget {
   /// Halkayı kurar.
-  const new({required this.durum, required this.onBas, super.key});
+  const new({
+    required this.durum,
+    required this.onBas,
+    this.boy = _asilBoy,
+    super.key,
+  });
+
+  static const _asilBoy = 26.0;
 
   /// Halkanın hâli.
   final HalkaDurumu durum;
 
   /// Dokununca çalışır.
   final VoidCallback onBas;
+
+  /// Çizilen halkanın boyu.
+  final double boy;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +68,7 @@ class GorevHalkasi extends StatelessWidget {
                   : MimHareket.hizli,
               curve: MimHareket.egri,
               builder: (context, tik, _) => CustomPaint(
-                size: const Size.square(26),
+                size: Size.square(boy),
                 painter: _HalkaRessami(durum: durum, tik: tik, r: renkler),
               ),
             ),
@@ -81,6 +91,7 @@ class _HalkaRessami extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / GorevHalkasi._asilBoy);
     final cizgi = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round

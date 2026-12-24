@@ -53,3 +53,10 @@ final gunOzetiSaglayici = StreamProvider<GunOzeti>(
 final gelenKutusuSaglayici = StreamProvider<List<Gorev>>(
   (ref) => ref.watch(gorevDeposuSaglayici).gelenKutusu(),
 );
+
+/// Tek görev; yoksa veya silindiyse `null`.
+// Aile türünün adı Riverpod'da dışa açık değil.
+// ignore: specify_nonobvious_property_types
+final gorevSaglayici = StreamProvider.autoDispose.family<Gorev?, String>(
+  (ref, kimlik) => ref.watch(gorevDeposuSaglayici).gorev(kimlik),
+);

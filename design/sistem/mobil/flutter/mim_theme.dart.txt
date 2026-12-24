@@ -409,7 +409,7 @@ abstract final class MimYazi {
   /// İnce üst çubuk, widget başlığı.
   static const ustBarBasligi = TextStyle(fontFamily: aile, fontSize: 18, height: 24 / 18, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], letterSpacing: -0.18);
   /// Liste bölüm başlığı.
-  static const bolum = TextStyle(fontFamily: aile, fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)]);
+  static const bolum = TextStyle(fontFamily: aile, fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], letterSpacing: 0);
   /// Sıradaki iş bloğundaki ad.
   static const siradaki = TextStyle(fontFamily: aile, fontSize: 30, height: 35 / 30, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 700)], letterSpacing: -0.75);
   /// Yazma alanı.
@@ -417,19 +417,19 @@ abstract final class MimYazi {
   /// Görev satırı.
   static const gorevAdi = TextStyle(fontFamily: aile, fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)], letterSpacing: -0.17);
   /// Satırın solundaki zaman; hizalı rakam. Gecikende 650.
-  static const zaman = TextStyle(fontFamily: aile, fontSize: 15, height: 24 / 15, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)], fontFeatures: [FontFeature.tabularFigures()]);
+  static const zaman = TextStyle(fontFamily: aile, fontSize: 15, height: 24 / 15, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)], letterSpacing: 0, fontFeatures: [FontFeature.tabularFigures()]);
   /// Açıklama ve not.
-  static const govde = TextStyle(fontFamily: aile, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400, fontVariations: [FontVariation('wght', 400)]);
+  static const govde = TextStyle(fontFamily: aile, fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400, fontVariations: [FontVariation('wght', 400)], letterSpacing: 0);
   /// Alt bilgi, yardım metni.
-  static const ikincil = TextStyle(fontFamily: aile, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, fontVariations: [FontVariation('wght', 400)]);
+  static const ikincil = TextStyle(fontFamily: aile, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, fontVariations: [FontVariation('wght', 400)], letterSpacing: 0);
   /// Buton.
-  static const etiket = TextStyle(fontFamily: aile, fontSize: 16, height: 20 / 16, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)]);
+  static const etiket = TextStyle(fontFamily: aile, fontSize: 16, height: 20 / 16, fontWeight: FontWeight.w600, fontVariations: [FontVariation('wght', 600)], letterSpacing: 0);
   /// Çip.
-  static const etiketKucuk = TextStyle(fontFamily: aile, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)], fontFeatures: [FontFeature.tabularFigures()]);
+  static const etiketKucuk = TextStyle(fontFamily: aile, fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)], letterSpacing: 0, fontFeatures: [FontFeature.tabularFigures()]);
   /// Sekme adı, bildirim üst satırı.
-  static const aciklama = TextStyle(fontFamily: aile, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)]);
+  static const aciklama = TextStyle(fontFamily: aile, fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w500, fontVariations: [FontVariation('wght', 500)], letterSpacing: 0);
   /// Sayaç rozeti.
-  static const rozet = TextStyle(fontFamily: aile, fontSize: 11, height: 18 / 11, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 650)], fontFeatures: [FontFeature.tabularFigures()]);
+  static const rozet = TextStyle(fontFamily: aile, fontSize: 11, height: 18 / 11, fontWeight: FontWeight.w700, fontVariations: [FontVariation('wght', 650)], letterSpacing: 0, fontFeatures: [FontFeature.tabularFigures()]);
 }
 
 /// Uygulama teması.

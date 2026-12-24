@@ -1,0 +1,296 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
+import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+import '../../yardimci/uygulama.dart';
+
+void main() {
+  const bugun = Gun(2026, 12, 24);
+  const yarin = Gun(2026, 12, 25);
+  // 24 Aralık 2026 Perşembe, 15:05.
+  final simdi = DateTime(2026, 12, 24, 15, 5);
+
+  late Veritabani vt;
+  late GorevDeposu depo;
+
+  setUp(() {
+    vt = bellekVeritabani();
+    depo = testDeposu(vt, () => simdi);
+  });
+  tearDown(() => vt.close());
+
+  Future<GorevKaydi> kayit() =>
+      (vt.select(vt.gorevler)..where((g) => g.kimlik.equals('k1'))).getSingle();
+
+  final baslik = find.text('24 Aralık Perşembe');
+  Finder ad() => find.bySemanticsLabel('Görevin adı');
+  Finder not() => find.bySemanticsLabel(RegExp('^Not'));
+  String yazili(WidgetTester tester, int sira) => tester
+      .widgetList<TextField>(find.byType(TextField))
+      .elementAt(sira)
+      .controller!
+      .text;
+
+  /// Bugünün tek işini ekler ve bloktan açar.
+  Future<void> ac(
+    WidgetTester tester, {
+    Gun? tarih = bugun,
+    GunSaati? saat = const GunSaati(18, 30),
+    double yazi = 1,
+  }) async {
+    await depo.ekle(Cozum(ad: 'market', tarih: tarih, saat: saat));
+    await mimAc(tester, vt: vt, simdi: () => simdi, yazi: yazi);
+    await tester.tap(find.text('market'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+  }
+
+  Future<void> geri(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('bloktan açılır; ad, zaman ve düğmeler görünür', (tester) async {
+    await ac(tester);
+    expect(yazili(tester, 0), 'market');
+    expect(find.text('Bugün 18:30'), findsOneWidget);
+    expect(find.text('Not ekle'), findsOneWidget);
+    // Bunlar kendi dilimlerinde gelir.
+    for (final ad in ['Tekrar', 'Liste', 'Öncelik', 'Etiketler']) {
+      expect(find.text(ad), findsNothing);
+    }
+    await geri(tester);
+    expect(baslik, findsOneWidget);
+  });
+
+  testWidgets('Gelen kutusu’ndan açılınca oraya döner', (tester) async {
+    await depo.ekle(const Cozum(ad: 'raf'));
+    await mimAc(tester, vt: vt, simdi: () => simdi);
+    await tester.tap(find.text('Gelen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('raf'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yok'), findsOneWidget);
+    await geri(tester);
+    expect(find.text('Gelen kutusu'), findsOneWidget);
+  });
+
+  testWidgets('ad değişince kaydet düğmesi olmadan kaydedilir', (tester) async {
+    await ac(tester);
+    await tester.enterText(ad(), 'market alışverişi');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect((await kayit()).ad, 'market alışverişi');
+    await geri(tester);
+    expect(
+      tester.widget<SiradakiIs>(find.byType(SiradakiIs)).ad,
+      'market alışverişi',
+    );
+  });
+
+  testWidgets('yazar yazmaz geri dönülse de kaydedilir', (tester) async {
+    await ac(tester);
+    await tester.enterText(ad(), 'pazar');
+    await geri(tester);
+    expect((await kayit()).ad, 'pazar');
+  });
+
+  testWidgets('uygulama arka plana gidince beklemeden kaydedilir', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.enterText(ad(), 'pazar');
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect((await kayit()).ad, 'pazar');
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  });
+
+  testWidgets('ad boş bırakılırsa eski ad korunur ve geri yazılır', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.enterText(ad(), '  ');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect((await kayit()).ad, 'market');
+    // Başka alana geçince boş kalmaz.
+    await tester.tap(not());
+    await tester.pumpAndSettle();
+    expect(yazili(tester, 0), 'market');
+  });
+
+  testWidgets('yapıştırılan satırlar adda tek satıra iner', (tester) async {
+    await ac(tester);
+    await tester.enterText(ad(), 'süt\nekmek');
+    expect(yazili(tester, 0), 'süt ekmek');
+  });
+
+  testWidgets('not yazılır, satırları korunur, silinince kalkar', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.enterText(not(), 'Bez çantaları al.\nListe dolapta.');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect((await kayit()).notMetni, 'Bez çantaları al.\nListe dolapta.');
+    await geri(tester);
+
+    await tester.tap(find.text('market'));
+    await tester.pumpAndSettle();
+    expect(yazili(tester, 1), 'Bez çantaları al.\nListe dolapta.');
+    await tester.enterText(not(), '');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect((await kayit()).notMetni, isNull);
+  });
+
+  testWidgets('zaman: Yarın saati korur, Tarihi kaldır ikisini de siler', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.tap(find.text('Zaman'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yarın'));
+    await tester.pump();
+    await tester.tap(find.text('Tamam'));
+    await tester.pumpAndSettle();
+    var g = await kayit();
+    expect((g.tarih, g.saat), (yarin, const GunSaati(18, 30)));
+    expect(find.text('Yarın 18:30'), findsOneWidget);
+
+    await tester.tap(find.text('Zaman'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tarihi kaldır'));
+    await tester.pumpAndSettle();
+    g = await kayit();
+    expect((g.tarih, g.saat), (null, null));
+    expect(find.text('Yok'), findsOneWidget);
+  });
+
+  testWidgets('sil: önceki ekrana döner, geri al getirir', (tester) async {
+    await ac(tester);
+    await tester.tap(find.byTooltip('Görevi sil'));
+    await tester.pumpAndSettle();
+    expect(baslik, findsOneWidget);
+    expect(find.text('Silindi: market'), findsOneWidget);
+    expect((await kayit()).silinme, isNotNull);
+
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect((await kayit()).silinme, isNull);
+    expect(find.byType(SiradakiIs), findsOneWidget);
+  });
+
+  for (final (yer, dugme) in [
+    ('düğme', find.text('Tamamla')),
+    ('halka', find.byType(GorevHalkasi)),
+  ]) {
+    testWidgets('tamamla ($yer): art arda iki dokunuşta bir kez', (
+      tester,
+    ) async {
+      await ac(tester);
+      await tester.tap(dugme);
+      await tester.tap(dugme, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(baslik, findsOneWidget);
+      expect(find.text('Tamamlandı: market'), findsOneWidget);
+      expect((await kayit()).tamamlanma, isNotNull);
+    });
+  }
+
+  testWidgets('Yarına al listeye döner; görev yarınsa kapalıdır', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.tap(find.text('Yarına al'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yarına alındı: market'), findsOneWidget);
+    expect((await kayit()).tarih, yarin);
+
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('market'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zaman'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yarın'));
+    await tester.pump();
+    await tester.tap(find.text('Tamam'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextButton>(find.widgetWithText(TextButton, 'Yarına al'))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('ad değişip hemen tamamlanınca yeni ad kaydedilir ve söylenir', (
+    tester,
+  ) async {
+    await ac(tester);
+    await tester.enterText(ad(), 'pazar');
+    await tester.tap(find.text('Tamamla'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tamamlandı: pazar'), findsOneWidget);
+    expect((await kayit()).ad, 'pazar');
+  });
+
+  testWidgets('kaydedilemezse ekran kapanmaz, yazılan kalır ve söylenir', (
+    tester,
+  ) async {
+    await ac(tester);
+    await vt.customStatement(
+      'CREATE TRIGGER bozuk BEFORE UPDATE ON gorev '
+      "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+    );
+    await tester.enterText(ad(), 'gizli iş');
+    await tester.tap(find.text('Tamamla'));
+    await tester.pumpAndSettle();
+    expect(yazili(tester, 0), 'gizli iş');
+    expect(find.text('Kaydedilemedi. Yeniden dene.'), findsOneWidget);
+    final hata = '${tester.takeException()}';
+    expect(hata, contains('KayitHatasi'));
+    expect(hata, isNot(contains('gizli')));
+
+    await vt.customStatement('DROP TRIGGER bozuk');
+    await tester.tap(find.text('Tamamla'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tamamlandı: gizli iş'), findsOneWidget);
+  });
+
+  testWidgets('geri dönerken kaydedilemezse listede söylenir', (tester) async {
+    await ac(tester);
+    await vt.customStatement(
+      'CREATE TRIGGER bozuk BEFORE UPDATE ON gorev '
+      "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+    );
+    await tester.enterText(ad(), 'pazar');
+    await geri(tester);
+    expect(baslik, findsOneWidget);
+    expect(find.text('Kaydedilemedi. Yeniden dene.'), findsOneWidget);
+    // Klavye kapanınca ve ekran kapanınca, iki kez denenir.
+    expect('${tester.takeException()}', contains('(2)'));
+  });
+
+  testWidgets('2 kat yazıda taşmaz, dokunma alanları en az 48', (tester) async {
+    await ac(tester, yazi: 2);
+    expect(tester.takeException(), isNull);
+    for (final alan in [
+      find.byTooltip('Geri'),
+      find.byTooltip('Görevi sil'),
+      find.byType(GorevHalkasi),
+      find.widgetWithText(TextButton, 'Yarına al'),
+    ]) {
+      expect(tester.getSize(alan).shortestSide, greaterThanOrEqualTo(48));
+    }
+    expect(tester.getSize(not()).height, greaterThanOrEqualTo(48));
+  });
+}

@@ -12,6 +12,7 @@ import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart'
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -77,7 +78,31 @@ typedef _Hal = ({
   GunOzeti ozet,
 });
 
-Widget _ekran(_Hal hal, ThemeData tema, double yazi) => ProviderScope(
+const _Hal _bosHal = (
+  sekme: 0,
+  bugun: [],
+  gelen: [],
+  ozet: (ilk: false, biten: 0, yarin: 0),
+);
+
+Widget _anaEkran(_Hal hal, ThemeData tema, double yazi) => _ekran(
+  AnaKabuk(
+    secili: hal.sekme,
+    onSec: (_) {},
+    child: hal.sekme == 0 ? const BugunEkrani() : const GelenKutusuEkrani(),
+  ),
+  tema,
+  yazi,
+  hal: hal,
+);
+
+Widget _ekran(
+  Widget ekran,
+  ThemeData tema,
+  double yazi, {
+  _Hal hal = _bosHal,
+  Gorev? gorev,
+}) => ProviderScope(
   overrides: [
     saatSaglayici.overrideWithValue(() => _simdi),
     veritabaniSaglayici.overrideWithValue(bellekVeritabani()),
@@ -86,6 +111,8 @@ Widget _ekran(_Hal hal, ThemeData tema, double yazi) => ProviderScope(
     ),
     gelenKutusuSaglayici.overrideWithValue(AsyncData(hal.gelen)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
+    if (gorev != null)
+      gorevSaglayici(gorev.kimlik).overrideWith((_) => Stream.value(gorev)),
   ],
   child: Theme(
     data: tema,
@@ -98,27 +125,28 @@ Widget _ekran(_Hal hal, ThemeData tema, double yazi) => ProviderScope(
       child: SizedBox(
         width: 390,
         height: 844,
-        child: AnaKabuk(
-          secili: hal.sekme,
-          onSec: (_) {},
-          child: hal.sekme == 0
-              ? const BugunEkrani()
-              : const GelenKutusuEkrani(),
-        ),
+        child: ScaffoldMessenger(child: ekran),
       ),
     ),
   ),
 );
 
-Future<void> _golden(String dosya, _Hal hal, {double yazi = 1}) => goldenTest(
+Future<void> _golden(String dosya, _Hal hal, {double yazi = 1}) =>
+    _ciz(dosya, (tema) => _anaEkran(hal, tema, yazi));
+
+Future<void> _gorevGolden(String dosya, Gorev g, {double yazi = 1}) => _ciz(
+  dosya,
+  (tema) => _ekran(GorevEkrani(kimlik: g.kimlik), tema, yazi, gorev: g),
+);
+
+Future<void> _ciz(String dosya, Widget Function(ThemeData) ekran) => goldenTest(
   dosya,
   fileName: dosya,
   constraints: const BoxConstraints(maxWidth: 780, maxHeight: 844),
   builder: () => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (final tema in [MimTema.acik(), MimTema.koyu()])
-        _ekran(hal, tema, yazi),
+      for (final tema in [MimTema.acik(), MimTema.koyu()]) ekran(tema),
     ],
   ),
 );
@@ -152,4 +180,17 @@ Future<void> main() async {
     gelen: const [],
     ozet: bos,
   ));
+  const gorev = Gorev(
+    kimlik: '3',
+    ad: 'Market alışverişi',
+    not: 'Bez çantaları al.',
+    tarih: _bugun,
+    saat: GunSaati(18, 30),
+  );
+  await _gorevGolden('ekran_gorev', gorev);
+  await _gorevGolden('ekran_gorev_2x', gorev, yazi: 2);
+  await _gorevGolden(
+    'ekran_gorev_zamansiz',
+    const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
+  );
 }
