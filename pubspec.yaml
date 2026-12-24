@@ -16,6 +16,7 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   # Flutter 3.50'de package:flutter/material.dart kullanımdan kalktı; yerine bu paket geçti.
   material_ui: ^1.13.0
+  meta: ^1.19.0
 
 dev_dependencies:
   alchemist: ^0.15.0

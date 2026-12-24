@@ -121,10 +121,11 @@ String satirZamani(Gun tarih, GunSaati? saat, {required Gun bugun, bool gunBasli
 String uzunGun(Gun g);              // '24 Aralık Perşembe'
 ```
 
-- [ ] Test yaz: `Gun(2026, 12, 31).ekle(1)` → `2027-01-01`; `Gun(2028, 2, 28).ekle(1)` → `2028-02-29`; `Gun(2026, 12, 24).haftaGunu` → `4`
-- [ ] Test yaz, bugün 24 Aralık 2026 iken `satirZamani`: dün → “Dün”; bugün 15:00 → “15:00”; yarın 10:30 → “Yarın 10:30”; 1 Ocak → “1 Oca”; bugün saatsiz → “Saatsiz”
-- [ ] Tipleri yaz, testleri geçir
-- [ ] Commit: `feat(zaman): gün ve saat tipleri`
+- [x] Test yaz: `Gun(2026, 12, 31).ekle(1)` → `2027-01-01`; `Gun(2028, 2, 28).ekle(1)` → `2028-02-29`; `Gun(2026, 12, 24).haftaGunu` → `4`
+- [x] Test yaz, bugün 24 Aralık 2026 iken `satirZamani`: dün → “Dün”; bugün 15:00 → “15:00”; yarın 10:30 → “Yarın 10:30”; 1 Ocak → “1 Oca”; bugün saatsiz → “Saatsiz”
+- [x] Test yaz, planda olmayan hâller tuvalden: 1 Ocak 10:30 → “1 Oca 10:30”; geçmiş günde saat yazmaz; gün başlığı altında yalnız saat veya “Saatsiz” yazar
+- [x] Tipleri yaz, testleri geçir
+- [x] Commit: `feat(zaman): gün ve saat tipleri`
 
 ## Görev 4: Çözücü, tarih
 
