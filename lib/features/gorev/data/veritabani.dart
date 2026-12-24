@@ -1,3 +1,5 @@
+import 'dart:io' show sleep;
+
 import 'package:drift/drift.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -151,7 +153,23 @@ class Ayarlar extends Table {
 
 /// Bağlantı açılırken çalışır. Bildirim düğmesi ve telefon açılışı arka planda
 /// ayrı bir bağlantı kullanır; biri yazarken öteki hata vermez, sıra bekler.
-void kilidiBekle(CommonDatabase vt) => vt.execute('PRAGMA busy_timeout = 5000');
+///
+/// `PRAGMA busy_timeout` yerine saatle ölçülür: o, uyuduğunu varsaydığı süreyi
+/// sayar; uykusu bölünürse erken vazgeçer. CI'da 5 saniye yerine 0,1 saniyede
+/// vazgeçti.
+void kilidiBekle(CommonDatabase vt) {
+  final gecen = Stopwatch();
+  vt.busyHandler = (kacinci) {
+    if (kacinci == 0) {
+      gecen
+        ..reset()
+        ..start();
+    }
+    if (gecen.elapsed >= const Duration(seconds: 5)) return false;
+    sleep(const Duration(milliseconds: 10));
+    return true;
+  };
+}
 
 /// Telefondaki veritabanı.
 @DriftDatabase(

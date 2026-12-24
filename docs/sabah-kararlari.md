@@ -17,7 +17,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | “Rahatsız Etmeyin’de de göster” Android’de nasıl çalışır? | Telefonun Rahatsız Etmeyin erişimi istenir, verilirse hatırlatma kanalı muaf tutulur | Kanalı muaf tutmanın tek yolu bu izin | Anahtarı yalnız iPhone’da göstermek | Orta: izin ve satır kalkar |
 | iPhone’da Odak için “zamana duyarlı bildirim” yetkisi | Uygulamaya eklendi | Tuvaldeki anahtar bunsuz çalışmaz. İlk TestFlight yüklemesinde Apple’daki uygulama kimliğine bu yetki de eklenir; gece yükleme yapılmadı | Anahtarı kaldırmak | Küçük; yükleme düşerse önce buna bak |
 | Kilit ekranında görev adı görünsün mü? | Görünür; gizleme ayarı Dilim 5’e, Ayarlar’a kaldı | Ayarlar ekranı o dilimde | Şimdiden gizlemek | Küçük |
-| İki bağlantı aynı anda yazınca ne olsun? | Öteki en çok 5 saniye bekler | Emülatörde açılış ile arka plan çakıştı ve biri hatayla düştü | Yalnız görev yazmayı yeniden denemek (önceki hâl) | Küçük: tek satır |
+| İki bağlantı aynı anda yazınca ne olsun? | Öteki en çok 5 saniye bekler | Emülatörde açılış ile arka plan çakıştı ve biri hatayla düştü | Yalnız görev yazmayı yeniden denemek (önceki hâl) | Küçük: tek işlev |
 | Sürüm numarası | 0.2.0 yapıldı | Telefonda hangi sürümün kurulu olduğu bilinsin | 0.1.0’da kalmak | Küçük |
 | iPhone simülatöründe denensin mi? | Atlandı | Araç izin istiyor; gece onay beklenemezdi | Sabah izin verip denemek | Yok |
 
