@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Anlar UTC metin olarak yazılır: 2026-12-24T12:05:00.000Z
+          store_date_time_values_as_text: true
+          databases:
+            mim: lib/features/gorev/data/veritabani.dart
