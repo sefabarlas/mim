@@ -55,13 +55,13 @@ GunlukTekrar(aralik) · HaftalikTekrar(gunler, aralik) · AylikTekrar(gun, arali
 String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'Bitince 3 gün sonra'
 ```
 
-- [ ] Test yaz: her gün, 3 günde bir, iş günü, tek ve çok günlü hafta, 2 haftada bir
-- [ ] Test yaz: ayın 31’i 30 çeken ayda, şubatta ve artık yılda; ardından yine 31. Ayın son günü. 3 ayda bir
-- [ ] Test yaz: 29 Şubat her yıl
-- [ ] Test yaz: birikme olmaz, aylar sonra da tek adımda düzene uyan ilk gün bulunur
-- [ ] Test yaz: bitince N gün, hafta, ay ve yıl sonra
-- [ ] Test yaz: kod gidip gelir, bozuk kod kabul edilmez
-- [ ] Commit: `feat(tekrar): tekrar kuralları`
+- [x] Test yaz: her gün, 3 günde bir, iş günü, tek ve çok günlü hafta, 2 haftada bir
+- [x] Test yaz: ayın 31’i 30 çeken ayda, şubatta ve artık yılda; ardından yine 31. Ayın son günü. 3 ayda bir
+- [x] Test yaz: 29 Şubat her yıl
+- [x] Test yaz: birikme olmaz, aylar sonra da tek adımda düzene uyan ilk gün bulunur
+- [x] Test yaz: bitince N gün, hafta, ay ve yıl sonra
+- [x] Test yaz: kod gidip gelir, bozuk kod kabul edilmez
+- [x] Commit: `feat(tekrar): tekrar kuralları`
 
 ## Görev 2: Şema 3 ve seri
 

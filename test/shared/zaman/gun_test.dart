@@ -69,4 +69,10 @@ void main() {
       '2027-01-01',
     ]);
   });
+
+  test('iki gün arasındaki gün sayısı', () {
+    expect(const Gun(2027, 1, 1).farki(const Gun(2026, 12, 24)), 8);
+    expect(const Gun(2026, 12, 24).farki(const Gun(2027, 1, 1)), -8);
+    expect(const Gun(2028, 3, 1).farki(const Gun(2028, 2, 28)), 2);
+  });
 }
