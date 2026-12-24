@@ -1,0 +1,327 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/bugun_listesi.dart';
+import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+void main() {
+  // 24 Aralık 2026 Perşembe, 15:05.
+  final simdi = DateTime(2026, 12, 24, 15, 5);
+  const dun = Gun(2026, 12, 23);
+  const bugun = Gun(2026, 12, 24);
+  const yarin = Gun(2026, 12, 25);
+
+  late Veritabani vt;
+  late GorevDeposu depo;
+
+  GorevDeposu depoKur(Veritabani vt) {
+    var no = 0;
+    return GorevDeposu(vt, simdi: () => simdi, kimlikUret: () => 'k${++no}');
+  }
+
+  setUp(() {
+    vt = Veritabani(NativeDatabase.memory());
+    depo = depoKur(vt);
+  });
+  tearDown(() => vt.close());
+
+  Future<Gorev> ekle(
+    String ad, {
+    Gun? tarih,
+    GunSaati? saat,
+    Oncelik oncelik = Oncelik.yok,
+    List<String> etiketler = const [],
+  }) => depo.ekle(
+    Cozum(
+      ad: ad,
+      tarih: tarih,
+      saat: saat,
+      oncelik: oncelik,
+      etiketler: etiketler,
+    ),
+  );
+
+  List<String> adlar(List<Gorev> gorevler) => [for (final g in gorevler) g.ad];
+  Future<BugunListesi> liste() => depo.bugun(simdi).first;
+
+  /// Yazılmış değişiklikler: "gorev k1 ad".
+  Future<List<String>> degisiklikler() async => [
+    for (final d in await vt.select(vt.degisiklikler).get())
+      '${d.tur} ${d.kayit} ${d.alan}',
+  ];
+
+  group('bugün', () {
+    test('görev yoksa sıradaki iş yoktur', () async {
+      final l = await liste();
+      expect((l.siradaki, l.neden), (null, null));
+      expect(l.kalan, isEmpty);
+    });
+
+    test('gecikme, saatin üstünden bir saat geçince başlar', () async {
+      Future<SiradakiNeden?> neden(Gun tarih, GunSaati? saat) async {
+        final g = await ekle('iş', tarih: tarih, saat: saat);
+        final n = (await liste()).neden;
+        await depo.guncelle(g.kimlik, zaman: (null, null));
+        return n;
+      }
+
+      const geciken = SiradakiNeden.geciken;
+      const saatli = SiradakiNeden.saatli;
+      expect(await neden(dun, null), geciken);
+      expect(await neden(dun, const GunSaati(23, 30)), geciken);
+      expect(await neden(bugun, const GunSaati(13, 0)), geciken);
+      expect(await neden(bugun, const GunSaati(14, 5)), geciken);
+      expect(await neden(bugun, const GunSaati(14, 6)), saatli);
+      expect(await neden(bugun, const GunSaati(15, 0)), saatli);
+      expect(await neden(bugun, null), SiradakiNeden.saatsiz);
+    });
+
+    test('sıradaki: en eski geciken, sonra ilk saatli, sonra saatsiz, '
+        've listede yinelenmez', () async {
+      await ekle('saatsiz', tarih: bugun);
+      await ekle('akşam', tarih: bugun, saat: const GunSaati(18, 30));
+      await ekle('dünkü', tarih: dun);
+      await ekle('eski', tarih: const Gun(2026, 12, 20));
+
+      final cikan = <(String, SiradakiNeden)>[];
+      while (true) {
+        final l = await liste();
+        final s = l.siradaki;
+        if (s == null) break;
+        expect(adlar(l.kalan), isNot(contains(s.ad)));
+        cikan.add((s.ad, l.neden!));
+        await depo.guncelle(s.kimlik, zaman: (yarin, null));
+      }
+      expect(cikan, [
+        ('eski', SiradakiNeden.geciken),
+        ('dünkü', SiradakiNeden.geciken),
+        ('akşam', SiradakiNeden.saatli),
+        ('saatsiz', SiradakiNeden.saatsiz),
+      ]);
+    });
+
+    test('kalan: gecikenler, saatliler, önceliğe göre saatsizler', () async {
+      await ekle('önceliksiz', tarih: bugun);
+      await ekle('düşük', tarih: bugun, oncelik: Oncelik.dusuk);
+      await ekle('yüksek', tarih: bugun, oncelik: Oncelik.yuksek);
+      await ekle('önceliksiz 2', tarih: bugun);
+      await ekle('18:30', tarih: bugun, saat: const GunSaati(18, 30));
+      await ekle('15:00', tarih: bugun, saat: const GunSaati(15, 0));
+      await ekle('bugün 13:00', tarih: bugun, saat: const GunSaati(13, 0));
+      await ekle('dün saatsiz', tarih: dun);
+      await ekle('dün 22:00', tarih: dun, saat: const GunSaati(22, 0));
+      await ekle('en eski', tarih: const Gun(2026, 12, 1));
+
+      final l = await liste();
+      expect(l.siradaki?.ad, 'en eski');
+      expect(adlar(l.kalan), [
+        'dün 22:00',
+        'dün saatsiz',
+        'bugün 13:00',
+        '15:00',
+        '18:30',
+        'yüksek',
+        'düşük',
+        'önceliksiz',
+        'önceliksiz 2',
+      ]);
+    });
+
+    test(
+      'yarının ve tarihsiz görevler görünmez, gün değişince gelir',
+      () async {
+        await ekle('yarınki', tarih: yarin);
+        await ekle('tarihsiz');
+        expect((await liste()).siradaki, isNull);
+
+        final ertesi = await depo.bugun(DateTime(2026, 12, 25, 0, 1)).first;
+        expect(ertesi.siradaki?.ad, 'yarınki');
+      },
+    );
+  });
+
+  test('gelen kutusunda yalnız tarihsiz görevler, yeni olan üstte', () async {
+    await ekle('ilk');
+    await ekle('bugünkü', tarih: bugun);
+    await ekle('ikinci');
+    expect(adlar(await depo.gelenKutusu().first), ['ikinci', 'ilk']);
+  });
+
+  test('akışlar değişikliği kendiliğinden yayar', () async {
+    final gelen = depo.gelenKutusu().map(adlar);
+    final beklenti = expectLater(
+      gelen,
+      emitsInOrder([
+        <String>[],
+        ['süt'],
+        ['ekmek'],
+        <String>[],
+      ]),
+    );
+    await pumpEventQueue();
+    final g = await ekle('süt');
+    await pumpEventQueue();
+    await depo.guncelle(g.kimlik, ad: 'ekmek');
+    await pumpEventQueue();
+    await depo.guncelle(g.kimlik, zaman: (bugun, null));
+    await beklenti;
+  });
+
+  group('ekle', () {
+    test('çözülen her bilgi saklanır', () async {
+      final eklenen = await ekle(
+        'rapor',
+        tarih: yarin,
+        saat: const GunSaati(9, 5),
+        oncelik: Oncelik.yuksek,
+        etiketler: ['iş', 'acil'],
+      );
+      final okunan = (await depo.gorev(eklenen.kimlik).first)!;
+      for (final g in [eklenen, okunan]) {
+        expect(g.ad, 'rapor');
+        expect(g.not, isNull);
+        expect((g.tarih, g.saat), (yarin, const GunSaati(9, 5)));
+        expect(g.oncelik, Oncelik.yuksek);
+        expect([for (final e in g.etiketler) e.ad], ['iş', 'acil']);
+        expect(g.etiketler.first.renk, 'gri');
+      }
+      expect(okunan.kimlik, eklenen.kimlik);
+    });
+
+    test('var olan etiket büyük küçük harfe bakmadan kullanılır', () async {
+      final ilk = await ekle('a', etiketler: ['İş']);
+      final ikinci = await ekle('b', etiketler: ['iş', 'ev']);
+
+      expect(ikinci.etiketler.first.kimlik, ilk.etiketler.single.kimlik);
+      expect([for (final e in ikinci.etiketler) e.ad], ['İş', 'ev']);
+      expect(await vt.select(vt.etiketler).get(), hasLength(2));
+    });
+
+    test('adsız görev eklenmez', () async {
+      await expectLater(ekle('  '), throwsArgumentError);
+      expect(await vt.select(vt.gorevler).get(), isEmpty);
+    });
+  });
+
+  group('güncelle', () {
+    test('yalnız verilen alan değişir', () async {
+      final g = await ekle('ara', tarih: bugun, saat: const GunSaati(18, 0));
+      await depo.guncelle(g.kimlik, ad: ' Ayşe’yi ara ');
+      await depo.guncelle(g.kimlik, not: 'cep');
+      await depo.guncelle(g.kimlik, zaman: (yarin, const GunSaati(10, 0)));
+
+      final s = (await depo.gorev(g.kimlik).first)!;
+      expect((s.ad, s.not), ('Ayşe’yi ara', 'cep'));
+      expect((s.tarih, s.saat), (yarin, const GunSaati(10, 0)));
+    });
+
+    test('boş not notu siler, boş ad eski adı korur', () async {
+      final g = await ekle('ara');
+      await depo.guncelle(g.kimlik, not: 'cep');
+      await depo.guncelle(g.kimlik, ad: ' ', not: ' ');
+      final s = (await depo.gorev(g.kimlik).first)!;
+      expect((s.ad, s.not), ('ara', null));
+    });
+
+    test('tarihsiz saat kabul edilmez', () async {
+      final g = await ekle('ara', tarih: bugun);
+      await expectLater(
+        depo.guncelle(g.kimlik, zaman: (null, const GunSaati(9, 0))),
+        throwsArgumentError,
+      );
+      expect((await depo.gorev(g.kimlik).first)?.tarih, bugun);
+    });
+
+    test('olmayan görev hiçbir şey yazmaz', () async {
+      await depo.guncelle('yok', ad: 'x');
+      expect(await degisiklikler(), isEmpty);
+      expect(await depo.gorev('yok').first, isNull);
+    });
+  });
+
+  group('değişiklik kaydı', () {
+    test('eklemede dolu her alan için bir satır yazılır', () async {
+      await ekle('süt');
+      expect(await degisiklikler(), ['gorev k1 ad', 'gorev k1 sira']);
+    });
+
+    test('eklemede yeni etiketin de satırı vardır', () async {
+      final g = await ekle(
+        'rapor',
+        tarih: yarin,
+        saat: const GunSaati(9, 0),
+        oncelik: Oncelik.orta,
+        etiketler: ['iş'],
+      );
+      final e = g.etiketler.single.kimlik;
+      expect(
+        await degisiklikler(),
+        unorderedEquals([
+          for (final alan in [
+            'ad',
+            'sira',
+            'tarih',
+            'saat',
+            'oncelik',
+            'etiketler',
+          ])
+            'gorev ${g.kimlik} $alan',
+          'etiket $e ad',
+        ]),
+      );
+    });
+
+    test('güncellemede yalnız gerçekten değişen alan yazılır', () async {
+      final g = await ekle('ara', tarih: bugun, saat: const GunSaati(18, 0));
+      await vt.delete(vt.degisiklikler).go();
+
+      await depo.guncelle(
+        g.kimlik,
+        ad: 'ara',
+        zaman: (yarin, const GunSaati(18, 0)),
+      );
+      expect(await degisiklikler(), ['gorev ${g.kimlik} tarih']);
+
+      final satir = await vt.select(vt.degisiklikler).getSingle();
+      expect(satir.an, simdi.toUtc());
+      expect(satir.an.isUtc, isTrue);
+    });
+
+    test('kayıt yazılamazsa görev de yazılmaz', () async {
+      final g = await ekle('eski');
+      await vt.customStatement(
+        'CREATE TRIGGER bozuk BEFORE INSERT ON degisiklik '
+        "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+      );
+      await expectLater(ekle('yeni', etiketler: ['iş']), throwsA(anything));
+      await expectLater(
+        depo.guncelle(g.kimlik, ad: 'başka'),
+        throwsA(anything),
+      );
+      expect(adlar(await depo.gelenKutusu().first), ['eski']);
+      expect(await vt.select(vt.etiketler).get(), isEmpty);
+    });
+  });
+
+  test('uygulama kapanıp açılınca görevler durur', () async {
+    final klasor = Directory.systemTemp.createTempSync('mim_test');
+    addTearDown(() => klasor.deleteSync(recursive: true));
+    final dosya = File('${klasor.path}/mim.sqlite');
+
+    final ilk = Veritabani(NativeDatabase(dosya));
+    await depoKur(ilk).ekle(const Cozum(ad: 'İğne yaptır', tarih: yarin));
+    await ilk.close();
+
+    final sonra = Veritabani(NativeDatabase(dosya));
+    addTearDown(sonra.close);
+    final l = await depoKur(sonra).bugun(DateTime(2026, 12, 25, 9)).first;
+    expect(l.siradaki?.ad, 'İğne yaptır');
+  });
+}

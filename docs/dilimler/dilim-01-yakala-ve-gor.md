@@ -222,7 +222,7 @@ Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
 
 **Sonuç:** Görevler telefonda kalır; Bugün ve Gelen kutusu doğru sırayla okunur.
 
-**Dosyalar:** `lib/features/gorev/data/veritabani.dart`, `gorev_deposu.dart`, `lib/features/gorev/domain/gorev.dart`
+**Dosyalar:** `lib/features/gorev/data/veritabani.dart`, `gorev_deposu.dart`, `gorev_saglayicilari.dart`, `lib/features/gorev/domain/gorev.dart`, `bugun_listesi.dart`
 
 **Tablolar:** `gorev`, `etiket`, `gorev_etiket`, `degisiklik`. Tarih `YYYY-MM-DD`, saat `HH:MM`, tamamlanma ve silinme UTC. Liste, alt görev ve tekrar kendi dilimlerinde geçişle eklenir.
 
@@ -243,16 +243,21 @@ class GorevDeposu {
 }
 ```
 
-- [ ] Testleri bellek içi veritabanıyla yaz; `simdi` sabit, 24 Aralık 2026 15:05
-- [ ] Test yaz: dünün görevi ve bugün 13:00 gecikmiştir (üstünden 1 saat geçti); bugün 15:00 henüz gecikmemiştir
-- [ ] Test yaz: `siradaki` en eski gecikendir; geciken yoksa ilk saatli, o da yoksa ilk saatsiz görevdir; hiç görev yoksa `null`
-- [ ] Test yaz: `siradaki` olan görev `kalan` içinde yer almaz
-- [ ] Test yaz: `kalan` sırası gecikenler, 15:00, 18:30, sonra saatsizlerden yüksek öncelikli, sonra önceliksiz
-- [ ] Test yaz: tarihsiz görev yalnız `gelenKutusu` içinde; yeni eklenen en üstte
-- [ ] Test yaz: var olan `İş` etiketi varken `#iş` ikinci etiket açmaz
-- [ ] Test yaz: her ekleme ve güncelleme, değişen alan kadar `degisiklik` satırı yazar; ikisi aynı işlemdedir
-- [ ] Drift’i ekle ve sürümünü sabitle, şemanın 1. sürümünü `drift_dev schema dump` ile kaydet, depoyu yaz
-- [ ] Commit: `feat(gorev): yerel veritabanı ve depo`
+- [x] Testleri bellek içi veritabanıyla yaz; `simdi` sabit, 24 Aralık 2026 15:05
+- [x] Test yaz: dünün görevi ve bugün 13:00 gecikmiştir (üstünden 1 saat geçti); bugün 15:00 henüz gecikmemiştir
+- [x] Test yaz: `siradaki` en eski gecikendir; geciken yoksa ilk saatli, o da yoksa ilk saatsiz görevdir; hiç görev yoksa `null`
+- [x] Test yaz: `siradaki` olan görev `kalan` içinde yer almaz
+- [x] Test yaz: `kalan` sırası gecikenler, 15:00, 18:30, sonra saatsizlerden yüksek öncelikli, sonra önceliksiz
+- [x] Test yaz: tarihsiz görev yalnız `gelenKutusu` içinde; yeni eklenen en üstte
+- [x] Test yaz: var olan `İş` etiketi varken `#iş` ikinci etiket açmaz
+- [x] Test yaz: her ekleme ve güncelleme, değişen alan kadar `degisiklik` satırı yazar; ikisi aynı işlemdedir
+- [x] Test yaz, listede olmayan hâller:
+  - Geçmiş günün saatsiz görevi, o günün saatlilerinden sonra gelir; eşitlikte önce eklenen öndedir
+  - Boş ad eski adı korur, boş not notu siler, tarihsiz saat kabul edilmez
+  - Değeri aynı kalan alan için `degisiklik` satırı yazılmaz; yeni açılan etiketin de satırı vardır
+  - Yeni etiketin rengi `gri`dir; rengi kullanıcı dördüncü dilimde seçer
+- [x] Drift’i ekle ve sürümünü sabitle, şemanın 1. sürümünü `drift_dev schema dump` ile kaydet, depoyu yaz
+- [x] Commit: `feat(gorev): yerel veritabanı ve depo`
 
 ## Görev 8: Tamamlama, erteleme, silme ve geri alma
 

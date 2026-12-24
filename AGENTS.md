@@ -35,6 +35,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 - Flutter sürümü `.fvmrc` içindedir; komutlar `fvm` ile çalışır (`fvm flutter test`).
 - Bitti demek için `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos` ve `flutter test` uyarısız geçer.
 - Görünüm bilerek değiştiyse golden görüntüleri `fvm flutter test --update-goldens test/goldens` ile yenilenir. Tuvalle karşılaştırmak için başına `MIM_PLATFORM_GOLDENS=1` eklenir; gerçek yazı tipli görüntüler `test/goldens/goldens/macos` altına çıkar, depoya girmez.
+- Veritabanı tabloları değişince `fvm dart run build_runner build` ile `*.g.dart` yenilenir ve depoya girer. Telefonlara çıkmış bir şema değişirse `schemaVersion` artar, geçiş yazılır ve `fvm dart run drift_dev schema dump lib/features/gorev/data/veritabani.dart drift_schemas/` çalıştırılır.
 - Her iş ayrı dalda ve PR ile gelir. Commit biçimi `tür(kapsam): özet`, Türkçe. Ana dala doğrudan yazılmaz.
 - Dilim, Redmi Note 15 ve bir iPhone'da denenip ürün sahibi onaylayınca kapanır.
 
