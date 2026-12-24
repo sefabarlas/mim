@@ -206,16 +206,17 @@ Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
 
 **Sonuç:** Çözücü 200 örnek cümleyi hatasız geçer.
 
-**Dosyalar:** `cozucu.dart`, `test/features/yazma/ornekler.csv` (yazılan, şu an, ad, tarih, saat, etiketler, öncelik)
+**Dosyalar:** `cozucu.dart`, `ek_kaliplari.dart`, `tekrar_kaliplari.dart`, `test/features/yazma/ornekler.csv` (yazılan, şu an, ad, tarih, saat, etiketler, öncelik)
 
-- [ ] Test yaz: “yarın rapor gönder #iş !yüksek” → ad “rapor gönder”, etiket `iş`, öncelik yüksek, 25 Ara saatsiz
-- [ ] Test yaz: “!dusuk” ve “!düşük” aynı sonucu verir; “C# kursu” etiket almaz; aynı etiket iki kez yazılırsa bir kez eklenir
-- [ ] Test yaz: “İstanbul biletini yarın al” → işaretin kapsadığı metin tam olarak “yarın”
-- [ ] Test yaz: işaret kapatılınca (`yoksay: {'yarın'}`) tarih boş, ad “yarın kargo”
-- [ ] Test yaz: “her pazartesi 9’da haftalık plan” olduğu gibi ad olur ve tarih almaz. Tekrar üçüncü dilimde geleceği için yarım anlaşılmasın
-- [ ] 200 satırlık örnek dosyasını yaz; tasarım metnindeki örnekler, yanlış anlaşılmaya açık cümleler ve büyük harfli yazımlar içinde olsun
-- [ ] Dosyanın her satırını tek testte dolaş, hatalıları listele, sıfıra indir
-- [ ] Commit: `feat(yazma): etiket, öncelik ve örnek cümleler`
+- [x] Test yaz: “yarın rapor gönder #iş !yüksek” → ad “rapor gönder”, etiket `iş`, öncelik yüksek, 25 Ara saatsiz
+- [x] Test yaz: “!dusuk” ve “!düşük” aynı sonucu verir; “C# kursu” etiket almaz; aynı etiket iki kez yazılırsa bir kez eklenir
+- [x] Test yaz: “İstanbul biletini yarın al” → işaretin kapsadığı metin tam olarak “yarın”
+- [x] Test yaz: işaret kapatılınca (`yoksay: {'yarın'}`) tarih boş, ad “yarın kargo”
+- [x] Test yaz: “her pazartesi 9’da haftalık plan” olduğu gibi ad olur ve tarih almaz. Tekrar üçüncü dilimde geleceği için yarım anlaşılmasın
+- [x] Test yaz, listede olmayan hâller: iki öncelik varsa ilki alınır, ikincisi adda kalır; “#42” etiket değildir, en az bir harf gerekir; tekrar cümlesinde etiket ve öncelik yine alınır
+- [x] 200 satırlık örnek dosyasını yaz; tasarım metnindeki örnekler, yanlış anlaşılmaya açık cümleler ve büyük harfli yazımlar içinde olsun
+- [x] Dosyanın her satırını tek testte dolaş, hatalıları listele, sıfıra indir
+- [x] Commit: `feat(yazma): etiket, öncelik ve örnek cümleler`
 
 ## Görev 7: Veritabanı ve listeler
 
