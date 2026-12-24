@@ -10,6 +10,7 @@ environment:
   flutter: ">=3.50.0"
 
 dependencies:
+  cupertino_ui: ^1.1.8
   # Şemayı üreten araçla aynı sürümde kalsın diye sabit.
   drift: 2.36.0
   drift_flutter: 0.3.1

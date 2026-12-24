@@ -15,4 +15,12 @@ void main() {
     }
     expect(kucult('👩‍👧'), '👩‍👧');
   });
+
+  test('Türk alfabesine göre sıralar, büyük küçük harfe bakmaz', () {
+    expect(
+      ['zam', 'şeker', 'Iğdır', 'sağlık', 'ev', 'çarşı', 'iş', 'Can', 'ev 2']
+        ..sort(turkceSirala),
+      ['Can', 'çarşı', 'ev', 'ev 2', 'Iğdır', 'iş', 'sağlık', 'şeker', 'zam'],
+    );
+  });
 }

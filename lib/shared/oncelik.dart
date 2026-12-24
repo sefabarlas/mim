@@ -10,5 +10,13 @@ enum Oncelik {
   orta,
 
   /// Yüksek.
-  yuksek,
+  yuksek;
+
+  /// Ekrandaki adı.
+  String get metin => switch (this) {
+    yok => 'Yok',
+    dusuk => 'Düşük',
+    orta => 'Orta',
+    yuksek => 'Yüksek',
+  };
 }

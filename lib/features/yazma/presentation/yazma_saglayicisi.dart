@@ -1,0 +1,183 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meta/meta.dart';
+import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/yazma/domain/cozucu.dart';
+import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+/// Yazma alanında duran, henüz kaydedilmemiş görev.
+@immutable
+final class Taslak {
+  /// Taslağı kurar.
+  const new({
+    this.metin = '',
+    this.kapali = const {},
+    this.zaman,
+    this.etiketler = const [],
+    this.oncelik,
+    this.kaydedilemedi = false,
+  });
+
+  /// Yazılan metin.
+  final String metin;
+
+  /// Kapatılan işaretlerin metni; bunlar adda kalır.
+  final Set<String> kapali;
+
+  /// Elle seçilen gün ve saat; metindekinin yerine geçer.
+  final (Gun, GunSaati?)? zaman;
+
+  /// Elle seçilen etiketler; metindekilere eklenir.
+  final List<String> etiketler;
+
+  /// Elle seçilen öncelik; metindekinin yerine geçer.
+  final Oncelik? oncelik;
+
+  /// Son kaydetme denemesi başarısız oldu.
+  final bool kaydedilemedi;
+
+  /// Metinden anlaşılan ile elle seçilenin toplamı.
+  Cozum cozumle(DateTime simdi) {
+    final c = coz(metin, simdi: simdi, yoksay: kapali);
+    final (tarih, saat) = zaman ?? (c.tarih, c.saat);
+    return Cozum(
+      ad: c.ad,
+      tarih: tarih,
+      saat: saat,
+      etiketler: [
+        ...c.etiketler,
+        for (final e in etiketler)
+          if (!_iceriyor(c.etiketler, e)) e,
+      ],
+      oncelik: oncelik ?? c.oncelik,
+      isaretler: c.isaretler,
+    );
+  }
+
+  Taslak _kopya({
+    String? metin,
+    Set<String>? kapali,
+    (Gun, GunSaati?)? Function()? zaman,
+    List<String>? etiketler,
+    Oncelik? Function()? oncelik,
+    bool? kaydedilemedi,
+  }) => Taslak(
+    metin: metin ?? this.metin,
+    kapali: kapali ?? this.kapali,
+    zaman: zaman == null ? this.zaman : zaman(),
+    etiketler: etiketler ?? this.etiketler,
+    oncelik: oncelik == null ? this.oncelik : oncelik(),
+    kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
+  );
+}
+
+/// Yazma alanının taslağı. Alan kapansa da durur, uygulama kapanınca gider.
+final taslakSaglayici = NotifierProvider<TaslakDenetimi, Taslak>(
+  TaslakDenetimi.new,
+);
+
+/// Taslağı değiştirir.
+class TaslakDenetimi extends Notifier<Taslak> {
+  @override
+  Taslak build() => const Taslak();
+
+  /// Metni değiştirir. Metinden silinen kapalı sözcük unutulur; yeniden
+  /// yazılırsa tanınır.
+  void metinYaz(String metin) {
+    if (metin == state.metin) return;
+    state = state._kopya(
+      metin: metin,
+      kapali: {
+        for (final k in state.kapali)
+          if (metin.contains(k)) k,
+      },
+    );
+  }
+
+  /// Tek işareti kapatır: bilgi kalkar, sözcük adda kalır.
+  void isaretiKapat(Isaret isaret) =>
+      state = state._kopya(kapali: {...state.kapali, isaret.metin});
+
+  /// Zamanı elle seçer; tarihsiz seçim zamanı kaldırır.
+  void zamanSec(Gun? tarih, GunSaati? saat) {
+    if (tarih == null) return zamaniKaldir();
+    state = state._kopya(zaman: () => (tarih, saat));
+  }
+
+  /// Elle seçilen ve yazılan bütün zamanı kaldırır.
+  void zamaniKaldir() {
+    state = state._kopya(zaman: () => null);
+    _kapat((i) => i.tur == IsaretTuru.zaman);
+  }
+
+  /// Görevin etiketlerini [adlar] yapar. Yazılmış olup seçilmeyen etiketin
+  /// işareti kapanır. Yazılmış olan elle seçilmiş sayılmaz; metinden silinince
+  /// gider.
+  void etiketleriSec(List<String> adlar) {
+    _kapat(
+      (i) =>
+          i.tur == IsaretTuru.etiket && !_iceriyor(adlar, i.metin.substring(1)),
+    );
+    final yazilan = coz(
+      state.metin,
+      simdi: _simdi(),
+      yoksay: state.kapali,
+    ).etiketler;
+    state = state._kopya(
+      etiketler: List.unmodifiable([
+        for (final a in adlar)
+          if (!_iceriyor(yazilan, a)) a,
+      ]),
+    );
+  }
+
+  /// Etiketi, elle seçilmiş de yazılmış da olsa kaldırır.
+  void etiketKaldir(String ad) => etiketleriSec([
+    for (final e in state.cozumle(_simdi()).etiketler)
+      if (kucult(e) != kucult(ad)) e,
+  ]);
+
+  /// Önceliği elle seçer; [Oncelik.yok] önceliği kaldırır.
+  void oncelikSec(Oncelik oncelik) {
+    final yok = oncelik == Oncelik.yok;
+    state = state._kopya(oncelik: () => yok ? null : oncelik);
+    if (yok) _kapat((i) => i.tur == IsaretTuru.oncelik);
+  }
+
+  /// Taslağı boşaltır ve eskisini verir.
+  Taslak bosalt() {
+    final eski = state;
+    state = const Taslak();
+    return eski;
+  }
+
+  /// Kaydedilemeyen taslağı geri koyar; bu arada yazılan sona eklenir.
+  void geriKoy(Taslak eski) => state = eski._kopya(
+    metin: [
+      eski.metin,
+      state.metin,
+    ].where((m) => m.trim().isNotEmpty).join(' '),
+    kaydedilemedi: true,
+  );
+
+  DateTime _simdi() => ref.read(saatSaglayici)();
+
+  /// Koşula uyan işaretleri kapatır. Biri kapanınca arkasındaki sözcük
+  /// tanınabilir ("yarın cuma"); hiçbiri kalmayana dek sürer.
+  void _kapat(bool Function(Isaret) kosul) {
+    while (true) {
+      final acik = {
+        for (final i in state.cozumle(_simdi()).isaretler)
+          if (kosul(i)) i.metin,
+      };
+      if (acik.isEmpty) return;
+      state = state._kopya(kapali: {...state.kapali, ...acik});
+    }
+  }
+}
+
+bool _iceriyor(List<String> adlar, String ad) =>
+    adlar.any((a) => kucult(a) == kucult(ad));
