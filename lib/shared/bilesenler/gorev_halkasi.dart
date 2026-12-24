@@ -39,6 +39,7 @@ class GorevHalkasi extends StatelessWidget {
     final renkler = context.mimRenkler;
     return Semantics(
       container: true,
+      enabled: true,
       checked: durum == HalkaDurumu.tamam,
       label: durum.etiket,
       child: InkResponse(

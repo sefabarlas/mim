@@ -20,6 +20,10 @@ typedef BugunListesi = ({
   List<Gorev> kalan,
 });
 
+/// Bugün listesi boşken gösterilen bilgi: hiç görev yazılmamış mı (`ilk`),
+/// bugün kaç iş bitti, yarın kaç iş var.
+typedef GunOzeti = ({bool ilk, int biten, int yarin});
+
 /// [an] için Bugün ekranını kurar. [gorevler], günü gelmiş açık görevlerdir ve
 /// eklenme sırasındadır; eşitlikte bu sıra korunur.
 ///
@@ -58,6 +62,11 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
     kalan: [for (final (g, _, _) in sirali.skip(1)) g],
   );
 }
+
+/// Görev [an] itibarıyla gecikmiş mi: günü geçti veya saatinin üstünden bir
+/// saat geçti.
+bool gecikenMi(Gorev g, DateTime an) =>
+    _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
 
 SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   if (g.tarih!.compareTo(bugun) < 0) return SiradakiNeden.geciken;

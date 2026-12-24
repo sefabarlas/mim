@@ -107,4 +107,45 @@ void main() {
     );
     expect(cip(const Gun(2027, 1, 1)), 'Cum, 1 Oca');
   });
+
+  test('saat, okunuşuna uyan yönelme ekini alır', () {
+    expect(
+      [
+        for (final (s, d) in const [
+          (16, 5), (16, 0), (15, 0), (9, 30), (0, 0), (20, 0), (14, 20), //
+          (8, 6), (8, 9), (13, 40), (13, 50), (10, 0), (11, 11), (7, 3),
+        ])
+          saateDogru(GunSaati(s, d)),
+      ],
+      [
+        '16:05’e', '16:00’ya', '15:00’e', '09:30’a', '00:00’a', '20:00’ye', //
+        '14:20’ye', '08:06’ya', '08:09’a', '13:40’a', '13:50’ye', '10:00’a',
+        '11:11’e', '07:03’e',
+      ],
+    );
+  });
+
+  test('eski günün işi hangi günden kaldığını söyler', () {
+    expect(gundenBeri(const Gun(2026, 12, 23), bugun: bugun), 'Dünden kaldı');
+    expect(
+      [
+        for (var ay = 1; ay <= 12; ay++)
+          gundenBeri(Gun(2026, ay, 5), bugun: bugun),
+      ],
+      [
+        '5 Ocak’tan kaldı',
+        '5 Şubat’tan kaldı',
+        '5 Mart’tan kaldı',
+        '5 Nisan’dan kaldı',
+        '5 Mayıs’tan kaldı',
+        '5 Haziran’dan kaldı',
+        '5 Temmuz’dan kaldı',
+        '5 Ağustos’tan kaldı',
+        '5 Eylül’den kaldı',
+        '5 Ekim’den kaldı',
+        '5 Kasım’dan kaldı',
+        '5 Aralık’tan kaldı',
+      ],
+    );
+  });
 }

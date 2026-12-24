@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/bugun_listesi.dart';
+import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/shared/zaman/an_saglayici.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
@@ -34,4 +37,19 @@ final gorevDeposuSaglayici = Provider<GorevDeposu>(
     simdi: ref.watch(saatSaglayici),
     kimlikUret: ref.watch(kimlikSaglayici),
   ),
+);
+
+/// Bugün ekranının blok ve listesi; dakikada bir ve görev değişince yenilenir.
+final bugunSaglayici = StreamProvider<BugunListesi>(
+  (ref) => ref.watch(gorevDeposuSaglayici).bugun(ref.watch(anSaglayici)),
+);
+
+/// Bugün listesi boşken gösterilen sayılar.
+final gunOzetiSaglayici = StreamProvider<GunOzeti>(
+  (ref) => ref.watch(gorevDeposuSaglayici).gunOzeti(ref.watch(anSaglayici)),
+);
+
+/// Gelen kutusu; sekmedeki rozet de bunu sayar.
+final gelenKutusuSaglayici = StreamProvider<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).gelenKutusu(),
 );

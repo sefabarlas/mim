@@ -312,21 +312,31 @@ Future<GeriAlma?> sil(String kimlik);
 
 **Sonuç:** İki liste, sekme çubuğu, boş hâller ve geri al. Tuvalde “İlk açılış”, “Bugün” (hatırlatma uyarısı dışında) ve Gelen kutusu ekranları.
 
-**Dosyalar:** `lib/app/yonlendirme.dart`, `lib/features/bugun/presentation/bugun_ekrani.dart`, `lib/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart`, `lib/shared/zaman/an_saglayici.dart`
+**Dosyalar:** `lib/app/yonlendirme.dart`, `lib/features/bugun/presentation/bugun_ekrani.dart`, `lib/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart`, `lib/shared/zaman/an_saglayici.dart`, `lib/app/ana_kabuk.dart` (sekme çubuğu), `lib/features/gorev/presentation/gorev_dizisi.dart` ve `gorev_eylemleri.dart` (iki listenin ortak satırları), `lib/shared/bilesenler/sekme_ekrani.dart`, `ekran_basligi.dart`
 
 **Verdiği:** `final anSaglayici` (her dakika ve uygulama öne gelince yenilenen `DateTime`; Bugün listesi `depo.bugun(an)` ile bunu izler)
 
-- [ ] Test yaz: saat 23:59’dan 00:01’e geçince başlık “25 Aralık Cuma” olur ve dünkü görev blokta “Dünden kaldı” diye görünür
-- [ ] Test yaz: blokta Tamamla’ya basınca hareket biter, sonra sıradaki iş bloğa gelir ve listeden çıkar; “Geri al” önceki işi bloğa döndürür
-- [ ] Test yaz: “1 saat” ve “Yarın” aynı biçimde çalışır; metinler “16:05’e alındı: …” ve “Yarına alındı: …”
-- [ ] Test yaz: “Saatsiz” yalnız ilk saatsiz görevde yazar
-- [ ] Test yaz: listede halkaya dokununca görev 600 ms yerinde kalır, sonra çıkar; “Tamamlandı: …” ve “Geri al” 5 saniye, ekran okuyucu açıkken 10 saniye durur
-- [ ] Test yaz: sağa kaydırma tamamlar, sola kaydırma yarına alır
-- [ ] Test yaz: hiç görev eklenmemişken “Aklındakini buraya bırak”, o günün işleri bitince “Bugünlük bu kadar”
-- [ ] Test yaz: rozet, Gelen kutusu’ndaki görev sayısıdır; sıfırsa görünmez
-- [ ] Golden: Bugün ve Gelen kutusu, açık ve koyu
-- [ ] Ekranları yaz. Yaklaşan ve Listeler sekmeleri dördüncü dilime kadar gizlidir
-- [ ] Commit: `feat(bugun): Bugün ve Gelen kutusu`
+- [x] Test yaz: saat 23:59’dan 00:01’e geçince başlık “25 Aralık Cuma” olur ve dünkü görev blokta “Dünden kaldı” diye görünür
+- [x] Test yaz: blokta Tamamla’ya basınca hareket biter, sonra sıradaki iş bloğa gelir ve listeden çıkar; “Geri al” önceki işi bloğa döndürür
+- [x] Test yaz: “1 saat” ve “Yarın” aynı biçimde çalışır; metinler “16:05’e alındı: …” ve “Yarına alındı: …”
+- [x] Test yaz: “Saatsiz” yalnız ilk saatsiz görevde yazar
+- [x] Test yaz: listede halkaya dokununca görev 600 ms yerinde kalır, sonra çıkar; “Tamamlandı: …” ve “Geri al” 5 saniye, ekran okuyucu açıkken 10 saniye durur
+- [x] Test yaz: sağa kaydırma tamamlar, sola kaydırma yarına alır
+- [x] Test yaz: hiç görev eklenmemişken “Aklındakini buraya bırak”, o günün işleri bitince “Bugünlük bu kadar”
+- [x] Test yaz: rozet, Gelen kutusu’ndaki görev sayısıdır; sıfırsa görünmez
+- [x] Test yaz, listede olmayan hâller:
+  - Bloğun üst yazısı: “Dünden kaldı”, “21 Aralık’tan kaldı”, “Geciken, 14:05”, “Şimdi, 15:00”, “Sıradaki, 18:30”, “Bugün, saatsiz”
+  - “1 saat” gece yarısını aşarsa “Yarın 00:30’a alındı: …” yazar; saatin eki okunuşuna uyar
+  - Halkaya 600 ms içinde yeniden dokunmak vazgeçer; bu sırada başka sekmeye geçilse de görev tamamlanır
+  - Bloktaki düğmeye art arda iki dokunuş yalnız bir işi değiştirir
+  - Kaydedilemezse görev yerinde kalır ve “Kaydedilemedi. Yeniden dene.” yazar
+  - Bugüne iş yoksa ve bir şey bitmediyse “Bugün için iş yok” yazar, “Bugünlük bu kadar” değil
+  - Android’de geri tuşu Gelen kutusu’ndan Bugün’e döner
+- [x] Golden: Bugün ve Gelen kutusu, açık ve koyu
+- [x] Ekranları yaz. Yaklaşan ve Listeler sekmeleri dördüncü dilime kadar gizlidir
+- [x] Commit: `feat(bugun): Bugün ve Gelen kutusu`
+
+Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez hatırlatır” hatırlatmayla (ikinci dilim), “Zamanı ve listesi olmayan … görev” ve “Yarına bak” düğmesi Listeler ve Yaklaşan ile (dördüncü dilim) tuvaldeki hâline döner.
 
 ## Görev 11: Görev ekranı
 

@@ -66,3 +66,30 @@ String cipZamani(Gun tarih, GunSaati? saat, {required Gun bugun}) {
   };
   return saat == null ? gun : '$gun ${saat.metin}';
 }
+
+/// Saatin yönelme hâli, okunuşuna göre: "16:05’e", "20:00’ye". Dakika sıfırsa
+/// eki saat belirler.
+String saateDogru(GunSaati s) {
+  final sayi = s.dakika == 0 ? s.saat : s.dakika;
+  final ek = switch (sayi % 10) {
+    1 || 3 || 4 || 5 || 8 => 'e',
+    2 || 7 => 'ye',
+    6 => 'ya',
+    9 => 'a',
+    // Onluklar: sıfır, on, yirmi, otuz, kırk, elli.
+    _ => sayi == 20 || sayi == 50 ? 'ye' : 'a',
+  };
+  return '${s.metin}’$ek';
+}
+
+/// Günü geçmiş işin hangi günden kaldığı: "Dünden kaldı", "21 Aralık’tan
+/// kaldı".
+String gundenBeri(Gun g, {required Gun bugun}) {
+  if (g == bugun.ekle(-1)) return 'Dünden kaldı';
+  final ek = switch (g.ay) {
+    4 || 6 || 7 || 11 => 'dan',
+    9 || 10 => 'den',
+    _ => 'tan',
+  };
+  return '${g.gun} ${ayAdlari[g.ay - 1]}’$ek kaldı';
+}

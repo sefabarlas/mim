@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/app/uygulama.dart';
+import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
@@ -48,4 +50,41 @@ Future<void> uygulamaKur(
       ),
     ),
   );
+}
+
+/// Uygulamanın kendisini, bellek içi veritabanı ve verilen saatle açar.
+Future<void> mimAc(
+  WidgetTester tester, {
+  required Veritabani vt,
+  required DateTime Function() simdi,
+  double yazi = 1,
+  bool hareketAz = false,
+  bool ekranOkuyucu = false,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(390, 844);
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher
+    ..textScaleFactorTestValue = yazi
+    ..accessibilityFeaturesTestValue = FakeAccessibilityFeatures(
+      disableAnimations: hareketAz,
+      accessibleNavigation: ekranOkuyucu,
+    );
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        saatSaglayici.overrideWithValue(simdi),
+        veritabaniSaglayici.overrideWithValue(vt),
+      ],
+      child: const MimUygulamasi(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Kimlikleri k1, k2… olan depo.
+GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {
+  var no = 0;
+  return GorevDeposu(vt, simdi: simdi, kimlikUret: () => 'k${++no}');
 }
