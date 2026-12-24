@@ -13,7 +13,10 @@ void main() {
   final simdi = DateTime(2026, 12, 24, 20);
   late Veritabani vt;
 
-  setUp(() => vt = bellekVeritabani());
+  setUp(() async {
+    vt = bellekVeritabani();
+    await kontrolGorulsun(vt);
+  });
   tearDown(() => vt.close());
 
   final alan = find.byType(TextField);

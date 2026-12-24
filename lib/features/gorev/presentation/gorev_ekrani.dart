@@ -11,12 +11,18 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
+import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/shared/bilesenler/ayar_satiri.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
+import 'package:mim/shared/bilesenler/eylem_cubugu.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
-import 'package:mim/shared/bilesenler/yazi_boyu.dart';
+import 'package:mim/shared/bilesenler/ust_cubuk.dart';
+import 'package:mim/shared/bilesenler/uyari_seridi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
 import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
 
 /// Görev ekranını açar.
@@ -26,10 +32,14 @@ void gorevAc(BuildContext context, Gorev gorev) =>
 /// Tek görevin adı, notu ve zamanı. Yazılanlar kendiliğinden kaydedilir.
 class GorevEkrani extends ConsumerStatefulWidget {
   /// Ekranı kurar.
-  const new({required this.kimlik, super.key});
+  const new({required this.kimlik, this.bildirimden = false, super.key});
 
   /// Görevin kimliği.
   final String kimlik;
+
+  /// Bildirime dokunularak mı açıldı; öyleyse son hatırlatmadan sonra da
+  /// erteleme seçenekleri önde durur.
+  final bool bildirimden;
 
   @override
   ConsumerState<GorevEkrani> createState() => _GorevEkraniDurumu();
@@ -163,8 +173,10 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       await _depo.guncelle(widget.kimlik, zaman: zaman);
     } on Object catch (hata, iz) {
       kaydedilemediGoster(_mesajlar);
-      hatayiBildir(hata, iz);
+      return hatayiBildir(hata, iz);
     }
+    if (zaman.$2 == null || !mounted) return;
+    if (await kontrolGerekli(ref) && mounted) kontrolAc(context);
   }
 
   @override
@@ -178,20 +190,28 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       _gorev = gelen;
     }
     final g = _gorev;
-    final bugun = Gun.an(ref.watch(anSaglayici));
+    final an = ref.watch(anSaglayici);
+    final bugun = Gun.an(an);
+    final hal = g != null && (widget.bildirimden || yanitBekliyor(g, an))
+        ? hatirlatmaHali(g, an)
+        : null;
     return Scaffold(
       extendBody: true,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
-            _UstCubuk(
-              onSil: g == null
+            UstCubuk(
+              sag: g == null
                   ? null
-                  : () => unawaited(_uygula(GorevEylemi.sil)),
+                  : UstDugme(
+                      ad: 'Görevi sil',
+                      ikon: LucideIcons300.trash2,
+                      onBas: () => unawaited(_uygula(GorevEylemi.sil)),
+                    ),
             ),
             if (g != null)
-              Expanded(child: _icerik(g, bugun))
+              Expanded(child: _icerik(g, an, hal))
             else if (okunan.hasError)
               const Expanded(
                 child: Center(
@@ -206,18 +226,43 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       ),
       bottomNavigationBar: g == null
           ? null
-          : _EylemCubugu(
-              onYarina: g.tarih == bugun.ekle(1)
+          : EylemCubugu(
+              ad: 'Tamamla',
+              ikon: LucideIcons300.check,
+              onBas: () => unawaited(_uygula(GorevEylemi.tamamla)),
+              ikinciAd: hal == null ? 'Yarına al' : null,
+              onIkinci: g.tarih == bugun.ekle(1)
                   ? null
                   : () => unawaited(_uygula(GorevEylemi.yarin)),
-              onTamamla: () => unawaited(_uygula(GorevEylemi.tamamla)),
             ),
     );
   }
 
-  Widget _icerik(Gorev g, Gun bugun) => Builder(
+  /// Hatırlatan görevin yeni zamanı.
+  List<Widget> _erteleme(Gorev g, DateTime an) => [
+    OzellikSatiri(
+      ikon: LucideIcons300.clock,
+      ad: '1 saat sonra',
+      deger: _saat(an.add(const Duration(hours: 1))).metin,
+      onBas: () => unawaited(_uygula(GorevEylemi.birSaat)),
+    ),
+    OzellikSatiri(
+      ikon: LucideIcons300.sunrise,
+      ad: 'Yarın',
+      deger: g.saat!.metin,
+      onBas: () => unawaited(_uygula(GorevEylemi.yarin)),
+    ),
+    OzellikSatiri(
+      ikon: LucideIcons300.calendar,
+      ad: 'Başka zaman',
+      onBas: () => unawaited(_zamanSor(g)),
+    ),
+  ];
+
+  Widget _icerik(Gorev g, DateTime an, HatirlatmaHali? hal) => Builder(
     builder: (context) {
       final r = context.mimRenkler;
+      final bugun = Gun.an(an);
       final tarih = g.tarih;
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -254,7 +299,11 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                   ),
                 ),
                 GorevHalkasi(
-                  durum: _tamam ? HalkaDurumu.tamam : HalkaDurumu.bos,
+                  durum: _tamam
+                      ? HalkaDurumu.tamam
+                      : hal != null
+                      ? HalkaDurumu.bekliyor
+                      : HalkaDurumu.bos,
                   boy: 32,
                   onBas: () => unawaited(_uygula(GorevEylemi.tamamla)),
                 ),
@@ -274,15 +323,40 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
             ),
             onYaz: _yazildi,
           ),
+          if (hal != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                MimBosluk.b3,
+                0,
+                MimBosluk.b3,
+                MimBosluk.b3,
+              ),
+              child: UyariSeridi(
+                baslik: '${saatinde(_saat(hal.son))} hatırlattı',
+                metin: switch (hal.sonraki) {
+                  final s? =>
+                    'Bir şey seçmezsen ${saatinde(_saat(s))} yeniden '
+                        'hatırlatır.',
+                  null => 'Bu son hatırlatmaydı. Yeni bir zaman seçebilirsin.',
+                },
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
-            child: _OzellikSatiri(
-              ikon: LucideIcons300.bell,
-              ad: 'Zaman',
-              deger: tarih == null
-                  ? null
-                  : cipZamani(tarih, g.saat, bugun: bugun),
-              onBas: () => unawaited(_zamanSor(g)),
+            child: AyarGrubu(
+              satirlar: hal != null
+                  ? _erteleme(g, an)
+                  : [
+                      OzellikSatiri(
+                        ikon: LucideIcons300.bell,
+                        ad: 'Zaman',
+                        deger: tarih == null
+                            ? null
+                            : cipZamani(tarih, g.saat, bugun: bugun),
+                        bosDeger: 'Yok',
+                        onBas: () => unawaited(_zamanSor(g)),
+                      ),
+                    ],
             ),
           ),
         ],
@@ -291,49 +365,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
   );
 }
 
-/// Geri ve sil düğmeleri.
-class _UstCubuk extends StatelessWidget {
-  const new({required this.onSil});
-
-  final VoidCallback? onSil;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    final stil = IconButton.styleFrom(
-      backgroundColor: r.zeminYukseltilmis,
-      foregroundColor: r.metin,
-      fixedSize: const Size.square(MimBoyut.dokunmaMin),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: MimBosluk.b4,
-        vertical: MimBosluk.b1,
-      ),
-      child: SizedBox(
-        height: MimBoyut.ustBar,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              tooltip: 'Geri',
-              style: stil,
-              onPressed: () => Navigator.maybePop(context),
-              icon: const Icon(LucideIcons300.chevronLeft, size: 24),
-            ),
-            if (onSil != null)
-              IconButton(
-                tooltip: 'Görevi sil',
-                style: stil,
-                onPressed: onSil,
-                icon: const Icon(LucideIcons300.trash2, size: 24),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+GunSaati _saat(DateTime an) => GunSaati(an.hour, an.minute);
 
 /// Kutusuz yazı alanı; düz metin gibi durur.
 class _Alan extends StatelessWidget {
@@ -399,136 +431,4 @@ class _Alan extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// Kart içinde bir özellik: ikon, ad ve sağda değeri.
-class _OzellikSatiri extends StatelessWidget {
-  const new({
-    required this.ikon,
-    required this.ad,
-    required this.deger,
-    required this.onBas,
-  });
-
-  final IconData ikon;
-  final String ad;
-
-  /// Boşsa "Yok" yazar.
-  final String? deger;
-  final VoidCallback onBas;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    final deger = this.deger;
-    final adYazisi = Text(ad, style: MimYazi.govde.copyWith(color: r.metin));
-    final degerYazisi = Text(
-      deger ?? 'Yok',
-      style: deger == null
-          ? MimYazi.ikincil.copyWith(color: r.metinIkincil)
-          : MimYazi.etiketKucuk.copyWith(
-              color: r.metin,
-              fontWeight: FontWeight.w600,
-              fontVariations: const [FontVariation('wght', 600)],
-            ),
-    );
-    return Material(
-      color: r.zeminYukseltilmis,
-      borderRadius: BorderRadius.circular(MimKose.lg),
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: onBas,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: MimBosluk.b4,
-                vertical: MimBosluk.b2,
-              ),
-              child: Row(
-                spacing: MimBosluk.b3,
-                children: [
-                  Icon(ikon, size: 22, color: r.metinIkincil),
-                  if (context.yaziBuyuk)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [adYazisi, degerYazisi],
-                      ),
-                    )
-                  else ...[
-                    Expanded(child: adYazisi),
-                    degerYazisi,
-                  ],
-                  Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Altta yüzen "Yarına al" ve "Tamamla".
-class _EylemCubugu extends StatelessWidget {
-  const new({required this.onYarina, required this.onTamamla});
-
-  /// Görev zaten yarınsa `null`.
-  final VoidCallback? onYarina;
-  final VoidCallback onTamamla;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    const bicim = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(0, 56)),
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: MimBosluk.b3),
-      ),
-    );
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: MimBosluk.b6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: r.zeminYukseltilmis,
-            shape: StadiumBorder(side: BorderSide(color: r.cizgi)),
-            shadows: context.mimGolge.lg,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(MimBosluk.b2),
-            child: Row(
-              spacing: MimBosluk.b2,
-              children: [
-                Expanded(
-                  child: TextButton(
-                    style: bicim,
-                    onPressed: onYarina,
-                    child: const Text('Yarına al'),
-                  ),
-                ),
-                Expanded(
-                  child: FilledButton.icon(
-                    style: bicim,
-                    onPressed: onTamamla,
-                    // Büyük yazıda sözcüğe yer kalsın.
-                    icon: context.yaziBuyuk
-                        ? null
-                        : const Icon(LucideIcons300.check, size: 20),
-                    label: const Text('Tamamla'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

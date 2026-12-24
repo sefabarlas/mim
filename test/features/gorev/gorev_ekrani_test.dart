@@ -19,9 +19,10 @@ void main() {
   late Veritabani vt;
   late GorevDeposu depo;
 
-  setUp(() {
+  setUp(() async {
     vt = bellekVeritabani();
     depo = testDeposu(vt, () => simdi);
+    await kontrolGorulsun(vt);
   });
   tearDown(() => vt.close());
 

@@ -7,6 +7,8 @@ analyzer:
     strict-raw-types: true
   exclude:
     - '**/*.g.dart'
+    # drift_dev schema generate
+    - test/features/gorev/semalar/**
     - '**/build/**'
     - build/**
     - android/**

@@ -13,6 +13,7 @@ final class Gorev {
     this.saat,
     this.oncelik = Oncelik.yok,
     this.etiketler = const [],
+    this.hatirlatmalar = const {},
   });
 
   /// UUID v7.
@@ -35,6 +36,16 @@ final class Gorev {
 
   /// Etiketler, yazıldığı sırayla.
   final List<Etiket> etiketler;
+
+  /// Görevin bu saati için telefona kurulmuş hatırlatmaların sıraları (0, 1,
+  /// 2); anı geçmiş olan gelmiştir.
+  final Set<int> hatirlatmalar;
+
+  /// Tarih ve saat birlikte, telefonun bulunduğu yerde; saatsizse `null`.
+  DateTime? get an => switch ((tarih, saat)) {
+    (final t?, final s?) => t.saatte(s),
+    _ => null,
+  };
 }
 
 /// Görevleri gruplayan ad.

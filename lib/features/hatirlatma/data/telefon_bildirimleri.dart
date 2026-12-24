@@ -1,0 +1,139 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:mim/features/hatirlatma/data/arka_plan.dart';
+import 'package:mim/features/hatirlatma/data/bildirimler.dart';
+import 'package:mim/features/hatirlatma/data/telefon_kanali.dart';
+import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/shared/tema/mim_theme.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+/// Android'de hatırlatmaların kanalı; ayarlarda "Hatırlatmalar" görünür.
+const hatirlatmaKanali = AndroidNotificationChannel(
+  'hatirlatma',
+  'Hatırlatmalar',
+  description: 'Saati gelen görevler.',
+  importance: Importance.max,
+);
+
+/// `flutter_local_notifications` ile kurulan bildirimler.
+class TelefonBildirimleri implements Bildirimler {
+  /// Paketin tek örneğini kullanır.
+  new() : _paket = FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _paket;
+
+  bool get _android => defaultTargetPlatform == TargetPlatform.android;
+  AndroidFlutterLocalNotificationsPlugin get _androidPaketi =>
+      _paket.resolvePlatformSpecificImplementation()!;
+  IOSFlutterLocalNotificationsPlugin get _iosPaketi =>
+      _paket.resolvePlatformSpecificImplementation()!;
+
+  @override
+  int get kapasite => _android ? 390 : 54;
+
+  @override
+  Future<void> baslat({void Function(BildirimYaniti)? onDokun}) =>
+      _paket.initialize(
+        settings: InitializationSettings(
+          android: const AndroidInitializationSettings('bildirim_ikonu'),
+          iOS: DarwinInitializationSettings(
+            // İzin, nedeni söylenerek Hatırlatma kontrolü ekranında istenir.
+            requestAlertPermission: false,
+            requestSoundPermission: false,
+            requestBadgePermission: false,
+            defaultPresentBadge: false,
+            notificationCategories: [
+              DarwinNotificationCategory(
+                BildirimTuru.gorev.name,
+                actions: [
+                  for (final e in BildirimEylemi.values)
+                    DarwinNotificationAction.plain(e.name, e.metin),
+                ],
+              ),
+            ],
+          ),
+        ),
+        onDidReceiveNotificationResponse: (y) {
+          final yanit = yanitCoz(y.payload, y.actionId);
+          if (yanit != null) onDokun?.call(yanit);
+        },
+        onDidReceiveBackgroundNotificationResponse: bildirimDugmesi,
+      );
+
+  @override
+  Future<BildirimYaniti?> acilis() async {
+    final a = await _paket.getNotificationAppLaunchDetails();
+    final y = a?.notificationResponse;
+    if (a == null || !a.didNotificationLaunchApp || y == null) return null;
+    return yanitCoz(y.payload, y.actionId);
+  }
+
+  @override
+  Future<bool> izinVar() async => _android
+      ? await _androidPaketi.areNotificationsEnabled() ?? false
+      : (await _iosPaketi.checkPermissions())?.isEnabled ?? false;
+
+  @override
+  Future<bool> kesinOlur() async =>
+      !_android ||
+      (await _androidPaketi.canScheduleExactNotifications() ?? false);
+
+  @override
+  Future<Map<int, String>> bekleyenler() async => {
+    for (final b in await _paket.pendingNotificationRequests())
+      b.id: bildirimImzasi(b.title, b.body, b.payload),
+  };
+
+  @override
+  Future<Set<int>> gorunenler() async => {
+    for (final b in await _paket.getActiveNotifications()) ?b.id,
+  };
+
+  @override
+  Future<void> kur(Bildirim b) => _paket.zonedSchedule(
+    id: b.no,
+    title: b.baslik,
+    body: b.govde,
+    payload: b.veri,
+    // An bellidir; saat dilimi değişince kurucu yeniden hesaplar.
+    scheduledDate: tz.TZDateTime.from(b.an, tz.UTC),
+    androidScheduleMode: b.kesin
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle,
+    notificationDetails: NotificationDetails(
+      android: AndroidNotificationDetails(
+        hatirlatmaKanali.id,
+        hatirlatmaKanali.name,
+        channelDescription: hatirlatmaKanali.description,
+        channelBypassDnd: b.odakta,
+        importance: hatirlatmaKanali.importance,
+        priority: Priority.max,
+        category: AndroidNotificationCategory.reminder,
+        color: MimRenkler.acik.marka,
+        when: b.an.millisecondsSinceEpoch,
+        timeoutAfter: b.omur?.inMilliseconds,
+        actions: [
+          if (b.tur == BildirimTuru.gorev)
+            for (final e in BildirimEylemi.values)
+              AndroidNotificationAction(e.name, e.metin),
+        ],
+      ),
+      iOS: DarwinNotificationDetails(
+        categoryIdentifier: b.tur.name,
+        // Aynı görevin hatırlatmaları kilit ekranında tek grupta durur.
+        threadIdentifier: b.gorev ?? b.tur.name,
+        interruptionLevel: b.odakta
+            ? InterruptionLevel.timeSensitive
+            : InterruptionLevel.active,
+      ),
+    ),
+  );
+
+  @override
+  Future<void> kaldir(int no) => _paket.cancel(id: no);
+
+  @override
+  Future<void> tazele() async {
+    if (_android) await telefonKanali.invokeMethod<void>('tazele');
+  }
+}

@@ -1,8 +1,12 @@
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/shared/zaman/gun.dart';
 
 /// Bloktaki işin oraya gelme nedeni.
 enum SiradakiNeden {
+  /// Hatırlattı, yanıt bekliyor.
+  bekliyor,
+
   /// Günü geçti veya saatinin üstünden bir saat geçti.
   geciken,
 
@@ -28,7 +32,8 @@ typedef GunOzeti = ({bool ilk, int biten, int yarin});
 /// eklenme sırasındadır; eşitlikte bu sıra korunur.
 ///
 /// Sıra: gecikenler eskiden yeniye, saatliler saate göre, saatsizler önceliğe
-/// göre. İlk görev bloğa gider ve listede yinelenmez.
+/// göre. Bloğa, varsa saati en eski olan yanıt bekleyen görev, yoksa ilk görev
+/// gider ve listede yinelenmez.
 BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
   final bugun = Gun.an(an);
   final sirali =
@@ -44,6 +49,7 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
                   ga.tarih!.compareTo(gb.tarih!),
                   _dakika(ga).compareTo(_dakika(gb)),
                 ],
+                SiradakiNeden.bekliyor ||
                 SiradakiNeden.saatli => [_dakika(ga).compareTo(_dakika(gb))],
                 SiradakiNeden.saatsiz => [
                   gb.oncelik.index.compareTo(ga.oncelik.index),
@@ -55,18 +61,28 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
         });
 
   if (sirali.isEmpty) return (siradaki: null, neden: null, kalan: const []);
-  final (siradaki, neden, _) = sirali.first;
+  final bekleyenler = [
+    for (final (g, _, _) in sirali)
+      if (yanitBekliyor(g, an)) g,
+  ]..sort((a, b) => a.an!.compareTo(b.an!));
+  final (siradaki, neden) = switch (bekleyenler) {
+    [final ilk, ...] => (ilk, SiradakiNeden.bekliyor),
+    _ => (sirali.first.$1, sirali.first.$2),
+  };
   return (
     siradaki: siradaki,
     neden: neden,
-    kalan: [for (final (g, _, _) in sirali.skip(1)) g],
+    kalan: [
+      for (final (g, _, _) in sirali)
+        if (g != siradaki) g,
+    ],
   );
 }
 
 /// Görev [an] itibarıyla gecikmiş mi: günü geçti veya saatinin üstünden bir
-/// saat geçti.
+/// saat geçti. Yanıt bekleyen görev daha gecikmiş sayılmaz.
 bool gecikenMi(Gorev g, DateTime an) =>
-    _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
+    !yanitBekliyor(g, an) && _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
 
 SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   if (g.tarih!.compareTo(bugun) < 0) return SiradakiNeden.geciken;

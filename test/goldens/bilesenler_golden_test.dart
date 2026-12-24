@@ -5,14 +5,17 @@ import 'package:alchemist/alchemist.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/ayar_satiri.dart';
 import 'package:mim/shared/bilesenler/bolum_basligi.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
 import 'package:mim/shared/bilesenler/geri_al.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
+import 'package:mim/shared/bilesenler/izin_adimi.dart';
 import 'package:mim/shared/bilesenler/sekme_cubugu.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/bilesenler/uyari_seridi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -183,6 +186,62 @@ Future<void> main() async {
       baslik: 'Bugünlük bu kadar',
       metin: 'Bugün 8 iş bitti. Yarın 2 iş var.',
       tamam: true,
+    ),
+  ]);
+
+  final adimlar = [
+    const IzinAdimi(
+      no: 1,
+      ad: 'Bildirim',
+      neden: 'Hatırlatmayı gösterebilmek için.',
+      dugme: 'İzin ver',
+      onBas: _hicbirSey,
+      acik: true,
+    ),
+    const IzinAdimi(
+      no: 2,
+      ad: 'Pil kısıtlaması',
+      neden: 'Telefon arka planda durdurmasın diye “Kısıtlama yok” seç.',
+      dugme: 'Aç',
+      onBas: _hicbirSey,
+    ),
+  ];
+  await _golden('izin_adimi', adimlar);
+  await _golden('izin_adimi_2x', adimlar, yazi: 2);
+
+  await _golden('ayar_satiri', [
+    AyarGrubu(
+      satirlar: [
+        const OzellikSatiri(
+          ikon: LucideIcons.bell,
+          ad: 'Zaman',
+          bosDeger: 'Yok',
+          onBas: _hicbirSey,
+        ),
+        for (final acik in [false, true])
+          AnahtarSatiri(
+            ikon: LucideIcons.moon,
+            ad: 'Rahatsız Etmeyin’de de göster',
+            aciklama: 'İsteğe bağlı',
+            acik: acik,
+            onDegis: (_) {},
+          ),
+      ],
+    ),
+  ]);
+
+  await _golden('uyari_seridi', const [
+    UyariSeridi(
+      ikon: LucideIcons.batteryWarning,
+      baslik: 'Hatırlatmalar geç gelebilir',
+      metin: 'Pil kısıtlaması açık. Telefon hatırlatmayı durdurabilir.',
+      dugme: 'Ayarı düzelt',
+      onBas: _hicbirSey,
+    ),
+    SizedBox(height: 12),
+    UyariSeridi(
+      baslik: '15:00’te hatırlattı',
+      metin: 'Bir şey seçmezsen 15:10’da yeniden hatırlatır.',
     ),
   ]);
 

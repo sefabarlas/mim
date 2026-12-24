@@ -1,0 +1,145 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/hatirlatma/data/arka_plan.dart';
+import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+import '../yardimci/sahte_telefon.dart';
+import '../yardimci/uygulama.dart';
+
+void main() {
+  late DateTime an;
+  late Veritabani vt;
+  late GorevDeposu depo;
+  late SahteTelefon telefon;
+
+  setUp(() {
+    an = DateTime(2026, 12, 24, 14, 5);
+    vt = bellekVeritabani();
+    depo = testDeposu(vt, () => an);
+    telefon = SahteTelefon();
+  });
+  tearDown(() => vt.close());
+
+  Future<String> ekle(String ad) async => (await depo.ekle(
+    Cozum(ad: ad, tarih: const Gun(2026, 12, 24), saat: const GunSaati(15, 0)),
+  )).kimlik;
+
+  Future<void> ac(WidgetTester tester) =>
+      mimAc(tester, vt: vt, simdi: () => an, telefon: telefon);
+
+  BildirimYaniti dokunma(String gorev) =>
+      (tur: BildirimTuru.gorev, gorev: gorev, eylem: null);
+
+  testWidgets('açılınca kurar ve alarmları tazeler, görev değişince yeniler', (
+    tester,
+  ) async {
+    await ekle('ara');
+    await ac(tester);
+    expect(telefon.liste, ['ara 15:00', 'ara 15:10', 'ara 16:00']);
+    expect(telefon.islemler.last, 'tazele');
+
+    await tester.tap(find.bySemanticsLabel('Tamamla').first);
+    await tester.pumpAndSettle();
+    expect(telefon.kurulu, isEmpty);
+
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(telefon.kurulu, hasLength(3));
+  });
+
+  testWidgets('“Mim’i bir kez aç” bildirimi açılınca kalkar', (tester) async {
+    telefon.ekranda.add(uygulamayiAcBildirimi);
+    await ac(tester);
+    expect(telefon.ekranda, isEmpty);
+
+    telefon.ekranda.add(uygulamayiAcBildirimi);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    expect(telefon.ekranda, isEmpty);
+  });
+
+  testWidgets('öne gelince yeniden kurar', (tester) async {
+    await ekle('ara');
+    await ac(tester);
+    // Telefonun saat dilimi veya izinleri bu arada değişmiş olabilir.
+    telefon.kurulu.clear();
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    expect(telefon.kurulu, hasLength(3));
+  });
+
+  testWidgets('bildirim düğmesinin yazdığı açık ekranda hemen görünür', (
+    tester,
+  ) async {
+    final k = await ekle('ara');
+    await ac(tester);
+    expect(find.text('ara'), findsOneWidget);
+
+    // Başka bağlantı yazdı: Drift bunu kendiliğinden bilmez.
+    await vt.customStatement(
+      "UPDATE gorev SET tamamlanma = '2026-12-24T12:00:00.000Z' "
+      "WHERE kimlik = '$k'",
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ara'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      IsolateNameServer.lookupPortByName(degisiklikKapisi)!.send(null);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('ara'), findsNothing);
+    expect(telefon.kurulu, isEmpty);
+  });
+
+  testWidgets('bildirime dokununca görev açılır, geri dönünce Bugün', (
+    tester,
+  ) async {
+    final a = await ekle('ara');
+    final b = await ekle('yaz');
+    await ac(tester);
+    telefon.dokun(dokunma(a));
+    await tester.pumpAndSettle();
+    expect(tester.widget<GorevEkrani>(find.byType(GorevEkrani)).kimlik, a);
+    // Görev ekranındayken gelen ikinci bildirim üst üste binmez.
+    telefon.dokun(dokunma(b));
+    await tester.pumpAndSettle();
+    expect(tester.widget<GorevEkrani>(find.byType(GorevEkrani)).kimlik, b);
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+    expect(find.text('24 Aralık Perşembe'), findsOneWidget);
+    expect(find.byType(GorevEkrani), findsNothing);
+  });
+
+  testWidgets('uygulamayı bildirim açtıysa görevle başlar', (tester) async {
+    telefon.acan = dokunma(await ekle('ara'));
+    await ac(tester);
+    expect(find.byType(GorevEkrani), findsOneWidget);
+  });
+
+  testWidgets('silinmiş görevin bildirimi Bugün’ü açar', (tester) async {
+    final k = await ekle('ara');
+    await depo.sil(k);
+    telefon.acan = dokunma(k);
+    await ac(tester);
+    expect(find.byType(GorevEkrani), findsNothing);
+    expect(find.text('24 Aralık Perşembe'), findsOneWidget);
+  });
+}

@@ -1,4 +1,5 @@
 import 'package:meta/meta.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 
 /// Takvim günü: saati ve saat dilimi yoktur.
 @immutable
@@ -44,6 +45,10 @@ final class Gun implements Comparable<Gun> {
     final d = DateTime.utc(yil, ay, gun + gunSayisi);
     return Gun(d.year, d.month, d.day);
   }
+
+  /// Bu günün [saat] anı, telefonun bulunduğu yerin saatiyle.
+  DateTime saatte(GunSaati saat) =>
+      DateTime(yil, ay, gun, saat.saat, saat.dakika);
 
   /// Haftanın günü: pazartesi 1, pazar 7.
   int get haftaGunu => _utc.weekday;

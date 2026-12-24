@@ -1,0 +1,500 @@
+{
+  "_meta": {
+    "description": "This file contains a serialized version of schema entities for drift.",
+    "version": "1.3.0"
+  },
+  "options": {
+    "store_date_time_values_as_text": true
+  },
+  "entities": [
+    {
+      "id": 0,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "gorev",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "kimlik",
+            "getter_name": "kimlik",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ad",
+            "getter_name": "ad",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "not_metni",
+            "getter_name": "notMetni",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "tarih",
+            "getter_name": "tarih",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const GunCevirici()",
+              "dart_type_name": "Gun"
+            }
+          },
+          {
+            "name": "saat",
+            "getter_name": "saat",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const GunSaatiCevirici()",
+              "dart_type_name": "GunSaati"
+            }
+          },
+          {
+            "name": "oncelik",
+            "getter_name": "oncelik",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<Oncelik>(Oncelik.values)",
+              "dart_type_name": "Oncelik"
+            }
+          },
+          {
+            "name": "sira",
+            "getter_name": "sira",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "tamamlanma",
+            "getter_name": "tamamlanma",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "silinme",
+            "getter_name": "silinme",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [
+          "CHECK (saat IS NULL OR tarih IS NOT NULL)"
+        ],
+        "explicit_pk": [
+          "kimlik"
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "etiket",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "kimlik",
+            "getter_name": "kimlik",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ad",
+            "getter_name": "ad",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "renk",
+            "getter_name": "renk",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'gri\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "kimlik"
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "references": [
+        0,
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "gorev_etiket",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "gorev",
+            "getter_name": "gorev",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES gorev (kimlik)",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES gorev (kimlik)"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "gorev",
+                    "column": "kimlik"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": null
+                }
+              }
+            ]
+          },
+          {
+            "name": "etiket",
+            "getter_name": "etiket",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES etiket (kimlik)",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES etiket (kimlik)"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "etiket",
+                    "column": "kimlik"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": null
+                }
+              }
+            ]
+          },
+          {
+            "name": "sira",
+            "getter_name": "sira",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "gorev",
+          "etiket"
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "degisiklik",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "no",
+            "getter_name": "no",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "tur",
+            "getter_name": "tur",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "kayit",
+            "getter_name": "kayit",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "alan",
+            "getter_name": "alan",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "an",
+            "getter_name": "an",
+            "moor_type": "dateTime",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
+    },
+    {
+      "id": 4,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "hatirlatma",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "bildirim",
+            "getter_name": "bildirim",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "gorev",
+            "getter_name": "gorev",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES gorev (kimlik)",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES gorev (kimlik)"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "gorev",
+                    "column": "kimlik"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": null
+                }
+              }
+            ]
+          },
+          {
+            "name": "gorev_ani",
+            "getter_name": "gorevAni",
+            "moor_type": "dateTime",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "sira",
+            "getter_name": "sira",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "bildirim"
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "ayar",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "ad",
+            "getter_name": "ad",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "deger",
+            "getter_name": "deger",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "ad"
+        ]
+      }
+    }
+  ],
+  "fixed_sql": [
+    {
+      "name": "gorev",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"gorev\" (\"kimlik\" TEXT NOT NULL, \"ad\" TEXT NOT NULL, \"not_metni\" TEXT NULL, \"tarih\" TEXT NULL, \"saat\" TEXT NULL, \"oncelik\" TEXT NOT NULL, \"sira\" INTEGER NOT NULL, \"tamamlanma\" TEXT NULL, \"silinme\" TEXT NULL, PRIMARY KEY (\"kimlik\"), CHECK (saat IS NULL OR tarih IS NOT NULL));"
+        }
+      ]
+    },
+    {
+      "name": "etiket",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"etiket\" (\"kimlik\" TEXT NOT NULL, \"ad\" TEXT NOT NULL, \"renk\" TEXT NOT NULL DEFAULT 'gri', PRIMARY KEY (\"kimlik\"));"
+        }
+      ]
+    },
+    {
+      "name": "gorev_etiket",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"gorev_etiket\" (\"gorev\" TEXT NOT NULL REFERENCES gorev (kimlik), \"etiket\" TEXT NOT NULL REFERENCES etiket (kimlik), \"sira\" INTEGER NOT NULL, PRIMARY KEY (\"gorev\", \"etiket\"));"
+        }
+      ]
+    },
+    {
+      "name": "degisiklik",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"degisiklik\" (\"no\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"tur\" TEXT NOT NULL, \"kayit\" TEXT NOT NULL, \"alan\" TEXT NOT NULL, \"an\" TEXT NOT NULL);"
+        }
+      ]
+    },
+    {
+      "name": "hatirlatma",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"hatirlatma\" (\"bildirim\" INTEGER NOT NULL, \"gorev\" TEXT NOT NULL REFERENCES gorev (kimlik), \"gorev_ani\" TEXT NOT NULL, \"sira\" INTEGER NOT NULL, PRIMARY KEY (\"bildirim\"));"
+        }
+      ]
+    },
+    {
+      "name": "ayar",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"ayar\" (\"ad\" TEXT NOT NULL, \"deger\" TEXT NOT NULL, PRIMARY KEY (\"ad\"));"
+        }
+      ]
+    }
+  ]
+}

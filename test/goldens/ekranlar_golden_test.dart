@@ -13,11 +13,15 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/hatirlatma/domain/izinler.dart';
+import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
+import '../yardimci/sahte_telefon.dart';
 import '../yardimci/uygulama.dart';
 
 // 24 Aralık 2026 Perşembe, 15:05.
@@ -85,7 +89,7 @@ const _Hal _bosHal = (
   ozet: (ilk: false, biten: 0, yarin: 0),
 );
 
-Widget _anaEkran(_Hal hal, ThemeData tema, double yazi) => _ekran(
+Widget _anaEkran(_Hal hal, ThemeData tema, double yazi, Izin? uyari) => _ekran(
   AnaKabuk(
     secili: hal.sekme,
     onSec: (_) {},
@@ -94,6 +98,7 @@ Widget _anaEkran(_Hal hal, ThemeData tema, double yazi) => _ekran(
   tema,
   yazi,
   hal: hal,
+  uyari: uyari,
 );
 
 Widget _ekran(
@@ -102,6 +107,8 @@ Widget _ekran(
   double yazi, {
   _Hal hal = _bosHal,
   Gorev? gorev,
+  Izin? uyari,
+  SahteTelefon? telefon,
 }) => ProviderScope(
   overrides: [
     saatSaglayici.overrideWithValue(() => _simdi),
@@ -111,6 +118,9 @@ Widget _ekran(
     ),
     gelenKutusuSaglayici.overrideWithValue(AsyncData(hal.gelen)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
+    uyariSaglayici.overrideWithValue(uyari),
+    odaktaGosterSaglayici.overrideWithValue(const AsyncData(false)),
+    ...telefonla(telefon ?? SahteTelefon()),
     if (gorev != null)
       gorevSaglayici(gorev.kimlik).overrideWith((_) => Stream.value(gorev)),
   ],
@@ -131,17 +141,47 @@ Widget _ekran(
   ),
 );
 
-Future<void> _golden(String dosya, _Hal hal, {double yazi = 1}) =>
-    _ciz(dosya, (tema) => _anaEkran(hal, tema, yazi));
+Future<void> _golden(String dosya, _Hal hal, {double yazi = 1, Izin? uyari}) =>
+    _ciz(dosya, (tema) => _anaEkran(hal, tema, yazi, uyari));
+
+/// Hatırlatma kontrolü; [bas] verilirse iki temada da o düğmeye basılır.
+Future<void> _kontrolGolden(
+  String dosya,
+  Map<Izin, bool> ayarlar, {
+  bool geldi = false,
+  String? bas,
+  double yazi = 1,
+}) => _ciz(
+  dosya,
+  (tema) => _ekran(
+    HatirlatmaKontrolu(denemeGeldi: geldi),
+    tema,
+    yazi,
+    telefon: SahteTelefon(ayarlar: {...ayarlar}),
+  ),
+  once: (tester) async {
+    await tester.pumpAndSettle();
+    if (bas == null) return;
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(bas).first);
+      await tester.pumpAndSettle();
+    }
+  },
+);
 
 Future<void> _gorevGolden(String dosya, Gorev g, {double yazi = 1}) => _ciz(
   dosya,
   (tema) => _ekran(GorevEkrani(kimlik: g.kimlik), tema, yazi, gorev: g),
 );
 
-Future<void> _ciz(String dosya, Widget Function(ThemeData) ekran) => goldenTest(
+Future<void> _ciz(
+  String dosya,
+  Widget Function(ThemeData) ekran, {
+  PumpAction once = onlyPumpAndSettle,
+}) => goldenTest(
   dosya,
   fileName: dosya,
+  pumpBeforeTest: once,
   constraints: const BoxConstraints(maxWidth: 780, maxHeight: 844),
   builder: () => Row(
     mainAxisSize: MainAxisSize.min,
@@ -193,4 +233,33 @@ Future<void> main() async {
     'ekran_gorev_zamansiz',
     const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
   );
+
+  // 15:00'te hatırlattı, yanıt bekliyor.
+  const bekleyen = Gorev(
+    kimlik: '11',
+    ad: 'Eczaneden ilacı al',
+    tarih: _bugun,
+    saat: GunSaati(15, 0),
+    hatirlatmalar: {0, 1, 2},
+  );
+  final hatirlatti = (
+    sekme: 0,
+    bugun: [bekleyen, ..._gorevler],
+    gelen: _gelen,
+    ozet: bos,
+  );
+  await _golden('ekran_bugun_hatirlatti', hatirlatti);
+  await _golden('ekran_bugun_uyari', dolu, uyari: Izin.pil);
+  await _golden('ekran_bugun_uyari_2x', dolu, uyari: Izin.pil, yazi: 2);
+  await _gorevGolden('ekran_gorev_bekliyor', bekleyen);
+  await _gorevGolden('ekran_gorev_bekliyor_2x', bekleyen, yazi: 2);
+
+  final acik = {for (final i in Izin.values) i: true};
+  final yarim = {for (final i in Izin.values) i: i == Izin.bildirim};
+  await _kontrolGolden('ekran_kontrol_android', yarim);
+  await _kontrolGolden('ekran_kontrol_android_2x', yarim, yazi: 2);
+  await _kontrolGolden('ekran_kontrol_iphone', {Izin.bildirim: false});
+  await _kontrolGolden('ekran_kontrol_deneme', acik);
+  await _kontrolGolden('ekran_kontrol_gelmedi', acik, bas: 'Gelmedi');
+  await _kontrolGolden('ekran_kontrol_tamam', acik, geldi: true);
 }

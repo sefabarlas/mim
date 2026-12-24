@@ -1,0 +1,114 @@
+import 'package:mim/features/hatirlatma/data/bildirimler.dart';
+import 'package:mim/features/hatirlatma/data/telefon_izinleri.dart';
+import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/hatirlatma/domain/izinler.dart';
+
+/// Bellekteki telefon: kurulan bildirimler ve izinler.
+class SahteTelefon implements Bildirimler, TelefonIzinleri {
+  /// [ayarlar] verilmezse her izin açık bir Xiaomi'dir.
+  new({Map<Izin, bool>? ayarlar, this.kapasite = 390})
+    : ayarlar = ayarlar ?? {for (final i in Izin.values) i: true};
+
+  final Map<Izin, bool> ayarlar;
+
+  @override
+  final int kapasite;
+
+  /// Kurulu bildirimler.
+  final kurulu = <int, Bildirim>{};
+
+  /// Ekranda duranlar.
+  final ekranda = <int>{};
+
+  /// Yapılanlar, sırasıyla: "kur Ayşe’yi ara 15:00", "kaldır 17".
+  final islemler = <String>[];
+
+  /// Bu numaralar kurulurken hata verir.
+  final bozuk = <int>{};
+
+  /// Açılan izinler.
+  final acilan = <Izin>[];
+
+  /// Uygulamayı açan bildirim.
+  BildirimYaniti? acan;
+
+  /// Rahatsız Etmeyin izni istenince verilsin mi.
+  bool odakIzni = true;
+
+  /// Kanala uygulanan son Rahatsız Etmeyin ayarı.
+  bool? odakta;
+
+  void Function(BildirimYaniti)? _onDokun;
+
+  /// Bildirime dokunur.
+  void dokun(BildirimYaniti y) => _onDokun!(y);
+
+  /// Anı gelenleri ekrana taşır.
+  void gelsin(DateTime an) {
+    for (final b in [...kurulu.values]) {
+      if (b.an.isAfter(an)) continue;
+      kurulu.remove(b.no);
+      ekranda.add(b.no);
+    }
+  }
+
+  /// Kurulu görev bildirimleri: "Ayşe’yi ara 15:00".
+  List<String> get liste =>
+      (kurulu.values.toList()..sort((a, b) => a.an.compareTo(b.an)))
+          .map(_yaz)
+          .toList();
+
+  static String _yaz(Bildirim b) =>
+      '${b.baslik} ${'${b.an.hour}'.padLeft(2, '0')}:'
+      '${'${b.an.minute}'.padLeft(2, '0')}';
+
+  @override
+  Future<void> baslat({void Function(BildirimYaniti)? onDokun}) async =>
+      _onDokun = onDokun;
+
+  @override
+  Future<BildirimYaniti?> acilis() async => acan;
+
+  @override
+  Future<bool> izinVar() async => ayarlar[Izin.bildirim]!;
+
+  @override
+  Future<bool> kesinOlur() async => ayarlar[Izin.alarm] ?? true;
+
+  @override
+  Future<Map<int, String>> bekleyenler() async => {
+    for (final b in kurulu.values) b.no: b.imza,
+  };
+
+  @override
+  Future<Set<int>> gorunenler() async => {...ekranda};
+
+  @override
+  Future<void> kur(Bildirim b) async {
+    if (bozuk.contains(b.no)) throw StateError('olmadı: ${b.baslik}');
+    islemler.add('kur ${_yaz(b)}');
+    kurulu[b.no] = b;
+  }
+
+  @override
+  Future<void> kaldir(int no) async {
+    islemler.add('kaldır $no');
+    kurulu.remove(no);
+    ekranda.remove(no);
+  }
+
+  @override
+  Future<void> tazele() async => islemler.add('tazele');
+
+  @override
+  Future<Izinler> oku() async => Izinler({...ayarlar});
+
+  @override
+  Future<void> ac(Izin izin) async => acilan.add(izin);
+
+  @override
+  Future<bool> odagiAc() async => odakIzni;
+
+  @override
+  Future<void> odagiUygula({required bool acik}) async => odakta = acik;
+}

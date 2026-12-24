@@ -10,13 +10,19 @@ import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_dizisi.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
+import 'package:mim/features/hatirlatma/domain/izinler.dart';
+import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/bilesenler/uyari_seridi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
 import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
 
 /// Şimdi yapılacak tek iş ve günün geri kalanı.
@@ -33,6 +39,8 @@ class BugunEkrani extends ConsumerWidget {
     final okunan = ref.watch(bugunSaglayici);
     final ozet = ref.watch(gunOzetiSaglayici).value;
     final liste = okunan.value;
+    final eksik = ref.watch(uyariSaglayici);
+    final uyari = eksik == null ? null : _uyari(context, eksik);
     if (liste == null) {
       return okunan.hasError
           ? SekmeEkrani.hata(ad: _ad, alt: tarih)
@@ -42,6 +50,7 @@ class BugunEkrani extends ConsumerWidget {
       return SekmeEkrani(
         ad: _ad,
         alt: tarih,
+        uyari: uyari,
         icerik: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -51,7 +60,11 @@ class BugunEkrani extends ConsumerWidget {
               14,
             ),
             sliver: SliverToBoxAdapter(
-              child: _Blok(gorev: siradaki, ust: _ust(siradaki, neden, an)),
+              child: _Blok(
+                gorev: siradaki,
+                ust: _ust(siradaki, neden, an),
+                bekliyor: neden == SiradakiNeden.bekliyor,
+              ),
             ),
           ),
           GorevDizisi(satirlar: _satirlar(kalan, an)),
@@ -62,11 +75,11 @@ class BugunEkrani extends ConsumerWidget {
     return SekmeEkrani.bos(
       ad: _ad,
       alt: tarih,
+      uyari: uyari,
       bos: ozet.ilk
           ? BosDurum(
               baslik: 'Aklındakini buraya bırak',
-              // Hatırlatma ikinci dilimde gelir; metin o zaman tuvaldeki olur.
-              metin: 'Zamanını da yazarsan günü gelince burada görürsün.',
+              metin: 'Zamanını da yazarsan vakti gelince üç kez hatırlatır.',
               mim: true,
               eylem: FilledButton.icon(
                 onPressed: () => unawaited(yazmaAlaniAc(context, ref)),
@@ -77,6 +90,41 @@ class BugunEkrani extends ConsumerWidget {
           : _bitti(ozet),
     );
   }
+}
+
+/// Hatırlatmayı geciktiren veya durduran kapalı ayar.
+Widget _uyari(BuildContext context, Izin eksik) {
+  const gec = 'Hatırlatmalar geç gelebilir';
+  const gelmez = 'Hatırlatmalar gelmeyebilir';
+  final (ikon, baslik, metin) = switch (eksik) {
+    Izin.bildirim => (
+      LucideIcons300.bellOff,
+      'Hatırlatmalar gelmiyor',
+      'Bildirim izni kapalı. Telefon hatırlatmayı gösteremiyor.',
+    ),
+    Izin.alarm => (
+      LucideIcons300.alarmClock,
+      gec,
+      'Alarm izni kapalı. Hatırlatmalar yaklaşık zamanda gelir.',
+    ),
+    Izin.pil => (
+      LucideIcons300.batteryWarning,
+      gec,
+      'Pil kısıtlaması açık. Telefon hatırlatmayı durdurabilir.',
+    ),
+    Izin.otomatikBaslatma => (
+      LucideIcons300.power,
+      gelmez,
+      'Otomatik başlatma kapalı. Telefon yeniden başlayınca durabilir.',
+    ),
+  };
+  return UyariSeridi(
+    ikon: ikon,
+    baslik: baslik,
+    metin: metin,
+    dugme: 'Ayarı düzelt',
+    onBas: () => kontrolAc(context),
+  );
 }
 
 /// Bugüne açık iş kalmadığında. "Yarına bak" Yaklaşan ile gelir (dördüncü
@@ -100,6 +148,10 @@ BosDurum _bitti(GunOzeti o) {
 String _ust(Gorev g, SiradakiNeden neden, DateTime an) {
   final bugun = Gun.an(an);
   final saat = g.saat;
+  if (neden == SiradakiNeden.bekliyor) {
+    final son = hatirlatmaHali(g, an)!.son;
+    return '${saatinde(GunSaati(son.hour, son.minute))} hatırlattı';
+  }
   if (g.tarih!.compareTo(bugun) < 0) return gundenBeri(g.tarih!, bugun: bugun);
   if (saat == null) return 'Bugün, saatsiz';
   if (neden == SiradakiNeden.geciken) return 'Geciken, ${saat.metin}';
@@ -120,16 +172,20 @@ List<DiziSatiri> _satirlar(List<Gorev> kalan, DateTime an) {
             ? ''
             : satirZamani(g.tarih!, g.saat, bugun: bugun),
         geciken: gecikenMi(g, an),
+        bekliyor: yanitBekliyor(g, an),
       ),
   ];
 }
 
 /// Koyu blok ve üç düğmesi.
 class _Blok extends ConsumerStatefulWidget {
-  const new({required this.gorev, required this.ust});
+  const new({required this.gorev, required this.ust, required this.bekliyor});
 
   final Gorev gorev;
   final String ust;
+
+  /// Hatırlattı, yanıt bekliyor.
+  final bool bekliyor;
 
   @override
   ConsumerState<_Blok> createState() => _BlokDurumu();
@@ -181,6 +237,7 @@ class _BlokDurumu extends ConsumerState<_Blok> {
         child: SiradakiIs(
           key: ValueKey(g.kimlik),
           ust: widget.ust,
+          bekliyor: widget.bekliyor,
           ad: g.ad,
           alt: g.etiketler.isEmpty
               ? null

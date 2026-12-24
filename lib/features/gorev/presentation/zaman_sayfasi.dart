@@ -135,6 +135,15 @@ class _ZamanSayfasiDurumu extends State<ZamanSayfasi> {
             ],
           ),
         ),
+        if (_saat != null)
+          Padding(
+            padding: const EdgeInsets.only(top: MimBosluk.b1),
+            child: Text(
+              'Zamanında, 10 dakika ve 1 saat sonra hatırlatır. '
+              'Tamamlarsan durur.',
+              style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+            ),
+          ),
       ],
       alt: Row(
         spacing: MimBosluk.b2,
