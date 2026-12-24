@@ -97,6 +97,42 @@ class $GorevlerTable extends Gorevler
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<Tekrar?, String> tekrar =
+      GeneratedColumn<String>(
+        'tekrar',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Tekrar?>($GorevlerTable.$convertertekrarn);
+  static const VerificationMeta _seriMeta = const VerificationMeta('seri');
+  @override
+  late final GeneratedColumn<String> seri = GeneratedColumn<String>(
+    'seri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Gun?, String> seriTarih =
+      GeneratedColumn<String>(
+        'seri_tarih',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Gun?>($GorevlerTable.$converterseriTarihn);
+  @override
+  late final GeneratedColumnWithTypeConverter<GunSaati?, String> seriSaat =
+      GeneratedColumn<String>(
+        'seri_saat',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<GunSaati?>($GorevlerTable.$converterseriSaatn);
+  @override
   List<GeneratedColumn> get $columns => [
     kimlik,
     ad,
@@ -107,6 +143,10 @@ class $GorevlerTable extends Gorevler
     sira,
     tamamlanma,
     silinme,
+    tekrar,
+    seri,
+    seriTarih,
+    seriSaat,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -157,6 +197,12 @@ class $GorevlerTable extends Gorevler
       context.handle(
         _silinmeMeta,
         silinme.isAcceptableOrUnknown(data['silinme']!, _silinmeMeta),
+      );
+    }
+    if (data.containsKey('seri')) {
+      context.handle(
+        _seriMeta,
+        seri.isAcceptableOrUnknown(data['seri']!, _seriMeta),
       );
     }
     return context;
@@ -210,6 +256,28 @@ class $GorevlerTable extends Gorevler
         DriftSqlType.dateTime,
         data['${effectivePrefix}silinme'],
       ),
+      tekrar: $GorevlerTable.$convertertekrarn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tekrar'],
+        ),
+      ),
+      seri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}seri'],
+      ),
+      seriTarih: $GorevlerTable.$converterseriTarihn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}seri_tarih'],
+        ),
+      ),
+      seriSaat: $GorevlerTable.$converterseriSaatn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}seri_saat'],
+        ),
+      ),
     );
   }
 
@@ -227,6 +295,17 @@ class $GorevlerTable extends Gorevler
       NullAwareTypeConverter.wrap($convertersaat);
   static JsonTypeConverter2<Oncelik, String, String> $converteroncelik =
       const EnumNameConverter<Oncelik>(Oncelik.values);
+  static TypeConverter<Tekrar, String> $convertertekrar =
+      const TekrarCevirici();
+  static TypeConverter<Tekrar?, String?> $convertertekrarn =
+      NullAwareTypeConverter.wrap($convertertekrar);
+  static TypeConverter<Gun, String> $converterseriTarih = const GunCevirici();
+  static TypeConverter<Gun?, String?> $converterseriTarihn =
+      NullAwareTypeConverter.wrap($converterseriTarih);
+  static TypeConverter<GunSaati, String> $converterseriSaat =
+      const GunSaatiCevirici();
+  static TypeConverter<GunSaati?, String?> $converterseriSaatn =
+      NullAwareTypeConverter.wrap($converterseriSaat);
 }
 
 class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
@@ -256,6 +335,19 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
 
   /// Çöp kutusuna atıldığı an.
   final DateTime? silinme;
+
+  /// Tekrar kuralının kodu: `hafta/1/1`. Bu ve `seri` ile `seriTarih` ya
+  /// birlikte doludur ya da birlikte boş.
+  final Tekrar? tekrar;
+
+  /// Aynı serinin bütün seferlerinde aynı olan UUID v7.
+  final String? seri;
+
+  /// Bu seferin serideki günü; ertelenince değişmez.
+  final Gun? seriTarih;
+
+  /// Serinin saati; ertelenince değişmez.
+  final GunSaati? seriSaat;
   const GorevKaydi({
     required this.kimlik,
     required this.ad,
@@ -266,6 +358,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     required this.sira,
     this.tamamlanma,
     this.silinme,
+    this.tekrar,
+    this.seri,
+    this.seriTarih,
+    this.seriSaat,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -297,6 +393,24 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     if (!nullToAbsent || silinme != null) {
       map['silinme'] = Variable<DateTime>(silinme);
     }
+    if (!nullToAbsent || tekrar != null) {
+      map['tekrar'] = Variable<String>(
+        $GorevlerTable.$convertertekrarn.toSql(tekrar),
+      );
+    }
+    if (!nullToAbsent || seri != null) {
+      map['seri'] = Variable<String>(seri);
+    }
+    if (!nullToAbsent || seriTarih != null) {
+      map['seri_tarih'] = Variable<String>(
+        $GorevlerTable.$converterseriTarihn.toSql(seriTarih),
+      );
+    }
+    if (!nullToAbsent || seriSaat != null) {
+      map['seri_saat'] = Variable<String>(
+        $GorevlerTable.$converterseriSaatn.toSql(seriSaat),
+      );
+    }
     return map;
   }
 
@@ -319,6 +433,16 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       silinme: silinme == null && nullToAbsent
           ? const Value.absent()
           : Value(silinme),
+      tekrar: tekrar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tekrar),
+      seri: seri == null && nullToAbsent ? const Value.absent() : Value(seri),
+      seriTarih: seriTarih == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seriTarih),
+      seriSaat: seriSaat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seriSaat),
     );
   }
 
@@ -339,6 +463,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       sira: serializer.fromJson<int>(json['sira']),
       tamamlanma: serializer.fromJson<DateTime?>(json['tamamlanma']),
       silinme: serializer.fromJson<DateTime?>(json['silinme']),
+      tekrar: serializer.fromJson<Tekrar?>(json['tekrar']),
+      seri: serializer.fromJson<String?>(json['seri']),
+      seriTarih: serializer.fromJson<Gun?>(json['seriTarih']),
+      seriSaat: serializer.fromJson<GunSaati?>(json['seriSaat']),
     );
   }
   @override
@@ -356,6 +484,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       'sira': serializer.toJson<int>(sira),
       'tamamlanma': serializer.toJson<DateTime?>(tamamlanma),
       'silinme': serializer.toJson<DateTime?>(silinme),
+      'tekrar': serializer.toJson<Tekrar?>(tekrar),
+      'seri': serializer.toJson<String?>(seri),
+      'seriTarih': serializer.toJson<Gun?>(seriTarih),
+      'seriSaat': serializer.toJson<GunSaati?>(seriSaat),
     };
   }
 
@@ -369,6 +501,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     int? sira,
     Value<DateTime?> tamamlanma = const Value.absent(),
     Value<DateTime?> silinme = const Value.absent(),
+    Value<Tekrar?> tekrar = const Value.absent(),
+    Value<String?> seri = const Value.absent(),
+    Value<Gun?> seriTarih = const Value.absent(),
+    Value<GunSaati?> seriSaat = const Value.absent(),
   }) => GorevKaydi(
     kimlik: kimlik ?? this.kimlik,
     ad: ad ?? this.ad,
@@ -379,6 +515,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     sira: sira ?? this.sira,
     tamamlanma: tamamlanma.present ? tamamlanma.value : this.tamamlanma,
     silinme: silinme.present ? silinme.value : this.silinme,
+    tekrar: tekrar.present ? tekrar.value : this.tekrar,
+    seri: seri.present ? seri.value : this.seri,
+    seriTarih: seriTarih.present ? seriTarih.value : this.seriTarih,
+    seriSaat: seriSaat.present ? seriSaat.value : this.seriSaat,
   );
   GorevKaydi copyWithCompanion(GorevlerCompanion data) {
     return GorevKaydi(
@@ -393,6 +533,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           ? data.tamamlanma.value
           : this.tamamlanma,
       silinme: data.silinme.present ? data.silinme.value : this.silinme,
+      tekrar: data.tekrar.present ? data.tekrar.value : this.tekrar,
+      seri: data.seri.present ? data.seri.value : this.seri,
+      seriTarih: data.seriTarih.present ? data.seriTarih.value : this.seriTarih,
+      seriSaat: data.seriSaat.present ? data.seriSaat.value : this.seriSaat,
     );
   }
 
@@ -407,7 +551,11 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           ..write('oncelik: $oncelik, ')
           ..write('sira: $sira, ')
           ..write('tamamlanma: $tamamlanma, ')
-          ..write('silinme: $silinme')
+          ..write('silinme: $silinme, ')
+          ..write('tekrar: $tekrar, ')
+          ..write('seri: $seri, ')
+          ..write('seriTarih: $seriTarih, ')
+          ..write('seriSaat: $seriSaat')
           ..write(')'))
         .toString();
   }
@@ -423,6 +571,10 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     sira,
     tamamlanma,
     silinme,
+    tekrar,
+    seri,
+    seriTarih,
+    seriSaat,
   );
   @override
   bool operator ==(Object other) =>
@@ -436,7 +588,11 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           other.oncelik == this.oncelik &&
           other.sira == this.sira &&
           other.tamamlanma == this.tamamlanma &&
-          other.silinme == this.silinme);
+          other.silinme == this.silinme &&
+          other.tekrar == this.tekrar &&
+          other.seri == this.seri &&
+          other.seriTarih == this.seriTarih &&
+          other.seriSaat == this.seriSaat);
 }
 
 class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
@@ -449,6 +605,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
   final Value<int> sira;
   final Value<DateTime?> tamamlanma;
   final Value<DateTime?> silinme;
+  final Value<Tekrar?> tekrar;
+  final Value<String?> seri;
+  final Value<Gun?> seriTarih;
+  final Value<GunSaati?> seriSaat;
   final Value<int> rowid;
   const GorevlerCompanion({
     this.kimlik = const Value.absent(),
@@ -460,6 +620,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     this.sira = const Value.absent(),
     this.tamamlanma = const Value.absent(),
     this.silinme = const Value.absent(),
+    this.tekrar = const Value.absent(),
+    this.seri = const Value.absent(),
+    this.seriTarih = const Value.absent(),
+    this.seriSaat = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GorevlerCompanion.insert({
@@ -472,6 +636,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     required int sira,
     this.tamamlanma = const Value.absent(),
     this.silinme = const Value.absent(),
+    this.tekrar = const Value.absent(),
+    this.seri = const Value.absent(),
+    this.seriTarih = const Value.absent(),
+    this.seriSaat = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kimlik = Value(kimlik),
        ad = Value(ad),
@@ -487,6 +655,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     Expression<int>? sira,
     Expression<DateTime>? tamamlanma,
     Expression<DateTime>? silinme,
+    Expression<String>? tekrar,
+    Expression<String>? seri,
+    Expression<String>? seriTarih,
+    Expression<String>? seriSaat,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -499,6 +671,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
       if (sira != null) 'sira': sira,
       if (tamamlanma != null) 'tamamlanma': tamamlanma,
       if (silinme != null) 'silinme': silinme,
+      if (tekrar != null) 'tekrar': tekrar,
+      if (seri != null) 'seri': seri,
+      if (seriTarih != null) 'seri_tarih': seriTarih,
+      if (seriSaat != null) 'seri_saat': seriSaat,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -513,6 +689,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     Value<int>? sira,
     Value<DateTime?>? tamamlanma,
     Value<DateTime?>? silinme,
+    Value<Tekrar?>? tekrar,
+    Value<String?>? seri,
+    Value<Gun?>? seriTarih,
+    Value<GunSaati?>? seriSaat,
     Value<int>? rowid,
   }) {
     return GorevlerCompanion(
@@ -525,6 +705,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
       sira: sira ?? this.sira,
       tamamlanma: tamamlanma ?? this.tamamlanma,
       silinme: silinme ?? this.silinme,
+      tekrar: tekrar ?? this.tekrar,
+      seri: seri ?? this.seri,
+      seriTarih: seriTarih ?? this.seriTarih,
+      seriSaat: seriSaat ?? this.seriSaat,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -565,6 +749,24 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     if (silinme.present) {
       map['silinme'] = Variable<DateTime>(silinme.value);
     }
+    if (tekrar.present) {
+      map['tekrar'] = Variable<String>(
+        $GorevlerTable.$convertertekrarn.toSql(tekrar.value),
+      );
+    }
+    if (seri.present) {
+      map['seri'] = Variable<String>(seri.value);
+    }
+    if (seriTarih.present) {
+      map['seri_tarih'] = Variable<String>(
+        $GorevlerTable.$converterseriTarihn.toSql(seriTarih.value),
+      );
+    }
+    if (seriSaat.present) {
+      map['seri_saat'] = Variable<String>(
+        $GorevlerTable.$converterseriSaatn.toSql(seriSaat.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -583,6 +785,10 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
           ..write('sira: $sira, ')
           ..write('tamamlanma: $tamamlanma, ')
           ..write('silinme: $silinme, ')
+          ..write('tekrar: $tekrar, ')
+          ..write('seri: $seri, ')
+          ..write('seriTarih: $seriTarih, ')
+          ..write('seriSaat: $seriSaat, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2015,6 +2221,10 @@ typedef $$GorevlerTableCreateCompanionBuilder = GorevlerCompanion Function({
   required int sira,
   Value<DateTime?> tamamlanma,
   Value<DateTime?> silinme,
+  Value<Tekrar?> tekrar,
+  Value<String?> seri,
+  Value<Gun?> seriTarih,
+  Value<GunSaati?> seriSaat,
   Value<int> rowid,
 });
 typedef $$GorevlerTableUpdateCompanionBuilder = GorevlerCompanion Function({
@@ -2027,6 +2237,10 @@ typedef $$GorevlerTableUpdateCompanionBuilder = GorevlerCompanion Function({
   Value<int> sira,
   Value<DateTime?> tamamlanma,
   Value<DateTime?> silinme,
+  Value<Tekrar?> tekrar,
+  Value<String?> seri,
+  Value<Gun?> seriTarih,
+  Value<GunSaati?> seriSaat,
   Value<int> rowid,
 });
 
@@ -2129,6 +2343,29 @@ class $$GorevlerTableFilterComposer
     column: $table.silinme,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Tekrar?, Tekrar, String> get tekrar =>
+      $composableBuilder(
+        column: $table.tekrar,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get seri => $composableBuilder(
+    column: $table.seri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Gun?, Gun, String> get seriTarih =>
+      $composableBuilder(
+        column: $table.seriTarih,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<GunSaati?, GunSaati, String> get seriSaat =>
+      $composableBuilder(
+        column: $table.seriSaat,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   Expression<bool> gorevEtiketleriRefs(
     Expression<bool> Function($$GorevEtiketleriTableFilterComposer f) f,
@@ -2234,6 +2471,26 @@ class $$GorevlerTableOrderingComposer
     column: $table.silinme,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tekrar => $composableBuilder(
+    column: $table.tekrar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seri => $composableBuilder(
+    column: $table.seri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seriTarih => $composableBuilder(
+    column: $table.seriTarih,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get seriSaat => $composableBuilder(
+    column: $table.seriSaat,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$GorevlerTableAnnotationComposer
@@ -2273,6 +2530,18 @@ class $$GorevlerTableAnnotationComposer
 
   GeneratedColumn<DateTime> get silinme =>
       $composableBuilder(column: $table.silinme, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Tekrar?, String> get tekrar =>
+      $composableBuilder(column: $table.tekrar, builder: (column) => column);
+
+  GeneratedColumn<String> get seri =>
+      $composableBuilder(column: $table.seri, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Gun?, String> get seriTarih =>
+      $composableBuilder(column: $table.seriTarih, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<GunSaati?, String> get seriSaat =>
+      $composableBuilder(column: $table.seriSaat, builder: (column) => column);
 
   Expression<T> gorevEtiketleriRefs<T extends Object>(
     Expression<T> Function($$GorevEtiketleriTableAnnotationComposer a) f,
@@ -2365,6 +2634,10 @@ class $$GorevlerTableTableManager
                 Value<int> sira = const Value.absent(),
                 Value<DateTime?> tamamlanma = const Value.absent(),
                 Value<DateTime?> silinme = const Value.absent(),
+                Value<Tekrar?> tekrar = const Value.absent(),
+                Value<String?> seri = const Value.absent(),
+                Value<Gun?> seriTarih = const Value.absent(),
+                Value<GunSaati?> seriSaat = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GorevlerCompanion(
                 kimlik: kimlik,
@@ -2376,6 +2649,10 @@ class $$GorevlerTableTableManager
                 sira: sira,
                 tamamlanma: tamamlanma,
                 silinme: silinme,
+                tekrar: tekrar,
+                seri: seri,
+                seriTarih: seriTarih,
+                seriSaat: seriSaat,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2389,6 +2666,10 @@ class $$GorevlerTableTableManager
                 required int sira,
                 Value<DateTime?> tamamlanma = const Value.absent(),
                 Value<DateTime?> silinme = const Value.absent(),
+                Value<Tekrar?> tekrar = const Value.absent(),
+                Value<String?> seri = const Value.absent(),
+                Value<Gun?> seriTarih = const Value.absent(),
+                Value<GunSaati?> seriSaat = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GorevlerCompanion.insert(
                 kimlik: kimlik,
@@ -2400,6 +2681,10 @@ class $$GorevlerTableTableManager
                 sira: sira,
                 tamamlanma: tamamlanma,
                 silinme: silinme,
+                tekrar: tekrar,
+                seri: seri,
+                seriTarih: seriTarih,
+                seriSaat: seriSaat,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

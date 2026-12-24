@@ -1,4 +1,6 @@
+import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -14,6 +16,8 @@ final class Gorev {
     this.oncelik = Oncelik.yok,
     this.etiketler = const [],
     this.hatirlatmalar = const {},
+    this.seri,
+    this.sonrakiHatirlatmalar = const {},
   });
 
   /// UUID v7.
@@ -25,7 +29,7 @@ final class Gorev {
   /// Not; yoksa `null`.
   final String? not;
 
-  /// Yapılacağı gün.
+  /// Yapılacağı gün; ertelendiyse yeni günü.
   final Gun? tarih;
 
   /// Saati; yalnız [tarih] varken dolu olabilir.
@@ -41,11 +45,30 @@ final class Gorev {
   /// 2); anı geçmiş olan gelmiştir.
   final Set<int> hatirlatmalar;
 
+  /// Tekrarlıyorsa serisi.
+  final Seri? seri;
+
+  /// Serinin bu seferden sonraki zamanları için kurulmuş hatırlatmaların
+  /// sıraları. Bu sefer bitmeden sonraki zaman gelirse görev yine hatırlatır.
+  final Map<DateTime, Set<int>> sonrakiHatirlatmalar;
+
+  /// Tekrar kuralı.
+  Tekrar? get tekrar => seri?.tekrar;
+
   /// Tarih ve saat birlikte, telefonun bulunduğu yerde; saatsizse `null`.
   DateTime? get an => switch ((tarih, saat)) {
     (final t?, final s?) => t.saatte(s),
     _ => null,
   };
+
+  /// "Yarın" denince görevin saati. Bu sefer başka saate ertelenmiş olsa da
+  /// serinin sonraki zamanı geldiyse onun saatidir.
+  GunSaati? yarinSaati(DateTime simdi) {
+    final an = this.an;
+    if (an == null) return saat;
+    final sonraki = seri?.sonrakiler(sonra: an, enErken: an).firstOrNull;
+    return sonraki == null || sonraki.isAfter(simdi) ? saat : seri!.saat;
+  }
 }
 
 /// Görevleri gruplayan ad.

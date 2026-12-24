@@ -7,6 +7,9 @@ const List<Duration> hatirlatmaAraliklari = [
   Duration(hours: 1),
 ];
 
+/// Tekrarlayan görevin gelecekteki bu kadar zamanı kurulur.
+const tekrarZamani = 3;
+
 /// Bundan küçük bildirim numaraları görev dışı bildirimlere ayrılmıştır.
 const ayrilmisBildirim = 16;
 

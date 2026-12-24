@@ -2,6 +2,7 @@ import 'dart:io' show sleep;
 
 import 'package:drift/drift.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
@@ -40,6 +41,19 @@ class Gorevler extends Table {
 
   /// Çöp kutusuna atıldığı an.
   DateTimeColumn get silinme => dateTime().nullable()();
+
+  /// Tekrar kuralının kodu: `hafta/1/1`. Bu ve `seri` ile `seriTarih` ya
+  /// birlikte doludur ya da birlikte boş.
+  TextColumn get tekrar => text().map(const TekrarCevirici()).nullable()();
+
+  /// Aynı serinin bütün seferlerinde aynı olan UUID v7.
+  TextColumn get seri => text().nullable()();
+
+  /// Bu seferin serideki günü; ertelenince değişmez.
+  TextColumn get seriTarih => text().map(const GunCevirici()).nullable()();
+
+  /// Serinin saati; ertelenince değişmez.
+  TextColumn get seriSaat => text().map(const GunSaatiCevirici()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
@@ -187,7 +201,7 @@ class Veritabani extends _$Veritabani {
   new(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -196,6 +210,13 @@ class Veritabani extends _$Veritabani {
       if (eski < 2) {
         await m.createTable(hatirlatmalar);
         await m.createTable(ayarlar);
+      }
+      // 3: tekrar (0.3.0). Yalnız boş sütun eklenir, tablo yeniden kurulmaz.
+      if (eski < 3) {
+        await m.addColumn(gorevler, gorevler.tekrar);
+        await m.addColumn(gorevler, gorevler.seri);
+        await m.addColumn(gorevler, gorevler.seriTarih);
+        await m.addColumn(gorevler, gorevler.seriSaat);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
@@ -227,4 +248,16 @@ class GunSaatiCevirici extends TypeConverter<GunSaati, String> {
 
   @override
   String toSql(GunSaati value) => value.metin;
+}
+
+/// [Tekrar] ile kodu arasında çevirir.
+class TekrarCevirici extends TypeConverter<Tekrar, String> {
+  /// Sabit kurucu.
+  const new();
+
+  @override
+  Tekrar fromSql(String fromDb) => Tekrar.coz(fromDb);
+
+  @override
+  String toSql(Tekrar value) => value.kod;
 }

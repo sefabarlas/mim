@@ -71,15 +71,15 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Verdiği:** `gorev` tablosuna `tekrar`, `seri`, `seri_tarih`, `seri_saat`; `GorevDeposu.tekrarla(kimlik, Tekrar?)`; `guncelle(…, zaman, erteleme)`
 
-- [ ] Test yaz: 1. ve 2. sürümün veritabanındaki kayıtlar geçişten sonra aynen durur
-- [ ] Test yaz: tamamlanınca ad, not, öncelik ve etiketler yeni sefere geçer; eskisi bitmiş olarak durur
-- [ ] Test yaz: üç gün yapılmayan günlük görev tektir; tamamlanınca yarına geçer
-- [ ] Test yaz: 1 saat, Yarın ve Başka zaman yalnız o seferi kaydırır; sonraki sefer kendi günü ve saatindedir
-- [ ] Test yaz: Zaman’dan saat değişince serinin saati de değişir, gün değişince yalnız o sefer kayar; tarih kalkınca tekrar da kalkar
-- [ ] Test yaz: geri alma yeni seferi kaldırır; yeni sefere dokunulduysa geri alma bir şey bozmaz
-- [ ] Test yaz: silinince seri durur, geri alınca döner
-- [ ] Test yaz: gece 04.00’ten önce bitirilen iş önceki güne sayılır
-- [ ] Commit: `feat(gorev): tekrarlayan görev ve sıradaki sefer`
+- [x] Test yaz: 1. ve 2. sürümün veritabanındaki kayıtlar geçişten sonra aynen durur
+- [x] Test yaz: tamamlanınca ad, not, öncelik ve etiketler yeni sefere geçer; eskisi bitmiş olarak durur
+- [x] Test yaz: üç gün yapılmayan günlük görev tektir; tamamlanınca yarına geçer
+- [x] Test yaz: 1 saat, Yarın ve Başka zaman yalnız o seferi kaydırır; sonraki sefer kendi günü ve saatindedir
+- [x] Test yaz: Zaman’dan saat değişince serinin saati de değişir, gün değişince yalnız o sefer kayar; tarih kalkınca tekrar da kalkar
+- [x] Test yaz: geri alma yeni seferi kaldırır; yeni sefere dokunulduysa geri alma bir şey bozmaz
+- [x] Test yaz: silinince seri durur, geri alınca döner
+- [x] Test yaz: gece 04.00’ten önce bitirilen iş önceki güne sayılır
+- [x] Commit: `feat(gorev): tekrarlayan görev ve sıradaki sefer`
 
 ## Görev 3: Hatırlatmayla birleşim
 
