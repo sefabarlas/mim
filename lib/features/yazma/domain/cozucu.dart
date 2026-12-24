@@ -1,111 +1,203 @@
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/features/yazma/domain/ek_kaliplari.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/domain/saat_kaliplari.dart';
 import 'package:mim/features/yazma/domain/saat_secimi.dart';
 import 'package:mim/features/yazma/domain/tarih_kaliplari.dart';
+import 'package:mim/features/yazma/domain/tekrar_kaliplari.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
-/// Yazılan cümleden görevin adını ve zamanını çıkarır.
+/// Yazılan cümleden görevin adını, zamanını, etiketlerini ve önceliğini
+/// çıkarır.
 ///
 /// Kurallarla çalışır, tahmin etmez: soldan sağa en uzun kalıbı eşler,
-/// anlamadığı sözcüğü adda bırakır. İlk tarih ve ilk saat alınır.
+/// anlamadığı sözcüğü adda bırakır. İlk tarih, ilk saat ve ilk öncelik alınır.
+///
+/// [yoksay], kullanıcının kapattığı işaretlerin metnidir. O sözcükler
+/// tanınmaz, adda kalır.
 Cozum coz(
   String metin, {
   required DateTime simdi,
   GunBolumleri bolumler = const GunBolumleri(),
+  Set<String> yoksay = const {},
 }) {
-  final bugun = Gun.an(simdi);
   final sozcukler = _ayir(metin);
-  final isaretler = <Isaret>[];
-  Gun? tarih;
-  YazilanSaat? yazilan;
-  DateTime? sonra;
-
-  var i = 0;
-  // Sıradaki [uzunluk] sözcüğü işaretler ve geçer.
-  void al(int uzunluk) {
-    _isaretle(
-      isaretler,
+  final kapali = <int>{};
+  while (true) {
+    final cozum = _Tarama(
       metin,
-      sozcukler[i].bas,
-      sozcukler[i + uzunluk - 1].son,
-    );
-    i += uzunluk;
+      sozcukler,
+      kapali,
+      simdi: simdi,
+      bolumler: bolumler,
+    ).coz();
+    final kapanan = [
+      for (final isaret in cozum.isaretler)
+        if (yoksay.contains(isaret.metin))
+          for (final (i, s) in sozcukler.indexed)
+            if (s.bas >= isaret.bas && s.son <= isaret.son) i,
+    ];
+    if (kapanan.isEmpty) return cozum;
+    kapali.addAll(kapanan);
   }
-
-  while (i < sozcukler.length && sonra == null) {
-    final obek = _obek(sozcukler, i);
-
-    if (tarih == null && yazilan == null) {
-      final saat = saatSonraEsle(obek);
-      if (saat != null) {
-        sonra = simdi.add(Duration(hours: saat));
-        al(3);
-        continue;
-      }
-    }
-
-    if (tarih == null) {
-      final e = tarihEsle(obek, bugun);
-      if (e != null) {
-        tarih = e.gun;
-        al(e.uzunluk);
-        // Gün bölümü tek başına yalnız günün hemen yanında saattir.
-        if (i == sozcukler.length || sozcukler[i - 1].kesik) continue;
-        final yanindaki = _obek(sozcukler, i);
-        final bolum = GunBolumu.bul(yanindaki.first);
-        if (bolum == null || saatEsle(yanindaki) != null) continue;
-        if (yazilan == null) {
-          yazilan = YazilanSaat.yalniz(bolum);
-          al(1);
-        } else if (yazilan.bolum == null) {
-          yazilan = yazilan.bolumle(bolum);
-          al(1);
-        }
-        continue;
-      }
-    }
-
-    if (yazilan == null) {
-      final e = saatEsle(obek, onceki: i == 0 ? null : sozcukler[i - 1].oz);
-      if (e != null) {
-        yazilan = e.saat;
-        al(e.uzunluk);
-        continue;
-      }
-    }
-    i++;
-  }
-
-  final (gun, saat) = switch ((sonra, yazilan)) {
-    (final an?, _) => (Gun.an(an), GunSaati(an.hour, an.minute)),
-    (_, final y?) => saatSec(y, tarih: tarih, simdi: simdi, bolumler: bolumler),
-    _ => (tarih, null),
-  };
-
-  return Cozum(
-    ad: _ad(metin, isaretler),
-    tarih: gun,
-    saat: saat,
-    isaretler: List.unmodifiable(isaretler),
-  );
 }
 
-/// Zaman işareti ekler. Öncekiyle arasında yalnız boşluk varsa onu uzatır:
-/// "yarın 15’te" tek işarettir.
-void _isaretle(List<Isaret> isaretler, String metin, int bas, int son) {
-  final bitisik =
-      isaretler.isNotEmpty &&
-      metin.substring(isaretler.last.son, bas).trim().isEmpty;
-  final ilk = bitisik ? isaretler.removeLast().bas : bas;
-  isaretler.add((
-    bas: ilk,
-    son: son,
-    tur: IsaretTuru.zaman,
-    metin: metin.substring(ilk, son),
-  ));
+/// Cümlenin baştan sona bir kez okunması.
+final class _Tarama {
+  new(
+    this.metin,
+    this.sozcukler,
+    this.kapali, {
+    required this.simdi,
+    required this.bolumler,
+  });
+
+  final String metin;
+  final List<_Sozcuk> sozcukler;
+
+  /// Tanınmayacak sözcüklerin sırası.
+  final Set<int> kapali;
+  final DateTime simdi;
+  final GunBolumleri bolumler;
+
+  late final Gun _bugun = Gun.an(simdi);
+  final _isaretler = <Isaret>[];
+  final _etiketler = <String>[];
+  Oncelik _oncelik = Oncelik.yok;
+  Gun? _tarih;
+  YazilanSaat? _yazilan;
+
+  /// "2 saat sonra" yazıldıysa o an; başka zaman aranmaz.
+  DateTime? _sonra;
+  int _i = 0;
+
+  Cozum coz() {
+    final tekrarli = [
+      for (var i = 0; i < sozcukler.length; i++) tekrarMi(_obek(i)),
+    ].contains(true);
+
+    while (_i < sozcukler.length) {
+      final tanindi =
+          !kapali.contains(_i) &&
+          (_etiketAl() || _oncelikAl() || !tekrarli && _zamanAl());
+      if (!tanindi) _i++;
+    }
+
+    final (gun, saat) = switch ((_sonra, _yazilan)) {
+      (final an?, _) => (Gun.an(an), GunSaati(an.hour, an.minute)),
+      (_, final y?) => saatSec(
+        y,
+        tarih: _tarih,
+        simdi: simdi,
+        bolumler: bolumler,
+      ),
+      _ => (_tarih, null),
+    };
+    return Cozum(
+      ad: _ad(metin, _isaretler),
+      tarih: gun,
+      saat: saat,
+      etiketler: List.unmodifiable(_etiketler),
+      oncelik: _oncelik,
+      isaretler: List.unmodifiable(_isaretler),
+    );
+  }
+
+  bool _etiketAl() {
+    final s = sozcukler[_i];
+    final ad = etiketEsle(metin.substring(s.bas, s.son));
+    if (ad == null) return false;
+    if (!_etiketler.any((e) => kucult(e) == kucult(ad))) _etiketler.add(ad);
+    _al(1, IsaretTuru.etiket);
+    return true;
+  }
+
+  bool _oncelikAl() {
+    if (_oncelik != Oncelik.yok) return false;
+    final oncelik = oncelikEsle(sozcukler[_i].oz);
+    if (oncelik == null) return false;
+    _oncelik = oncelik;
+    _al(1, IsaretTuru.oncelik);
+    return true;
+  }
+
+  bool _zamanAl() {
+    if (_sonra != null) return false;
+    return _sonraAl() || _tarihAl() || _saatAl();
+  }
+
+  bool _sonraAl() {
+    if (_tarih != null || _yazilan != null) return false;
+    final saat = saatSonraEsle(_obek(_i));
+    if (saat == null) return false;
+    _sonra = simdi.add(Duration(hours: saat));
+    _al(3, IsaretTuru.zaman);
+    return true;
+  }
+
+  bool _tarihAl() {
+    if (_tarih != null) return false;
+    final e = tarihEsle(_obek(_i), _bugun);
+    if (e == null) return false;
+    _tarih = e.gun;
+    _al(e.uzunluk, IsaretTuru.zaman);
+    if (!sozcukler[_i - 1].kesik) _yanindakiBolumuAl();
+    return true;
+  }
+
+  /// Gün bölümü tek başına yalnız günün hemen yanında saattir: "yarın akşam".
+  void _yanindakiBolumuAl() {
+    final obek = _obek(_i);
+    if (obek.isEmpty || saatEsle(obek) != null) return;
+    final bolum = GunBolumu.bul(obek.first);
+    if (bolum == null || _yazilan?.bolum != null) return;
+    _yazilan = _yazilan?.bolumle(bolum) ?? YazilanSaat.yalniz(bolum);
+    _al(1, IsaretTuru.zaman);
+  }
+
+  bool _saatAl() {
+    if (_yazilan != null) return false;
+    final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
+    final e = saatEsle(_obek(_i), onceki: onceki);
+    if (e == null) return false;
+    _yazilan = e.saat;
+    _al(e.uzunluk, IsaretTuru.zaman);
+    return true;
+  }
+
+  /// [i] sırasından başlayan, duraklamayı ve kapalı sözcüğü aşmayan sözcükler.
+  List<String> _obek(int i) {
+    final obek = <String>[];
+    for (var k = i; k < sozcukler.length && k < i + _enUzunKalip; k++) {
+      if (kapali.contains(k)) break;
+      obek.add(sozcukler[k].oz);
+      if (sozcukler[k].kesik) break;
+    }
+    return obek;
+  }
+
+  /// Sıradaki [uzunluk] sözcüğü işaretler ve geçer. Aralarında yalnız boşluk
+  /// olan zaman işaretleri birleşir: "yarın 15’te" tek işarettir.
+  void _al(int uzunluk, IsaretTuru tur) {
+    var bas = sozcukler[_i].bas;
+    final son = sozcukler[_i + uzunluk - 1].son;
+    if (_isaretler.lastOrNull case final onceki?
+        when tur == IsaretTuru.zaman &&
+            onceki.tur == tur &&
+            metin.substring(onceki.son, bas).trim().isEmpty) {
+      bas = _isaretler.removeLast().bas;
+    }
+    _isaretler.add((
+      bas: bas,
+      son: son,
+      tur: tur,
+      metin: metin.substring(bas, son),
+    ));
+    _i += uzunluk;
+  }
 }
 
 /// Çevresindeki noktalama çıkmış, küçük harfli sözcük ve metindeki yeri.
@@ -130,24 +222,19 @@ List<_Sozcuk> _ayir(String metin) => [
       ),
 ];
 
-/// [i] sırasından başlayan, duraklamayı aşmayan sözcükler.
-List<String> _obek(List<_Sozcuk> sozcukler, int i) {
-  final obek = <String>[];
-  for (final s in sozcukler.skip(i).take(_enUzunKalip)) {
-    obek.add(s.oz);
-    if (s.kesik) break;
-  }
-  return obek;
-}
-
 /// İşaretler çıkınca kalan metin; ortada kalan noktalama ve boşluk da gider.
 String _ad(String metin, List<Isaret> isaretler) {
   if (isaretler.isEmpty) return metin.trim();
   final parcalar = <String>[];
   var bas = 0;
   for (final isaret in isaretler) {
-    parcalar.add(metin.substring(bas, isaret.bas));
-    bas = isaret.son + _artik.matchAsPrefix(metin, isaret.son)![0]!.length;
+    // "kargo (yarın)" boş parantez bırakmaz.
+    final sarili =
+        isaret.bas > bas &&
+        _sarma.hasMatch(metin[isaret.bas - 1] + metin.substring(isaret.son));
+    final son = sarili ? isaret.son + 1 : isaret.son;
+    parcalar.add(metin.substring(bas, sarili ? isaret.bas - 1 : isaret.bas));
+    bas = son + _artik.matchAsPrefix(metin, son)![0]!.length;
   }
   parcalar.add(metin.substring(bas));
   return parcalar
@@ -158,3 +245,4 @@ String _ad(String metin, List<Isaret> isaretler) {
 }
 
 final _artik = RegExp('[.,;:!?…]*');
+final _sarma = RegExp(r'''^(\(\)|""|“”|‘’|«»)''');
