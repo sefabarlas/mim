@@ -108,17 +108,73 @@ class Degisiklikler extends Table {
   DateTimeColumn get an => dateTime()();
 }
 
+/// Bu telefona kurulan görev hatırlatmaları. Anı geçen satır, hatırlatmanın
+/// geldiğini söyler; görevin saati değiştiyse artık sayılmaz. Telefona
+/// özeldir; `degisiklik` tablosuna yazılmaz.
+@DataClassName('HatirlatmaKaydi')
+class Hatirlatmalar extends Table {
+  @override
+  String get tableName => 'hatirlatma';
+
+  /// Telefondaki bildirim numarası.
+  IntColumn get bildirim => integer()();
+
+  /// Görevin kimliği.
+  TextColumn get gorev => text().references(Gorevler, #kimlik)();
+
+  /// Kurulduğunda görevin saati.
+  DateTimeColumn get gorevAni => dateTime()();
+
+  /// Görevin kaçıncı hatırlatması: 0, 1 veya 2.
+  IntColumn get sira => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {bildirim};
+}
+
+/// Bu telefonun ayarları, ada göre. `degisiklik` tablosuna yazılmaz.
+@DataClassName('AyarKaydi')
+class Ayarlar extends Table {
+  @override
+  String get tableName => 'ayar';
+
+  /// Ayarın adı.
+  TextColumn get ad => text()();
+
+  /// Değeri.
+  TextColumn get deger => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {ad};
+}
+
 /// Telefondaki veritabanı.
-@DriftDatabase(tables: [Gorevler, Etiketler, GorevEtiketleri, Degisiklikler])
+@DriftDatabase(
+  tables: [
+    Gorevler,
+    Etiketler,
+    GorevEtiketleri,
+    Degisiklikler,
+    Hatirlatmalar,
+    Ayarlar,
+  ],
+)
 class Veritabani extends _$Veritabani {
   /// Verilen bağlantıyla açar; testler bellek içi bağlantı verir.
   new(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, eski, _) async {
+      // 2: hatırlatmalar (0.2.0).
+      if (eski < 2) {
+        await m.createTable(hatirlatmalar);
+        await m.createTable(ayarlar);
+      }
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

@@ -1465,6 +1465,518 @@ class DegisikliklerCompanion extends UpdateCompanion<DegisiklikKaydi> {
   }
 }
 
+class $HatirlatmalarTable extends Hatirlatmalar
+    with TableInfo<$HatirlatmalarTable, HatirlatmaKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HatirlatmalarTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _bildirimMeta = const VerificationMeta(
+    'bildirim',
+  );
+  @override
+  late final GeneratedColumn<int> bildirim = GeneratedColumn<int>(
+    'bildirim',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gorevMeta = const VerificationMeta('gorev');
+  @override
+  late final GeneratedColumn<String> gorev = GeneratedColumn<String>(
+    'gorev',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES gorev (kimlik)',
+    ),
+  );
+  static const VerificationMeta _gorevAniMeta = const VerificationMeta(
+    'gorevAni',
+  );
+  @override
+  late final GeneratedColumn<DateTime> gorevAni = GeneratedColumn<DateTime>(
+    'gorev_ani',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siraMeta = const VerificationMeta('sira');
+  @override
+  late final GeneratedColumn<int> sira = GeneratedColumn<int>(
+    'sira',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [bildirim, gorev, gorevAni, sira];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hatirlatma';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HatirlatmaKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('bildirim')) {
+      context.handle(
+        _bildirimMeta,
+        bildirim.isAcceptableOrUnknown(data['bildirim']!, _bildirimMeta),
+      );
+    }
+    if (data.containsKey('gorev')) {
+      context.handle(
+        _gorevMeta,
+        gorev.isAcceptableOrUnknown(data['gorev']!, _gorevMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gorevMeta);
+    }
+    if (data.containsKey('gorev_ani')) {
+      context.handle(
+        _gorevAniMeta,
+        gorevAni.isAcceptableOrUnknown(data['gorev_ani']!, _gorevAniMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gorevAniMeta);
+    }
+    if (data.containsKey('sira')) {
+      context.handle(
+        _siraMeta,
+        sira.isAcceptableOrUnknown(data['sira']!, _siraMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siraMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {bildirim};
+  @override
+  HatirlatmaKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HatirlatmaKaydi(
+      bildirim: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bildirim'],
+      )!,
+      gorev: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gorev'],
+      )!,
+      gorevAni: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}gorev_ani'],
+      )!,
+      sira: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sira'],
+      )!,
+    );
+  }
+
+  @override
+  $HatirlatmalarTable createAlias(String alias) {
+    return $HatirlatmalarTable(attachedDatabase, alias);
+  }
+}
+
+class HatirlatmaKaydi extends DataClass implements Insertable<HatirlatmaKaydi> {
+  /// Telefondaki bildirim numarası.
+  final int bildirim;
+
+  /// Görevin kimliği.
+  final String gorev;
+
+  /// Kurulduğunda görevin saati.
+  final DateTime gorevAni;
+
+  /// Görevin kaçıncı hatırlatması: 0, 1 veya 2.
+  final int sira;
+  const HatirlatmaKaydi({
+    required this.bildirim,
+    required this.gorev,
+    required this.gorevAni,
+    required this.sira,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['bildirim'] = Variable<int>(bildirim);
+    map['gorev'] = Variable<String>(gorev);
+    map['gorev_ani'] = Variable<DateTime>(gorevAni);
+    map['sira'] = Variable<int>(sira);
+    return map;
+  }
+
+  HatirlatmalarCompanion toCompanion(bool nullToAbsent) {
+    return HatirlatmalarCompanion(
+      bildirim: Value(bildirim),
+      gorev: Value(gorev),
+      gorevAni: Value(gorevAni),
+      sira: Value(sira),
+    );
+  }
+
+  factory HatirlatmaKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HatirlatmaKaydi(
+      bildirim: serializer.fromJson<int>(json['bildirim']),
+      gorev: serializer.fromJson<String>(json['gorev']),
+      gorevAni: serializer.fromJson<DateTime>(json['gorevAni']),
+      sira: serializer.fromJson<int>(json['sira']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'bildirim': serializer.toJson<int>(bildirim),
+      'gorev': serializer.toJson<String>(gorev),
+      'gorevAni': serializer.toJson<DateTime>(gorevAni),
+      'sira': serializer.toJson<int>(sira),
+    };
+  }
+
+  HatirlatmaKaydi copyWith({
+    int? bildirim,
+    String? gorev,
+    DateTime? gorevAni,
+    int? sira,
+  }) => HatirlatmaKaydi(
+    bildirim: bildirim ?? this.bildirim,
+    gorev: gorev ?? this.gorev,
+    gorevAni: gorevAni ?? this.gorevAni,
+    sira: sira ?? this.sira,
+  );
+  HatirlatmaKaydi copyWithCompanion(HatirlatmalarCompanion data) {
+    return HatirlatmaKaydi(
+      bildirim: data.bildirim.present ? data.bildirim.value : this.bildirim,
+      gorev: data.gorev.present ? data.gorev.value : this.gorev,
+      gorevAni: data.gorevAni.present ? data.gorevAni.value : this.gorevAni,
+      sira: data.sira.present ? data.sira.value : this.sira,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HatirlatmaKaydi(')
+          ..write('bildirim: $bildirim, ')
+          ..write('gorev: $gorev, ')
+          ..write('gorevAni: $gorevAni, ')
+          ..write('sira: $sira')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(bildirim, gorev, gorevAni, sira);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HatirlatmaKaydi &&
+          other.bildirim == this.bildirim &&
+          other.gorev == this.gorev &&
+          other.gorevAni == this.gorevAni &&
+          other.sira == this.sira);
+}
+
+class HatirlatmalarCompanion extends UpdateCompanion<HatirlatmaKaydi> {
+  final Value<int> bildirim;
+  final Value<String> gorev;
+  final Value<DateTime> gorevAni;
+  final Value<int> sira;
+  const HatirlatmalarCompanion({
+    this.bildirim = const Value.absent(),
+    this.gorev = const Value.absent(),
+    this.gorevAni = const Value.absent(),
+    this.sira = const Value.absent(),
+  });
+  HatirlatmalarCompanion.insert({
+    this.bildirim = const Value.absent(),
+    required String gorev,
+    required DateTime gorevAni,
+    required int sira,
+  }) : gorev = Value(gorev),
+       gorevAni = Value(gorevAni),
+       sira = Value(sira);
+  static Insertable<HatirlatmaKaydi> custom({
+    Expression<int>? bildirim,
+    Expression<String>? gorev,
+    Expression<DateTime>? gorevAni,
+    Expression<int>? sira,
+  }) {
+    return RawValuesInsertable({
+      if (bildirim != null) 'bildirim': bildirim,
+      if (gorev != null) 'gorev': gorev,
+      if (gorevAni != null) 'gorev_ani': gorevAni,
+      if (sira != null) 'sira': sira,
+    });
+  }
+
+  HatirlatmalarCompanion copyWith({
+    Value<int>? bildirim,
+    Value<String>? gorev,
+    Value<DateTime>? gorevAni,
+    Value<int>? sira,
+  }) {
+    return HatirlatmalarCompanion(
+      bildirim: bildirim ?? this.bildirim,
+      gorev: gorev ?? this.gorev,
+      gorevAni: gorevAni ?? this.gorevAni,
+      sira: sira ?? this.sira,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (bildirim.present) {
+      map['bildirim'] = Variable<int>(bildirim.value);
+    }
+    if (gorev.present) {
+      map['gorev'] = Variable<String>(gorev.value);
+    }
+    if (gorevAni.present) {
+      map['gorev_ani'] = Variable<DateTime>(gorevAni.value);
+    }
+    if (sira.present) {
+      map['sira'] = Variable<int>(sira.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HatirlatmalarCompanion(')
+          ..write('bildirim: $bildirim, ')
+          ..write('gorev: $gorev, ')
+          ..write('gorevAni: $gorevAni, ')
+          ..write('sira: $sira')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AyarlarTable extends Ayarlar with TableInfo<$AyarlarTable, AyarKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AyarlarTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _adMeta = const VerificationMeta('ad');
+  @override
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _degerMeta = const VerificationMeta('deger');
+  @override
+  late final GeneratedColumn<String> deger = GeneratedColumn<String>(
+    'deger',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ad, deger];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ayar';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AyarKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('ad')) {
+      context.handle(_adMeta, ad.isAcceptableOrUnknown(data['ad']!, _adMeta));
+    } else if (isInserting) {
+      context.missing(_adMeta);
+    }
+    if (data.containsKey('deger')) {
+      context.handle(
+        _degerMeta,
+        deger.isAcceptableOrUnknown(data['deger']!, _degerMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_degerMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ad};
+  @override
+  AyarKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AyarKaydi(
+      ad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ad'],
+      )!,
+      deger: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deger'],
+      )!,
+    );
+  }
+
+  @override
+  $AyarlarTable createAlias(String alias) {
+    return $AyarlarTable(attachedDatabase, alias);
+  }
+}
+
+class AyarKaydi extends DataClass implements Insertable<AyarKaydi> {
+  /// Ayarın adı.
+  final String ad;
+
+  /// Değeri.
+  final String deger;
+  const AyarKaydi({required this.ad, required this.deger});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['ad'] = Variable<String>(ad);
+    map['deger'] = Variable<String>(deger);
+    return map;
+  }
+
+  AyarlarCompanion toCompanion(bool nullToAbsent) {
+    return AyarlarCompanion(ad: Value(ad), deger: Value(deger));
+  }
+
+  factory AyarKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AyarKaydi(
+      ad: serializer.fromJson<String>(json['ad']),
+      deger: serializer.fromJson<String>(json['deger']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ad': serializer.toJson<String>(ad),
+      'deger': serializer.toJson<String>(deger),
+    };
+  }
+
+  AyarKaydi copyWith({String? ad, String? deger}) =>
+      AyarKaydi(ad: ad ?? this.ad, deger: deger ?? this.deger);
+  AyarKaydi copyWithCompanion(AyarlarCompanion data) {
+    return AyarKaydi(
+      ad: data.ad.present ? data.ad.value : this.ad,
+      deger: data.deger.present ? data.deger.value : this.deger,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AyarKaydi(')
+          ..write('ad: $ad, ')
+          ..write('deger: $deger')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ad, deger);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AyarKaydi && other.ad == this.ad && other.deger == this.deger);
+}
+
+class AyarlarCompanion extends UpdateCompanion<AyarKaydi> {
+  final Value<String> ad;
+  final Value<String> deger;
+  final Value<int> rowid;
+  const AyarlarCompanion({
+    this.ad = const Value.absent(),
+    this.deger = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AyarlarCompanion.insert({
+    required String ad,
+    required String deger,
+    this.rowid = const Value.absent(),
+  }) : ad = Value(ad),
+       deger = Value(deger);
+  static Insertable<AyarKaydi> custom({
+    Expression<String>? ad,
+    Expression<String>? deger,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ad != null) 'ad': ad,
+      if (deger != null) 'deger': deger,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AyarlarCompanion copyWith({
+    Value<String>? ad,
+    Value<String>? deger,
+    Value<int>? rowid,
+  }) {
+    return AyarlarCompanion(
+      ad: ad ?? this.ad,
+      deger: deger ?? this.deger,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ad.present) {
+      map['ad'] = Variable<String>(ad.value);
+    }
+    if (deger.present) {
+      map['deger'] = Variable<String>(deger.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AyarlarCompanion(')
+          ..write('ad: $ad, ')
+          ..write('deger: $deger, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Veritabani extends GeneratedDatabase {
   _$Veritabani(QueryExecutor e) : super(e);
   $VeritabaniManager get managers => $VeritabaniManager(this);
@@ -1474,6 +1986,8 @@ abstract class _$Veritabani extends GeneratedDatabase {
     this,
   );
   late final $DegisikliklerTable degisiklikler = $DegisikliklerTable(this);
+  late final $HatirlatmalarTable hatirlatmalar = $HatirlatmalarTable(this);
+  late final $AyarlarTable ayarlar = $AyarlarTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1483,6 +1997,8 @@ abstract class _$Veritabani extends GeneratedDatabase {
     etiketler,
     gorevEtiketleri,
     degisiklikler,
+    hatirlatmalar,
+    ayarlar,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -1533,6 +2049,24 @@ final class $$GorevlerTableReferences
     final cache = $_typedResult.readTableOrNull(
       _gorevEtiketleriRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$HatirlatmalarTable, List<HatirlatmaKaydi>>
+  _hatirlatmalarRefsTable(_$Veritabani db) => MultiTypedResultKey.fromTable(
+    db.hatirlatmalar,
+    aliasName: 'gorev__kimlik__hatirlatma__gorev',
+  );
+
+  $$HatirlatmalarTableProcessedTableManager get hatirlatmalarRefs {
+    final manager = $$HatirlatmalarTableTableManager(
+      $_db,
+      $_db.hatirlatmalar,
+    ).filter((f) => f.gorev.kimlik.sqlEquals($_itemColumn<String>('kimlik')!));
+
+    final cache = $_typedResult.readTableOrNull(_hatirlatmalarRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1612,6 +2146,31 @@ class $$GorevlerTableFilterComposer
           }) => $$GorevEtiketleriTableFilterComposer(
             $db: $db,
             $table: $db.gorevEtiketleri,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> hatirlatmalarRefs(
+    Expression<bool> Function($$HatirlatmalarTableFilterComposer f) f,
+  ) {
+    final $$HatirlatmalarTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.kimlik,
+      referencedTable: $db.hatirlatmalar,
+      getReferencedColumn: (t) => t.gorev,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HatirlatmalarTableFilterComposer(
+            $db: $db,
+            $table: $db.hatirlatmalar,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1739,6 +2298,31 @@ class $$GorevlerTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> hatirlatmalarRefs<T extends Object>(
+    Expression<T> Function($$HatirlatmalarTableAnnotationComposer a) f,
+  ) {
+    final $$HatirlatmalarTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.kimlik,
+      referencedTable: $db.hatirlatmalar,
+      getReferencedColumn: (t) => t.gorev,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HatirlatmalarTableAnnotationComposer(
+            $db: $db,
+            $table: $db.hatirlatmalar,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$GorevlerTableTableManager
@@ -1754,7 +2338,10 @@ class $$GorevlerTableTableManager
           $$GorevlerTableUpdateCompanionBuilder,
           (GorevKaydi, $$GorevlerTableReferences),
           GorevKaydi,
-          PrefetchHooks Function({bool gorevEtiketleriRefs})
+          PrefetchHooks Function({
+            bool gorevEtiketleriRefs,
+            bool hatirlatmalarRefs,
+          })
         > {
   $$GorevlerTableTableManager(_$Veritabani db, $GorevlerTable table)
     : super(
@@ -1823,38 +2410,61 @@ class $$GorevlerTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({gorevEtiketleriRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (gorevEtiketleriRefs) db.gorevEtiketleri,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (gorevEtiketleriRefs)
-                    await $_getPrefetchedDataByColumns<
-                      GorevKaydi,
-                      $GorevlerTable,
-                      GorevEtiketKaydi,
-                      $GorevEtiketleriTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$GorevlerTableReferences
-                          ._gorevEtiketleriRefsTable(db),
-                      managerFromTypedResult: (p0) => $$GorevlerTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).gorevEtiketleriRefs,
-                      currentColumn: 'kimlik',
-                      referencedColumn: 'gorev',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({gorevEtiketleriRefs = false, hatirlatmalarRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (gorevEtiketleriRefs) db.gorevEtiketleri,
+                    if (hatirlatmalarRefs) db.hatirlatmalar,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (gorevEtiketleriRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GorevKaydi,
+                          $GorevlerTable,
+                          GorevEtiketKaydi,
+                          $GorevEtiketleriTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GorevlerTableReferences
+                              ._gorevEtiketleriRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GorevlerTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).gorevEtiketleriRefs,
+                          currentColumn: 'kimlik',
+                          referencedColumn: 'gorev',
+                          typedResults: items,
+                        ),
+                      if (hatirlatmalarRefs)
+                        await $_getPrefetchedDataByColumns<
+                          GorevKaydi,
+                          $GorevlerTable,
+                          HatirlatmaKaydi,
+                          $HatirlatmalarTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$GorevlerTableReferences
+                              ._hatirlatmalarRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GorevlerTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).hatirlatmalarRefs,
+                          currentColumn: 'kimlik',
+                          referencedColumn: 'gorev',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1871,7 +2481,7 @@ typedef $$GorevlerTableProcessedTableManager =
       $$GorevlerTableUpdateCompanionBuilder,
       (GorevKaydi, $$GorevlerTableReferences),
       GorevKaydi,
-      PrefetchHooks Function({bool gorevEtiketleriRefs})
+      PrefetchHooks Function({bool gorevEtiketleriRefs, bool hatirlatmalarRefs})
     >;
 typedef $$EtiketlerTableCreateCompanionBuilder = EtiketlerCompanion Function({
   required String kimlik,
@@ -2710,6 +3320,434 @@ typedef $$DegisikliklerTableProcessedTableManager =
       DegisiklikKaydi,
       PrefetchHooks Function()
     >;
+typedef $$HatirlatmalarTableCreateCompanionBuilder =
+    HatirlatmalarCompanion Function({
+      Value<int> bildirim,
+      required String gorev,
+      required DateTime gorevAni,
+      required int sira,
+    });
+typedef $$HatirlatmalarTableUpdateCompanionBuilder =
+    HatirlatmalarCompanion Function({
+      Value<int> bildirim,
+      Value<String> gorev,
+      Value<DateTime> gorevAni,
+      Value<int> sira,
+    });
+
+final class $$HatirlatmalarTableReferences
+    extends BaseReferences<_$Veritabani, $HatirlatmalarTable, HatirlatmaKaydi> {
+  $$HatirlatmalarTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $GorevlerTable _gorevTable(_$Veritabani db) =>
+      db.gorevler.createAlias('hatirlatma__gorev__gorev__kimlik');
+
+  $$GorevlerTableProcessedTableManager get gorev {
+    final $_column = $_itemColumn<String>('gorev')!;
+
+    final manager = $$GorevlerTableTableManager(
+      $_db,
+      $_db.gorevler,
+    ).filter((f) => f.kimlik.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_gorevTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$HatirlatmalarTableFilterComposer
+    extends Composer<_$Veritabani, $HatirlatmalarTable> {
+  $$HatirlatmalarTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get bildirim => $composableBuilder(
+    column: $table.bildirim,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get gorevAni => $composableBuilder(
+    column: $table.gorevAni,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$GorevlerTableFilterComposer get gorev {
+    final $$GorevlerTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gorev,
+      referencedTable: $db.gorevler,
+      getReferencedColumn: (t) => t.kimlik,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GorevlerTableFilterComposer(
+            $db: $db,
+            $table: $db.gorevler,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HatirlatmalarTableOrderingComposer
+    extends Composer<_$Veritabani, $HatirlatmalarTable> {
+  $$HatirlatmalarTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get bildirim => $composableBuilder(
+    column: $table.bildirim,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get gorevAni => $composableBuilder(
+    column: $table.gorevAni,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$GorevlerTableOrderingComposer get gorev {
+    final $$GorevlerTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gorev,
+      referencedTable: $db.gorevler,
+      getReferencedColumn: (t) => t.kimlik,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GorevlerTableOrderingComposer(
+            $db: $db,
+            $table: $db.gorevler,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HatirlatmalarTableAnnotationComposer
+    extends Composer<_$Veritabani, $HatirlatmalarTable> {
+  $$HatirlatmalarTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get bildirim =>
+      $composableBuilder(column: $table.bildirim, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get gorevAni =>
+      $composableBuilder(column: $table.gorevAni, builder: (column) => column);
+
+  GeneratedColumn<int> get sira =>
+      $composableBuilder(column: $table.sira, builder: (column) => column);
+
+  $$GorevlerTableAnnotationComposer get gorev {
+    final $$GorevlerTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.gorev,
+      referencedTable: $db.gorevler,
+      getReferencedColumn: (t) => t.kimlik,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GorevlerTableAnnotationComposer(
+            $db: $db,
+            $table: $db.gorevler,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HatirlatmalarTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $HatirlatmalarTable,
+          HatirlatmaKaydi,
+          $$HatirlatmalarTableFilterComposer,
+          $$HatirlatmalarTableOrderingComposer,
+          $$HatirlatmalarTableAnnotationComposer,
+          $$HatirlatmalarTableCreateCompanionBuilder,
+          $$HatirlatmalarTableUpdateCompanionBuilder,
+          (HatirlatmaKaydi, $$HatirlatmalarTableReferences),
+          HatirlatmaKaydi,
+          PrefetchHooks Function({bool gorev})
+        > {
+  $$HatirlatmalarTableTableManager(_$Veritabani db, $HatirlatmalarTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HatirlatmalarTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HatirlatmalarTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HatirlatmalarTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> bildirim = const Value.absent(),
+                Value<String> gorev = const Value.absent(),
+                Value<DateTime> gorevAni = const Value.absent(),
+                Value<int> sira = const Value.absent(),
+              }) => HatirlatmalarCompanion(
+                bildirim: bildirim,
+                gorev: gorev,
+                gorevAni: gorevAni,
+                sira: sira,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> bildirim = const Value.absent(),
+                required String gorev,
+                required DateTime gorevAni,
+                required int sira,
+              }) => HatirlatmalarCompanion.insert(
+                bildirim: bildirim,
+                gorev: gorev,
+                gorevAni: gorevAni,
+                sira: sira,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HatirlatmalarTable, HatirlatmaKaydi>(table),
+                  $$HatirlatmalarTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({gorev = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (gorev) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.gorev,
+                        referencedTable: $$HatirlatmalarTableReferences
+                            ._gorevTable(db),
+                        referencedColumn: $$HatirlatmalarTableReferences
+                            ._gorevTable(db)
+                            .kimlik,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HatirlatmalarTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $HatirlatmalarTable,
+      HatirlatmaKaydi,
+      $$HatirlatmalarTableFilterComposer,
+      $$HatirlatmalarTableOrderingComposer,
+      $$HatirlatmalarTableAnnotationComposer,
+      $$HatirlatmalarTableCreateCompanionBuilder,
+      $$HatirlatmalarTableUpdateCompanionBuilder,
+      (HatirlatmaKaydi, $$HatirlatmalarTableReferences),
+      HatirlatmaKaydi,
+      PrefetchHooks Function({bool gorev})
+    >;
+typedef $$AyarlarTableCreateCompanionBuilder = AyarlarCompanion Function({
+  required String ad,
+  required String deger,
+  Value<int> rowid,
+});
+typedef $$AyarlarTableUpdateCompanionBuilder = AyarlarCompanion Function({
+  Value<String> ad,
+  Value<String> deger,
+  Value<int> rowid,
+});
+
+class $$AyarlarTableFilterComposer
+    extends Composer<_$Veritabani, $AyarlarTable> {
+  $$AyarlarTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deger => $composableBuilder(
+    column: $table.deger,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AyarlarTableOrderingComposer
+    extends Composer<_$Veritabani, $AyarlarTable> {
+  $$AyarlarTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deger => $composableBuilder(
+    column: $table.deger,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AyarlarTableAnnotationComposer
+    extends Composer<_$Veritabani, $AyarlarTable> {
+  $$AyarlarTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ad =>
+      $composableBuilder(column: $table.ad, builder: (column) => column);
+
+  GeneratedColumn<String> get deger =>
+      $composableBuilder(column: $table.deger, builder: (column) => column);
+}
+
+class $$AyarlarTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $AyarlarTable,
+          AyarKaydi,
+          $$AyarlarTableFilterComposer,
+          $$AyarlarTableOrderingComposer,
+          $$AyarlarTableAnnotationComposer,
+          $$AyarlarTableCreateCompanionBuilder,
+          $$AyarlarTableUpdateCompanionBuilder,
+          (AyarKaydi, BaseReferences<_$Veritabani, $AyarlarTable, AyarKaydi>),
+          AyarKaydi,
+          PrefetchHooks Function()
+        > {
+  $$AyarlarTableTableManager(_$Veritabani db, $AyarlarTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AyarlarTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AyarlarTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AyarlarTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> ad = const Value.absent(),
+            Value<String> deger = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => AyarlarCompanion(ad: ad, deger: deger, rowid: rowid),
+          createCompanionCallback: ({
+            required String ad,
+            required String deger,
+            Value<int> rowid = const Value.absent(),
+          }) => AyarlarCompanion.insert(ad: ad, deger: deger, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AyarlarTable, AyarKaydi>(table),
+                  BaseReferences<_$Veritabani, $AyarlarTable, AyarKaydi>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AyarlarTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $AyarlarTable,
+      AyarKaydi,
+      $$AyarlarTableFilterComposer,
+      $$AyarlarTableOrderingComposer,
+      $$AyarlarTableAnnotationComposer,
+      $$AyarlarTableCreateCompanionBuilder,
+      $$AyarlarTableUpdateCompanionBuilder,
+      (AyarKaydi, BaseReferences<_$Veritabani, $AyarlarTable, AyarKaydi>),
+      AyarKaydi,
+      PrefetchHooks Function()
+    >;
 
 class $VeritabaniManager {
   final _$Veritabani _db;
@@ -2722,4 +3760,8 @@ class $VeritabaniManager {
       $$GorevEtiketleriTableTableManager(_db, _db.gorevEtiketleri);
   $$DegisikliklerTableTableManager get degisiklikler =>
       $$DegisikliklerTableTableManager(_db, _db.degisiklikler);
+  $$HatirlatmalarTableTableManager get hatirlatmalar =>
+      $$HatirlatmalarTableTableManager(_db, _db.hatirlatmalar);
+  $$AyarlarTableTableManager get ayarlar =>
+      $$AyarlarTableTableManager(_db, _db.ayarlar);
 }

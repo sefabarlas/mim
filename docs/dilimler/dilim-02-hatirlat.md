@@ -84,22 +84,23 @@ HatirlatmaPlani planla(Iterable<Hatirlatilacak> isler, {required DateTime simdi,
 **Verdiği:**
 
 ```dart
-// hatirlatma(bildirim PK, gorev, sira, an) ve ayar(ad PK, deger); ikisi de telefona özeldir, degisiklik yazmaz
+// hatirlatma(bildirim PK, gorev, gorev_ani, sira) ve ayar(ad PK, deger); ikisi de telefona özeldir, degisiklik yazmaz
 enum SiradakiNeden { bekliyor, geciken, saatli, saatsiz }
 typedef HatirlatmaHali = ({DateTime son, DateTime? sonraki});
 HatirlatmaHali? hatirlatmaHali(Gorev g, DateTime an);   // hiç hatırlatmadıysa null
 bool yanitBekliyor(Gorev g, DateTime an);               // hatırlattı ve saatinin üstünden 1 saat geçmedi
 String saatinde(GunSaati s);                            // '15:00’te', '15:10’da'
-Stream<List<Hatirlatilacak>> GorevDeposu.hatirlatilacaklar();
+Future<List<Hatirlatilacak>> GorevDeposu.hatirlatilacaklar();   // dünden başlayarak saatli açık görevler
 ```
 
-- [ ] Test yaz: 1. sürümün veritabanındaki görev, etiket ve değişiklik kaydı geçişten sonra aynen durur
-- [ ] Test yaz: kurulan hatırlatması gelmiş görev bloktadır, ondan eski gecikenden öncedir; hatırlatması kurulmamış görev “Şimdi, 15:00” olarak kalır
-- [ ] Test yaz: 23:50 görevi 00:05’te yanıt bekler; 00:50’de gecikendir
-- [ ] Test yaz: görevin saati değişince eski hatırlatma sayılmaz
-- [ ] Test yaz: `saatinde` bütün saat ve dakikalarda okunuşa uyar
-- [ ] Şemayı 2 yap, geçişi yaz, `drift_schemas/` güncelle
-- [ ] Commit: `feat(gorev): kurulan hatırlatmalar ve yanıt bekleyen görev`
+- [x] Test yaz: 1. sürümün veritabanındaki görev, etiket ve değişiklik kaydı geçişten sonra aynen durur
+- [x] Test yaz: kurulan hatırlatması gelmiş görev bloktadır, ondan eski gecikenden öncedir; hatırlatması kurulmamış görev “Şimdi, 15:00” olarak kalır
+- [x] Test yaz: 23:50 görevi 00:05’te yanıt bekler; 00:50’de gecikendir
+- [x] Test yaz: görevin saati değişince eski hatırlatma sayılmaz (15:00’ten 14:50’ye alınınca da)
+- [x] Test yaz: başka bir bağlantı yazarken bekleyen yazma sonra tamamlanır
+- [x] Test yaz: `saatinde` bütün saat ve dakikalarda okunuşa uyar
+- [x] Şemayı 2 yap, geçişi yaz, `drift_schemas/` güncelle
+- [x] Commit: `feat(gorev): kurulan hatırlatmalar ve yanıt bekleyen görev`
 
 ## Görev 3: Bildirim paketi ve telefon ayarları
 

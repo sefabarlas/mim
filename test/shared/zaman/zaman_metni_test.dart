@@ -126,6 +126,26 @@ void main() {
     );
   });
 
+  test('hatırlattığı saat okunuşa göre ek alır', () {
+    const sayilar = {
+      'de': [1, 2, 7, 8, 20, 50],
+      'te': [3, 4, 5],
+      'da': [0, 6, 9, 10, 30],
+      'ta': [40],
+    };
+    String ek(int n) => sayilar.entries
+        .firstWhere((e) => e.value.contains(n % 10 == 0 ? n : n % 10))
+        .key;
+    for (var saat = 0; saat < 24; saat++) {
+      for (var dakika = 0; dakika < 60; dakika++) {
+        final s = GunSaati(saat, dakika);
+        expect(saatinde(s), '${s.metin}’${ek(dakika == 0 ? saat : dakika)}');
+      }
+    }
+    expect(saatinde(const GunSaati(15, 0)), '15:00’te');
+    expect(saatinde(const GunSaati(15, 10)), '15:10’da');
+  });
+
   test('eski günün işi hangi günden kaldığını söyler', () {
     expect(gundenBeri(const Gun(2026, 12, 23), bugun: bugun), 'Dünden kaldı');
     expect(

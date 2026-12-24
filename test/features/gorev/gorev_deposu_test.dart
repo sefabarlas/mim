@@ -1,15 +1,19 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show InsertMode, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
 void main() {
   // 24 Aralık 2026 Perşembe, 15:05.
@@ -56,6 +60,130 @@ void main() {
     for (final d in await vt.select(vt.degisiklikler).get())
       '${d.tur} ${d.kayit} ${d.alan}',
   ];
+
+  group('yanıt bekleyen', () {
+    /// Görevin üç hatırlatması da telefona kurulmuş gibi yazar.
+    Future<void> kurulduYaz(String kimlik, DateTime gorevAni) async {
+      for (var sira = 0; sira < 3; sira++) {
+        await vt
+            .into(vt.hatirlatmalar)
+            .insert(
+              HatirlatmalarCompanion.insert(
+                bildirim: Value(100 + sira),
+                gorev: kimlik,
+                gorevAni: gorevAni.toUtc(),
+                sira: sira,
+              ),
+              mode: InsertMode.insertOrReplace,
+            );
+      }
+    }
+
+    test('hatırlatması gelen iş, eski gecikenden önce bloktadır', () async {
+      final g = await ekle('ilaç', tarih: bugun, saat: const GunSaati(15, 0));
+      await ekle('eski', tarih: dun);
+      expect((await liste()).siradaki?.ad, 'eski');
+
+      await kurulduYaz(g.kimlik, DateTime(2026, 12, 24, 15));
+      final l = await liste();
+      expect((l.siradaki?.ad, l.neden), ('ilaç', SiradakiNeden.bekliyor));
+      expect(adlar(l.kalan), ['eski']);
+      expect(hatirlatmaHali(l.siradaki!, simdi), (
+        son: DateTime(2026, 12, 24, 15),
+        sonraki: DateTime(2026, 12, 24, 15, 10),
+      ));
+      expect(yanitBekliyor(l.siradaki!, simdi), isTrue);
+    });
+
+    test(
+      'iki iş bekliyorsa eskisi bloktadır, öteki listedeki yerinde',
+      () async {
+        await ekle('dünkü', tarih: dun);
+        for (final (ad, dakika) in [('b', 4), ('a', 1)]) {
+          final g = await ekle(ad, tarih: bugun, saat: GunSaati(15, dakika));
+          await vt
+              .into(vt.hatirlatmalar)
+              .insert(
+                HatirlatmalarCompanion.insert(
+                  gorev: g.kimlik,
+                  gorevAni: DateTime(2026, 12, 24, 15, dakika).toUtc(),
+                  sira: 0,
+                ),
+              );
+        }
+        final l = await liste();
+        expect(l.siradaki?.ad, 'a');
+        expect(adlar(l.kalan), ['dünkü', 'b']);
+        expect(yanitBekliyor(l.kalan.last, simdi), isTrue);
+        expect(gecikenMi(l.kalan.last, simdi), isFalse);
+      },
+    );
+
+    test('hatırlatması kurulmamış veya daha gelmemiş iş beklemez', () async {
+      final a = await ekle('a', tarih: bugun, saat: const GunSaati(15, 0));
+      expect((await liste()).neden, SiradakiNeden.saatli);
+      expect(hatirlatmaHali(a, simdi), isNull);
+
+      final b = await ekle('b', tarih: bugun, saat: const GunSaati(15, 6));
+      await kurulduYaz(b.kimlik, DateTime(2026, 12, 24, 15, 6));
+      expect((await liste()).neden, SiradakiNeden.saatli);
+    });
+
+    test('görevin saati değişince eski hatırlatma sayılmaz', () async {
+      final g = await ekle('ilaç', tarih: bugun, saat: const GunSaati(15, 0));
+      await kurulduYaz(g.kimlik, DateTime(2026, 12, 24, 15));
+      await depo.guncelle(g.kimlik, zaman: (bugun, const GunSaati(14, 50)));
+      expect((await liste()).neden, SiradakiNeden.saatli);
+    });
+
+    test('gece yarısını aşan hatırlatma da yanıt bekler', () async {
+      final g = await ekle('ışıklar', tarih: dun, saat: const GunSaati(23, 50));
+      await kurulduYaz(g.kimlik, DateTime(2026, 12, 23, 23, 50));
+
+      final gece = DateTime(2026, 12, 24, 0, 5);
+      final l = await depo.bugun(gece).first;
+      expect(l.neden, SiradakiNeden.bekliyor);
+      expect(gecikenMi(l.siradaki!, gece), isFalse);
+      expect(hatirlatmaHali(l.siradaki!, gece)?.son, DateTime(2026, 12, 24));
+
+      final sonra = DateTime(2026, 12, 24, 0, 50);
+      final s = await depo.bugun(sonra).first;
+      expect(s.neden, SiradakiNeden.geciken);
+      expect(gecikenMi(s.siradaki!, sonra), isTrue);
+      // Üçüncü hatırlatma da geldi; artık sonraki yoktur.
+      expect(hatirlatmaHali(s.siradaki!, sonra)?.sonraki, isNull);
+    });
+
+    test('etiketler ve hatırlatmalar birbirini çoğaltmaz', () async {
+      final g = await ekle(
+        'ilaç',
+        tarih: bugun,
+        saat: const GunSaati(15, 0),
+        etiketler: ['ev', 'sağlık'],
+      );
+      await kurulduYaz(g.kimlik, DateTime(2026, 12, 24, 15));
+      final s = (await liste()).siradaki!;
+      expect([for (final e in s.etiketler) e.ad], ['ev', 'sağlık']);
+      expect(s.hatirlatmalar, {0, 1, 2});
+    });
+  });
+
+  test('hatırlatılacaklar: saatli açık görevler, dünden başlayarak', () async {
+    const dokuz = GunSaati(9, 0);
+    await ekle('saatsiz', tarih: bugun);
+    await ekle('eski', tarih: const Gun(2026, 12, 22), saat: dokuz);
+    await ekle('dün', tarih: dun, saat: dokuz);
+    await ekle('yarın', tarih: yarin, saat: dokuz);
+    final biten = await ekle('biten', tarih: yarin, saat: dokuz);
+    final silinen = await ekle('silinen', tarih: yarin, saat: dokuz);
+    await depo.tamamla(biten.kimlik);
+    await depo.sil(silinen.kimlik);
+
+    expect(await depo.hatirlatilacaklar(), [
+      (kimlik: 'k3', ad: 'dün', an: DateTime(2026, 12, 23, 9)),
+      (kimlik: 'k4', ad: 'yarın', an: DateTime(2026, 12, 25, 9)),
+    ]);
+  });
 
   group('bugün', () {
     test('görev yoksa sıradaki iş yoktur', () async {
@@ -364,6 +492,21 @@ void main() {
       expect(adlar(await depo.gelenKutusu().first), ['eski']);
       expect(await vt.select(vt.etiketler).get(), isEmpty);
     });
+  });
+
+  test('başka bir bağlantı yazarken bekler, sonra yazar', () async {
+    final klasor = Directory.systemTemp.createTempSync('mim_test');
+    addTearDown(() => klasor.deleteSync(recursive: true));
+    final dosya = File('${klasor.path}/mim.sqlite');
+    final dosyadaki = Veritabani(NativeDatabase(dosya));
+    addTearDown(dosyadaki.close);
+    await dosyadaki.customSelect('SELECT 1').get();
+
+    final oteki = sqlite3.open(dosya.path)..execute('BEGIN IMMEDIATE');
+    addTearDown(oteki.close);
+    Timer(const Duration(milliseconds: 150), () => oteki.execute('COMMIT'));
+    final g = await depoKur(dosyadaki).ekle(const Cozum(ad: 'ara'));
+    expect(g.ad, 'ara');
   });
 
   test('uygulama kapanıp açılınca görevler durur', () async {

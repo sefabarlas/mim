@@ -84,6 +84,21 @@ String saateDogru(GunSaati s) {
   return '${s.metin}’$ek';
 }
 
+/// Saatin bulunma hâli, okunuşuna göre: "15:00’te", "15:10’da". Dakika sıfırsa
+/// eki saat belirler.
+String saatinde(GunSaati s) {
+  final sayi = s.dakika == 0 ? s.saat : s.dakika;
+  final ek = switch (sayi % 10) {
+    1 || 2 || 7 || 8 => 'de',
+    3 || 4 || 5 => 'te',
+    6 || 9 => 'da',
+    _ when sayi == 40 => 'ta',
+    _ when sayi == 20 || sayi == 50 => 'de',
+    _ => 'da',
+  };
+  return '${s.metin}’$ek';
+}
+
 /// Günü geçmiş işin hangi günden kaldığı: "Dünden kaldı", "21 Aralık’tan
 /// kaldı".
 String gundenBeri(Gun g, {required Gun bugun}) {

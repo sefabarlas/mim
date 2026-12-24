@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/geri_alma.dart';
@@ -175,6 +176,21 @@ class GorevDeposu {
     const [],
   ).map((gorevler) => gorevler.firstOrNull);
 
+  /// Saatli açık görevler. Dünden eskilerin hatırlatması çoktan bitmiştir.
+  Future<List<Hatirlatilacak>> hatirlatilacaklar() async {
+    final dun = Gun.an(_simdi()).ekle(-1);
+    final sorgu = _vt.select(_vt.gorevler)
+      ..where(
+        (g) =>
+            _acik & g.saat.isNotNull() & g.tarih.isBiggerOrEqualValue(dun.iso),
+      )
+      ..orderBy([(g) => OrderingTerm.asc(g.sira)]);
+    return [
+      for (final g in await sorgu.get())
+        (kimlik: g.kimlik, ad: g.ad, an: _an(g)!),
+    ];
+  }
+
   /// Bütün etiketler, Türkçe alfabe sırasıyla.
   Stream<List<Etiket>> etiketler() => _vt
       .select(_vt.etiketler)
@@ -203,20 +219,33 @@ class GorevDeposu {
               _vt.etiketler,
               _vt.etiketler.kimlik.equalsExp(_vt.gorevEtiketleri.etiket),
             ),
+            leftOuterJoin(
+              _vt.hatirlatmalar,
+              _vt.hatirlatmalar.gorev.equalsExp(_vt.gorevler.kimlik),
+            ),
           ])
           ..where(kosul)
           ..orderBy([...siralama, OrderingTerm.asc(_vt.gorevEtiketleri.sira)]);
 
     return sorgu.watch().map((satirlar) {
-      final kayitlar = <String, (GorevKaydi, List<Etiket>)>{};
+      final kayitlar = <String, (GorevKaydi, Map<String, Etiket>, Set<int>)>{};
       for (final satir in satirlar) {
         final g = satir.readTable(_vt.gorevler);
-        final (_, etiketler) = kayitlar.putIfAbsent(g.kimlik, () => (g, []));
+        final (_, etiketler, hatirlatmalar) = kayitlar.putIfAbsent(
+          g.kimlik,
+          () => (g, {}, {}),
+        );
         final e = satir.readTableOrNull(_vt.etiketler);
-        if (e != null) etiketler.add(_etiket(e));
+        if (e != null) etiketler[e.kimlik] ??= _etiket(e);
+        final h = satir.readTableOrNull(_vt.hatirlatmalar);
+        final an = _an(g);
+        if (h != null && an != null && h.gorevAni.isAtSameMomentAs(an)) {
+          hatirlatmalar.add(h.sira);
+        }
       }
       return [
-        for (final (g, etiketler) in kayitlar.values) _gorev(g, etiketler),
+        for (final (g, etiketler, hatirlatmalar) in kayitlar.values)
+          _gorev(g, [...etiketler.values], hatirlatmalar),
       ];
     });
   }
@@ -299,14 +328,19 @@ class GorevDeposu {
     _vt.gorevler,
   )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
 
-  /// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
-  /// değerleri de taşır; görev metni günlüğe düşmesin diye yerine
-  /// [KayitHatasi] atılır.
+  /// [yap] işlevini tek işlemde çalıştırır. Bildirim düğmesi arka planda ayrı
+  /// bir bağlantıyla yazar; o an kilitliyse baştan denenir. Veritabanının
+  /// hatası yazılan değerleri de taşır; görev metni günlüğe düşmesin diye
+  /// yerine [KayitHatasi] atılır.
   Future<T> _islem<T>(Future<T> Function() yap) async {
-    try {
-      return await _vt.transaction(yap);
-    } on Object catch (e, iz) {
-      Error.throwWithStackTrace(KayitHatasi._(e), iz);
+    for (var kalan = _kilitDenemesi; ; kalan--) {
+      try {
+        return await _vt.transaction(yap);
+      } on Object catch (e, iz) {
+        final hata = KayitHatasi._(e);
+        if (kalan == 0 || !hata.kilitli) Error.throwWithStackTrace(hata, iz);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
     }
   }
 
@@ -345,6 +379,12 @@ class GorevDeposu {
   }
 }
 
+/// Kilitli veritabanında ilk denemeden sonra kaç kez daha denenir.
+const _kilitDenemesi = 20;
+
+/// Tarih ve saat birlikte; saatsiz görevde `null`.
+DateTime? _an(GorevKaydi g) => g.saat == null ? null : g.tarih!.saatte(g.saat!);
+
 bool _acikMi(GorevKaydi g) => g.tamamlanma == null && g.silinme == null;
 
 /// Eylemlerin değiştirdiği alanlar.
@@ -360,15 +400,17 @@ String? _bossaYok(String s) => s.trim().isEmpty ? null : s.trim();
 Etiket _etiket(EtiketKaydi e) =>
     Etiket(kimlik: e.kimlik, ad: e.ad, renk: e.renk);
 
-Gorev _gorev(GorevKaydi g, List<Etiket> etiketler) => Gorev(
-  kimlik: g.kimlik,
-  ad: g.ad,
-  not: g.notMetni,
-  tarih: g.tarih,
-  saat: g.saat,
-  oncelik: g.oncelik,
-  etiketler: List.unmodifiable(etiketler),
-);
+Gorev _gorev(GorevKaydi g, List<Etiket> etiketler, Set<int> hatirlatmalar) =>
+    Gorev(
+      kimlik: g.kimlik,
+      ad: g.ad,
+      not: g.notMetni,
+      tarih: g.tarih,
+      saat: g.saat,
+      oncelik: g.oncelik,
+      etiketler: List.unmodifiable(etiketler),
+      hatirlatmalar: Set.unmodifiable(hatirlatmalar),
+    );
 
 /// Yazma başarısız oldu. Yalnız hatanın türünü ve SQLite kodunu taşır.
 final class KayitHatasi implements Exception {
@@ -381,6 +423,9 @@ final class KayitHatasi implements Exception {
 
   /// SQLite'ın genişletilmiş hata kodu.
   final String? kod;
+
+  /// Başka bir bağlantı yazıyordu (`SQLITE_BUSY`).
+  bool get kilitli => (int.tryParse(kod ?? '') ?? 0) & 0xff == 5;
 
   @override
   String toString() => 'KayitHatasi($tur, ${kod ?? 'kodsuz'})';

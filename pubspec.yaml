@@ -33,6 +33,7 @@ dev_dependencies:
   drift_dev: 2.36.0
   flutter_test:
     sdk: flutter
+  sqlite3: ^3.9.4
   very_good_analysis: ^11.0.0
 
 flutter:
