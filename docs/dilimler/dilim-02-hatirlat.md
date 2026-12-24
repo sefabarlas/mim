@@ -1,0 +1,209 @@
+# Yapım planı: Dilim 2, Hatırlat
+
+25 Ara 2026 · @Sefa Barlas · Onay sabaha kaldı; seçilen yollar [sabah kararları](../sabah-kararlari.md) içinde
+
+Bu dilimin sonunda saatli görev, sen ilgilenene kadar üç kez hatırlatır. Bildirimden tamamlar veya ertelersin, uygulama kapalı olsa da çalışır. Bundan sonra Mim’i Android telefonunda her gün kullanabilirsin.
+
+**Dayanak:** [İlk sürüm tasarımı](../urun/ilk-surum.md) (Hatırlatma ve Bildirim planlayıcısı), [ekran görüntüleri](../../design/ekranlar/README.md) ve [Mobil Sistem](../../design/sistem/mobil/README.md).
+
+**Mimari:** Hangi hatırlatmanın kurulacağına saf Dart olan planlayıcı karar verir. Kurucu, planı telefonda kurulu olanla karşılaştırır ve yalnız farkı uygular. Aynı kurucu uygulamada, bildirim düğmesinde ve telefon açılırken çalışır; ekranlar bildirim paketini doğrudan görmez.
+
+**Teknolojiler:** `flutter_local_notifications` 23, `timezone`; Android için küçük bir Kotlin, iPhone için küçük bir Swift parçası. Yeni sunucu veya internet izni yoktur.
+
+## Belgelerden doğrulananlar
+
+| Konu | Sonuç |
+| --- | --- |
+| [Kesin alarm](https://developer.android.com/about/versions/14/changes/schedule-exact-alarms) | Android 14 ve üstünde yeni kurulumda kapalı gelir; yedekten dönünce de kapalıdır. İzin yokken kesin alarm kurmak hata verir, yaklaşık alarm kurulabilir |
+| Pil kısıtlaması | Kısıtlaması kaldırılan uygulama kesin alarmı izinsiz de kurabilir |
+| [iPhone sınırı](https://developer.apple.com/forums/thread/811171) | Bekleyen en çok 64 bildirim; fazlasında son kurulanlar kalır |
+| `flutter_local_notifications` 23.2 | `compileSdk` 37 ister. Android’de kurulu alarmların listesini kendi dosyasında tutar; “Durmaya zorla” alarmları siler ama listeyi silmez |
+| Xiaomi | Otomatik başlatmanın resmî bir sorgusu yoktur. Yaygın yol belgesizdir; okunamazsa ayara gidilmiş olması yeter sayılır |
+
+## Her görevde geçerli kurallar
+
+[Dilim 1’deki kuralların](dilim-01-yakala-ve-gor.md#her-görevde-geçerli-kurallar) hepsi geçerlidir. Ek olarak:
+
+- Görevin adı yalnız bildirimin başlığına yazılır; bildirimle taşınan veride, günlükte ve hata raporunda yoktur.
+- Kapasite: görev hatırlatmaları Android’de 390, iPhone’da 54. Sabah özetinin 7, akşam sorusu, haftalık bakış ve “uygulamayı aç” uyarısının 3 yeri ayrıdır.
+- Hatırlatmalar görevin saatinde, 10 dakika ve 1 saat sonra gelir.
+- Şema 2 olur; 0.1.0’daki görevler geçişten aynen çıkar.
+
+## Özellikle denenecek durumlar
+
+Tasarım metninde yazmayan, ama hatırlatma kaçırtacak beş durum. Testi parantezdeki görevdedir.
+
+1. **Durmaya zorla:** uygulama yeniden açılınca bütün alarmlar yeniden kurulur, listeye güvenilmez (Görev 4).
+2. **Telefon kapalıyken geçen saat:** açılınca o görevin yalnız son hatırlatması gelir, üçü birden değil (Görev 4).
+3. **Uygulama açıkken bildirimden Tamamla:** ekrandaki görev de hemen biter (Görev 5).
+4. **Gece yarısını aşan hatırlatma:** 23:50 görevi 00:05’te hâlâ yanıt bekler ve bloktadır (Görev 2).
+5. **Saat dilimi değişimi:** 09:00 görevi yeni yerin 09:00’unda gelir (Görev 4).
+
+## Dosyalar
+
+| Yer | Görevi |
+| --- | --- |
+| `lib/features/hatirlatma/domain/` | Planlayıcı, hatırlatma hâli, izinler; saf Dart |
+| `lib/features/hatirlatma/data/` | Bildirim paketi, telefon ayarları, kurucu, arka plan girişleri |
+| `lib/features/hatirlatma/presentation/` | Hatırlatma kontrolü ve Bugün’deki uyarı |
+| `lib/features/gorev/data/` | Yeni tablolar: `hatirlatma`, `ayar` |
+| `android/app/src/main/kotlin/` | Pil ve otomatik başlatma ayarı, telefon açılınca yeniden kurma |
+| `ios/Runner/` | Arka planda bildirim düğmesi, “Zamana duyarlı” yetkisi |
+
+## Görev 1: Planlayıcı
+
+**Sonuç:** Verilen görevler, saat ve kapasiteyle hangi hatırlatmaların kurulacağı bellidir.
+
+**Dosyalar:** `lib/features/hatirlatma/domain/planlayici.dart`, `test/features/hatirlatma/planlayici_test.dart`
+
+**Verdiği:**
+
+```dart
+const hatirlatmaAraliklari = [Duration.zero, Duration(minutes: 10), Duration(hours: 1)];
+typedef Hatirlatilacak = ({String kimlik, String ad, DateTime an});
+final class Hatirlatma { int bildirim; String kimlik, ad; int sira; DateTime an; DateTime? sonraki; }
+typedef HatirlatmaPlani = ({List<Hatirlatma> kurulacak, DateTime? uygulamayiAc});
+HatirlatmaPlani planla(Iterable<Hatirlatilacak> isler, {required DateTime simdi, required int kapasite});
+```
+
+- [ ] Test yaz: 18 görev, kapasite 54 → 54 hatırlatma; her görev üçer kez
+- [ ] Test yaz: 200 görev sonraki 48 saatte, kapasite 390 → 200 ilk ve en yakın 190 sonraki; kapasite 54 → en yakın 54 ilk
+- [ ] Test yaz: sıra yakındaki ilkler, yakındaki sonrakiler, uzaktaki ilkler, uzaktaki sonrakilerdir; 48 saat sınırı dahildir
+- [ ] Test yaz: saati geçmiş görevin yalnız kalan hatırlatmaları kurulur; bir saati geçmişse hiç kurulmaz
+- [ ] Test yaz: hepsi sığarsa `uygulamayiAc` boştur; sığmayan varsa en erkeninden önceki günün 12:00’si, o geçtiyse aynı günün 12:00’si, o da geçtiyse bir saat öncesidir
+- [ ] Test yaz: bildirim numaraları çakışmaz, aynı görev ve saat için hep aynıdır, 16’dan küçük (ayrılmış) ve 2²⁸’den büyük olmaz; `sonraki` yalnız kurulan bir sonrakini gösterir
+- [ ] Planlayıcıyı yaz, testleri geçir
+- [ ] Commit: `feat(hatirlatma): bildirim planlayıcısı`
+
+## Görev 2: Şema 2 ve yanıt bekleyen görev
+
+**Sonuç:** Hangi hatırlatmanın kurulduğu bilinir; hatırlatması gelen görev Bugün’de öne geçer.
+
+**Dosyalar:** `veritabani.dart`, `gorev_deposu.dart`, `gorev.dart`, `bugun_listesi.dart`, `lib/features/hatirlatma/domain/hatirlatma_hali.dart`, `lib/shared/zaman/zaman_metni.dart`, `drift_schemas/drift_schema_v2.json`
+
+**Verdiği:**
+
+```dart
+// hatirlatma(bildirim PK, gorev, sira, an) ve ayar(ad PK, deger); ikisi de telefona özeldir, degisiklik yazmaz
+enum SiradakiNeden { bekliyor, geciken, saatli, saatsiz }
+typedef HatirlatmaHali = ({DateTime son, DateTime? sonraki});
+HatirlatmaHali? hatirlatmaHali(Gorev g, DateTime an);   // hiç hatırlatmadıysa null
+bool yanitBekliyor(Gorev g, DateTime an);               // hatırlattı ve saatinin üstünden 1 saat geçmedi
+String saatinde(GunSaati s);                            // '15:00’te', '15:10’da'
+Stream<List<Hatirlatilacak>> GorevDeposu.hatirlatilacaklar();
+```
+
+- [ ] Test yaz: 1. sürümün veritabanındaki görev, etiket ve değişiklik kaydı geçişten sonra aynen durur
+- [ ] Test yaz: kurulan hatırlatması gelmiş görev bloktadır, ondan eski gecikenden öncedir; hatırlatması kurulmamış görev “Şimdi, 15:00” olarak kalır
+- [ ] Test yaz: 23:50 görevi 00:05’te yanıt bekler; 00:50’de gecikendir
+- [ ] Test yaz: görevin saati değişince eski hatırlatma sayılmaz
+- [ ] Test yaz: `saatinde` bütün saat ve dakikalarda okunuşa uyar
+- [ ] Şemayı 2 yap, geçişi yaz, `drift_schemas/` güncelle
+- [ ] Commit: `feat(gorev): kurulan hatırlatmalar ve yanıt bekleyen görev`
+
+## Görev 3: Bildirim paketi ve telefon ayarları
+
+**Sonuç:** İki platformda bildirim kurulur, izinler okunur ve ayarlar açılır.
+
+**Dosyalar:** `lib/features/hatirlatma/data/bildirimler.dart`, `telefon_bildirimleri.dart`, `telefon_ayarlari.dart`; Android bildirimi, Kotlin, simge ve yedek kuralları; iOS yetkisi ve `AppDelegate.swift`
+
+**Verdiği:**
+
+```dart
+abstract interface class Bildirimler {
+  Future<void> baslat(void Function(BildirimYaniti) onDokun);
+  Future<BildirimYaniti?> acilis();
+  Future<IzinDurumu> izinler();
+  Future<Map<int, String>> bekleyenler();   // numara → veri
+  Future<Set<int>> gorunenler();
+  Future<void> kur(KurulacakBildirim b);
+  Future<void> kaldir(int bildirim);
+  Future<void> tazele();                    // Android: kurulu alarmları telefona yeniden verir
+}
+```
+
+- [ ] Test yaz: bildirim paketinin alıcıları ve izinleri Android bildiriminde; internet izni yine yok
+- [ ] Test yaz: paketin kendi listesi telefonun yedeğine girmez, veritabanı girer
+- [ ] Test yaz: bildirimin verisinde görevin adı yoktur
+- [ ] Bildirim simgesini Mim’in tek renk ikonundan yap; yayın derlemesinde atılmasın
+- [ ] Android: `Tamamla`, `1 saat`, `Yarın`; kanal `hatirlatma`; sonraki hatırlatma kuruluysa önceki onun zamanında kalkar
+- [ ] iPhone: aynı üç düğme; bir görevin hatırlatmaları tek grupta durur
+- [ ] İki platformun derlendiğini gör
+- [ ] Commit: `feat(hatirlatma): bildirimler ve telefon ayarları`
+
+## Görev 4: Kurucu
+
+**Sonuç:** Telefonda kurulu olan her zaman plana eşittir.
+
+**Dosyalar:** `lib/features/hatirlatma/data/hatirlatma_kurucu.dart`, `hatirlatma_saglayicilari.dart`, `lib/app/uygulama.dart`
+
+**Verdiği:** `class HatirlatmaKurucu { Future<void> kur({bool tazele = false}); }`; aynı anda bir kez çalışır, bu sırada gelen istek bir kez daha çalıştırır
+
+- [ ] Test yaz: görev eklenince üç bildirim kurulur; ikinci çalıştırma hiçbir şey yapmaz; ad değişince yenilenir; tamamlanınca kurulular ve ekrandaki kalkar
+- [ ] Test yaz: geri alınca hatırlatmalar geri gelir
+- [ ] Test yaz: bildirim izni yoksa hiçbir şey kurulmaz; alarm izni yoksa yaklaşık kurulur, izin gelince kesin olarak yenilenir
+- [ ] Test yaz: ilk çalıştırma alarmları telefona yeniden verir
+- [ ] Test yaz: kaçan hatırlatmalardan yalnız sonuncusu bırakılır; 24 saatten eskisi ve biten görevinki kaldırılır
+- [ ] Test yaz: saat dilimi değişince an yeniden hesaplanır
+- [ ] Test yaz: bir bildirim kurulamazsa ötekiler kurulur, hata raporunda görev metni yoktur
+- [ ] Uygulama açılınca, öne gelince ve görev değişince çalıştır
+- [ ] Commit: `feat(hatirlatma): hatırlatmaları kur ve yenile`
+
+## Görev 5: Bildirim düğmeleri ve yeniden başlatma
+
+**Sonuç:** Uygulama kapalıyken de düğmeler çalışır; telefon yeniden başlayınca hatırlatmalar sürer.
+
+**Dosyalar:** `lib/features/hatirlatma/data/arka_plan.dart`, `YenidenKurAlicisi.kt`, `AppDelegate.swift`, `lib/app/yonlendirme.dart`
+
+- [ ] Test yaz: `Tamamla` görevi bitirir, `1 saat` şu andan bir saat sonraya, `Yarın` ertesi gün aynı saate alır; üçünde de plan yenilenir
+- [ ] Test yaz: bitmiş veya silinmiş görevde düğme bir şey değiştirmez
+- [ ] Test yaz: açık ekran, başka bir veritabanı bağlantısının yazdığını hemen gösterir
+- [ ] Test yaz: bildirime dokununca görev, Bugün’ün üstünde açılır; görev artık yoksa Bugün açılır
+- [ ] Android’de telefon açılınca, saat dilimi değişince, uygulama güncellenince ve alarm izni verilince yeniden kur
+- [ ] Commit: `feat(hatirlatma): bildirim düğmeleri ve yeniden başlatma`
+
+## Görev 6: Hatırlatma kontrolü
+
+**Sonuç:** İzinler nedenleriyle istenir ve bir dakika sonra deneme gelir. Tuvalde KontrolAndroid, KontrolIphone, KontrolDeneme, KontrolGelmedi, KontrolTamam.
+
+**Dosyalar:** `lib/features/hatirlatma/presentation/hatirlatma_kontrolu.dart`, `lib/features/hatirlatma/domain/izinler.dart`, `lib/shared/bilesenler/izin_adimi.dart`, `ayar_satiri.dart`
+
+- [ ] Test yaz: Xiaomi’de dört, öteki Android’de üç, iPhone’da bir adım; metin sayıyı söyler
+- [ ] Test yaz: ayardan dönünce adım kendiliğinden “Açık” olur; hepsi açılınca deneme kurulur ve “Gelmesi gereken saat 15:06” yazar
+- [ ] Test yaz: Geldi → hazır ekranı; Gelmedi → iki ayar ve “Yeniden dene”; deneme bildirimine dokunmak Geldi sayılır
+- [ ] Test yaz: ilk saatli görev kaydedilince ekran bir kez açılır ve görev zaten kayıtlıdır; saatsiz görevde ve ikinci saatlide açılmaz
+- [ ] Test yaz: “Rahatsız Etmeyin’de de göster” ve “Odak açıkken de göster” açılıp kapanır
+- [ ] Golden: beş ekran, açık ve koyu; 2 kat yazıda taşma yok
+- [ ] Commit: `feat(hatirlatma): Hatırlatma kontrolü`
+
+## Görev 7: Bugün, görev ekranı ve cümleler
+
+**Sonuç:** Tuvaldeki Main, BugunUyari, GorevBekliyor ve hatırlatma cümleleri.
+
+**Dosyalar:** `bugun_ekrani.dart`, `gorev_dizisi.dart`, `gorev_ekrani.dart`, `zaman_sayfasi.dart`, `oncelik_sayfasi.dart`, `lib/shared/bilesenler/uyari_seridi.dart`
+
+- [ ] Test yaz: blokta “15:00’te hatırlattı” ve nokta; listede bekleyen görevin halkası noktalı
+- [ ] Test yaz: kapalı her ayarın kendi uyarısı var, düğmesi kontrolü açar; ayar açılınca uyarı kalkar; hiç saatli görev yokken uyarı yok
+- [ ] Test yaz: bekleyen görevde “15:00’te hatırlattı”, “Bir şey seçmezsen 15:10’da yeniden hatırlatır.”, 1 saat sonra, Yarın, Başka zaman
+- [ ] Test yaz: BugunIlk, “Ne zaman?” ve Öncelik cümleleri tuvaldeki gibidir
+- [ ] Golden: Bugün (bekleyen, uyarılı) ve bekleyen görev, açık ve koyu
+- [ ] Commit: `feat(bugun): hatırlatan görev ve ayar uyarısı`
+
+## Görev 8: Deneme ve kapanış
+
+**Sonuç:** Emülatör ve simülatörde denenmiş, sabah telefona kurulmaya hazır dal.
+
+- [ ] Android emülatörü: bildirimin gelmesi, üç düğme uygulama kapalıyken, yeniden başlatma, durmaya zorla, uçak modu, koyu tema, 2 kat yazı, 200 görev
+- [ ] iPhone simülatörü: bildirimin gelmesi, üç düğme uygulama kapalıyken, koyu tema, 2 kat yazı
+- [ ] 0.1.0 üstüne kurulumda görevler durur
+- [ ] Tuvalle karşılaştır, farkları `dilim-02-tasarim-karsilastirma.md` içine yaz
+- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle
+- [ ] Redmi Note 15: Xiaomi ayarları, gece boyu ekranı kapalı bekleme, düğmeler, yeniden başlatma (sen)
+- [ ] iPhone: gerçek bildirim, kilit ekranı düğmeleri, Odak (sen)
+- [ ] Sana göster; onayınla dilim kapanır
+
+## Bu dilimde olmayan
+
+- Sabah özeti, akşam sorusu ve haftalık bakış beşinci dilimde gelir; yerleri ayrılmıştır.
+- Tekrarlayan görevin sonraki üç zamanı üçüncü dilimde kurulur. Planlayıcı aynı görevin birden çok zamanını şimdiden kabul eder.
+- “Kilit ekranında adı gizle” Ayarlar ile beşinci dilimde gelir. O zamana kadar telefonun kendi kilit ekranı ayarı geçerlidir.
