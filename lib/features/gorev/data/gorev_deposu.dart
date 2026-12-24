@@ -182,6 +182,16 @@ class GorevDeposu {
     return g != null && g.silinme == null;
   }
 
+  /// Saati olan açık görev var mı.
+  Stream<bool> saatliVar() {
+    final sayi = _vt.gorevler.kimlik.count(
+      filter: _acik & _vt.gorevler.saat.isNotNull(),
+    );
+    return (_vt.selectOnly(
+      _vt.gorevler,
+    )..addColumns([sayi])).watchSingle().map((s) => s.read(sayi)! > 0);
+  }
+
   /// Saatli açık görevler. Dünden eskilerin hatırlatması çoktan bitmiştir.
   Future<List<Hatirlatilacak>> hatirlatilacaklar() async {
     final dun = Gun.an(_simdi()).ekle(-1);

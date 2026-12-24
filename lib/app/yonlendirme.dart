@@ -5,6 +5,7 @@ import 'package:mim/app/ana_kabuk.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
 final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
@@ -16,7 +17,19 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
         // kaydırmayı kuramıyor.
         pageBuilder: (_, durum) => MaterialPage(
           key: durum.pageKey,
-          child: GorevEkrani(kimlik: durum.pathParameters['kimlik']!),
+          child: GorevEkrani(
+            kimlik: durum.pathParameters['kimlik']!,
+            bildirimden: durum.uri.queryParameters.containsKey('bildirim'),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/kontrol',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: HatirlatmaKontrolu(
+            denemeGeldi: durum.uri.queryParameters.containsKey('geldi'),
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(

@@ -9,6 +9,7 @@ import 'package:mim/app/uygulama.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -96,6 +97,10 @@ Future<void> mimAc(
   );
   await tester.pumpAndSettle();
 }
+
+/// Hatırlatma kontrolü kendiliğinden bir daha açılmaz.
+Future<void> kontrolGorulsun(Veritabani vt) =>
+    AyarDeposu(vt).yaz(Ayar.kontrolGoruldu, acik: true);
 
 /// Kimlikleri k1, k2… olan depo.
 GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {

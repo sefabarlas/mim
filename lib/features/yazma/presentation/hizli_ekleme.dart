@@ -11,6 +11,7 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
+import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/isaretli_denetleyici.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
@@ -115,6 +116,13 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
       FlutterError.reportError(
         FlutterErrorDetails(exception: e, stack: iz, library: 'mim'),
       );
+      return;
+    }
+    if (cozum.saat == null || !mounted) return;
+    final gezgin = Navigator.of(context);
+    if (await kontrolGerekli(ref) && gezgin.mounted) {
+      gezgin.pop();
+      kontrolAc(gezgin.context);
     }
   }
 

@@ -54,6 +54,20 @@ void main() {
     expect(telefon.kurulu, hasLength(3));
   });
 
+  testWidgets('“Mim’i bir kez aç” bildirimi açılınca kalkar', (tester) async {
+    telefon.ekranda.add(uygulamayiAcBildirimi);
+    await ac(tester);
+    expect(telefon.ekranda, isEmpty);
+
+    telefon.ekranda.add(uygulamayiAcBildirimi);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+    expect(telefon.ekranda, isEmpty);
+  });
+
   testWidgets('öne gelince yeniden kurar', (tester) async {
     await ekle('ara');
     await ac(tester);
