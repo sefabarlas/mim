@@ -29,7 +29,7 @@ for g in T['type']['groups']:
     for s in g['styles']:
         fs,lh=float(px(s['fontSize'])),float(px(s['lineHeight'])); wt=s['fontWeight']; near={650:'w700'}.get(wt,f'w{wt}')
         num=s['name'] in('zaman','rozet','etiket-kucuk')
-        o+=[f"  /// {s['usage']}",f"  static const {cc(s['name'])} = TextStyle(fontFamily: aile, fontSize: {fs:g}, height: {lh:g} / {fs:g}, fontWeight: FontWeight.{near}, fontVariations: [FontVariation('wght', {wt})]"+(f", letterSpacing: {float(px(s['letterSpacing'])):g}" if 'letterSpacing' in s else '')+(', fontFeatures: [FontFeature.tabularFigures()]' if num else '')+');']
+        o+=[f"  /// {s['usage']}",f"  static const {cc(s['name'])} = TextStyle(fontFamily: aile, fontSize: {fs:g}, height: {lh:g} / {fs:g}, fontWeight: FontWeight.{near}, fontVariations: [FontVariation('wght', {wt})]"+f", letterSpacing: {float(px(s.get('letterSpacing','0'))):g}"+(', fontFeatures: [FontFeature.tabularFigures()]' if num else '')+');']
 o+=['}','']
 o.append(open('tema-kuyruk.dart.txt').read())
 s='\n'.join(o).replace("import 'dart:ui' show FontFeature, FontVariation, lerpDouble;\n\n",'')

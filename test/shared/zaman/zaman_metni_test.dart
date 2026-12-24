@@ -98,6 +98,7 @@ void main() {
     String cip(Gun g, [GunSaati? s]) => cipZamani(g, s, bugun: bugun);
 
     expect(cip(bugun), 'Bugün');
+    expect(cip(const Gun(2026, 12, 23), const GunSaati(22, 0)), 'Dün 22:00');
     expect(cip(bugun, const GunSaati(18, 30)), 'Bugün 18:30');
     expect(cip(const Gun(2026, 12, 25), const GunSaati(10, 30)), 'Yarın 10:30');
     expect(cip(const Gun(2026, 12, 28)), 'Pzt, 28 Ara');

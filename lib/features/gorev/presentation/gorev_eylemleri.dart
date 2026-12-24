@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
-import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/shared/bilesenler/geri_al.dart';
 import 'package:mim/shared/geri_alma.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
 
-/// Listelerden yapılan, geri alınabilen eylemler.
+/// Geri alınabilen eylemler.
 enum GorevEylemi {
   /// Görevi tamamlar.
   tamamla,
@@ -19,6 +18,9 @@ enum GorevEylemi {
 
   /// Yarına alır.
   yarin,
+
+  /// Çöp kutusuna atar.
+  sil,
 }
 
 /// Eylemi uygular ve geri alma çubuğunu gösterir. Görev uygun durumda değilse
@@ -29,20 +31,23 @@ enum GorevEylemi {
 Future<bool> eylemUygula(
   BuildContext context, {
   required GorevDeposu depo,
-  required Gorev gorev,
+  required String kimlik,
+  required String ad,
   required GorevEylemi eylem,
   required DateTime simdi,
   VoidCallback? geriAlinca,
 }) async {
+  final mesajlar = ScaffoldMessenger.of(context);
   final GeriAlma? geriAl;
   try {
     geriAl = await switch (eylem) {
-      GorevEylemi.tamamla => depo.tamamla(gorev.kimlik),
-      GorevEylemi.birSaat => depo.birSaatErtele(gorev.kimlik),
-      GorevEylemi.yarin => depo.yarinaAl(gorev.kimlik),
+      GorevEylemi.tamamla => depo.tamamla(kimlik),
+      GorevEylemi.birSaat => depo.birSaatErtele(kimlik),
+      GorevEylemi.yarin => depo.yarinaAl(kimlik),
+      GorevEylemi.sil => depo.sil(kimlik),
     };
   } on Object {
-    if (context.mounted) _kaydedilemedi(context);
+    kaydedilemediGoster(mesajlar);
     rethrow;
   }
   if (geriAl == null) return false;
@@ -52,13 +57,14 @@ Future<bool> eylemUygula(
     GorevEylemi.tamamla => 'Tamamlandı',
     GorevEylemi.birSaat => _ertelendi(simdi),
     GorevEylemi.yarin => 'Yarına alındı',
+    GorevEylemi.sil => 'Silindi',
   };
-  geriAlGoster(context, '$yapilan: ${gorev.ad}', () async {
+  geriAlGoster(context, '$yapilan: $ad', () async {
     geriAlinca?.call();
     try {
       await geriAl!();
     } on Object catch (hata, iz) {
-      if (context.mounted) _kaydedilemedi(context);
+      kaydedilemediGoster(mesajlar);
       hatayiBildir(hata, iz);
     }
   });
@@ -76,6 +82,12 @@ String _ertelendi(DateTime simdi) {
   return '$gun${saateDogru(GunSaati(an.hour, an.minute))} alındı';
 }
 
-void _kaydedilemedi(BuildContext context) => ScaffoldMessenger.of(context)
-  ..removeCurrentSnackBar()
-  ..showSnackBar(const SnackBar(content: Text('Kaydedilemedi. Yeniden dene.')));
+/// Değişikliğin yazılamadığını söyler.
+void kaydedilemediGoster(ScaffoldMessengerState mesajlar) {
+  if (!mesajlar.mounted) return;
+  mesajlar
+    ..removeCurrentSnackBar()
+    ..showSnackBar(
+      const SnackBar(content: Text('Kaydedilemedi. Yeniden dene.')),
+    );
+}

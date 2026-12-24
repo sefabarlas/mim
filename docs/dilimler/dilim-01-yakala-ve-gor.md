@@ -342,13 +342,21 @@ Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez h
 
 **Sonuç:** Yazdığın bir şeyi düzeltebilir, zamanını değiştirebilir ve silebilirsin. Tekrar, liste, öncelik, etiket ve alt görev satırları kendi dilimlerinde eklenir.
 
-**Dosyalar:** `lib/features/gorev/presentation/gorev_ekrani.dart`, `zaman_sayfasi.dart`
+**Dosyalar:** `lib/features/gorev/presentation/gorev_ekrani.dart`, `zaman_sayfasi.dart` (Görev 9’da yazıldı), `gorev_eylemleri.dart`, `lib/app/yonlendirme.dart`
 
-- [ ] Test yaz: ad değişince kaydet düğmesi olmadan kaydedilir; ad boş bırakılırsa eski ad korunur
-- [ ] Test yaz: “Ne zaman?” sayfasında Yarın → tarih 25 Aralık, saat korunur; “Tarihi kaldır” → tarih ve saat boş
-- [ ] Test yaz: sil → önceki ekrana döner ve “Silindi: …” geri al ile görünür
-- [ ] Ekranı ve zaman sayfasını yaz; tarih ve saat seçici platformun kendi seçicisidir
-- [ ] Commit: `feat(gorev): görev ekranı`
+- [x] Test yaz: ad değişince kaydet düğmesi olmadan kaydedilir; ad boş bırakılırsa eski ad korunur
+- [x] Test yaz: “Ne zaman?” sayfasında Yarın → tarih 25 Aralık, saat korunur; “Tarihi kaldır” → tarih ve saat boş
+- [x] Test yaz: sil → önceki ekrana döner ve “Silindi: …” geri al ile görünür
+- [x] Test yaz, listede olmayan hâller:
+  - Ad ve not, yazma durunca yarım saniye sonra kaydedilir; ekrandan çıkınca ve uygulama arka plana gidince beklemeden
+  - Boş bırakılan ada, başka yere dokununca eski ad geri yazılır; yapıştırılan satırlar tek satıra iner
+  - Not birden çok satır olabilir; silinince kalkar
+  - Tamamla ve Yarına al önceki ekrana döner ve geri alınabilir; görev zaten yarınsa Yarına al kapalıdır
+  - Kaydedilemezse ekran kapanmaz, yazılan kalır; geri dönerken olursa listede söylenir
+  - Gelen kutusu’ndan açılan görev oraya döner
+  - Yazıya Material’ın harf aralığı sızmaz (tema üreticisi)
+- [x] Ekranı ve zaman sayfasını yaz; tarih ve saat seçici platformun kendi seçicisidir
+- [x] Commit: `feat(gorev): görev ekranı`
 
 ## Görev 12: Telefona kurulum ve kapanış
 

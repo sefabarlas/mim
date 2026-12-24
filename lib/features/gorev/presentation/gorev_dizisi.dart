@@ -7,6 +7,7 @@ import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
@@ -82,7 +83,8 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
       final oldu = await eylemUygula(
         context,
         depo: _depo,
-        gorev: g,
+        kimlik: g.kimlik,
+        ad: g.ad,
         eylem: eylem,
         simdi: ref.read(saatSaglayici)(),
         geriAlinca: () => _goster(g.kimlik),
@@ -149,8 +151,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
             oncelik: gorev.oncelik,
             etiketler: [for (final e in gorev.etiketler) e.ad],
             onHalka: () => _halka(gorev),
-            // Görev ekranı Görev 11'de gelir.
-            onBas: () {},
+            onBas: () => gorevAc(context, gorev),
             onYarina: () => unawaited(_uygula(gorev, GorevEylemi.yarin)),
           ),
         );

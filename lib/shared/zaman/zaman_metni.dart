@@ -57,11 +57,13 @@ String _kisaAy(Gun g) => '${g.gun} ${ayAdlari[g.ay - 1].substring(0, 3)}';
 /// "24 Ara Per".
 String kisaGun(Gun g) => '${_kisaAy(g)} ${_kisaGunler[g.haftaGunu - 1]}';
 
-/// Yazma alanındaki zaman çipi: "Yarın 10:30", "Pzt, 28 Ara".
+/// Yazma alanındaki çip ve görev ekranındaki zaman:
+/// "Yarın 10:30", "Pzt, 28 Ara".
 String cipZamani(Gun tarih, GunSaati? saat, {required Gun bugun}) {
   final gun = switch (tarih) {
     _ when tarih == bugun => 'Bugün',
     _ when tarih == bugun.ekle(1) => 'Yarın',
+    _ when tarih == bugun.ekle(-1) => 'Dün',
     _ => '${_kisaGunler[tarih.haftaGunu - 1]}, ${_kisaAy(tarih)}',
   };
   return saat == null ? gun : '$gun ${saat.metin}';
