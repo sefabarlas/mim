@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
@@ -8,12 +9,21 @@ import 'package:mim/app/uygulama.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
+
+import 'sahte_telefon.dart';
 
 /// Bellek içi veritabanı; akışları, testin sonunda zamanlayıcı bırakmaz.
 Veritabani bellekVeritabani() => Veritabani(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
+
+/// Bildirimleri ve izinleri [telefon] ile değiştirir.
+List<Override> telefonla(SahteTelefon telefon) => [
+  bildirimlerSaglayici.overrideWithValue(telefon),
+  telefonIzinleriSaglayici.overrideWithValue(telefon),
+];
 
 /// [ekran]'ı sağlayıcılar, Mim teması ve Türkçe ile açar.
 Future<void> uygulamaKur(
@@ -21,6 +31,7 @@ Future<void> uygulamaKur(
   Widget ekran, {
   required Veritabani vt,
   required DateTime Function() simdi,
+  SahteTelefon? telefon,
   double yazi = 1,
   Size boyut = const Size(390, 844),
   TargetPlatform platform = TargetPlatform.android,
@@ -35,6 +46,7 @@ Future<void> uygulamaKur(
       overrides: [
         saatSaglayici.overrideWithValue(simdi),
         veritabaniSaglayici.overrideWithValue(vt),
+        ...telefonla(telefon ?? SahteTelefon()),
       ],
       child: MaterialApp(
         theme: tema.copyWith(platform: platform),
@@ -57,6 +69,7 @@ Future<void> mimAc(
   WidgetTester tester, {
   required Veritabani vt,
   required DateTime Function() simdi,
+  SahteTelefon? telefon,
   double yazi = 1,
   bool hareketAz = false,
   bool ekranOkuyucu = false,
@@ -76,6 +89,7 @@ Future<void> mimAc(
       overrides: [
         saatSaglayici.overrideWithValue(simdi),
         veritabaniSaglayici.overrideWithValue(vt),
+        ...telefonla(telefon ?? SahteTelefon()),
       ],
       child: const MimUygulamasi(),
     ),

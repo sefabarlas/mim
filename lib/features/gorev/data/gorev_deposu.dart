@@ -176,6 +176,12 @@ class GorevDeposu {
     const [],
   ).map((gorevler) => gorevler.firstOrNull);
 
+  /// Görev duruyor mu; çöp kutusundaki sayılmaz.
+  Future<bool> varMi(String kimlik) async {
+    final g = await _oku(kimlik);
+    return g != null && g.silinme == null;
+  }
+
   /// Saatli açık görevler. Dünden eskilerin hatırlatması çoktan bitmiştir.
   Future<List<Hatirlatilacak>> hatirlatilacaklar() async {
     final dun = Gun.an(_simdi()).ekle(-1);

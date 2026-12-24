@@ -142,15 +142,15 @@ abstract interface class Bildirimler {
 
 **Verdiği:** `class HatirlatmaKurucu { Future<void> kur({bool tazele = false}); }`; aynı anda bir kez çalışır, bu sırada gelen istek bir kez daha çalıştırır
 
-- [ ] Test yaz: görev eklenince üç bildirim kurulur; ikinci çalıştırma hiçbir şey yapmaz; ad değişince yenilenir; tamamlanınca kurulular ve ekrandaki kalkar
-- [ ] Test yaz: geri alınca hatırlatmalar geri gelir
-- [ ] Test yaz: bildirim izni yoksa hiçbir şey kurulmaz; alarm izni yoksa yaklaşık kurulur, izin gelince kesin olarak yenilenir
-- [ ] Test yaz: ilk çalıştırma alarmları telefona yeniden verir
-- [ ] Test yaz: kaçan hatırlatmalardan yalnız sonuncusu bırakılır; 24 saatten eskisi ve biten görevinki kaldırılır
-- [ ] Test yaz: saat dilimi değişince an yeniden hesaplanır
-- [ ] Test yaz: bir bildirim kurulamazsa ötekiler kurulur, hata raporunda görev metni yoktur
-- [ ] Uygulama açılınca, öne gelince ve görev değişince çalıştır
-- [ ] Commit: `feat(hatirlatma): hatırlatmaları kur ve yenile`
+- [x] Test yaz: görev eklenince üç bildirim kurulur; ikinci çalıştırma hiçbir şey yapmaz; ad değişince yenilenir; tamamlanınca kurulular ve ekrandaki kalkar
+- [x] Test yaz: geri alınca hatırlatmalar geri gelir
+- [x] Test yaz: bildirim izni yoksa hiçbir şey kurulmaz; alarm izni yoksa yaklaşık kurulur, izin gelince kesin olarak yenilenir
+- [x] Test yaz: ilk çalıştırma alarmları telefona yeniden verir
+- [x] Test yaz: kaçan hatırlatmalardan yalnız sonuncusu bırakılır; 24 saatten eskisi ve biten görevinki kaldırılır
+- [x] Test yaz: saat dilimi değişince an yeniden hesaplanır
+- [x] Test yaz: bir bildirim kurulamazsa ötekiler kurulur, hata raporunda görev metni yoktur
+- [x] Uygulama açılınca, öne gelince ve görev değişince çalıştır
+- [x] Commit: `feat(hatirlatma): hatırlatmaları kur ve yenile`
 
 ## Görev 5: Bildirim düğmeleri ve yeniden başlatma
 
