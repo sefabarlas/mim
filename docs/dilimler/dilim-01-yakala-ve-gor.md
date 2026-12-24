@@ -289,17 +289,24 @@ Future<GeriAlma?> sil(String kimlik);
 
 **Sonuç:** + düğmesinden kayda en kısa yol. Tuvalde “Yazma” satırındaki boş, tarih ve saat, etiket ve öncelik, tarih yok ekranları.
 
-**Dosyalar:** `lib/features/yazma/presentation/hizli_ekleme.dart`, `isaretli_denetleyici.dart`, `yazma_saglayicisi.dart`
+**Dosyalar:** `lib/features/yazma/presentation/hizli_ekleme.dart`, `isaretli_denetleyici.dart`, `yazma_saglayicisi.dart`; elle seçim için `lib/features/gorev/presentation/zaman_sayfasi.dart`, `etiket_sayfasi.dart`, `oncelik_sayfasi.dart`, `platform_secici.dart` (Görev 11 de kullanır)
 
 **Verdiği:** `Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref)`, `final taslakSaglayici` (yazılan metin ve kapatılan işaretler)
 
-- [ ] Test yaz: “yarın 10:30’da dişçi” yazılınca “Yarın 10:30” çipi görünür; çipteki çarpı tarihi kaldırır, metin değişmez
-- [ ] Test yaz: klavyedeki tamam tuşu kaydeder, alanı boşaltır ve açık bırakır
-- [ ] Test yaz: boş alanda ve yalnız “yarın 15’te” yazılıyken kaydet kapalıdır
-- [ ] Test yaz: aşağı kaydırıp yeniden açınca yazılan metin durur
-- [ ] Test yaz: kaydete art arda iki dokunuş tek görev ekler
-- [ ] Yüzen kartı yaz. Zaman, Etiket ve Öncelik simgeleri elle seçim açar, bilgi verilince yerlerini çip alır; Liste simgesi dördüncü dilime kadar gösterilmez
-- [ ] Commit: `feat(yazma): hızlı ekleme alanı`
+- [x] Test yaz: “yarın 10:30’da dişçi” yazılınca “Yarın 10:30” çipi görünür; çipteki çarpı tarihi kaldırır, metin değişmez
+- [x] Test yaz: klavyedeki tamam tuşu kaydeder, alanı boşaltır ve açık bırakır
+- [x] Test yaz: boş alanda ve yalnız “yarın 15’te” yazılıyken kaydet kapalıdır
+- [x] Test yaz: aşağı kaydırıp yeniden açınca yazılan metin durur
+- [x] Test yaz: kaydete art arda iki dokunuş tek görev ekler
+- [x] Test yaz, listede olmayan hâller:
+  - İşarete dokununca bilgi kalkar, sözcük kalır; kapatılan sözcük silinip yeniden yazılınca yine tanınır
+  - Elle seçilen zaman ve öncelik yazılanın yerine geçer, elle seçilen etiket yazılanlara eklenir; seçimler de taslakta durur
+  - Seçim sayfası açılınca kart kapanır, seçimden sonra taslakla geri gelir; iki sayfa üst üste açılmaz
+  - Gün seçilmeden saat seçilirse bugün, saat geçtiyse yarın alınır; cumartesi günü “Hafta sonu” gelecek cumartesidir
+  - Kaydedilemezse yazılan geri gelir ve “Kaydedilemedi. Yeniden dene.” yazar; hata raporunda görev metni yoktur
+  - Yapıştırılan satırlar tek satıra iner; 2 kat yazıda klavye açıkken kart ekrana sığar
+- [x] Yüzen kartı yaz. Zaman, Etiket ve Öncelik simgeleri elle seçim açar, bilgi verilince yerlerini çip alır; Liste simgesi dördüncü dilime kadar gösterilmez
+- [x] Commit: `feat(yazma): hızlı ekleme alanı`
 
 ## Görev 10: Bugün ve Gelen kutusu
 

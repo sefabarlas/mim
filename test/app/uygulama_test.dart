@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/uygulama.dart';
+import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 void main() {
@@ -14,6 +15,13 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MimUygulamasi()));
 
     expect(find.text('Bugün'), findsOneWidget);
+  });
+
+  testWidgets('+ düğmesi yazma alanını açar', (tester) async {
+    await ac(tester);
+    await tester.tap(find.byType(EkleDugmesi));
+    await tester.pumpAndSettle();
+    expect(find.text('Aklında ne var?'), findsOneWidget);
   });
 
   testWidgets('telefonun dili başka olsa da uygulama Türkçedir', (

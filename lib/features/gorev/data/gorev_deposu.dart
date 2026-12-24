@@ -26,7 +26,7 @@ class GorevDeposu {
     if (ad.isEmpty) throw ArgumentError('Görevin adı boş');
     _zamaniDenetle(c.tarih, c.saat);
 
-    return await _vt.transaction(() async {
+    return await _islem(() async {
       final kimlik = _kimlikUret();
       await _vt
           .into(_vt.gorevler)
@@ -81,7 +81,7 @@ class GorevDeposu {
   }) async {
     if (zaman case (final tarih, final saat)) _zamaniDenetle(tarih, saat);
 
-    await _vt.transaction(() async {
+    await _islem(() async {
       final eski = await _oku(kimlik);
       if (eski == null || eski.silinme != null) return;
 
@@ -148,6 +148,16 @@ class GorevDeposu {
     _vt.gorevler.kimlik.equals(kimlik) & _vt.gorevler.silinme.isNull(),
     const [],
   ).map((gorevler) => gorevler.firstOrNull);
+
+  /// Bütün etiketler, Türkçe alfabe sırasıyla.
+  Stream<List<Etiket>> etiketler() => _vt
+      .select(_vt.etiketler)
+      .watch()
+      .map(
+        (kayitlar) =>
+            [for (final e in kayitlar) _etiket(e)]
+              ..sort((a, b) => turkceSirala(a.ad, b.ad)),
+      );
 
   Expression<bool> get _acik =>
       _vt.gorevler.tamamlanma.isNull() & _vt.gorevler.silinme.isNull();
@@ -223,7 +233,7 @@ class GorevDeposu {
   Future<GeriAlma?> _eylem(
     String kimlik,
     GorevKaydi? Function(GorevKaydi) uygula,
-  ) => _vt.transaction(() async {
+  ) => _islem(() async {
     final eski = await _oku(kimlik);
     if (eski == null) return null;
     final yeni = uygula(eski);
@@ -239,7 +249,7 @@ class GorevDeposu {
       if (alindi) return;
       alindi = true;
       try {
-        await _vt.transaction(() async {
+        await _islem(() async {
           final simdiki = await _oku(yeni.kimlik);
           if (simdiki == null || _durum(simdiki) != _durum(yeni)) return;
           await _degistir(
@@ -262,6 +272,17 @@ class GorevDeposu {
   Future<GorevKaydi?> _oku(String kimlik) => (_vt.select(
     _vt.gorevler,
   )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
+
+  /// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
+  /// değerleri de taşır; görev metni günlüğe düşmesin diye yerine
+  /// [KayitHatasi] atılır.
+  Future<T> _islem<T>(Future<T> Function() yap) async {
+    try {
+      return await _vt.transaction(yap);
+    } on Object catch (e, iz) {
+      Error.throwWithStackTrace(KayitHatasi._(e), iz);
+    }
+  }
 
   /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
   /// işlem içinden çağrılır.
@@ -322,3 +343,19 @@ Gorev _gorev(GorevKaydi g, List<Etiket> etiketler) => Gorev(
   oncelik: g.oncelik,
   etiketler: List.unmodifiable(etiketler),
 );
+
+/// Yazma başarısız oldu. Yalnız hatanın türünü ve SQLite kodunu taşır.
+final class KayitHatasi implements Exception {
+  new _(Object neden)
+    : tur = '${neden.runtimeType}',
+      kod = RegExp(r'SqliteException\((\d+)\)').firstMatch('$neden')?[1];
+
+  /// Asıl hatanın türü.
+  final String tur;
+
+  /// SQLite'ın genişletilmiş hata kodu.
+  final String? kod;
+
+  @override
+  String toString() => 'KayitHatasi($tur, ${kod ?? 'kodsuz'})';
+}

@@ -15,3 +15,18 @@ String kucult(String s) {
   }
   return sonuc.toString();
 }
+
+const _alfabe = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
+
+/// Türk alfabesine göre karşılaştırır; büyük küçük harfe bakmaz. Harf olmayan
+/// işaretler harflerden önce gelir.
+int turkceSirala(String a, String b) {
+  final x = kucult(a);
+  final y = kucult(b);
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    if (x[i] == y[i]) continue;
+    final fark = _alfabe.indexOf(x[i]).compareTo(_alfabe.indexOf(y[i]));
+    return fark != 0 ? fark : x[i].compareTo(y[i]);
+  }
+  return x.length.compareTo(y.length);
+}

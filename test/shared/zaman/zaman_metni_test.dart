@@ -78,4 +78,33 @@ void main() {
       ],
     );
   });
+
+  test('kısa gün, ay ve gün adını kısaltır', () {
+    expect(
+      [for (var g = 21; g <= 27; g++) kisaGun(Gun(2026, 12, g))],
+      [
+        '21 Ara Pzt',
+        '22 Ara Sal',
+        '23 Ara Çar',
+        '24 Ara Per',
+        '25 Ara Cum',
+        '26 Ara Cmt',
+        '27 Ara Paz',
+      ],
+    );
+  });
+
+  test('çip, bugünü ve yarını adıyla, sonrasını günüyle yazar', () {
+    String cip(Gun g, [GunSaati? s]) => cipZamani(g, s, bugun: bugun);
+
+    expect(cip(bugun), 'Bugün');
+    expect(cip(bugun, const GunSaati(18, 30)), 'Bugün 18:30');
+    expect(cip(const Gun(2026, 12, 25), const GunSaati(10, 30)), 'Yarın 10:30');
+    expect(cip(const Gun(2026, 12, 28)), 'Pzt, 28 Ara');
+    expect(
+      cip(const Gun(2026, 12, 28), const GunSaati(9, 0)),
+      'Pzt, 28 Ara 09:00',
+    );
+    expect(cip(const Gun(2027, 1, 1)), 'Cum, 1 Oca');
+  });
 }

@@ -210,6 +210,29 @@ void main() {
     });
   });
 
+  test('etiketler Türkçe sırayla okunur', () async {
+    await ekle('a', etiketler: ['şarkı', 'İş', 'çarşı']);
+    expect(
+      [for (final e in await depo.etiketler().first) e.ad],
+      ['çarşı', 'İş', 'şarkı'],
+    );
+  });
+
+  test('yazma hatası görev metnini taşımaz', () async {
+    await vt.customStatement(
+      'CREATE TRIGGER bozuk BEFORE INSERT ON gorev '
+      "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+    );
+    Object? hata;
+    try {
+      await ekle('gizli iş');
+    } on Object catch (e) {
+      hata = e;
+    }
+    expect(hata, isA<KayitHatasi>());
+    expect('$hata', isNot(contains('gizli')));
+  });
+
   group('güncelle', () {
     test('yalnız verilen alan değişir', () async {
       final g = await ekle('ara', tarih: bugun, saat: const GunSaati(18, 0));
