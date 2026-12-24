@@ -58,11 +58,11 @@ Tasarım metninde yazmayan, ama seni rahatsız edecek beş durum. Her birinin te
 
 **Verdiği:** `class MimUygulamasi extends ConsumerWidget`, `final saatSaglayici = Provider<DateTime Function()>(…)`
 
-- [ ] Projeyi `android,ios` platformlarıyla ve onaylanan kimlikle kur; `minSdk 29`, iOS hedefi `17.0`
-- [ ] Test yaz: `uygulama Bugün başlığıyla açılır` → `find.text('Bugün')` bir tane; düştüğünü gör
-- [ ] Uygulamayı `Locale('tr', 'TR')` ve sistem temasıyla kur, testi geçir
-- [ ] CI: biçim, analiz, test, `flutter build apk --debug`, `flutter build ios --no-codesign`
-- [ ] Commit: `chore: projeyi kur`
+- [x] Projeyi `android,ios` platformlarıyla ve onaylanan kimlikle kur; `minSdk 29`, iOS hedefi `17.0`
+- [x] Test yaz: `uygulama Bugün başlığıyla açılır` → `find.text('Bugün')` bir tane; düştüğünü gör
+- [x] Uygulamayı `Locale('tr', 'TR')` ve sistem temasıyla kur, testi geçir
+- [x] CI: biçim, analiz, test, `flutter build apk --debug`, `flutter build ios --no-codesign`
+- [x] Commit: `chore: projeyi kur`
 
 ## Görev 2: Tema ve temel bileşenler
 

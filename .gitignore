@@ -12,3 +12,15 @@ design/kaynak/assets.json
 design/kaynak/comps.json
 design/kaynak/ortak.json
 design/kaynak/mobil-tokens.json
+
+# Flutter ve IDE
+.flutter-plugins-dependencies
+.idea/
+*.iml
+.DS_Store
+.swiftpm/
+/coverage/
+app.*.symbols
+app.*.map.json
+**/ios/Flutter/.last_build_id
+test/**/failures/

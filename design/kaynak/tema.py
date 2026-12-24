@@ -31,7 +31,7 @@ for g in T['type']['groups']:
         num=s['name'] in('zaman','rozet','etiket-kucuk')
         o+=[f"  /// {s['usage']}",f"  static const {cc(s['name'])} = TextStyle(fontFamily: aile, fontSize: {fs:g}, height: {lh:g} / {fs:g}, fontWeight: FontWeight.{near}, fontVariations: [FontVariation('wght', {wt})]"+(f", letterSpacing: {float(px(s['letterSpacing'])):g}" if 'letterSpacing' in s else '')+(', fontFeatures: [FontFeature.tabularFigures()]' if num else '')+');']
 o+=['}','']
-o.append(open('tema-kuyruk.dart').read())
+o.append(open('tema-kuyruk.dart.txt').read())
 s='\n'.join(o).replace("import 'dart:ui' show FontFeature, FontVariation, lerpDouble;\n\n",'')
 import os; p='../sistem/mobil/flutter'; os.makedirs(p,exist_ok=True); open(p+'/mim_theme.dart.txt','w').write(s)
 miss=set(re.findall(r'\br\.(\w+)',s))-set(n); print('tanımsız renk:',miss, 'satır',s.count('\n'), 'parantez',s.count('('),s.count(')'),s.count('{'),s.count('}'))

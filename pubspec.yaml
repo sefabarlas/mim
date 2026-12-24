@@ -1,0 +1,25 @@
+# Mim: görev ve hatırlatma uygulaması. Kurallar: AGENTS.md.
+# Sürümler Omvila ile aynıdır (docs/dilimler/dilim-01-yakala-ve-gor.md).
+name: mim
+description: Görev ve hatırlatma uygulaması
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  # Flutter 3.50'de package:flutter/material.dart kullanımdan kalktı; yerine bu paket geçti.
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+flutter:
+  uses-material-design: true
