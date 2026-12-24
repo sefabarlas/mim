@@ -1,0 +1,44 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mim/app/uygulama.dart';
+
+void main() {
+  Future<BuildContext> ac(WidgetTester tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MimUygulamasi()));
+    return tester.element(find.text('Bugün'));
+  }
+
+  testWidgets('uygulama Bugün başlığıyla açılır', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: MimUygulamasi()));
+
+    expect(find.text('Bugün'), findsOneWidget);
+  });
+
+  testWidgets('telefonun dili başka olsa da uygulama Türkçedir', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+    final context = await ac(tester);
+
+    expect(Localizations.localeOf(context), const Locale('tr', 'TR'));
+    expect(MaterialLocalizations.of(context).cancelButtonLabel, 'İptal');
+  });
+
+  testWidgets('tema telefonun açık ve koyu ayarını izler', (tester) async {
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    final context = await ac(tester);
+    expect(Theme.of(context).brightness, Brightness.light);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Bugün'))).brightness,
+      Brightness.dark,
+    );
+  });
+}
