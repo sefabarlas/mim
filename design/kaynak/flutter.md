@@ -5,14 +5,14 @@ Belirteçler `flutter/mim_theme.dart.txt` dosyasında hazırdır. Sayfa `.dart` 
 ## Kurulum
 
 1. Tema dosyasını projeye ekle.
-2. Onest'in değişken TTF dosyasını (Google Fonts, SIL OFL) `assets/fonts/` altına koy:
+2. Onest'in değişken TTF dosyasını (Google Fonts, SIL OFL) `fonts/` altına `Onest-Variable.ttf` adıyla koy:
 
 ```yaml
 flutter:
   fonts:
     - family: Onest
       fonts:
-        - asset: assets/fonts/Onest[wght].ttf
+        - asset: fonts/Onest-Variable.ttf
 ```
 
 3. Paketler: `lucide_icons_flutter`, `flutter_svg`, `material_ui`.

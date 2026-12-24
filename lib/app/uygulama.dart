@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/tema/mim_theme.dart';
 
 const _turkce = Locale('tr', 'TR');
 
@@ -12,9 +13,8 @@ class MimUygulamasi extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
     title: 'Mim',
     debugShowCheckedModeBanner: false,
-    // Mim teması Görev 2'de gelir.
-    theme: ThemeData(brightness: Brightness.light),
-    darkTheme: ThemeData(brightness: Brightness.dark),
+    theme: MimTema.acik(),
+    darkTheme: MimTema.koyu(),
     locale: _turkce,
     supportedLocales: const [_turkce],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

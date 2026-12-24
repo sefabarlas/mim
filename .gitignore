@@ -24,3 +24,7 @@ app.*.symbols
 app.*.map.json
 **/ios/Flutter/.last_build_id
 test/**/failures/
+# Gerçek yazı tipiyle çizilen goldenler yalnız yerelde bakmak içindir; depoya CI goldenleri girer.
+test/**/goldens/macos/
+test/**/goldens/linux/
+test/**/goldens/windows/

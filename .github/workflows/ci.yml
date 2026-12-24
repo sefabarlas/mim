@@ -34,6 +34,14 @@ jobs:
         run: flutter analyze --fatal-infos
       - name: Testler
         run: flutter test
+      - name: Golden farkları
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: golden-farklari
+          path: test/**/failures/
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Derlemeler, denetim geçince başlar; macOS dakikası pahalıdır.
   android:

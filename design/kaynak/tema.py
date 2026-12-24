@@ -6,7 +6,7 @@ def r(v,th):
     return r(C[v[1:-1]],th) if v.startswith('{') else v
 def dc(h): h=h[1:]; return f"Color(0x{(h[6:] or 'ff').upper()}{h[:6].upper()})"
 sem=[t for t in T['color']['tokens'] if isinstance(t['value'],dict)]; n=[cc(t['name']) for t in sem]
-o=["// Üretildi: Mim Mobil Sistemi, tokens.json. Elle düzenlemeyin.","// ignore_for_file: lines_longer_than_80_chars, public_member_api_docs","import 'dart:ui' show FontFeature, FontVariation, lerpDouble;","","import 'package:material_ui/material_ui.dart';","","/// Semantik renkler: `context.mimRenkler.marka`.","@immutable","class MimRenkler extends ThemeExtension<MimRenkler> {","  const MimRenkler({"]
+o=["// Üretildi: Mim Mobil Sistemi, tokens.json. Elle düzenlemeyin.","// dart format off","// ignore_for_file: lines_longer_than_80_chars, public_member_api_docs","import 'dart:ui' show FontFeature, FontVariation, lerpDouble;","","import 'package:material_ui/material_ui.dart';","","/// Semantik renkler: `context.mimRenkler.marka`.","@immutable","class MimRenkler extends ThemeExtension<MimRenkler> {","  const new({"]
 o+= [f'    required this.{x},' for x in n]+['  });','']
 for th,ad in (('light','acik'),('dark','koyu')):
     o+= [f'  static const {ad} = MimRenkler(']+[f"    {x}: {dc(r(t['value'],th))}," for x,t in zip(n,sem)]+['  );','']
@@ -19,7 +19,7 @@ def shd(s):
         L.append(f'BoxShadow(offset: Offset({f(a)}, {f(b)}), blurRadius: {f(c)}, color: {dc(h)})')
     return '['+', '.join(L)+']'
 sh={t['name'].split('-')[1]:t['value'] for t in T['shadow']['tokens']}
-o+=['/// Gölgeler: `context.mimGolge.lg`.','@immutable','class MimGolge extends ThemeExtension<MimGolge> {','  const MimGolge({required this.sm, required this.lg});','',
+o+=['/// Gölgeler: `context.mimGolge.lg`.','@immutable','class MimGolge extends ThemeExtension<MimGolge> {','  const new({required this.sm, required this.lg});','',
 f"  static const acik = MimGolge(sm: {shd(sh['sm']['light'])}, lg: {shd(sh['lg']['light'])});",f"  static const koyu = MimGolge(sm: {shd(sh['sm']['dark'])}, lg: {shd(sh['lg']['dark'])});",'','  final List<BoxShadow> sm;','  final List<BoxShadow> lg;','','  @override','  MimGolge copyWith({List<BoxShadow>? sm, List<BoxShadow>? lg}) => MimGolge(sm: sm ?? this.sm, lg: lg ?? this.lg);','','  @override','  MimGolge lerp(covariant MimGolge? other, double t) => other == null','      ? this','      : MimGolge(sm: BoxShadow.lerpList(sm, other.sm, t)!, lg: BoxShadow.lerpList(lg, other.lg, t)!);','}','']
 px=lambda v:v.replace('px','')
 def kls(ad,d,toks,f): return [f'/// {d}',f'abstract final class {ad} {{']+[f"  /// {t['usage']}\n  static const double {f(t['name'])} = {px(t['value'])};" for t in toks]+['}','']
