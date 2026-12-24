@@ -344,19 +344,14 @@ class GorevDeposu {
     _vt.gorevler,
   )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
 
-  /// [yap] işlevini tek işlemde çalıştırır. Bildirim düğmesi arka planda ayrı
-  /// bir bağlantıyla yazar; o an kilitliyse baştan denenir. Veritabanının
-  /// hatası yazılan değerleri de taşır; görev metni günlüğe düşmesin diye
-  /// yerine [KayitHatasi] atılır.
+  /// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
+  /// değerleri de taşır; görev metni günlüğe düşmesin diye yerine
+  /// [KayitHatasi] atılır.
   Future<T> _islem<T>(Future<T> Function() yap) async {
-    for (var kalan = _kilitDenemesi; ; kalan--) {
-      try {
-        return await _vt.transaction(yap);
-      } on Object catch (e, iz) {
-        final hata = KayitHatasi._(e);
-        if (kalan == 0 || !hata.kilitli) Error.throwWithStackTrace(hata, iz);
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
+    try {
+      return await _vt.transaction(yap);
+    } on Object catch (e, iz) {
+      Error.throwWithStackTrace(KayitHatasi._(e), iz);
     }
   }
 
@@ -394,9 +389,6 @@ class GorevDeposu {
     }
   }
 }
-
-/// Kilitli veritabanında ilk denemeden sonra kaç kez daha denenir.
-const _kilitDenemesi = 20;
 
 /// Tarih ve saat birlikte; saatsiz görevde `null`.
 DateTime? _an(GorevKaydi g) => g.saat == null ? null : g.tarih!.saatte(g.saat!);
@@ -439,9 +431,6 @@ final class KayitHatasi implements Exception {
 
   /// SQLite'ın genişletilmiş hata kodu.
   final String? kod;
-
-  /// Başka bir bağlantı yazıyordu (`SQLITE_BUSY`).
-  bool get kilitli => (int.tryParse(kod ?? '') ?? 0) & 0xff == 5;
 
   @override
   String toString() => 'KayitHatasi($tur, ${kod ?? 'kodsuz'})';

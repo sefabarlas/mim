@@ -494,19 +494,36 @@ void main() {
     });
   });
 
-  test('başka bir bağlantı yazarken bekler, sonra yazar', () async {
+  test('başka bir bağlantı yazarken bekler, sonra okur ve yazar', () async {
     final klasor = Directory.systemTemp.createTempSync('mim_test');
     addTearDown(() => klasor.deleteSync(recursive: true));
     final dosya = File('${klasor.path}/mim.sqlite');
-    final dosyadaki = Veritabani(NativeDatabase(dosya));
+    final dosyadaki = Veritabani(
+      NativeDatabase.createInBackground(dosya, setup: kilidiBekle),
+    );
     addTearDown(dosyadaki.close);
     await dosyadaki.customSelect('SELECT 1').get();
 
-    final oteki = sqlite3.open(dosya.path)..execute('BEGIN IMMEDIATE');
+    final oteki = sqlite3.open(dosya.path);
     addTearDown(oteki.close);
-    Timer(const Duration(milliseconds: 150), () => oteki.execute('COMMIT'));
+    void kilitle() {
+      oteki.execute('BEGIN EXCLUSIVE');
+      Timer(const Duration(milliseconds: 150), () => oteki.execute('COMMIT'));
+    }
+
+    kilitle();
     final g = await depoKur(dosyadaki).ekle(const Cozum(ad: 'ara'));
     expect(g.ad, 'ara');
+    kilitle();
+    expect(await dosyadaki.select(dosyadaki.gorevler).get(), hasLength(1));
+    // Kurucunun toplu yazması.
+    kilitle();
+    await dosyadaki.batch(
+      (b) => b.insert(
+        dosyadaki.ayarlar,
+        const AyarKaydi(ad: 'deneme', deger: 'evet'),
+      ),
+    );
   });
 
   test('uygulama kapanıp açılınca görevler durur', () async {

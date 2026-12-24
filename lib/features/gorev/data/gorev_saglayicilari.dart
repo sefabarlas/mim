@@ -20,6 +20,7 @@ final veritabaniSaglayici = Provider<Veritabani>((ref) {
       // veritabanı orada görünmemeli.
       native: const DriftNativeOptions(
         databaseDirectory: getApplicationSupportDirectory,
+        setup: kilidiBekle,
       ),
     ),
   );

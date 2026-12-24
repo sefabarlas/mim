@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:sqlite3/common.dart' show CommonDatabase;
 
 part 'veritabani.g.dart';
 
@@ -147,6 +148,10 @@ class Ayarlar extends Table {
   @override
   Set<Column<Object>> get primaryKey => {ad};
 }
+
+/// Bağlantı açılırken çalışır. Bildirim düğmesi ve telefon açılışı arka planda
+/// ayrı bir bağlantı kullanır; biri yazarken öteki hata vermez, sıra bekler.
+void kilidiBekle(CommonDatabase vt) => vt.execute('PRAGMA busy_timeout = 5000');
 
 /// Telefondaki veritabanı.
 @DriftDatabase(
