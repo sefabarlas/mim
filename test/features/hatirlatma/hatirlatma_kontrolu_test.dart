@@ -64,6 +64,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Otomatik başlatma'), findsOneWidget);
+      expect(find.textContaining('“Kısıtlama yok” seç.'), findsOneWidget);
       expect(find.text('İzin ver'), findsOneWidget);
       expect(find.text('Aç'), findsNWidgets(3));
     });
@@ -73,6 +74,8 @@ void main() {
       await ac(tester);
       expect(find.textContaining('üç ayar'), findsOneWidget);
       expect(find.text('Otomatik başlatma'), findsNothing);
+      // O seçenek yalnız Xiaomi'de var.
+      expect(find.textContaining('Kısıtlama yok'), findsNothing);
     });
 
     testWidgets('iPhone’da bir, Odak anahtarıyla', (tester) async {

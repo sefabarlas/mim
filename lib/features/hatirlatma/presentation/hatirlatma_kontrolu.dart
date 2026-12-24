@@ -159,7 +159,7 @@ class _KontrolDurumu extends ConsumerState<HatirlatmaKontrolu> {
           IzinAdimi(
             no: i + 1,
             ad: izin.ad,
-            neden: izin.yolu(xiaomi: suphe.length == 2),
+            neden: izin.yolu(xiaomi: _xiaomi(izinler)),
             dugme: 'Aç',
             onBas: () => _ac(izin),
           ),
@@ -194,7 +194,7 @@ class _KontrolDurumu extends ConsumerState<HatirlatmaKontrolu> {
       IzinAdimi(
         no: i + 1,
         ad: izin.ad,
-        neden: izin.neden,
+        neden: izin.neden(xiaomi: _xiaomi(izinler)),
         dugme: izin == Izin.bildirim ? 'İzin ver' : 'Aç',
         acik: izinler.acik(izin),
         onBas: () => _ac(izin),
@@ -216,6 +216,10 @@ class _KontrolDurumu extends ConsumerState<HatirlatmaKontrolu> {
   );
 }
 
+/// Otomatik başlatma ayarı yalnız Xiaomi’de sorulur.
+bool _xiaomi(Izinler izinler) =>
+    izinler.gerekenler.contains(Izin.otomatikBaslatma);
+
 extension on Izin {
   String get ad => switch (this) {
     Izin.bildirim => 'Bildirim',
@@ -224,10 +228,14 @@ extension on Izin {
     Izin.otomatikBaslatma => 'Otomatik başlatma',
   };
 
-  String get neden => switch (this) {
+  /// Neden gerektiği. “Kısıtlama yok” seçeneği yalnız Xiaomi’de vardır; öteki
+  /// telefonlar izni kendisi sorar.
+  String neden({required bool xiaomi}) => switch (this) {
     Izin.bildirim => 'Hatırlatmayı gösterebilmek için.',
     Izin.alarm => 'Tam dakikasında gelmesi için.',
-    Izin.pil => 'Telefon arka planda durdurmasın diye “Kısıtlama yok” seç.',
+    Izin.pil when xiaomi =>
+      'Telefon arka planda durdurmasın diye “Kısıtlama yok” seç.',
+    Izin.pil => 'Telefon arka planda durdurmasın diye.',
     Izin.otomatikBaslatma =>
       'Telefon yeniden başlayınca hatırlatmalar sürsün diye.',
   };

@@ -76,10 +76,11 @@ class TelefonKanali(
             .putExtra("package_label", context.applicationInfo.loadLabel(context.packageManager))
         val soru = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, paket)
         val liste = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        if (xiaomi) {
-            ac(xiaomiSayfasi, uygulamaBilgisi())
-        } else {
-            ac(soru, liste, uygulamaBilgisi())
+        when {
+            xiaomi -> ac(xiaomiSayfasi, uygulamaBilgisi())
+            // İzin verilmişse Android soruyu bir daha göstermez.
+            pilSerbest() -> ac(uygulamaBilgisi())
+            else -> ac(soru, liste, uygulamaBilgisi())
         }
     }
 
