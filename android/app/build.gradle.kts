@@ -27,10 +27,25 @@ android {
         versionName = flutter.versionName
     }
 
+    // Yayın anahtarı depoda durmaz; yolu ve parolası ortam değişkeninden gelir (docs/kurulum.md).
+    val anahtar = System.getenv("MIM_IMZA_DOSYASI")
+    val anahtarParolasi = System.getenv("MIM_IMZA_PAROLASI")
+
+    signingConfigs {
+        if (anahtar != null) {
+            create("yayin") {
+                storeFile = file(anahtar)
+                storePassword = anahtarParolasi
+                keyAlias = "mim"
+                keyPassword = anahtarParolasi
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Yayın imzası Görev 12'de eklenir; o zamana kadar hata ayıklama anahtarı kullanılır.
-            signingConfig = signingConfigs.getByName("debug")
+            // Anahtar verilmezse yalnız yerel deneme içindir; iş akışı imzayı ayrıca denetler.
+            signingConfig = signingConfigs.getByName(if (anahtar != null) "yayin" else "debug")
         }
     }
 }

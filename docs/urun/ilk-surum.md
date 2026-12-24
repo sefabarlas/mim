@@ -150,7 +150,7 @@ Tekrarlayan görev tamamlanınca o kayıt geçmişe geçer ve sonraki zaman içi
 
 ## Veri ve yedek
 
-Veri yalnız telefonda durur. Yapı, senkron sonradan eklenince değişmeyecek biçimde kurulur.
+Veri yalnız telefonda durur; tek istisna, telefonun kendi bulut yedeğidir (Android’de Google, iPhone’da iCloud). Yedeği telefon alır, Mim internete bağlanmaz. Yapı, senkron sonradan eklenince değişmeyecek biçimde kurulur.
 
 | Kayıt | Alanlar |
 | --- | --- |

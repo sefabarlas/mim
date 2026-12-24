@@ -362,13 +362,16 @@ Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez h
 
 **Sonuç:** Uygulama Redmi Note 15’inde ve bir iPhone’da çalışır.
 
-**Dosyalar:** `.github/workflows/apk.yml`, `.github/workflows/ios.yml`, uygulama ikonları, açılış ekranı
+**Dosyalar:** `.github/workflows/apk.yml`, `.github/workflows/ios.yml`, uygulama ikonları, açılış ekranı, `docs/kurulum.md`
 
-- [ ] İmza anahtarını üret ve GitHub gizli değerlerine koy; anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
-- [ ] İmzalı APK üreten iş akışını yaz; aynı anahtarla ikinci sürümü üstüne kurup görevlerin durduğunu gör
-- [ ] TestFlight iş akışını Omvila’daki örnekten uyarla
+- [x] İmza anahtarını üreten ve GitHub gizli değerlerine koyan betiği yaz (`tool/imza-anahtari.sh`)
+- [ ] Betiği çalıştır (sen); anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
+- [x] İmzalı APK üreten iş akışını yaz; aynı anahtarla ikinci sürümü üstüne kurup görevlerin durduğunu gör (emülatörde, geçici anahtarla)
+- [x] TestFlight iş akışını Omvila’daki örnekten uyarla
+- [ ] App Store Connect kaydını aç ve gizli değerleri ekle (sen); iki iş akışını ilk kez çalıştır
+- [x] Uygulama ikonu ve açılış ekranı; görevler telefonun kendi yedeğine girer (senin kararın, 24 Aralık 2026)
 - [ ] İki telefonda elle dene: uçak modunda ekle, tamamla, geri al, uygulamayı kapatıp aç, büyük yazı, koyu tema
-- [ ] Tuvalle yan yana karşılaştır, farkları `docs/dilimler/dilim-01-tasarim-karsilastirma.md` içine yaz
+- [x] Tuvalle yan yana karşılaştır, farkları `docs/dilimler/dilim-01-tasarim-karsilastirma.md` içine yaz
 - [ ] Sana göster; onayınla dilim kapanır
 
 ## Sonraki dilimler

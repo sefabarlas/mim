@@ -10,6 +10,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 yap�
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Sıradaki iş: ilk dilimin görev görev planı |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
+| [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [design/ekranlar](design/ekranlar) | 53 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |

@@ -1,0 +1,92 @@
+name: ios
+
+# İmzalı iPhone yapısı ve TestFlight yüklemesi. Elle başlatılır (Actions › ios ›
+# Run workflow). TestFlight yapıları 90 gün sonra açılmaz; bu yüzden iki ayda
+# bir ana daldan kendiliğinden yeni yapı yüklenir. İmza otomatiktir: xcodebuild
+# profilleri App Store Connect API anahtarıyla alır (Admin rolü ister).
+# Gizli değerler: docs/kurulum.md
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 1 */2 *'
+
+concurrency:
+  group: ios-testflight
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_P8_B64: ${{ secrets.APP_STORE_CONNECT_KEY_P8_B64 }}
+      SIGNING_P12_B64: ${{ secrets.APPLE_DEVELOPMENT_CERT_P12_B64 }}
+      SIGNING_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPMENT_CERT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gizli değerler var mı
+        id: surum
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8_B64" ]; then
+            echo "APP_STORE_CONNECT_* gizli değerleri yok (docs/kurulum.md)."; exit 1
+          fi
+          echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - name: Çalıştırıcıdaki en yeni kararlı Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi -e beta -e rc | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.surum.outputs.flutter }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # Anahtarlar yalnız çalıştırıcının geçici klasörüne ve anahtar zincirine
+      # yazılır. Geliştirme sertifikası verilmezse xcodebuild her seferinde yeni
+      # bir tane açar ve bunlar Apple hesabında birikir.
+      - name: İmza
+        run: |
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          echo "$ASC_KEY_P8_B64" | base64 -d > "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+          keychain="$RUNNER_TEMP/mim.keychain-db"
+          pw=$(openssl rand -hex 24); echo "::add-mask::$pw"
+          security create-keychain -p "$pw" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$pw" "$keychain"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security default-keychain -d user -s "$keychain"
+          if [ -n "$SIGNING_P12_B64" ]; then
+            echo "$SIGNING_P12_B64" | base64 -d > "$RUNNER_TEMP/signing.p12"
+            security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$SIGNING_P12_PASSWORD" -f pkcs12 \
+              -T /usr/bin/codesign -T /usr/bin/security
+            rm -f "$RUNNER_TEMP/signing.p12"
+          fi
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain" > /dev/null
+      - run: flutter build ios --release --config-only --build-number="$GITHUB_RUN_NUMBER"
+      - name: Arşiv
+        run: >-
+          xcodebuild archive
+          -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release
+          -destination generic/platform=iOS
+          -archivePath "$RUNNER_TEMP/Runner.xcarchive"
+          -allowProvisioningUpdates
+          -authenticationKeyPath "$ASC_KEY_PATH"
+          -authenticationKeyID "$ASC_KEY_ID"
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      # ExportOptions.plist yüklemeye ayarlıdır (destination: upload).
+      - name: TestFlight yüklemesi
+        run: >-
+          xcodebuild -exportArchive
+          -archivePath "$RUNNER_TEMP/Runner.xcarchive"
+          -exportOptionsPlist ios/ExportOptions.plist
+          -exportPath "$RUNNER_TEMP/export"
+          -allowProvisioningUpdates
+          -authenticationKeyPath "$ASC_KEY_PATH"
+          -authenticationKeyID "$ASC_KEY_ID"
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID"

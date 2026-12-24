@@ -1,0 +1,68 @@
+name: apk
+
+# İmzalı APK. Elle başlatılır (Actions › apk › Run workflow); paket, telefondan
+# indirilebilsin diye depodaki sürümlere eklenir. Anahtar gizli değerlerden
+# gelir, depoya girmez: docs/kurulum.md
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: apk
+
+permissions:
+  contents: write # sürüm açmak için
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANAHTAR_B64: ${{ secrets.ANDROID_IMZA_P12_B64 }}
+      MIM_IMZA_PAROLASI: ${{ secrets.ANDROID_IMZA_PAROLASI }}
+      BEKLENEN: ${{ vars.ANDROID_IMZA_SHA256 }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gizli değerler ve sürüm
+        id: surum
+        run: |
+          if [ -z "$ANAHTAR_B64" ] || [ -z "$MIM_IMZA_PAROLASI" ] || [ -z "$BEKLENEN" ]; then
+            echo "İmza anahtarı yok; tool/imza-anahtari.sh çalıştırılmalı (docs/kurulum.md)."; exit 1
+          fi
+          echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+          ad=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
+          echo "ad=$ad" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.surum.outputs.flutter }}
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      # Anahtar yalnız çalıştırıcının geçici klasörüne yazılır.
+      - name: İmza anahtarı
+        run: |
+          echo "$ANAHTAR_B64" | base64 -d > "$RUNNER_TEMP/mim-imza.p12"
+          echo "MIM_IMZA_DOSYASI=$RUNNER_TEMP/mim-imza.p12" >> "$GITHUB_ENV"
+      - run: flutter build apk --release --target-platform android-arm64 --build-number="$GITHUB_RUN_NUMBER"
+      # Yanlış anahtarla imzalanan paket eskisinin üstüne kurulmaz.
+      - name: İmza ve izinler
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          arac=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | sort -V | tail -1)
+          izi=$("$arac/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          [ "$izi" = "$(echo "$BEKLENEN" | tr -d ':' | tr 'A-F' 'a-f')" ] || { echo "İmza beklenen değil: $izi"; exit 1; }
+          if "$arac/aapt2" dump permissions "$apk" | grep -q android.permission.INTERNET; then
+            echo "Paket internet izni istiyor."; exit 1
+          fi
+      - name: Sürüm
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AD: ${{ steps.surum.outputs.ad }}
+        run: |
+          paket="mim-$AD-$GITHUB_RUN_NUMBER.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$paket"
+          gh release create "android-$AD-$GITHUB_RUN_NUMBER" "$paket" --target "$GITHUB_SHA" \
+            --title "Mim $AD ($GITHUB_RUN_NUMBER), Android" --notes "Telefonda $paket dosyasını indirip aç."
