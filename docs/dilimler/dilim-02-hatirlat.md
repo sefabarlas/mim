@@ -194,16 +194,53 @@ abstract interface class Bildirimler {
 
 ## Görev 8: Deneme ve kapanış
 
-**Sonuç:** Emülatör ve simülatörde denenmiş, sabah telefona kurulmaya hazır dal.
+**Sonuç:** Android emülatöründe denenmiş, sabah telefona kurulmaya hazır dal. iPhone’da hiçbir deneme yapılmadı.
 
-- [ ] Android emülatörü: bildirimin gelmesi, üç düğme uygulama kapalıyken, yeniden başlatma, durmaya zorla, uçak modu, koyu tema, 2 kat yazı, 200 görev
-- [ ] iPhone simülatörü: bildirimin gelmesi, üç düğme uygulama kapalıyken, koyu tema, 2 kat yazı
-- [ ] 0.1.0 üstüne kurulumda görevler durur
-- [ ] Tuvalle karşılaştır, farkları `dilim-02-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle
-- [ ] Redmi Note 15: Xiaomi ayarları, gece boyu ekranı kapalı bekleme, düğmeler, yeniden başlatma (sen)
-- [ ] iPhone: gerçek bildirim, kilit ekranı düğmeleri, Odak (sen)
+- [x] Android emülatörü (Pixel 9 Pro, Android 16): bildirimin gelmesi, üç düğme uygulama kapalıyken, yeniden başlatma, durmaya zorla, uçak modu, koyu tema, 2 kat yazı, 200 görev
+- [ ] iPhone simülatörü: denenmedi, aşağıdaki listeye taşındı
+- [x] 0.1.0 üstüne kurulumda görevler durur (emülatörde, iki paket de aynı yerel anahtarla)
+- [x] Tuvalle karşılaştır, farkları [dilim-02-tasarim-karsilastirma.md](dilim-02-tasarim-karsilastirma.md) içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
+- [ ] Redmi Note 15: aşağıdaki liste (sen)
+- [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+- 0.1.0’daki beş görev, etiketi ve tarihleri güncellemeden sonra durdu. Saatli olanın hatırlatmaları izin verilince kuruldu.
+- Uçak modunda ve uygulama kapalıyken hatırlatma dakikasında geldi; Tamamla, 1 saat ve Yarın görevi değiştirdi, plan yenilendi.
+- Durmaya zorlayınca bütün alarmlar silindi. Mim açılınca hepsi yeniden kuruldu ve bu arada kaçan tek hatırlatma geldi.
+- 200 görevde 390 hatırlatma ve “Mim’i bir kez aç” kuruldu. Telefon yeniden başlayınca, Mim açılmadan, 391’i de geri geldi.
+- Bulunan hata: arka plan ile açık uygulama aynı anda yazınca biri “database is locked” ile düşüyordu. Artık sırasını bekliyor; testi `gorev_deposu_test.dart` içinde.
+
+### Redmi Note 15’te denenecekler
+
+1. APK’yı 0.1.0’ın üstüne kur. Eski görevlerin durduğuna bak.
+2. Saatli bir görevin yoksa bir tane yaz; Bugün’deki uyarıdan Hatırlatma kontrolünü aç. Dört adım görünmeli.
+3. Pil adımında Xiaomi’nin “Kısıtlama yok” sayfası, Otomatik başlatma adımında kendi listesi açılmalı. Ayardan dönünce adım “Açık” olmalı.
+4. Denemeyi ekran kilitliyken bekle.
+5. Birkaç dakika sonraya üç görev yaz, Mim’i son uygulamalardan kaydırıp kapat. Bildirimlerde sırayla Tamamla, 1 saat ve Yarın’a bas, sonra Mim’i açıp görevlere bak.
+6. Telefonu yeniden başlat, Mim’i açma; sonraki hatırlatma yine gelmeli.
+7. Sabaha bir görev kur, telefonu gece boyu ekranı kapalı bırak. Hatırlatma en çok 1 dakika sapmalı.
+
+### iPhone’da denenecekler
+
+Kod derleniyor ve ortak kurallar testlerden geçiyor, ama iPhone’a özgü hiçbir şey çalışırken görülmedi.
+
+1. Actions › ios ile TestFlight’a yükle. İmza adımı düşerse önce “zamana duyarlı bildirim” yetkisine bak: `com.sefabarlas.mim` kimliğinde Time Sensitive Notifications açık olmalı.
+2. 0.1.0’ın üstüne kur. Eski görevler durmalı.
+3. Saatli bir görev yaz. Hatırlatma kontrolü bir kez açılmalı ve “iPhone’da tek izin yeterli.” demeli. “İzin ver” iPhone’un sorusunu açmalı.
+4. Ekranı kilitle, bir dakika sonra denemeyi bekle. Bildirime dokununca “Hepsi hazır” görünmeli.
+5. Üç dakika sonraya bir görev yaz, Mim’i yukarı kaydırıp kapat, ekranı kilitle. Hatırlatma dakikasında gelmeli.
+6. Kilit ekranında bildirime basılı tut; Tamamla, 1 saat ve Yarın görünmeli.
+7. Üç ayrı görevde, Mim kapalıyken bu üç düğmeye bas. Mim’i açınca biri bitmiş, biri bir saat sonraya, biri yarına alınmış olmalı.
+8. Tamamladığın görevin 10 dakika sonraki hatırlatması gelmemeli.
+9. Bir göreve hiç dokunma: 10 dakika ve 1 saat sonra yine gelmeli, bildirimleri tek grupta durmalı.
+10. Bildirimin kendisine dokun: görev açılmalı, “…’te hatırlattı” ve yeni zaman satırları görünmeli.
+11. “Odak açıkken de göster” anahtarını aç, bir Odak modu başlat, hatırlatma yine görünmeli. Anahtar kapalıyken görünmemeli.
+12. Uçak modunda bir hatırlatma bekle.
+13. Telefonu yeniden başlat, Mim’i açma; sonraki hatırlatma gelmeli.
+14. Koyu temada ve en büyük yazıda Bugün, görev ve Hatırlatma kontrolü ekranlarına bak.
 
 ## Bu dilimde olmayan
 

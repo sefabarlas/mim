@@ -140,4 +140,6 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 - Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.
 - Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var.
 
-Dilim 1'de `Main` ekranındaki "15:00’te hatırlattı" hâli yoktur; blok gecikeni veya sıradakini gösterir. Görev ekranında yalnız ad, not, zaman, tamamla, yarına al ve sil bulunur.
+## Durum
+
+Dilim 1 kapandı. Dilim 2: kod tamam, telefon denemesi bekliyor; tuvalden farkları [dilim-02-tasarim-karsilastirma.md](../../docs/dilimler/dilim-02-tasarim-karsilastirma.md) içindedir. `Bildirimler` ekranından yalnız görev hatırlatması ve “Mim’i bir kez aç” vardır, ötekiler Dilim 5'tedir. Görev ekranında ad, not, zaman, erteleme, tamamla ve sil bulunur; kalan satırlar Dilim 3 ve 4'tedir.

@@ -5,7 +5,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Başlarken
 
 1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı.
-2. Dilim planları `docs/dilimler/` altındadır. Sıradaki Dilim 2'nin (Hatırlat) planı henüz yazılmadı; örneği [Dilim 1](docs/dilimler/dilim-01-yakala-ve-gor.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+2. Dilim planları `docs/dilimler/` altındadır. Süren dilim: [Dilim 2, Hatırlat](docs/dilimler/dilim-02-hatirlat.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
 3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
 4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
 
@@ -13,7 +13,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 
 ## Durum
 
-- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2, planı yazılıp onaylanınca başlar.
+- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2'nin (Hatırlat) kodu tamam, telefon denemesi bekliyor: kalan denemeler planın 8. görevinde, sorulmadan seçilen yollar [docs/sabah-kararlari.md](docs/sabah-kararlari.md) içindedir.
 - Telefona kurulum ve yayın: [docs/kurulum.md](docs/kurulum.md).
 - Tema elle düzenlenmez. Değişiklik `design/kaynak/tema.py` veya `tema-kuyruk.dart.txt` içinde yapılır, tema yeniden üretilir ve `design/sistem/mobil/flutter/mim_theme.dart.txt` olduğu gibi `lib/shared/tema/mim_theme.dart` üstüne kopyalanır; test ikisinin aynı olduğunu denetler.
 
