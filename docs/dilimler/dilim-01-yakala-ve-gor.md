@@ -365,7 +365,7 @@ Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez h
 **Dosyalar:** `.github/workflows/apk.yml`, `.github/workflows/ios.yml`, uygulama ikonları, açılış ekranı, `docs/kurulum.md`
 
 - [x] İmza anahtarını üreten ve GitHub gizli değerlerine koyan betiği yaz (`tool/imza-anahtari.sh`)
-- [ ] Betiği çalıştır (sen); anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
+- [x] Betiği çalıştır (sen); anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
 - [x] İmzalı APK üreten iş akışını yaz; aynı anahtarla ikinci sürümü üstüne kurup görevlerin durduğunu gör (emülatörde, geçici anahtarla)
 - [x] TestFlight iş akışını Omvila’daki örnekten uyarla
 - [ ] App Store Connect kaydını aç ve gizli değerleri ekle (sen); iki iş akışını ilk kez çalıştır
