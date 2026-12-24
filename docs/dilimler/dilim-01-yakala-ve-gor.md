@@ -368,7 +368,7 @@ Sonraki dilimlere kalan metinler: ilk açılıştaki “vakti gelince üç kez h
 - [x] Betiği çalıştır (sen); anahtarın bir kopyasını sen saklarsın, kaybolursa uygulama güncellenemez
 - [x] İmzalı APK üreten iş akışını yaz; aynı anahtarla ikinci sürümü üstüne kurup görevlerin durduğunu gör (emülatörde, geçici anahtarla)
 - [x] TestFlight iş akışını Omvila’daki örnekten uyarla
-- [ ] App Store Connect kaydını aç ve gizli değerleri ekle (sen); iki iş akışını ilk kez çalıştır
+- [x] App Store Connect kaydını aç ve gizli değerleri ekle; iki iş akışını ilk kez çalıştır
 - [x] Uygulama ikonu ve açılış ekranı; görevler telefonun kendi yedeğine girer (senin kararın, 24 Aralık 2026)
 - [ ] İki telefonda elle dene: uçak modunda ekle, tamamla, geri al, uygulamayı kapatıp aç, büyük yazı, koyu tema
 - [x] Tuvalle yan yana karşılaştır, farkları `docs/dilimler/dilim-01-tasarim-karsilastirma.md` içine yaz
