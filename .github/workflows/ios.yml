@@ -66,8 +66,9 @@ jobs:
             security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$SIGNING_P12_PASSWORD" -f pkcs12 \
               -T /usr/bin/codesign -T /usr/bin/security
             rm -f "$RUNNER_TEMP/signing.p12"
+            # Zincir boşsa bu komut düşer; anahtar yoksa izin de gerekmez.
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain" > /dev/null
           fi
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain" > /dev/null
       - run: flutter build ios --release --config-only --build-number="$GITHUB_RUN_NUMBER"
       - name: Arşiv
         run: >-

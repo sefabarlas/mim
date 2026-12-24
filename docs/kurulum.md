@@ -28,7 +28,7 @@ Betik anahtarı üretir, `~/Mim-imza` klasörüne koyar ve GitHub'a yazar. Klas�
 
 ### Bir kez: App Store Connect
 
-1. [App Store Connect](https://appstoreconnect.apple.com) › Uygulamalar › Yeni Uygulama: iOS, Türkçe, paket kimliği `com.sefabarlas.mim`. Kimlik listede yoksa önce [Apple Developer › Identifiers](https://developer.apple.com/account/resources/identifiers/list) içinde açılır.
+1. [App Store Connect](https://appstoreconnect.apple.com) › Uygulamalar › Yeni Uygulama: iOS, Türkçe, paket kimliği `com.sefabarlas.mim`, SKU `mim`. “Mim” adı mağazada alınmış olduğu için kayıt “Mim: Görev ve Hatırlatma” adıyla açıldı; telefonda “Mim” görünür. Kimlik listede yoksa önce [Apple Developer › Identifiers](https://developer.apple.com/account/resources/identifiers/list) içinde açılır.
 2. TestFlight › Dahili Test: kendini içeren bir grup açılır, otomatik dağıtım açık bırakılır.
 3. Aşağıdaki gizli değerler eklenir. Omvila ile aynı Apple hesabı (`N42G98X64W`) kullanıldığı için oradaki anahtar ve sertifika burada da geçerlidir. Komutlar değeri sorar, ekrana yazmaz:
 
