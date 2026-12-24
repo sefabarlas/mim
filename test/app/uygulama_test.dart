@@ -1,20 +1,28 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mim/app/uygulama.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
+import '../yardimci/uygulama.dart';
+
 void main() {
+  late Veritabani vt;
+  setUp(() => vt = bellekVeritabani());
+  tearDown(() => vt.close());
+
+  // Tarih yalnız Bugün başlığının altında yazar; "Bugün" sekmede de var.
+  final baslik = find.text('24 Aralık Perşembe');
+
   Future<BuildContext> ac(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MimUygulamasi()));
-    return tester.element(find.text('Bugün'));
+    await mimAc(tester, vt: vt, simdi: () => DateTime(2026, 12, 24, 15, 5));
+    return tester.element(baslik);
   }
 
   testWidgets('uygulama Bugün başlığıyla açılır', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MimUygulamasi()));
+    await ac(tester);
 
-    expect(find.text('Bugün'), findsOneWidget);
+    expect(baslik, findsOneWidget);
   });
 
   testWidgets('+ düğmesi yazma alanını açar', (tester) async {
@@ -46,7 +54,7 @@ void main() {
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     await tester.pumpAndSettle();
-    final koyu = tester.element(find.text('Bugün'));
+    final koyu = tester.element(baslik);
     expect(Theme.of(koyu).brightness, Brightness.dark);
     expect(koyu.mimRenkler, MimRenkler.koyu);
   });

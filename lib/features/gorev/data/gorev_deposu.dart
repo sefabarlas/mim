@@ -137,6 +137,32 @@ class GorevDeposu {
     [OrderingTerm.asc(_vt.gorevler.sira)],
   ).map((gorevler) => bugunListesi(gorevler, an));
 
+  /// [an]'ın gününde biten işler ve yarının açık işleri.
+  Stream<GunOzeti> gunOzeti(DateTime an) {
+    final g = _vt.gorevler;
+    final bas = DateTime(an.year, an.month, an.day).toUtc();
+    final son = DateTime(an.year, an.month, an.day + 1).toUtc();
+    final hepsi = g.kimlik.count();
+    final biten = g.kimlik.count(
+      filter:
+          g.silinme.isNull() &
+          g.tamamlanma.isBiggerOrEqualValue(bas) &
+          g.tamamlanma.isSmallerThanValue(son),
+    );
+    final yarin = g.kimlik.count(
+      filter: _acik & g.tarih.equalsValue(Gun.an(an).ekle(1)),
+    );
+    return (_vt.selectOnly(
+      g,
+    )..addColumns([hepsi, biten, yarin])).watchSingle().map(
+      (s) => (
+        ilk: s.read(hepsi) == 0,
+        biten: s.read(biten)!,
+        yarin: s.read(yarin)!,
+      ),
+    );
+  }
+
   /// Tarihi olmayan açık görevler, yeni eklenen üstte.
   Stream<List<Gorev>> gelenKutusu() => _izle(
     _vt.gorevler.tarih.isNull() & _acik,

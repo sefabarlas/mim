@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/bos_durum.dart';
+import 'package:mim/shared/bilesenler/ekran_basligi.dart';
+import 'package:mim/shared/tema/mim_theme.dart';
+
+/// Sekme ekranlarının yerleşimi: başlıkla birlikte kayan içerik.
+class SekmeEkrani extends StatelessWidget {
+  /// Yerleşimi kurar.
+  const new({required this.ad, required this.icerik, this.alt, super.key})
+    : bos = null;
+
+  /// İçerik yerine ortada [bos] gösterir.
+  const new bos({required this.ad, required this.bos, this.alt, super.key})
+    : icerik = const [];
+
+  /// Görevler okunamayınca gösterilir.
+  const new hata({required this.ad, this.alt, super.key})
+    : icerik = const [],
+      bos = const BosDurum(
+        baslik: 'Görevler açılamadı',
+        metin: 'Uygulamayı kapatıp yeniden aç.',
+      );
+
+  /// Ekranın adı.
+  final String ad;
+
+  /// Başlığın altındaki bilgi.
+  final String? alt;
+
+  /// Başlığın altında kayan parçalar.
+  final List<Widget> icerik;
+
+  /// Liste boşken ortada duran alan.
+  final BosDurum? bos;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubuk = MediaQuery.paddingOf(context).bottom;
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: EkranBasligi(ad: ad, alt: alt),
+          ),
+          if (bos case final bos?)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: cubuk),
+                child: Center(child: bos),
+              ),
+            )
+          else ...[
+            ...icerik,
+            // Son görev, geri al çubuğu açıkken de altında kalmaz.
+            SliverPadding(
+              padding: EdgeInsets.only(
+                bottom: cubuk + MimBoyut.kontrol + 2 * MimBosluk.b3,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

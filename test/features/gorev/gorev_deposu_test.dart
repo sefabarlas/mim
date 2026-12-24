@@ -210,6 +210,39 @@ void main() {
     });
   });
 
+  group('gün özeti', () {
+    Future<GunOzeti> ozet() => depo.gunOzeti(simdi).first;
+
+    test('hiç görev yazılmamışken ilk açılıştır; silinen de sayılır', () async {
+      expect(await ozet(), (ilk: true, biten: 0, yarin: 0));
+      final g = await ekle('a');
+      await depo.sil(g.kimlik);
+      expect(await ozet(), (ilk: false, biten: 0, yarin: 0));
+    });
+
+    test('bugün bitenleri ve yarının açık işlerini sayar', () async {
+      // Yerel gün 24'ü iken bitenler; önceki geceninki sayılmaz.
+      Future<void> bitir(String ad, DateTime an) async {
+        final g = await ekle(ad, tarih: bugun);
+        await GorevDeposu(
+          vt,
+          simdi: () => an,
+          kimlikUret: () => '',
+        ).tamamla(g.kimlik);
+      }
+
+      await bitir('gece yarısı', DateTime(2026, 12, 24));
+      await bitir('şimdi', simdi);
+      await bitir('dün gece', DateTime(2026, 12, 23, 23, 59));
+      final silinen = await ekle('silinen', tarih: yarin);
+      await depo.sil(silinen.kimlik);
+      await ekle('yarın', tarih: yarin);
+      await ekle('yarın saatli', tarih: yarin, saat: const GunSaati(9, 0));
+      await ekle('öbür gün', tarih: const Gun(2026, 12, 26));
+      expect(await ozet(), (ilk: false, biten: 2, yarin: 2));
+    });
+  });
+
   test('etiketler Türkçe sırayla okunur', () async {
     await ekle('a', etiketler: ['şarkı', 'İş', 'çarşı']);
     expect(

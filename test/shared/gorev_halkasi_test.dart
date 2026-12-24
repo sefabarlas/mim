@@ -39,4 +39,16 @@ void main() {
       );
     }
   });
+
+  for (final durum in HalkaDurumu.values) {
+    testWidgets('ekran okuyucu halkayı kullanılabilir okur: ${durum.name}', (
+      tester,
+    ) async {
+      await sahnele(tester, GorevHalkasi(durum: durum, onBas: () {}));
+      final anlam = tester
+          .getSemantics(find.bySemanticsLabel(durum.etiket))
+          .flagsCollection;
+      expect(anlam.isEnabled.toBoolOrNull(), isTrue);
+    });
+  }
 }
