@@ -10,7 +10,7 @@
 tool/imza-anahtari.sh
 ```
 
-Betik anahtarı üretir, `~/Mim-imza` klasörüne koyar ve GitHub'a yazar. Klasörü parola yöneticine veya başka bir diske de kopyala: anahtar kaybolursa uygulama güncellenemez, silinip yeniden kurulması gerekir. Betik ikinci kez çalıştırılırsa var olan anahtara dokunmaz.
+Betik anahtarı üretir, `~/Mim-imza` klasörüne koyar ve GitHub'a yazar. Klasörü parola yöneticine veya başka bir diske de kopyala: anahtar kaybolursa uygulama güncellenemez, silinip yeniden kurulması gerekir. Betik yarıda kalırsa yeniden çalıştırmak yeter; var olan anahtarın üstüne yazmaz.
 
 | GitHub adı | Tür | Ne |
 | --- | --- | --- |
