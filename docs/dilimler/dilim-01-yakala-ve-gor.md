@@ -274,13 +274,16 @@ Future<GeriAlma?> yarinaAl(String kimlik);
 Future<GeriAlma?> sil(String kimlik);
 ```
 
-- [ ] Test yaz: `tamamla` sonra geri al → görev aynı yerinde ve aynı sırada
-- [ ] Test yaz: aynı göreve iki kez `tamamla` → ikincisi `null`, tek `degisiklik` satırı
-- [ ] Test yaz: `birSaatErtele` görevin saatine değil şu ana 1 saat ekler: 15:05 → 16:05; 23:30 → ertesi gün 00:30; saatsiz görev bugün 16:05 olur
-- [ ] Test yaz: `yarinaAl` geciken görevi bugünün ertesi gününe taşır, saati korur; tarihsiz görevde yarına saatsiz yazar
-- [ ] Test yaz: `sil` kaydı veritabanından atmaz, `silinme` zamanını yazar; geri alınca listeye döner
-- [ ] Eylemleri yaz, testleri geçir
-- [ ] Commit: `feat(gorev): tamamla, ertele, sil, geri al`
+- [x] Test yaz: `tamamla` sonra geri al → görev aynı yerinde ve aynı sırada
+- [x] Test yaz: aynı göreve iki kez `tamamla` → ikincisi `null`, tek `degisiklik` satırı
+- [x] Test yaz: `birSaatErtele` görevin saatine değil şu ana 1 saat ekler: 15:05 → 16:05; 23:30 → ertesi gün 00:30; saatsiz görev bugün 16:05 olur
+- [x] Test yaz: `yarinaAl` geciken görevi bugünün ertesi gününe taşır, saati korur; tarihsiz görevde yarına saatsiz yazar
+- [x] Test yaz: `sil` kaydı veritabanından atmaz, `silinme` zamanını yazar; geri alınca listeye döner
+- [x] Test yaz, listede olmayan hâller:
+  - Zaten yarında olan görevde `yarinaAl` `null` döner; tamamlanmış görev de silinebilir
+  - Geri alma bir kez çalışır; bu arada görevin zamanı veya durumu başka yoldan değiştiyse dokunmaz, değişen adı korur
+- [x] Eylemleri yaz, testleri geçir
+- [x] Commit: `feat(gorev): tamamla, ertele, sil, geri al`
 
 ## Görev 9: Yazma alanı
 

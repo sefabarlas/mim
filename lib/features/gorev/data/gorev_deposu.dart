@@ -4,6 +4,7 @@ import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/shared/geri_alma.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -81,31 +82,54 @@ class GorevDeposu {
     if (zaman case (final tarih, final saat)) _zamaniDenetle(tarih, saat);
 
     await _vt.transaction(() async {
-      final sorgu = _vt.select(_vt.gorevler)
-        ..where((g) => g.kimlik.equals(kimlik) & g.silinme.isNull());
-      final eski = await sorgu.getSingleOrNull();
-      if (eski == null) return;
+      final eski = await _oku(kimlik);
+      if (eski == null || eski.silinme != null) return;
 
       final yeniAd = ad?.trim() ?? '';
       final yeniNot = not == null ? eski.notMetni : _bossaYok(not);
       final (tarih, saat) = zaman ?? (eski.tarih, eski.saat);
-      final yeni = eski.copyWith(
-        ad: yeniAd.isEmpty ? eski.ad : yeniAd,
-        notMetni: Value(yeniNot),
-        tarih: Value(tarih),
-        saat: Value(saat),
+      await _degistir(
+        eski,
+        eski.copyWith(
+          ad: yeniAd.isEmpty ? eski.ad : yeniAd,
+          notMetni: Value(yeniNot),
+          tarih: Value(tarih),
+          saat: Value(saat),
+        ),
       );
-      final alanlar = [
-        if (yeni.ad != eski.ad) 'ad',
-        if (yeni.notMetni != eski.notMetni) 'not',
-        if (yeni.tarih != eski.tarih) 'tarih',
-        if (yeni.saat != eski.saat) 'saat',
-      ];
-      if (alanlar.isEmpty) return;
-      await _vt.update(_vt.gorevler).replace(yeni);
-      await _kaydet('gorev', kimlik, alanlar);
     });
   }
+
+  /// Açık görevi tamamlar. Görev açık değilse `null` döner.
+  Future<GeriAlma?> tamamla(String kimlik) => _eylem(
+    kimlik,
+    (g) => _acikMi(g) ? g.copyWith(tamamlanma: Value(_simdi().toUtc())) : null,
+  );
+
+  /// Açık görevi şu andan bir saat sonraya alır; görevin eski saatine bakmaz.
+  Future<GeriAlma?> birSaatErtele(String kimlik) => _eylem(kimlik, (g) {
+    if (!_acikMi(g)) return null;
+    final an = _simdi().add(const Duration(hours: 1));
+    return g.copyWith(
+      tarih: Value(Gun.an(an)),
+      saat: Value(GunSaati(an.hour, an.minute)),
+    );
+  });
+
+  /// Açık görevi bugünün ertesine alır, saatini korur. Görev zaten yarınsa
+  /// `null` döner.
+  Future<GeriAlma?> yarinaAl(String kimlik) => _eylem(
+    kimlik,
+    (g) =>
+        _acikMi(g) ? g.copyWith(tarih: Value(Gun.an(_simdi()).ekle(1))) : null,
+  );
+
+  /// Görevi çöp kutusuna atar; kayıt veritabanında kalır.
+  Future<GeriAlma?> sil(String kimlik) => _eylem(
+    kimlik,
+    (g) =>
+        g.silinme == null ? g.copyWith(silinme: Value(_simdi().toUtc())) : null,
+  );
 
   /// [an] için Bugün ekranı; görevler değiştikçe yenilenir.
   Stream<BugunListesi> bugun(DateTime an) => _izle(
@@ -193,6 +217,69 @@ class GorevDeposu {
     return ((await sorgu.getSingle()).read(enBuyuk) ?? 0) + 1;
   }
 
+  /// Görevi [uygula] ile değiştirir ve geri alma işlevini verir. [uygula]
+  /// `null` dönerse veya hiçbir alan değişmezse sonuç `null` olur; böylece art
+  /// arda iki dokunuş bir kez sayılır.
+  Future<GeriAlma?> _eylem(
+    String kimlik,
+    GorevKaydi? Function(GorevKaydi) uygula,
+  ) => _vt.transaction(() async {
+    final eski = await _oku(kimlik);
+    if (eski == null) return null;
+    final yeni = uygula(eski);
+    if (yeni == null || !await _degistir(eski, yeni)) return null;
+    return _geriAlma(eski, yeni);
+  });
+
+  /// [yeni] hâlini [eski] hâline döndüren, bir kez çalışan işlev. Görevin
+  /// durumu bu arada başka yoldan değiştiyse dokunmaz.
+  GeriAlma _geriAlma(GorevKaydi eski, GorevKaydi yeni) {
+    var alindi = false;
+    return () async {
+      if (alindi) return;
+      alindi = true;
+      try {
+        await _vt.transaction(() async {
+          final simdiki = await _oku(yeni.kimlik);
+          if (simdiki == null || _durum(simdiki) != _durum(yeni)) return;
+          await _degistir(
+            simdiki,
+            simdiki.copyWith(
+              tarih: Value(eski.tarih),
+              saat: Value(eski.saat),
+              tamamlanma: Value(eski.tamamlanma),
+              silinme: Value(eski.silinme),
+            ),
+          );
+        });
+      } on Object {
+        alindi = false;
+        rethrow;
+      }
+    };
+  }
+
+  Future<GorevKaydi?> _oku(String kimlik) => (_vt.select(
+    _vt.gorevler,
+  )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
+
+  /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
+  /// işlem içinden çağrılır.
+  Future<bool> _degistir(GorevKaydi eski, GorevKaydi yeni) async {
+    final alanlar = [
+      if (yeni.ad != eski.ad) 'ad',
+      if (yeni.notMetni != eski.notMetni) 'not',
+      if (yeni.tarih != eski.tarih) 'tarih',
+      if (yeni.saat != eski.saat) 'saat',
+      if (yeni.tamamlanma != eski.tamamlanma) 'tamamlanma',
+      if (yeni.silinme != eski.silinme) 'silinme',
+    ];
+    if (alanlar.isEmpty) return false;
+    await _vt.update(_vt.gorevler).replace(yeni);
+    await _kaydet('gorev', eski.kimlik, alanlar);
+    return true;
+  }
+
   /// Yalnız işlem içinden çağrılır.
   Future<void> _kaydet(String tur, String kayit, List<String> alanlar) async {
     final an = _simdi().toUtc();
@@ -210,6 +297,12 @@ class GorevDeposu {
     }
   }
 }
+
+bool _acikMi(GorevKaydi g) => g.tamamlanma == null && g.silinme == null;
+
+/// Eylemlerin değiştirdiği alanlar.
+(Gun?, GunSaati?, DateTime?, DateTime?) _durum(GorevKaydi g) =>
+    (g.tarih, g.saat, g.tamamlanma, g.silinme);
 
 void _zamaniDenetle(Gun? tarih, GunSaati? saat) {
   if (tarih == null && saat != null) throw ArgumentError('Tarihsiz saat');
