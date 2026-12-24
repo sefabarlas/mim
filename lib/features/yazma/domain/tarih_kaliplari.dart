@@ -1,3 +1,4 @@
+import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
@@ -32,11 +33,15 @@ TarihEslesmesi? tarihEsle(List<String> s, Gun bugun) {
   return enUzun;
 }
 
-/// "bugün", "yarın", "öbür gün".
+/// "bugün", "yarın", "öbür gün"; "bu akşam" içindeki "bu" da bugündür.
 TarihEslesmesi? _yakinGun(List<String> s, Gun bugun) => switch (s) {
   ['bugün', ...] => (uzunluk: 1, gun: bugun),
   ['yarın', ...] => (uzunluk: 1, gun: bugun.ekle(1)),
   ['öbür', 'gün', ...] => (uzunluk: 2, gun: bugun.ekle(2)),
+  ['bu', final b, ...] when GunBolumu.bul(b) != null => (
+    uzunluk: 1,
+    gun: bugun,
+  ),
   _ => null,
 };
 

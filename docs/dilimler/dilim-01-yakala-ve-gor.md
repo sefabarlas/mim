@@ -173,6 +173,8 @@ Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
 
 **Sonuç:** Saat yalnız açıkça yazıldığında alınır.
 
+**Dosyalar:** `lib/features/yazma/domain/cozucu.dart`, `gun_bolumleri.dart`, `saat_kaliplari.dart`, `saat_secimi.dart`
+
 **Kullandığı:** Görev 4’teki `coz`. **Verdiği:** `GunBolumleri({GunSaati sabah = 09:00, oglen = 12:30, aksam = 19:00, gece = 22:00})`
 
 | Yazılan | Beklenen |
@@ -190,10 +192,15 @@ Bütün örneklerde şu an 24 Aralık 2026 Perşembe, 20:00.
 | 3 yumurta al | tarih ve saat yok |
 | gece lambası al | tarih ve saat yok |
 
-- [ ] Tabloyu `saat_test.dart` içine yaz; düştüğünü gör
-- [ ] Test yaz: şu an 07:00 iken “8’de ilaç” → bugün 08:00; şu an 10:00 iken → bugün 20:00
-- [ ] Kuralları ekle. Gün bölümü yalnız bir gün sözcüğünün veya “bu”nun yanında saat sayılır
-- [ ] Commit: `feat(yazma): Türkçe saat çözücü`
+- [x] Tabloyu `saat_test.dart` içine yaz; düştüğünü gör
+- [x] Test yaz: şu an 07:00 iken “8’de ilaç” → bugün 08:00; şu an 10:00 iken → bugün 20:00
+- [x] Test yaz, tabloda olmayan hâller:
+  - Bugün yazıldıysa ve saat geçtiyse görev bugüne saatsiz düşer; “bu akşam ütü” ile aynı kural
+  - “08:00” ve “15:00” olduğu gibidir, akşama kaydırılmaz; “saat 15.30”, “15.30’da” ve “9 buçukta” da saattir
+  - “gece 12’de” yazılan günün sonudur; “yarın gece 2’de” yarının 02:00’si, “bu gece 2’de” sıradaki 02:00’dir
+  - Yan yana gün ve saat tek işarettir: “yarın 15’te”
+- [x] Kuralları ekle. Gün bölümü yalnız bir gün sözcüğünün veya “bu”nun yanında saat sayılır
+- [x] Commit: `feat(yazma): Türkçe saat çözücü`
 
 ## Görev 6: Çözücü, etiket, öncelik ve 200 cümle
 
