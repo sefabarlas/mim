@@ -66,14 +66,14 @@ typedef HatirlatmaPlani = ({List<Hatirlatma> kurulacak, DateTime? uygulamayiAc})
 HatirlatmaPlani planla(Iterable<Hatirlatilacak> isler, {required DateTime simdi, required int kapasite});
 ```
 
-- [ ] Test yaz: 18 görev, kapasite 54 → 54 hatırlatma; her görev üçer kez
-- [ ] Test yaz: 200 görev sonraki 48 saatte, kapasite 390 → 200 ilk ve en yakın 190 sonraki; kapasite 54 → en yakın 54 ilk
-- [ ] Test yaz: sıra yakındaki ilkler, yakındaki sonrakiler, uzaktaki ilkler, uzaktaki sonrakilerdir; 48 saat sınırı dahildir
-- [ ] Test yaz: saati geçmiş görevin yalnız kalan hatırlatmaları kurulur; bir saati geçmişse hiç kurulmaz
-- [ ] Test yaz: hepsi sığarsa `uygulamayiAc` boştur; sığmayan varsa en erkeninden önceki günün 12:00’si, o geçtiyse aynı günün 12:00’si, o da geçtiyse bir saat öncesidir
-- [ ] Test yaz: bildirim numaraları çakışmaz, aynı görev ve saat için hep aynıdır, 16’dan küçük (ayrılmış) ve 2²⁸’den büyük olmaz; `sonraki` yalnız kurulan bir sonrakini gösterir
-- [ ] Planlayıcıyı yaz, testleri geçir
-- [ ] Commit: `feat(hatirlatma): bildirim planlayıcısı`
+- [x] Test yaz: 18 görev, kapasite 54 → 54 hatırlatma; her görev üçer kez
+- [x] Test yaz: 200 görev sonraki 48 saatte, kapasite 390 → 200 ilk ve en yakın 190 sonraki; kapasite 54 → en yakın 54 ilk
+- [x] Test yaz: sıra yakındaki ilkler, yakındaki sonrakiler, uzaktaki ilkler, uzaktaki sonrakilerdir; 48 saat sınırı dahildir
+- [x] Test yaz: saati geçmiş görevin yalnız kalan hatırlatmaları kurulur; bir saati geçmişse hiç kurulmaz
+- [x] Test yaz: hepsi sığarsa `uygulamayiAc` boştur; sığmayan varsa en erkeninden önceki günün 12:00’si, o geçtiyse aynı günün 12:00’si, o da geçtiyse bir saat öncesidir
+- [x] Test yaz: bildirim numaraları çakışmaz, aynı görev ve saat için hep aynıdır, 16’dan küçük (ayrılmış) ve 2²⁸’den büyük olmaz; `sonraki` yalnız kurulan bir sonrakini gösterir
+- [x] Planlayıcıyı yaz, testleri geçir
+- [x] Commit: `feat(hatirlatma): bildirim planlayıcısı`
 
 ## Görev 2: Şema 2 ve yanıt bekleyen görev
 
