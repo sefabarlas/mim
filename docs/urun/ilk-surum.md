@@ -26,7 +26,7 @@ Uygulama Bugün ekranıyla açılır. Dört sekme vardır:
 - **Bugün:** en üstte şimdi yapılacak tek iş, büyük bir blokta. Altında gecikenler, ardından bugünün görevleri. Saatliler saat sırasında, saatsizler altta ve öncelik sırasında.
 - **Gelen kutusu:** ne tarihi ne de listesi olan görevler.
 - **Yaklaşan:** yarından başlayarak gün gün görevler.
-- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar. Arama görev adına, nota ve alt görevlere bakar; Türkçe işaretsiz yazılan da bulur (“cop” ile “çöp”). Listeye uzun basıp sürükleyince yeri değişir; yeni sıra liste seçerken de geçerlidir. Yeni liste sona eklenir.
+- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar. Arama görev adına, nota ve alt görevlere bakar; Türkçe işaretsiz yazılan da bulur (“cop” ile “çöp”); etiket seçerken arama da böyledir. Listeye uzun basıp sürükleyince yeri değişir; yeni sıra liste seçerken de geçerlidir. Yeni liste sona eklenir.
 
 Bloğa hangi iş gelir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra günün ilk saatli işi, sonra ilk saatsiz iş. Bloktaki düğmeler bildirimle aynıdır: Tamamla, 1 saat, Yarın.
 
@@ -75,6 +75,7 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 | yarın rapor gönder #iş !yüksek | rapor gönder; etiket iş, öncelik yüksek | 25 Aralık Cuma, saatsiz |
 | 3 yumurta al | 3 yumurta al | Tarihsiz, Gelen kutusu |
 | 15 dakika koş | 15 dakika koş | Tarihsiz, Gelen kutusu |
+| yemekten 15 dakika sonra ilaç | yemekten 15 dakika sonra ilaç | Tarihsiz, Gelen kutusu |
 
 ### Çözme kuralları
 
@@ -83,7 +84,7 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 - **1–6 arası saatler** öğleden sonradır: “3’te” 15:00 olur. “Sabah” veya “gece” yazılırsa o geçerlidir.
 - **Geçmişte kalan saat:** “8’de” sabah 8 demektir; geçtiyse aynı günün 20:00’si, o da geçtiyse ertesi gün 08:00 seçilir.
 - **Gün adı** bir sonraki o gündür. Bugün cumaysa “cuma” gelecek haftayı, “haftaya cuma” da gelecek takvim haftasının cumasını gösterir.
-- **Şu andan sonrası:** “2 saat sonra”, “15 dakika sonra”, “15 dk sonra”, “yarım saat sonra”, “bir buçuk saat sonra” ve “1 saat 15 dakika sonra” o ana kurulur; gece yarısını aşarsa ertesi güne düşer. “Sonra” yazmıyorsa süre adda kalır.
+- **Şu andan sonrası:** “2 saat sonra”, “15 dakika sonra”, “15 dk sonra”, “yarım saat sonra”, “bir buçuk saat sonra” ve “1 saat 15 dakika sonra” o ana kurulur; gece yarısını aşarsa ertesi güne düşer. “Sonra” yazmıyorsa süre adda kalır. “Yemekten 15 dakika sonra” ve “ameliyattan 3 gün sonra” gibi başka bir şeye bağlı süre de adda kalır; o şeyin ne zaman olduğu bilinmez.
 - **Gün bölümleri:** sabah 09:00, öğlen 12:30, akşam 19:00, gece 22:00. Ayarlardan değişir.
 - **Etiket ve öncelik:** “#iş” etiket ekler; “!düşük”, “!orta” ve “!yüksek” öncelik verir. Yeni etiket, görev kaydedilirken oluşur.
 - **Anlaşılmayan ifade** olduğu gibi görev adında kalır; uygulama tahmin etmez.
