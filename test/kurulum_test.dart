@@ -242,6 +242,49 @@ void main() {
     });
   });
 
+  group('yedek', () {
+    test('Android depolama izni istemez, klasörü telefonun seçicisi verir', () {
+      final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+      for (final izin in [
+        'EXTERNAL_STORAGE',
+        'READ_MEDIA',
+        'requestLegacyExternalStorage',
+      ]) {
+        expect(bildirim, isNot(contains(izin)));
+      }
+      final kod = oku(
+        'android/app/src/main/kotlin/com/sefabarlas/mim/YedekKlasoru.kt',
+      );
+      expect(kod, contains('ACTION_OPEN_DOCUMENT_TREE'));
+      expect(kod, contains('takePersistableUriPermission'));
+    });
+
+    test('iPhone’da Belgeler klasörü Dosyalar’da görünür', () {
+      final bilgi = oku('ios/Runner/Info.plist');
+      for (final anahtar in [
+        'UIFileSharingEnabled',
+        'LSSupportsOpeningDocumentsInPlace',
+      ]) {
+        expect(bilgi, matches(RegExp('$anahtar</key>\\s*<true/>')));
+      }
+    });
+
+    test('Belgeler’e yalnız yedek yazılır, veritabanı orada değildir', () {
+      final yazanlar = [
+        for (final d in Directory('lib').listSync(recursive: true))
+          if (d is File &&
+              d.path.endsWith('.dart') &&
+              d.readAsStringSync().contains('getApplicationDocumentsDirectory'))
+            d.path,
+      ];
+      expect(yazanlar, ['lib/features/yedek/data/yedek_saglayicilari.dart']);
+      expect(
+        oku('lib/features/gorev/data/gorev_saglayicilari.dart'),
+        contains('databaseDirectory: getApplicationSupportDirectory'),
+      );
+    });
+  });
+
   test('yayın paketi internet izni istemez', () {
     expect(
       oku('android/app/src/main/AndroidManifest.xml'),

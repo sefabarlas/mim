@@ -111,11 +111,11 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 **Sonuç:** Android’de seçilen klasör, iPhone’da Dosyalar’daki Mim klasörü.
 
-- [ ] Test yaz: Android geniş depolama izni istemez; iPhone’da Belgeler klasörü Dosyalar’da görünür, veritabanı orada değildir; bulut yedeği kuralı aynı
-- [ ] Test yaz: iPhone’un klasörü gerçek dosyalarla; yarım yazılan dosya eskisinin yerine geçmez
-- [ ] Android: klasör ve dosya seçici, kalıcı erişim, okuma, yazma, silme
-- [ ] iPhone: dosya seçici
-- [ ] Commit: `feat(yedek): Android klasörü ve iPhone Dosyalar`
+- [x] Test yaz: Android geniş depolama izni istemez; iPhone’da Belgeler klasörü Dosyalar’da görünür, veritabanı orada değildir; bulut yedeği kuralı aynı
+- [x] Test yaz: iPhone’un klasörü gerçek dosyalarla; yarım yazılan dosya eskisinin yerine geçmez
+- [x] Android: klasör ve dosya seçici, kalıcı erişim, okuma, yazma, silme
+- [x] iPhone: dosya seçici
+- [x] Commit: `feat(yedek): Android klasörü ve iPhone Dosyalar`
 
 ## Görev 5: Ekranlar
 

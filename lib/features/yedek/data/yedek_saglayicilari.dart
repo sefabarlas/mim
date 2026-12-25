@@ -1,16 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/hazirlik.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
+import 'package:mim/features/yedek/data/telefon_yedek_klasoru.dart';
 import 'package:mim/features/yedek/data/yedek_klasoru.dart';
 import 'package:mim/features/yedek/data/yedekci.dart';
 import 'package:mim/features/yedek/domain/yedek_durumu.dart';
 import 'package:mim/shared/telefon_hatasi.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Yedeklerin durduğu yer; testler bellekteki sahtesini verir.
 final yedekKlasoruSaglayici = Provider<YedekKlasoru>(
-  (ref) => throw UnimplementedError(),
+  (ref) => defaultTargetPlatform == TargetPlatform.iOS
+      ? const IphoneYedekKlasoru(getApplicationDocumentsDirectory)
+      : const AndroidYedekKlasoru(),
 );
 
 /// Yedek alan ve yükleyen.

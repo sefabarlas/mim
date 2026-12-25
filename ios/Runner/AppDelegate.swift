@@ -22,7 +22,9 @@ import flutter_local_notifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    HizliErisim.ortak.bagla(engineBridge.applicationRegistrar.messenger())
+    let haberci = engineBridge.applicationRegistrar.messenger()
+    HizliErisim.ortak.bagla(haberci)
+    YedekDosyasi.ortak.bagla(haberci)
   }
 
   override func userNotificationCenter(
