@@ -133,7 +133,7 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 - [x] Tuvalle karşılaştır, farkları `dilim-07-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.7.0
 - [x] İlk sürümün kabul ölçütlerini tek tek gez, aşağıya yaz
-- [ ] Redmi Note 15: aşağıdaki listenin 1., 2., 3. ve 6. adımları, koyu tema ve en büyük yazı sorunsuz (25 Aralık 2026, 0.7.0); 4, 5, 7, 8 ve 9 kaldı
+- [ ] Redmi Note 15: aşağıdaki listenin 1., 2., 3. ve 6. adımları, koyu tema ve en büyük yazı sorunsuz (25 Aralık 2026, 0.7.0); 7. ve 8. adımlar sorunsuz (25 Aralık 2026, 0.7.1); 4, 5 ve 9 kaldı
 - [ ] iPhone: güncelleme, Mim klasöründe yalnız yedek dosyaları ve Redmi yedeğinin yüklenmesi sorunsuz (25 Aralık 2026, 0.7.0); iPhone yedeğini Redmi’de yüklemek, iCloud Drive, çöp kutusu ve VoiceOver kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 

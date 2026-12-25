@@ -150,7 +150,7 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 - [x] 0.2.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-03-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.3.0
-- [ ] Redmi Note 15: aşağıdaki listenin 1. ve 2. adımları, 3. adımda bildirimden Tamamla ve yarına geçmesi sorunsuz (25 Aralık 2026, 0.7.0); ertesi gün gelmesi ve 4–7 kaldı
+- [ ] Redmi Note 15: aşağıdaki listenin 1. ve 2. adımları, 3. adımda bildirimden Tamamla ve yarına geçmesi sorunsuz (25 Aralık 2026, 0.7.0); 5. ve 6. adımlar sorunsuz (25 Aralık 2026, 0.7.1); ertesi gün gelmesi, 4 ve 7 kaldı
 - [ ] iPhone: tekrarlayan görev kilit ekranından tamamlandı, sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin kalanı duruyor
 - [ ] Sana göster; onayınla dilim kapanır
 
