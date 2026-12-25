@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -44,6 +45,15 @@ final gorevDeposuSaglayici = Provider<GorevDeposu>(
 /// Liste ve etiket deposu.
 final listeDeposuSaglayici = Provider<ListeDeposu>(
   (ref) => ListeDeposu(
+    ref.watch(veritabaniSaglayici),
+    simdi: ref.watch(saatSaglayici),
+    kimlikUret: ref.watch(kimlikSaglayici),
+  ),
+);
+
+/// Alt görev deposu.
+final altGorevDeposuSaglayici = Provider<AltGorevDeposu>(
+  (ref) => AltGorevDeposu(
     ref.watch(veritabaniSaglayici),
     simdi: ref.watch(saatSaglayici),
     kimlikUret: ref.watch(kimlikSaglayici),

@@ -16,6 +16,9 @@ enum IsaretTuru {
 
   /// Öncelik.
   oncelik,
+
+  /// Liste; yazılandan tanınmaz, yalnız elle seçilir.
+  liste,
 }
 
 /// Yazılan metinde tanınan aralık; `metin`, `bas` ile `son` arasıdır.

@@ -38,8 +38,8 @@ class GorevHalkasi extends StatelessWidget {
   /// Halkanın hâli.
   final HalkaDurumu durum;
 
-  /// Dokununca çalışır.
-  final VoidCallback onBas;
+  /// Dokununca çalışır; `null` ise halka yalnız gösterir.
+  final VoidCallback? onBas;
 
   /// Çizilen halkanın boyu.
   final double boy;
@@ -47,17 +47,20 @@ class GorevHalkasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final renkler = context.mimRenkler;
+    final onBas = this.onBas;
     return Semantics(
       container: true,
-      enabled: true,
+      enabled: onBas != null,
       checked: durum == HalkaDurumu.tamam,
       label: durum.etiket,
       child: InkResponse(
         radius: MimBoyut.dokunmaMin / 2,
-        onTap: () {
-          unawaited(HapticFeedback.selectionClick());
-          onBas();
-        },
+        onTap: onBas == null
+            ? null
+            : () {
+                unawaited(HapticFeedback.selectionClick());
+                onBas();
+              },
         child: SizedBox.square(
           dimension: MimBoyut.dokunmaMin,
           child: Center(

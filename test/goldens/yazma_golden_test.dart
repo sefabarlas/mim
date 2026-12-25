@@ -3,10 +3,15 @@ library;
 
 import 'package:alchemist/alchemist.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
@@ -22,17 +27,39 @@ final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
 class _HazirTaslak extends TaslakDenetimi {
-  new(this._metin);
+  new(this._metin, this._liste);
   final String _metin;
+  final String? _liste;
 
   @override
-  Taslak build() => Taslak(metin: _metin);
+  Taslak build() => Taslak(metin: _metin, liste: _liste);
 }
 
-Widget _yazma(String metin) => ProviderScope(
+const _ev = Liste(kimlik: 'l1', ad: 'Ev', renk: Renk.cam);
+
+final List<Override> _kayitlar = [
+  listelerSaglayici.overrideWithValue(
+    const AsyncData([
+      (liste: _ev, acik: 6),
+      (liste: Liste(kimlik: 'l2', ad: 'İş', renk: Renk.gok), acik: 4),
+      (liste: Liste(kimlik: 'l3', ad: 'Kişisel', renk: Renk.mor), acik: 3),
+    ]),
+  ),
+  etiketlerSaglayici.overrideWithValue(
+    const AsyncData([
+      Etiket(kimlik: 'e1', ad: 'alışveriş', renk: Renk.cam),
+      Etiket(kimlik: 'e2', ad: 'fatura', renk: Renk.bal),
+      Etiket(kimlik: 'e3', ad: 'iş', renk: Renk.mor),
+      Etiket(kimlik: 'e4', ad: 'telefon', renk: Renk.gok),
+    ]),
+  ),
+];
+
+Widget _yazma(String metin, {String? liste}) => ProviderScope(
   overrides: [
     saatSaglayici.overrideWithValue(() => _simdi),
-    taslakSaglayici.overrideWith(() => _HazirTaslak(metin)),
+    taslakSaglayici.overrideWith(() => _HazirTaslak(metin, liste)),
+    ..._kayitlar,
   ],
   child: const HizliEkleme(),
 );
@@ -84,6 +111,7 @@ Future<void> main() async {
     _yazma('yarın 10:30’da dişçi'),
     _yazma('pazartesi sunumu hazırla #iş !yüksek'),
     _yazma('bisiklet kaskı al'),
+    _yazma('yarın ampulü değiştir', liste: _ev.kimlik),
   ]);
   await _golden('hizli_ekleme_tekrar', [
     _yazma('her pazartesi 9’da haftalık plan'),
@@ -122,6 +150,20 @@ Future<void> main() async {
         onKaydet: (_, _) async => true,
       ),
     ),
+  ]);
+  final secim = [
+    ProviderScope(
+      overrides: _kayitlar,
+      child: _sayfa(ListeSayfasi(secili: _ev.kimlik)),
+    ),
+    ProviderScope(
+      overrides: _kayitlar,
+      child: _sayfa(const EtiketSayfasi(secili: ['alışveriş'])),
+    ),
+  ];
+  await _golden('liste_etiket_sayfasi', secim);
+  await _golden('liste_etiket_sayfasi_2x', [
+    for (final s in secim) _sayfa(s, yazi: 2),
   ]);
   final gunlu = HaftalikTekrar(const [1, 3, 5], 2);
   await _golden('tekrar_sayfasi_2x', [

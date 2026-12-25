@@ -117,12 +117,12 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tuvaldeki Gorev, GorevBekliyor, GorevListe, GorevOncelik, GorevEtiket ve Yaz’daki liste simgesi.
 
-- [ ] Test yaz: Liste, Öncelik ve Etiketler satırları değeri gösterir, dokununca seçtirir ve hemen kaydeder
-- [ ] Test yaz: “Yeni liste” oradan açılır ve göreve verilir; vazgeçince seçime dönülür
-- [ ] Test yaz: alt görev ekleme; Enter bir sonrakini açar. Dokununca düzenlenir, uzun basınca taşınır, silinir
-- [ ] Test yaz: yazma alanında liste seçimi, çipi ve kaldırması; listeden açılınca o liste seçili gelir
-- [ ] Golden: yeni ekranlar ve sayfalar, açık ve koyu; 2 kat yazıda taşma yok
-- [ ] Commit: `feat(gorev): alt görevler, liste, öncelik ve etiketler görev ekranında`
+- [x] Test yaz: Liste, Öncelik ve Etiketler satırları değeri gösterir, dokununca seçtirir ve hemen kaydeder
+- [x] Test yaz: “Yeni liste” oradan açılır ve göreve verilir; vazgeçince seçime dönülür
+- [x] Test yaz: alt görev ekleme; Enter bir sonrakini açar. Dokununca düzenlenir, uzun basınca taşınır, silinir
+- [x] Test yaz: yazma alanında liste seçimi, çipi ve kaldırması; listeden açılınca o liste seçili gelir
+- [x] Golden: yeni ekranlar ve sayfalar, açık ve koyu; 2 kat yazıda taşma yok
+- [x] Commit: `feat(gorev): alt görevler, liste, öncelik ve etiketler görev ekranında`
 
 ## Görev 9: Deneme ve kapanış
 

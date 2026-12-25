@@ -4,13 +4,22 @@ import 'package:mim/shared/tema/mim_theme.dart';
 /// Liste bölümünün başlığı ve görev sayısı.
 class BolumBasligi extends StatelessWidget {
   /// Başlığı kurar.
-  const new({required this.ad, this.sayi, this.geciken = false, super.key});
+  const new({
+    required this.ad,
+    this.sayi,
+    this.ilerleme,
+    this.geciken = false,
+    super.key,
+  });
 
   /// Bölümün adı.
   final String ad;
 
   /// Bölümdeki görev sayısı.
   final int? sayi;
+
+  /// Sayının yerine yazan ilerleme: "2/5".
+  final String? ilerleme;
 
   /// Geciken görevlerin bölümü mü.
   final bool geciken;
@@ -41,9 +50,9 @@ class BolumBasligi extends StatelessWidget {
               ),
             ),
           ),
-          if (sayi case final sayi?)
+          if (ilerleme ?? sayi?.toString() case final sayi?)
             Text(
-              '$sayi',
+              sayi,
               style: MimYazi.ikincil.copyWith(
                 color: r.metinIkincil,
                 fontFeatures: const [FontFeature.tabularFigures()],

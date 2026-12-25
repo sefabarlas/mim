@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
@@ -99,6 +100,9 @@ Future<void> _elleSec(
     case IsaretTuru.oncelik:
       final o = await oncelikSor(context, secili: c.oncelik);
       if (o != null && o != c.oncelik) denetim.oncelikSec(o);
+    case IsaretTuru.liste:
+      final l = await listeSor(context, ref, secili: c.liste);
+      if (l != null) denetim.listeSec(l.liste);
   }
 }
 
@@ -215,6 +219,14 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     final simdi = ref.watch(saatSaglayici)();
     final taslak = ref.watch(taslakSaglayici);
     final cozum = taslak.cozumle(simdi);
+    // Silinmiş liste çip olmaz; görev de listesiz kaydedilir.
+    final liste = ref
+        .watch(listelerSaglayici)
+        .value
+        ?.where((o) => o.liste.kimlik == cozum.liste)
+        .firstOrNull
+        ?.liste
+        .ad;
     _metin
       ..isaretler = cozum.isaretler
       ..isaretRengi = r.metinIsaret;
@@ -274,7 +286,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                         child: Wrap(
                           runSpacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          children: _bilgiler(cozum, Gun.an(simdi)),
+                          children: _bilgiler(cozum, liste, Gun.an(simdi)),
                         ),
                       ),
                     ),
@@ -364,8 +376,8 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     ),
   );
 
-  /// Verilen bilgi çip, verilmeyen aynı yerde simgedir.
-  List<Widget> _bilgiler(Cozum c, Gun bugun) => [
+  /// Verilen bilgiler çiptir ve öndedir; verilmeyenler arkada simge olur.
+  List<Widget> _bilgiler(Cozum c, String? liste, Gun bugun) => [
     if (c.tarih case final tarih?)
       _cip(
         ikon: c.saat == null ? LucideIcons300.calendar : LucideIcons300.bell,
@@ -373,12 +385,6 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         kaldirAdi: 'Zamanı kaldır',
         tur: IsaretTuru.zaman,
         onKaldir: _denetim.zamaniKaldir,
-      )
-    else
-      _SecenekDugmesi(
-        ikon: LucideIcons300.calendar,
-        ad: 'Zaman seç',
-        onBas: () => _sec(IsaretTuru.zaman),
       ),
     // Tekrar yokken simgesi de yoktur; yazılınca veya görev ekranından gelir.
     if (c.tekrar case final tekrar?)
@@ -389,11 +395,13 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.tekrar,
         onKaldir: _denetim.tekrariKaldir,
       ),
-    if (c.etiketler.isEmpty)
-      _SecenekDugmesi(
-        ikon: LucideIcons300.tag,
-        ad: 'Etiket ekle',
-        onBas: () => _sec(IsaretTuru.etiket),
+    if (liste != null)
+      _cip(
+        ikon: LucideIcons300.list,
+        ad: liste,
+        kaldirAdi: 'Listeyi kaldır',
+        tur: IsaretTuru.liste,
+        onKaldir: () => _denetim.listeSec(null),
       ),
     for (final e in c.etiketler)
       _cip(
@@ -403,13 +411,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.etiket,
         onKaldir: () => _denetim.etiketKaldir(e),
       ),
-    if (c.oncelik == Oncelik.yok)
-      _SecenekDugmesi(
-        ikon: LucideIcons300.flag,
-        ad: 'Öncelik ver',
-        onBas: () => _sec(IsaretTuru.oncelik),
-      )
-    else
+    if (c.oncelik != Oncelik.yok)
       _cip(
         ikon: LucideIcons300.flag,
         ad: c.oncelik.metin,
@@ -417,6 +419,24 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.oncelik,
         onKaldir: () => _denetim.oncelikSec(Oncelik.yok),
       ),
+    for (final (verilmedi, ikon, ad, tur) in [
+      (c.tarih == null, LucideIcons300.calendar, 'Zaman seç', IsaretTuru.zaman),
+      (liste == null, LucideIcons300.list, 'Liste seç', IsaretTuru.liste),
+      (
+        c.etiketler.isEmpty,
+        LucideIcons300.tag,
+        'Etiket ekle',
+        IsaretTuru.etiket,
+      ),
+      (
+        c.oncelik == Oncelik.yok,
+        LucideIcons300.flag,
+        'Öncelik ver',
+        IsaretTuru.oncelik,
+      ),
+    ])
+      if (verilmedi)
+        _SecenekDugmesi(ikon: ikon, ad: ad, onBas: () => _sec(tur)),
   ];
 }
 
@@ -432,10 +452,13 @@ class _SecenekDugmesi extends StatelessWidget {
     message: ad,
     excludeFromSemantics: true,
     child: IconButton(
+      // Dört simge ve bir zaman çipi tek satıra sığsın diye 44 geniştir.
       constraints: const BoxConstraints.tightFor(
-        width: MimBoyut.dokunmaMin,
+        width: 44,
         height: MimBoyut.dokunmaMin,
       ),
+      padding: EdgeInsets.zero,
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       onPressed: onBas,
       icon: Icon(
         ikon,

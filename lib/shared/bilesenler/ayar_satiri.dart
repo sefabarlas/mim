@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/etiket_yazisi.dart';
 import 'package:mim/shared/bilesenler/yazi_boyu.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Ayar veya özellik satırlarını tek kartta toplar.
@@ -39,6 +41,8 @@ class OzellikSatiri extends StatelessWidget {
     required this.ad,
     required this.onBas,
     this.deger,
+    this.isaret,
+    this.etiketler = const [],
     this.bosDeger,
     super.key,
   });
@@ -52,6 +56,12 @@ class OzellikSatiri extends StatelessWidget {
   /// Değeri.
   final String? deger;
 
+  /// Değerin solundaki işaret: liste rengi, öncelik çubukları.
+  final Widget? isaret;
+
+  /// Değer yerine renkleriyle etiketler.
+  final List<({String ad, Renk renk})> etiketler;
+
   /// Değer yokken yazan soluk metin: "Yok".
   final String? bosDeger;
 
@@ -63,13 +73,29 @@ class OzellikSatiri extends StatelessWidget {
     final r = context.mimRenkler;
     final adYazisi = Text(ad, style: MimYazi.govde.copyWith(color: r.metin));
     final degerYazisi = switch ((deger, bosDeger)) {
-      (final d?, _) => Text(
-        d,
-        style: MimYazi.etiketKucuk.copyWith(
-          color: r.metin,
-          fontWeight: FontWeight.w600,
-          fontVariations: const [FontVariation('wght', 600)],
-        ),
+      _ when etiketler.isNotEmpty => Wrap(
+        spacing: MimBosluk.b3,
+        children: [
+          for (final e in etiketler)
+            EtiketYazisi(ad: e.ad, renk: e.renk, kalin: true),
+        ],
+      ),
+      (final d?, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          ?isaret,
+          Flexible(
+            child: Text(
+              d,
+              style: MimYazi.etiketKucuk.copyWith(
+                color: r.metin,
+                fontWeight: FontWeight.w600,
+                fontVariations: const [FontVariation('wght', 600)],
+              ),
+            ),
+          ),
+        ],
       ),
       (_, final b?) => Text(
         b,
