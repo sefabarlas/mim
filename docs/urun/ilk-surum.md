@@ -26,7 +26,7 @@ Uygulama Bugün ekranıyla açılır. Dört sekme vardır:
 - **Bugün:** en üstte şimdi yapılacak tek iş, büyük bir blokta. Altında gecikenler, ardından bugünün görevleri. Saatliler saat sırasında, saatsizler altta ve öncelik sırasında.
 - **Gelen kutusu:** ne tarihi ne de listesi olan görevler.
 - **Yaklaşan:** yarından başlayarak gün gün görevler.
-- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar. Listeye uzun basıp sürükleyince yeri değişir; yeni sıra liste seçerken de geçerlidir. Yeni liste sona eklenir.
+- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar. Arama görev adına, nota ve alt görevlere bakar; Türkçe işaretsiz yazılan da bulur (“cop” ile “çöp”). Listeye uzun basıp sürükleyince yeri değişir; yeni sıra liste seçerken de geçerlidir. Yeni liste sona eklenir.
 
 Bloğa hangi iş gelir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra günün ilk saatli işi, sonra ilk saatsiz iş. Bloktaki düğmeler bildirimle aynıdır: Tamamla, 1 saat, Yarın.
 
@@ -66,11 +66,15 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 | cuma elektrik faturası | elektrik faturası | 25 Aralık Cuma, saatsiz |
 | haftaya cuma dişçi 10:30 | dişçi | 1 Ocak Cuma 10:30 |
 | 2 saat sonra çamaşırı as | çamaşırı as | Bugün 22:00 |
+| 15 dakika sonra fırını kapat | fırını kapat | Bugün 20:15 |
+| yarım saat sonra Ayşe’yi ara | Ayşe’yi ara | Bugün 20:30 |
+| bir buçuk saat sonra yemeğe bak | yemeğe bak | Bugün 21:30 |
 | yarın akşam annemi ara | annemi ara | 25 Aralık Cuma 19:00 |
 | her pazartesi 9’da haftalık plan | haftalık plan | 28 Aralık Pazartesi 09:00, her hafta |
 | her ayın 1’inde kira | kira | 1 Ocak Cuma, her ay |
 | yarın rapor gönder #iş !yüksek | rapor gönder; etiket iş, öncelik yüksek | 25 Aralık Cuma, saatsiz |
 | 3 yumurta al | 3 yumurta al | Tarihsiz, Gelen kutusu |
+| 15 dakika koş | 15 dakika koş | Tarihsiz, Gelen kutusu |
 
 ### Çözme kuralları
 
@@ -79,6 +83,7 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 - **1–6 arası saatler** öğleden sonradır: “3’te” 15:00 olur. “Sabah” veya “gece” yazılırsa o geçerlidir.
 - **Geçmişte kalan saat:** “8’de” sabah 8 demektir; geçtiyse aynı günün 20:00’si, o da geçtiyse ertesi gün 08:00 seçilir.
 - **Gün adı** bir sonraki o gündür. Bugün cumaysa “cuma” gelecek haftayı, “haftaya cuma” da gelecek takvim haftasının cumasını gösterir.
+- **Şu andan sonrası:** “2 saat sonra”, “15 dakika sonra”, “15 dk sonra”, “yarım saat sonra”, “bir buçuk saat sonra” ve “1 saat 15 dakika sonra” o ana kurulur; gece yarısını aşarsa ertesi güne düşer. “Sonra” yazmıyorsa süre adda kalır.
 - **Gün bölümleri:** sabah 09:00, öğlen 12:30, akşam 19:00, gece 22:00. Ayarlardan değişir.
 - **Etiket ve öncelik:** “#iş” etiket ekler; “!düşük”, “!orta” ve “!yüksek” öncelik verir. Yeni etiket, görev kaydedilirken oluşur.
 - **Anlaşılmayan ifade** olduğu gibi görev adında kalır; uygulama tahmin etmez.
@@ -88,6 +93,8 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 Tek bildirim kolayca kaydırılıp unutulur. Bu yüzden saatli görev, sen bir şey yapana kadar üç kez hatırlatır: zamanında, 10 dakika sonra ve 1 saat sonra. Ardından Bugün ekranında “Geciken” olarak kalır ve ertesi sabahın özetinde yer alır.
 
 Bildirimde iki platformda da aynı üç düğme vardır: **Tamamla**, **1 saat**, **Yarın**. İlki görevi bitirir, diğerleri yeni bir zaman kurar; “Yarın” ertesi gün aynı saattir. Bildirimin kendisine dokununca görev açılır ve başka bir zaman seçilebilir. Bildirimi kaydırıp kapatmak hiçbir şey yapmış sayılmaz.
+
+Ayarlar’daki “Bildirimlerde adı gizle” açıksa bildirimde görevin adı yerine “Bir hatırlatman var” yazar; telefon açıkken de böyledir. Kilit ekranı widget’ı da adı göstermez, ana ekran widget’ı gösterir.
 
 ### Günlük ritim
 
@@ -169,8 +176,8 @@ Veri yalnız telefonda durur; tek istisna, telefonun kendi bulut yedeğidir (And
 - Tarih ve saat ayrı ve yerel saklanır; tamamlanma gibi olmuş anlar UTC’dir.
 - Silinen görev 30 gün çöp kutusunda kalır, sonra yalnız silindi bilgisi tutulur.
 - Günde bir otomatik JSON yedek alınır, son 14 yedek saklanır. Android’de senin seçtiğin klasöre, iPhone’da Dosyalar uygulamasına yazılır. Yedek dosyası iki platformda aynıdır; birinden alınan diğerine yüklenir. Elle dışa aktarma ve geri yükleme vardır.
-- Günlük yedek Mim açılınca veya öne gelince alınır; Mim hiç açılmayan günün yedeği olmaz. Android’de klasör seçilene kadar yedek alınmaz. Elle alınan ve yüklemeden önce alınan yedekler kendiliğinden silinmez.
-- Yedeğe girmeyenler: değişiklik kaydı, kurulu hatırlatmalar, yedek klasörü ve o telefonun izin adımları. Yüklemeden sonra hatırlatmalar yeniden kurulur.
+- Günlük yedek Mim açılınca veya öne gelince alınır; Mim hiç açılmayan günün yedeği olmaz. Android’de klasör seçilene kadar yedek alınmaz; üç açık görev birikince Bugün’de kapatılabilir tek bir uyarı bunu söyler. Uyarı kapatılınca veya klasör seçilince bir daha gelmez, hatırlatma uyarısı varken bekler, günlük yedek kapalıyken çıkmaz. Elle alınan ve yüklemeden önce alınan yedekler kendiliğinden silinmez.
+- Yedeğe girmeyenler: değişiklik kaydı, kurulu hatırlatmalar, yedek klasörü, kapatılan klasör uyarısı ve o telefonun izin adımları. Yüklemeden sonra hatırlatmalar yeniden kurulur.
 - Geri yüklemeden önce o anki verinin yedeği alınır.
 - Görev metni günlüğe veya hata raporuna yazılmaz. İlk sürümde analitik yoktur.
 
@@ -224,7 +231,7 @@ Ekranlar: [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbp
 Her ölçüt gerçek bir Android telefonda ve gerçek bir iPhone’da sağlanır.
 
 - [ ] Widget’a dokunmaktan göreve “Kaydet” demeye kadar 5 saniye yeter
-- [ ] Türkçe çözücü en az 200 örnek cümlelik testten geçer; yukarıdaki dokuz örnek içindedir
+- [ ] Türkçe çözücü en az 200 örnek cümlelik testten geçer; yukarıdaki örnekler içindedir
 - [ ] Uçak modunda her özellik çalışır
 - [ ] 200 saatli görev varken sonraki 48 saatteki görevlerin hepsi en az bir kez hatırlatır (iPhone’da 54’e kadar); 18 veya daha azsa üçer kez
 - [ ] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar

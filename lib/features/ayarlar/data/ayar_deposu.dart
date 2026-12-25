@@ -22,7 +22,10 @@ enum Ayar {
   /// Her gün yedek alınsın.
   gunlukYedek(varsayilan: true),
 
-  /// Bildirimde görevin adı yazmasın.
+  /// Bugün'deki yedek klasörü uyarısı kapatıldı.
+  yedekUyarisiKapandi,
+
+  /// Bildirimde ve kilit ekranı widget'ında görevin adı yazmasın.
   adiGizle(yedeklenir: true),
 
   /// Sabah özeti gelsin.

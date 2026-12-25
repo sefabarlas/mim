@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/presentation/platform_secici.dart';
 import 'package:mim/shared/bilesenler/bilgi_cipi.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
+import 'package:mim/shared/bilesenler/yazi_boyu.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -145,24 +146,52 @@ class _ZamanSayfasiDurumu extends State<ZamanSayfasi> {
             ),
           ),
       ],
-      alt: Row(
-        spacing: MimBosluk.b2,
-        children: [
-          if (widget.tarih != null)
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.pop(context, (null, null)),
-                child: const Text('Tarihi kaldır'),
-              ),
-            ),
-          Expanded(
-            child: FilledButton(
-              onPressed: () => Navigator.pop(context, (_tarih, _saat)),
-              child: const Text('Tamam'),
-            ),
-          ),
-        ],
+      alt: _Dugmeler(
+        onTamam: () => Navigator.pop(context, (_tarih, _saat)),
+        onKaldir: widget.tarih == null
+            ? null
+            : () => Navigator.pop(context, (null, null)),
       ),
     );
   }
+}
+
+/// Tamam ve varsa Tarihi kaldır; büyük yazıda yan yana sığmazlarsa alt alta.
+class _Dugmeler extends StatelessWidget {
+  const new({required this.onTamam, required this.onKaldir});
+
+  final VoidCallback onTamam;
+  final VoidCallback? onKaldir;
+
+  static const _tamam = 'Tamam';
+  static const _kaldir = 'Tarihi kaldır';
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, sinir) {
+      final tamam = FilledButton(onPressed: onTamam, child: const Text(_tamam));
+      final yazi = (sinir.maxWidth - MimBosluk.b2) / 2 - 2 * MimBosluk.b6;
+      final yanYana = [
+        _tamam,
+        _kaldir,
+      ].every((ad) => context.dugmeyeSigar(ad, yazi));
+      final kaldir = onKaldir == null
+          ? null
+          : OutlinedButton(onPressed: onKaldir, child: const Text(_kaldir));
+      return yanYana
+          ? Row(
+              spacing: MimBosluk.b2,
+              children: [
+                if (kaldir != null) Expanded(child: kaldir),
+                Expanded(child: tamam),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: MimBosluk.b2,
+              children: [tamam, ?kaldir],
+            );
+    },
+  );
 }

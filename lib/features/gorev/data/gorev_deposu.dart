@@ -492,6 +492,14 @@ class GorevDeposu extends Depo {
     return g != null && g.silinme == null;
   }
 
+  /// Açık görev sayısı; tekrarlayan görev bir kez sayılır.
+  Stream<int> acikSayisi() {
+    final sayi = vt.gorevler.kimlik.count(filter: _acik);
+    return (vt.selectOnly(
+      vt.gorevler,
+    )..addColumns([sayi])).watchSingle().map((s) => s.read(sayi)!);
+  }
+
   /// Saati olan açık görev var mı.
   Stream<bool> saatliVar() {
     final sayi = vt.gorevler.kimlik.count(

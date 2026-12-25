@@ -17,6 +17,7 @@ import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
+import 'package:mim/features/yedek/presentation/yedek_uyarisi.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
@@ -43,7 +44,11 @@ class BugunEkrani extends ConsumerWidget {
     final ozet = ref.watch(gunOzetiSaglayici).value;
     final liste = okunan.value;
     final eksik = ref.watch(uyariSaglayici);
-    final uyari = eksik == null ? null : _uyari(context, eksik);
+    final uyari = switch (eksik) {
+      final eksik? => _uyari(context, eksik),
+      null when ref.watch(yedekUyarisiSaglayici) => const YedekUyarisi(),
+      null => null,
+    };
     if (liste == null) {
       return okunan.hasError
           ? SekmeEkrani.hata(ad: _ad, alt: tarih)

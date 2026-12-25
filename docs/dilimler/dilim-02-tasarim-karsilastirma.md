@@ -20,6 +20,7 @@ Uygulamanın gerçek yazı tipiyle çizilen görüntüleri, [design/ekranlar](..
 - Xiaomi olmayan Android’de üç adım. Pil adımında “Kısıtlama yok” yazmaz, çünkü o seçenek yalnız Xiaomi’dedir. Deneme gelmezse yalnız Pil adımı görünür.
 - iPhone’da deneme gelmezse yalnız Bildirim adımı görünür.
 - Deneme bildiriminin metni: “Deneme hatırlatması”, altında “Dokun ve kontrolü bitir.”
+- En büyük yazıda iki düğmeli alt çubuk (“Geldi” ve “Gelmedi”, “Yarına al” ve “Tamamla”) sözcük bölünmesin diye alt alta gelir; asıl düğme üsttedir.
 - Bekleyen görevde boş not için “Not ekle”; Dilim 1’deki görev ekranıyla aynı.
 
 ## Bilerek farklı
