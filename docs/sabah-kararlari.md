@@ -42,6 +42,27 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | 29 Şubat’ta her yıl | Artık olmayan yılda 28 Şubat | Ay sonu kuralıyla aynı | 1 Mart | Küçük |
 | iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
 
+## Dilim 4, Düzenle
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Plan onaysız uygulansın mı? | [Dilim 4 planı](dilimler/dilim-04-duzenle.md) yazıldı ve beklenmeden kodlandı; sürüm 0.4.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
+| Tekrarlayan iş Tamamlananlar’dan yeniden açılınca sıradaki sefer ne olsun? | Dokunulmadıysa kalkar, iş seriye döner. Ertelendiyse, düzenlendiyse veya açılan iş son sefer değilse iş seriden ayrılıp tek seferlik olur, seri sürer | Bir seride tek açık görev kuralı bozulmasın, elle yapılan değişiklik kaybolmasın | Yeniden açmayı yalnız son sefere izin vermek | Orta: bir işlev ve testleri |
+| Liste veya etiket silinince görevleri? | Görevler kalır, listesiz veya etiketsiz olur; onay sorulmaz, Geri al vardır | Belgede ikinci bir soru yok; silmek geri alınabilir | Görevleri de silmek | Orta |
+| Tamamlanmış görevin ekranı? | “Tamamlandı, Bugün 11:05” ve tek düğme “Yeniden aç”; ad, not, liste, öncelik ve etiket değişir, alt görevler yalnız okunur | Tuvalde bu hâl yok | Hiç açılmasın | Küçük |
+| Aramada “cop” yazınca “çöp” bulunsun mu? | Hayır. Büyük küçük harf fark etmez, ama ş ile s, ı ile i ayrı harftir | Türkçede ayrı sözcükler; çözücü de böyle | İşaretsiz yazılanı da bulmak | Küçük: tek işlev |
+| Birden çok sözcük aranınca? | Hepsi geçmeli, sırası önemsiz; sözcükler ad, not ve alt görevlere dağılmış olabilir | “fatura öde” ile “Elektrik faturasını öde” bulunsun | Yazıldığı gibi aramak | Küçük |
+| Alt görev nasıl silinir ve taşınır? | Ada dokununca düzenlenir, sağda çarpı çıkar; adı boşaltmak da siler. Uzun basıp sürükleyince taşınır | Tuvalde yalnız ekleme var; kılavuz sıralanabilir liste diyor | Kaydırarak silmek | Küçük |
+| İşaretlenen alt görev aşağı insin mi? | Yerinde kalır | Tuvaldeki gibi; yanlış dokunuş kolay geri alınır | Bitenler alta | Küçük |
+| Yeni etiketin rengi? | Gri; etiketin ekranından değişir | Yazarken renk sorulmaz | Sırayla renk vermek | Küçük |
+| Yeni listenin rengi? | Kullanılmayan ilk renk seçili gelir | Listeler birbirinden ayrılsın | Hep aynı renk | Küçük |
+| Yazma alanında seçilen liste sonraki görevde dursun mu? | Bir listenin içinden yazılıyorsa durur, başka yerde durmaz | Fark edilmeden yanlış listeye yazılmasın | Son listeyi hatırlamak | Küçük |
+| Listelerin sırası? | Açıldıkları sıra; değiştirilemez | Tuvalde sıralama yok | Sürükleyerek sıralamak | Orta |
+| “Yarına bak” ne zaman görünür? | Yarın iş varsa | Boş ekrana götürmesin | Hep | Küçük |
+| Çöp kutusu satırı ve Ayarlar düğmesi? | Dilimleri gelene kadar gizli | Çalışmayan düğme gösterilmez | Soluk göstermek | Yok |
+| Yazma alanındaki simgeler | 48 yerine tuvaldeki 44 genişlik, yükseklik 48 | Dört simge ve zaman çipi tek satıra sığsın | 48; bayrak simgesi alt satıra iner | Küçük: tek sayı |
+| iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
+
 ## Senden cevap bekleyen
 
 - **“15 dakika sonra” tanınsın mı?** Bugün yalnız “2 saat sonra” kalıbı var; “15 dakika sonra fırını kapat” bütünüyle görev adında kalıyor ve hatırlatma kurulmuyor. Belgedeki örneklerde olmadığı için eklenmedi. Önerim: eklemek; küçük iş.
@@ -71,3 +92,15 @@ iPhone’da Dilim 3’ün de hiçbir denemesi yapılmadı. Ayrıntılı liste [p
 4. Tekrar ve Özel tekrar sayfalarına açık, koyu ve en büyük yazıda bak.
 5. Uygulamada tamamla ve Geri al; listede tek görev kalsın.
 6. Üç gün dokunma; ardından “Mim’i bir kez aç” gelsin.
+
+### Dilim 4
+
+iPhone’da Dilim 4’ün de hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 9. görevinde](dilimler/dilim-04-duzenle.md#iphoneda-denenecekler); kısası:
+
+1. Eskisinin üstüne kur; eski görevler, saatleri ve tekrarları dursun.
+2. Liste aç, içinden iki görev yaz; bir göreve alt görevler ekle, sürükleyip taşı, birini sil ve Geri al’a bas.
+3. Alt görev yazarken tamam tuşu bir sonrakini açsın, yazılan yer klavyenin altında kalmasın.
+4. Tekrarlayan ve alt görevli işi kilit ekranından tamamla; yarınki iş işaretsiz gelsin.
+5. Tamamlananlar’dan yeniden aç; “IŞIK” gibi büyük harfle ara.
+6. Alt ekranlardan sol kenardan kaydırarak dön.
+7. Yeni ekranlara açık, koyu ve en büyük yazıda bak.

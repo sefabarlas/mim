@@ -38,7 +38,9 @@ Göreve dokununca ad, not, zaman, tekrar, liste, öncelik, etiketler ve alt gör
 - **Ana görev tamamlanınca** açık alt görevler de tamamlanır; “Geri al” hepsini eski hâline döndürür. Bütün alt görevler bitince ana görev kendiliğinden tamamlanmaz.
 - **Etiket:** bir görevde birden çok olabilir. Etikete dokununca o etiketli görevler açılır.
 - **Öncelik:** yok, düşük, orta, yüksek. Saatsiz görevlerin sırasını belirler, hatırlatma sayısını değiştirmez.
-- **Tekrarlayan görevde** etiket ve öncelik yeni sefere aynen, alt görevler işaretsiz olarak geçer.
+- **Tekrarlayan görevde** liste, etiket ve öncelik yeni sefere aynen, alt görevler işaretsiz olarak geçer.
+- **Liste veya etiket silinince** görevler kalır; listesiz veya etiketsiz olur.
+- **Tamamlanan iş yeniden açılabilir.** Tekrarlayan işte sıradaki sefere dokunulmadıysa o kalkar; dokunulduysa açılan iş tek seferlik olur ve seri sürer.
 
 ## Yakalama
 

@@ -126,10 +126,62 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 ## Görev 9: Deneme ve kapanış
 
-- [ ] Android emülatörü: ana akışlar, uçak modu, koyu tema, 2 kat yazı, geri tuşu
-- [ ] 0.3.0 üstüne kurulumda görevler durur
-- [ ] Tuvalle karşılaştır, farkları `dilim-04-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.4.0
+- [x] Android emülatörü: ana akışlar, uçak modu, koyu tema, 2 kat yazı, geri tuşu
+- [x] 0.3.0 üstüne kurulumda görevler durur
+- [x] Tuvalle karşılaştır, farkları `dilim-04-tasarim-karsilastirma.md` içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.4.0
 - [ ] Redmi Note 15: aşağıdaki liste (sen)
 - [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+Pixel 9 Pro emülatörü, sürüm derlemesi. İşletim sisteminin ekran klavyesi yüzer hâlde açıldı; alta yapışık klavyeyle yazılan yerin görünür kaldığı yalnız testle denetlendi.
+
+- 0.3.0’daki altı görev, etiketleri, tekrarı ve kurulu hatırlatmaları güncellemeden sonra aynen durdu.
+- Listeler’den “Ev” açıldı. Boş listeden art arda yazılan iki görev o listeye gitti; Gelen kutusu’nun sayısına girmedi.
+- Art arda dokuz alt görev yazıldı. Uzun basıp sürükleyince taşındı, halka işaretledi, çarpı sildi.
+- Görev tamamlandı, Tamamlananlar’dan yeniden açıldı: önceden işaretli tek alt görev işaretli, ötekiler açık döndü.
+- Aynı göreve “Her gün” verilip tamamlandı: yarınki sefer 0/8 ile geldi; listesi, önceliği ve etiketi yanındaydı.
+- Mim kapalıyken bildirimdeki Tamamla da aynısını yaptı: yarınki sefer 0/1 ile ve üç hatırlatmasıyla kuruldu.
+- “AMPUL” araması hem açık hem tamamlanan seferi buldu; görevden geri dönünce aranan durdu.
+- Liste silinince görevler durdu, tarihsiz olan Gelen kutusu’na düştü; Geri al hepsini listeye döndürdü. Etiketin rengi değişince her ekranda değişti.
+- “Yarına bak” Yaklaşan’ı açtı, geri tuşu Bugün’e döndü. Yarınki iş sola kaydırılınca bir şey olmadı.
+- Uçak modu, koyu tema ve 2 kat yazı sorunsuz.
+- Denemede bulunan ve düzeltilen: yeni alt görevin ipucu yazılmış metin gibi koyu görünüyordu.
+
+Kod yazılırken bulunan ve testiyle düzeltilen:
+
+- Eski hata: boş Bugün’deki “İlk görevi yaz” yazma alanını sekme çubuğunun altında açıyordu; 0.3.0’da emülatörde de görüldü.
+- Bölümün son işi bitince “Geri al” çubuğu kayboluyordu.
+- İleri tarihli iş, saati bugün için geçmişse gecikmiş sayılıyordu.
+
+### Redmi Note 15’te denenecekler
+
+1. 0.4.0’ı eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı; altta dört sekme olmalı.
+2. Listeler’de bir liste aç, içinden art arda iki görev yaz. İkisi de listede olmalı, Gelen kutusu’nda olmamalı.
+3. Bir göreve alt görevler ekle: Enter bir sonrakini açmalı, yazdığın yer klavyenin altında kalmamalı. Birine uzun basıp sürükle, birini çarpıyla sil, Geri al’a bas.
+4. O göreve “Her gün” ver, birkaç alt görevi işaretle, tamamla. Yaklaşan’da yarınki iş işaretsiz alt görevlerle durmalı.
+5. Listeler’den Tamamlananlar’ı aç, o işin halkasına bas. İş Bugün’e dönmeli, yarınki kalkmalı.
+6. Ara’da “IŞIK” gibi büyük harfle bir şey ara; küçük harfle yazdığını bulmalı.
+7. Yazma alanında liste simgesinden liste seç, çipini çarpıyla kaldır.
+8. Bir listeyi sil; görevler durmalı, tarihsiz olanlar Gelen kutusu’na düşmeli. Geri al hepsini döndürmeli.
+
+### iPhone’da denenecekler
+
+Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler) ve [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) listelerini bitir.
+
+1. TestFlight’tan eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
+2. Yukarıdaki Redmi listesinin 2-8. adımlarını yap.
+3. Alt görev yazarken iPhone klavyesine bak: tamam tuşu bir sonrakini açmalı, klavye arada kapanıp açılmamalı.
+4. Liste, Etiket, Tamamlananlar, Ara ve görev ekranından sol kenardan kaydırarak dön.
+5. Alt görev sürüklerken titreşim gelmeli ve ekran kendiliğinden geri gitmemeli.
+6. Tekrarlayan ve alt görevli bir işi, Mim kapalıyken kilit ekranından Tamamla ile bitir. Yarınki iş işaretsiz alt görevlerle gelmeli.
+7. Listeler, Liste, görev ekranı ve seçim sayfalarına açık, koyu ve en büyük yazıda bak.
+
+## Bu dilimde olmayan
+
+- Çöp kutusu yedinci, Ayarlar beşinci dilimdedir. Silinen görev yalnız 5 saniyelik Geri al ile döner.
+- Listelerin sırası değiştirilemez, açıldıkları sırada durur; tuvalde sıralama yok.
+- Liste cümleyle yazılmaz, simgesinden seçilir.
+- Alt görevin tarihi, önceliği ve kendi hatırlatması yoktur.

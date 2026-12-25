@@ -142,4 +142,4 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 ## Durum
 
-Dilim 1 kapandı. Dilim 2 ve 3: kod tamam, telefon denemesi bekliyor; tuvalden farkları [dilim-02-tasarim-karsilastirma.md](../../docs/dilimler/dilim-02-tasarim-karsilastirma.md) ve [dilim-03-tasarim-karsilastirma.md](../../docs/dilimler/dilim-03-tasarim-karsilastirma.md) içindedir. `Bildirimler` ekranından yalnız görev hatırlatması ve “Mim’i bir kez aç” vardır, ötekiler Dilim 5'tedir. Görev ekranında ad, not, zaman, tekrar, erteleme, tamamla ve sil bulunur; kalan satırlar Dilim 4'tedir.
+Dilim 1 kapandı. Dilim 2, 3 ve 4: kod tamam, telefon denemesi bekliyor; tuvalden farkları [dilim-02-tasarim-karsilastirma.md](../../docs/dilimler/dilim-02-tasarim-karsilastirma.md), [dilim-03-tasarim-karsilastirma.md](../../docs/dilimler/dilim-03-tasarim-karsilastirma.md) ve [dilim-04-tasarim-karsilastirma.md](../../docs/dilimler/dilim-04-tasarim-karsilastirma.md) içindedir. `Bildirimler` ekranından yalnız görev hatırlatması ve “Mim’i bir kez aç” vardır, ötekiler Dilim 5'tedir. Listeler'de Ayarlar düğmesi Dilim 5'te, Çöp kutusu satırı Dilim 7'de görünür.
