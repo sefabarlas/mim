@@ -242,6 +242,72 @@ class GorevDeposu extends Depo {
     return _geriAlma(eski.kayit, yeni, acilan: await _seferAc(eski));
   });
 
+  /// Bitmiş görevi, onunla bitmiş alt görevleriyle yeniden açar. Görev bitmiş
+  /// değilse `null` döner.
+  ///
+  /// Bir serinin tek açık görevi olur: görev serinin son seferiyse ve yerine
+  /// açılan sefere dokunulmadıysa o sefer kalkar. Değilse açılan görev seriden
+  /// ayrılır; seri kaldığı yerden sürer.
+  Future<GeriAlma?> yenidenAc(String kimlik) => islem(() async {
+    final once = await _butun(kimlik);
+    final bitis = once?.kayit.tamamlanma;
+    if (once == null || bitis == null || once.kayit.silinme != null) {
+      return null;
+    }
+    final sonraki = await _dokunulmamisSonraki(once);
+    if (sonraki != null) await _seferiKaldir(sonraki);
+    final acik = once.kayit.copyWith(tamamlanma: const Value(null));
+    await _degistir(once.kayit, sonraki == null ? _tekrarsiz(acik) : acik);
+    final birlikte = [
+      for (final a in once.altlar)
+        if (a.tamamlanma == bitis) a,
+    ];
+    await _altlariIsaretle(birlikte, null);
+
+    final sonra = await _butun(kimlik);
+    return birKez(() async {
+      final simdiki = await _butun(kimlik);
+      if (simdiki == null || !_ayniMi(simdiki, sonra!)) return;
+      await _degistir(simdiki.kayit, once.kayit);
+      await _altlariIsaretle(birlikte, bitis);
+      if (sonraki != null) await _yeniYaz(sonraki);
+    });
+  });
+
+  /// [biten] tamamlanınca açılmış ve o günden beri hiç değişmemiş sefer.
+  Future<_Butun?> _dokunulmamisSonraki(_Butun biten) async {
+    final seri = _seri(biten.kayit);
+    if (seri == null) return null;
+    final acik =
+        await (vt.select(vt.gorevler)..where(
+              (g) =>
+                  g.seri.equals(seri.kimlik) &
+                  g.tamamlanma.isNull() &
+                  g.silinme.isNull(),
+            ))
+            .getSingleOrNull();
+    if (acik == null) return null;
+    final sonraki = (await _butun(acik.kimlik))!;
+    final beklenen = _sonrakiSefer(
+      biten,
+      seri.sonraki(biten.kayit.tamamlanma!.toLocal()),
+    );
+    // Kimlikler yenidir; geri kalan her şey aynıysa dokunulmamıştır.
+    var i = 0;
+    final kopya = (
+      kayit: beklenen.kayit.copyWith(kimlik: acik.kimlik),
+      etiketler: beklenen.etiketler,
+      altlar: [
+        for (final a in beklenen.altlar)
+          a.copyWith(
+            gorev: acik.kimlik,
+            kimlik: sonraki.altlar.elementAtOrNull(i++)?.kimlik,
+          ),
+      ],
+    );
+    return _ayniMi(sonraki, kopya) ? sonraki : null;
+  }
+
   /// [biten] görevin serisindeki sıradaki seferi açar; tekrarlamıyorsa `null`.
   Future<_Butun?> _seferAc(_Butun biten) async {
     final seri = _seri(biten.kayit);

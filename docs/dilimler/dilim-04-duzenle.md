@@ -66,12 +66,12 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tamamlanan iş yeniden açılabilir; bir seride iki açık görev oluşmaz.
 
-- [ ] Test yaz: yeniden açılan görev, onunla biten alt görevleriyle açılır; önceden bitmiş olan bitmiş kalır
-- [ ] Test yaz: sıradaki sefere dokunulmadıysa kalkar, iş seriye döner
-- [ ] Test yaz: sıradaki sefer ertelendiyse, düzenlendiyse veya açılan iş son sefer değilse iş seriden ayrılır, seri sürer
-- [ ] Test yaz: silinen sefer geri alınırken seride başka açık görev varsa yine tek kalır
-- [ ] Test yaz: yeniden açmanın geri alınması her şeyi eski hâline getirir
-- [ ] Commit: `feat(gorev): tamamlananı yeniden açma`
+- [x] Test yaz: yeniden açılan görev, onunla biten alt görevleriyle açılır; önceden bitmiş olan bitmiş kalır
+- [x] Test yaz: sıradaki sefere dokunulmadıysa kalkar, iş seriye döner
+- [x] Test yaz: sıradaki sefer ertelendiyse, düzenlendiyse veya açılan iş son sefer değilse iş seriden ayrılır, seri sürer
+- [x] Test yaz: silinen sefer geri alınırken seride başka açık görev varsa yine tek kalır
+- [x] Test yaz: yeniden açmanın geri alınması her şeyi eski hâline getirir
+- [x] Commit: `feat(gorev): tamamlananı yeniden açma`
 
 ## Görev 4: Yaklaşan
 
