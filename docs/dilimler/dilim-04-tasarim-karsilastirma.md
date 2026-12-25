@@ -20,6 +20,7 @@ Uygulamanın gerçek yazı tipiyle çizilen görüntüleri, [design/ekranlar](..
 - Adı düzenlenen alt görevde halkanın yerinde silme çarpısı.
 - Hatırlatan görevde (GorevBekliyor) “Alt görev ekle” satırı; tuvalde görünmüyor.
 - 300 günden uzak tarihlerde yıl.
+- Listeler’de uzun basıp sürükleyerek sıralama. Kalkan satır alt görevlerdekiyle aynı görünür; ekran dururken bir şey değişmez. Çizimi 25 Aralık 2026’da onaylandı.
 
 ## Bilerek farklı
 

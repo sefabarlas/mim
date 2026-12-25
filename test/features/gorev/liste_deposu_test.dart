@@ -82,6 +82,53 @@ void main() {
       expect([for (final (ad, _, _) in await hepsi()) ad], ['İş', 'EV']);
     });
 
+    group('taşıma', () {
+      Future<List<String>> adlar() async => [
+        for (final (ad, _, _) in await hepsi()) ad,
+      ];
+      late String a;
+      late String b;
+      late String c;
+      setUp(() async {
+        a = (await listeler.listeAc('A', Renk.cam))!.kimlik;
+        b = (await listeler.listeAc('B', Renk.gok))!.kimlik;
+        c = (await listeler.listeAc('C', Renk.mor))!.kimlik;
+      });
+
+      test('verilen yere geçer, yalnız yeri değişenler yazılır', () async {
+        await listeler.listeTasi(c, 1);
+        expect(await adlar(), ['A', 'C', 'B']);
+        expect(await degisenler(a), hasLength(3));
+        expect((await degisenler(b)).skip(3), ['liste sira']);
+        expect((await degisenler(c)).skip(3), ['liste sira']);
+
+        await listeler.listeTasi(a, 2);
+        expect(await adlar(), ['C', 'B', 'A']);
+      });
+
+      test('yeni liste sona gelir', () async {
+        await listeler.listeTasi(c, 0);
+        await listeler.listeAc('D', Renk.bal);
+        expect(await adlar(), ['C', 'A', 'B', 'D']);
+      });
+
+      test('silinmiş liste taşınmaz', () async {
+        await listeler.listeSil(b);
+        await listeler.listeTasi(b, 0);
+        expect(await adlar(), ['A', 'C']);
+      });
+
+      test('sıra numarası aynı olanlar da taşınır', () async {
+        // Son liste silinip yenisi açılınca, geri alınan onun numarasını taşır.
+        final geriAl = (await listeler.listeSil(c))!;
+        await listeler.listeAc('D', Renk.bal);
+        await geriAl();
+        expect(await adlar(), ['A', 'B', 'C', 'D']);
+        await listeler.listeTasi(c, 3);
+        expect(await adlar(), ['A', 'B', 'D', 'C']);
+      });
+    });
+
     test('yalnız açık görevler sayılır', () async {
       final ev = (await listeler.listeAc('Ev', Renk.cam))!.kimlik;
       await ekle('a', liste: ev);

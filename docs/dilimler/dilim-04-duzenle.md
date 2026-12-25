@@ -182,6 +182,6 @@ Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir par
 ## Bu dilimde olmayan
 
 - Çöp kutusu yedinci, Ayarlar beşinci dilimdedir. Silinen görev yalnız 5 saniyelik Geri al ile döner.
-- Listelerin sırası değiştirilemez, açıldıkları sırada durur; tuvalde sıralama yok.
+- Listelerin sırası bu dilimde değiştirilemiyordu. Telefon denemesinden sonra, 25 Aralık 2026’da ürün sahibinin isteğiyle sürükleyerek sıralama eklendi.
 - Liste cümleyle yazılmaz, simgesinden seçilir.
 - Alt görevin tarihi, önceliği ve kendi hatırlatması yoktur.

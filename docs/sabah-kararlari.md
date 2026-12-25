@@ -59,7 +59,7 @@ Yanında **Karar** yazan satırlara sen karar verdin. Ötekiler senin okumanı b
 | Yeni etiketin rengi? | Gri; etiketin ekranından değişir | Yazarken renk sorulmaz | Sırayla renk vermek | Küçük |
 | Yeni listenin rengi? | Kullanılmayan ilk renk seçili gelir | Listeler birbirinden ayrılsın | Hep aynı renk | Küçük |
 | Yazma alanında seçilen liste sonraki görevde dursun mu? | Bir listenin içinden yazılıyorsa durur, başka yerde durmaz | Fark edilmeden yanlış listeye yazılmasın | Son listeyi hatırlamak | Küçük |
-| Listelerin sırası? | Açıldıkları sıra; değiştirilemez. **Karar (25 Aralık 2026):** sürükleyerek sıralansın; önce tasarımı hazırlanacak | Tuvalde sıralama yok | Sürükleyerek sıralamak | Orta |
+| Listelerin sırası? | Açıldıkları sıra; değiştirilemez. **Karar (25 Aralık 2026):** uzun basıp sürükleyerek sıralanır; eklendi | Tuvalde sıralama yok | Sürükleyerek sıralamak | Orta |
 | “Yarına bak” ne zaman görünür? | Yarın iş varsa | Boş ekrana götürmesin | Hep | Küçük |
 | Çöp kutusu satırı ve Ayarlar düğmesi? | Dilimleri gelene kadar gizli | Çalışmayan düğme gösterilmez | Soluk göstermek | Yok |
 | Yazma alanındaki simgeler | 48 yerine tuvaldeki 44 genişlik, yükseklik 48 | Dört simge ve zaman çipi tek satıra sığsın | 48; bayrak simgesi alt satıra iner | Küçük: tek sayı |
@@ -120,7 +120,6 @@ Yanında **Karar** yazan satırlara sen karar verdin. Ötekiler senin okumanı b
 ## Senden cevap bekleyen
 
 - **Yukarıdaki tablolar:** yanında **Karar** yazmayan satırlar.
-- **Liste sıralaması:** sürükleyerek sıralama istedin. Tasarımı hazırlanıp onayına sunulacak, sonra kodlanacak.
 
 ## Kapananlar
 
