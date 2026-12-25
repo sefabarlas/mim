@@ -146,13 +146,49 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 ## Görev 8: Deneme ve kapanış
 
-- [ ] Android emülatörü: uygulama kapalıyken Tamamla, 1 saat ve Yarın; uçak modu, koyu tema, 2 kat yazı, geri tuşu, yeniden başlatma
-- [ ] 0.2.0 üstüne kurulumda görevler durur
-- [ ] Tuvalle karşılaştır, farkları `dilim-03-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.3.0
-- [ ] Redmi Note 15 (sen)
-- [ ] iPhone (sen)
+- [x] Android emülatörü: uygulama kapalıyken Tamamla, 1 saat ve Yarın; uçak modu, koyu tema, 2 kat yazı, geri tuşu, yeniden başlatma
+- [x] 0.2.0 üstüne kurulumda görevler durur
+- [x] Tuvalle karşılaştır, farkları `dilim-03-tasarim-karsilastirma.md` içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.3.0
+- [ ] Redmi Note 15: aşağıdaki liste (sen)
+- [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+Emülatörün saati ileri alınarak birkaç güne yayılan akışlar denendi; 390 hatırlatmalık kapasite sınırı bu dilimde yalnız testlerle denetlendi.
+
+- 0.2.0’daki dört görev, etiketi, önceliği ve saatleriyle güncellemeden sonra durdu.
+- “Her sabah 03:08 ilaç” için üç günün dokuz hatırlatması ve üçüncü günün 12:00’sine “Mim’i bir kez aç” kuruldu.
+- Uçak modunda ve uygulama kapalıyken: Tamamla o seferi bitirdi ve sıradaki üç günü kurdu. Ertesi gün 1 saat yalnız o seferi 04:09’a aldı, sonraki günler 03:08’de kaldı. Yarın da yalnız o seferi kaydırdı.
+- İki gün dokunulmayan görev Bugün’de tek satırdı; yeni günün hatırlatması yine geldi.
+- “Bitince 2 gün sonra” seçilip tamamlanınca eski günlük hatırlatmalar kalktı, yenisi kuruldu. Uygulamada Geri al, açılan yeni seferi kaldırdı ve hatırlatmaları eski hâline döndürdü; ertelenmiş ve dünden kalmış seferde de.
+- Telefon yeniden başlayınca, Mim açılmadan, aynı hatırlatmaların hepsi geri geldi.
+- Koyu tema, 2 kat yazı ve geri tuşu sorunsuz. Görev metni telefon günlüğünde yok.
+- Bu denemede yeni hata çıkmadı. Kod yazılırken bulunan: ekranda duran “Mim’i bir kez aç”, hatırlatmalar yeniden kurulunca kalkmıyordu; düzeltildi, testi var.
+
+### Redmi Note 15’te denenecekler
+
+1. 0.3.0’ı eskisinin üstüne kur. Eski görevler ve saatleri durmalı.
+2. “her gün 21:00 ilaç” yerine birkaç dakika sonrasını yaz. İki çip görünmeli: zaman ve “Her gün”.
+3. Mim’i son uygulamalardan kaydırıp kapat. Bildirim gelince Tamamla’ya bas, sonra Mim’i aç: görev bugünden kalkmış olmalı. Yarın aynı saatte yine gelmeli.
+4. Ertesi gün 1 saat’e bas. Bir sonraki gün hatırlatma eski saatinde gelmeli.
+5. Bir görevde Tekrar satırını aç, Özel’den “Bitirdiğim güne göre” seç; satırda “Bitince … sonra” yazmalı.
+6. Tekrarlayan görevi tamamla, 5 saniye içinde Geri al’a bas; listede tek görev kalmalı.
+7. Bir günlük göreve iki gün dokunma: Bugün’de tek satır durmalı, hatırlatması her gün gelmeli.
+
+### iPhone’da denenecekler
+
+Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2 listesini](dilim-02-hatirlat.md#iphoneda-denenecekler) bitir.
+
+1. TestFlight’tan eskisinin üstüne kur. Eski görevler ve saatleri durmalı.
+2. Birkaç dakika sonrası için “her gün …” ile başlayan bir görev yaz, Mim’i yukarı kaydırıp kapat, ekranı kilitle.
+3. Bildirime basılı tut, Tamamla’ya bas. Mim’i aç: görev bugünden kalkmış olmalı. 10 dakika sonraki hatırlatması gelmemeli.
+4. Mim’i açmadan ertesi günü bekle; aynı saatte yine gelmeli.
+5. O gün 1 saat’e, sonraki gün Yarın’a bas. Her seferinde yalnız o gün kaymalı, sonraki hatırlatma eski saatinde gelmeli.
+6. Tekrar ve Özel tekrar sayfalarını aç; açık, koyu ve en büyük yazıda bak. Aşağı kaydırınca kapanmalı.
+7. Tekrarlayan görevi uygulamada tamamla, Geri al’a bas; listede tek görev kalmalı.
+8. Bir günlük göreve üç gün dokunma ve Mim’i açma. Üç gün hatırlatmalı, ardından “Mim’i bir kez aç” gelmeli.
 
 ## Bu dilimde olmayan
 

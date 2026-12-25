@@ -147,6 +147,7 @@ Tekrarlayan görev tamamlanınca o kayıt geçmişe geçer ve sonraki zaman içi
 - **Saat yereldir:** 09:00 görevi yurt dışında da oranın 09:00’unda gelir.
 - **Geri alma:** tamamlama ve silme sonrası 5 saniye “Geri al” görünür. Tekrarlayan görevde geri alma, yeni oluşan görevi de kaldırır.
 - **Erteleme** yalnız o seferi kaydırır, serinin düzenini değiştirmez.
+- **Silme** seriyi durdurur, yeni sefer açılmaz. Geri alınca seri de döner.
 
 ## Veri ve yedek
 
@@ -154,7 +155,7 @@ Veri yalnız telefonda durur; tek istisna, telefonun kendi bulut yedeğidir (And
 
 | Kayıt | Alanlar |
 | --- | --- |
-| Görev | kimlik, ad, not, liste, öncelik, etiketler, tarih, saat, tekrar kuralı, seri kimliği, ertelenen zaman, sıra, tamamlanma zamanı |
+| Görev | kimlik, ad, not, liste, öncelik, etiketler, tarih, saat, tekrar kuralı, seri kimliği, serinin kendi günü ve saati, sıra, tamamlanma zamanı |
 | Alt görev | kimlik, ana görev, ad, sıra, tamamlanma zamanı |
 | Etiket | kimlik, ad, renk |
 | Liste | kimlik, ad, renk, sıra |
@@ -162,6 +163,7 @@ Veri yalnız telefonda durur; tek istisna, telefonun kendi bulut yedeğidir (And
 | Ayarlar | özet saatleri, gün bölümleri, tema |
 
 - Kimlikler telefonda üretilir (UUID v7).
+- Erteleme görevin tarihini ve saatini değiştirir; serinin kendi günü ve saati ayrı durur.
 - Tarih ve saat ayrı ve yerel saklanır; tamamlanma gibi olmuş anlar UTC’dir.
 - Silinen görev 30 gün çöp kutusunda kalır, sonra yalnız silindi bilgisi tutulur.
 - Günde bir otomatik JSON yedek alınır, son 14 yedek saklanır. Android’de senin seçtiğin klasöre, iPhone’da Dosyalar uygulamasına yazılır. Yedek dosyası iki platformda aynıdır; birinden alınan diğerine yüklenir. Elle dışa aktarma ve geri yükleme vardır.
