@@ -1,10 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/bilesenler/etiket_yazisi.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
+import 'package:mim/shared/bilesenler/oncelik_isareti.dart';
+import 'package:mim/shared/bilesenler/renk_noktasi.dart';
+import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -63,10 +71,6 @@ void main() {
     expect(yazili(tester, 0), 'market');
     expect(find.text('Bugün 18:30'), findsOneWidget);
     expect(find.text('Not ekle'), findsOneWidget);
-    // Bunlar kendi dilimlerinde gelir.
-    for (final ad in ['Liste', 'Öncelik', 'Etiketler']) {
-      expect(find.text(ad), findsNothing);
-    }
     await geri(tester);
     expect(baslik, findsOneWidget);
   });
@@ -78,8 +82,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('raf'));
     await tester.pumpAndSettle();
-    // Zaman ve Tekrar.
-    expect(find.text('Yok'), findsNWidgets(2));
+    // Zaman, Tekrar, Liste, Öncelik ve Etiketler.
+    expect(find.text('Yok'), findsNWidgets(5));
     await geri(tester);
     expect(find.text('Gelen kutusu'), findsOneWidget);
   });
@@ -174,7 +178,7 @@ void main() {
     await tester.pumpAndSettle();
     g = await kayit();
     expect((g.tarih, g.saat), (null, null));
-    expect(find.text('Yok'), findsNWidgets(2));
+    expect(find.text('Yok'), findsNWidgets(5));
   });
 
   testWidgets('sil: önceki ekrana döner, geri al getirir', (tester) async {
@@ -309,12 +313,12 @@ void main() {
 
     testWidgets('seçilir, satırda yazar, kaldırılır', (tester) async {
       await ac(tester);
-      expect(find.text('Yok'), findsOneWidget);
+      expect(find.text('Yok'), findsNWidgets(4));
       await sec(tester, 'Her hafta');
       expect(find.text('Her perşembe'), findsOneWidget);
       expect((await kayit()).tekrar, HaftalikTekrar(const [4]));
       await sec(tester, 'Tekrar yok');
-      expect(find.text('Yok'), findsOneWidget);
+      expect(find.text('Yok'), findsNWidgets(4));
       expect((await kayit()).tekrar, isNull);
     });
 
@@ -343,7 +347,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tarihi kaldır'));
       await tester.pumpAndSettle();
-      expect(find.text('Yok'), findsNWidgets(2));
+      expect(find.text('Yok'), findsNWidgets(5));
       expect((await kayit()).tekrar, isNull);
     });
 
@@ -370,6 +374,127 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Liste, öncelik ve etiketler', () {
+    late ListeDeposu listeler;
+    setUp(() => listeler = testListeDeposu(vt, () => simdi));
+
+    Future<void> bas(WidgetTester tester, Finder hedef) async {
+      await tester.tap(hedef);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('liste seçilir, satırda yazar, kaldırılır', (tester) async {
+      await listeler.listeAc('Ev', Renk.cam);
+      await listeler.listeAc('İş', Renk.gok);
+      await ac(tester);
+      await bas(tester, find.text('Liste'));
+      expect(
+        [
+          for (final s in tester.widgetList<SecimSatiri>(
+            find.byType(SecimSatiri),
+          ))
+            (s.ad, s.secili),
+        ],
+        const [
+          ('Listesiz', true),
+          ('Ev', false),
+          ('İş', false),
+          ('Yeni liste', false),
+        ],
+      );
+      await bas(tester, find.text('Ev'));
+      expect(find.byType(SecimSatiri), findsNothing);
+      expect(find.text('Ev'), findsOneWidget);
+      expect((await kayit()).liste, 'l1');
+
+      await bas(tester, find.text('Liste'));
+      await bas(tester, find.text('Listesiz'));
+      expect((await kayit()).liste, isNull);
+    });
+
+    testWidgets('yeni liste açılınca göreve verilir; vazgeçince seçim döner', (
+      tester,
+    ) async {
+      await ac(tester);
+      await bas(tester, find.text('Liste'));
+      await bas(tester, find.text('Yeni liste'));
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Listesiz'), findsOneWidget);
+
+      await bas(tester, find.text('Yeni liste'));
+      await tester.enterText(find.byType(TextField).last, 'Tatil');
+      await tester.pump();
+      await bas(tester, find.text('Kaydet'));
+      expect(find.byType(SecimSatiri), findsNothing);
+      expect(find.text('Tatil'), findsOneWidget);
+      final liste = await vt.select(vt.listeler).getSingle();
+      expect((await kayit()).liste, liste.kimlik);
+    });
+
+    testWidgets('öncelik dokununca kaydedilir', (tester) async {
+      await ac(tester);
+      await bas(tester, find.text('Öncelik'));
+      await bas(tester, find.text('Yüksek'));
+      expect(find.text('Yüksek'), findsOneWidget);
+      expect(find.byType(OncelikCubuklari), findsOneWidget);
+      expect((await kayit()).oncelik, Oncelik.yuksek);
+    });
+
+    testWidgets('etiketler kendi renkleriyle seçilir, satırda yazar', (
+      tester,
+    ) async {
+      await depo.ekle(const Cozum(ad: 'x', etiketler: ['fatura', 'iş']));
+      final fatura = (await vt.select(vt.etiketler).get()).firstWhere(
+        (e) => e.ad == 'fatura',
+      );
+      await listeler.etiketDegistir(
+        fatura.kimlik,
+        ad: 'fatura',
+        renk: Renk.bal,
+      );
+      await depo.ekle(const Cozum(ad: 'market', tarih: bugun));
+      await mimAc(tester, vt: vt, simdi: () => simdi);
+      await bas(tester, find.text('market'));
+      await bas(tester, find.text('Etiketler'));
+      expect(
+        tester
+            .widget<RenkNoktasi>(
+              find.descendant(
+                of: find.widgetWithText(SecimSatiri, 'fatura'),
+                matching: find.byType(RenkNoktasi),
+              ),
+            )
+            .renk,
+        Renk.bal,
+      );
+      await bas(tester, find.text('fatura'));
+      await bas(tester, find.text('iş'));
+      await bas(tester, find.text('Tamam'));
+      expect(
+        [
+          for (final e in tester.widgetList<EtiketYazisi>(
+            find.byType(EtiketYazisi),
+          ))
+            (e.ad, e.renk),
+        ],
+        [('fatura', Renk.bal), ('iş', Renk.gri)],
+      );
+    });
+
+    testWidgets('kaydedilemezse söylenir', (tester) async {
+      await ac(tester);
+      await vt.customStatement(
+        'CREATE TRIGGER bozuk BEFORE UPDATE ON gorev '
+        "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+      );
+      await bas(tester, find.text('Öncelik'));
+      await bas(tester, find.text('Yüksek'));
+      expect(tester.takeException(), isA<KayitHatasi>());
+      expect(find.text('Kaydedilemedi. Yeniden dene.'), findsOneWidget);
     });
   });
 }

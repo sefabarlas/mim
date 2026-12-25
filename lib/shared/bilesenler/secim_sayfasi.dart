@@ -9,6 +9,8 @@ import 'package:mim/shared/tema/mim_theme.dart';
 Future<T?> secimSayfasiAc<T>(BuildContext context, WidgetBuilder kur) =>
     showModalBottomSheet<T>(
       context: context,
+      // Sekmenin içinden açılınca da çubuğun üstünde durur.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       // Tasarımdaki tutamaç sayfanın içindedir.
@@ -85,6 +87,7 @@ class SecimSatiri extends StatelessWidget {
     this.aciklama,
     this.secili = false,
     this.vurgulu = false,
+    this.marka = false,
     this.ileri = false,
     super.key,
   });
@@ -107,13 +110,16 @@ class SecimSatiri extends StatelessWidget {
   /// Seçili olmasa da yazısı kalındır; yüksek öncelik gibi.
   final bool vurgulu;
 
+  /// Seçenek değil eylemdir; yazısı kalın ve marka rengindedir.
+  final bool marka;
+
   /// Başka bir seçici açıyorsa sağında ok vardır.
   final bool ileri;
 
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
-    final kalin = secili || vurgulu;
+    final kalin = secili || vurgulu || marka;
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -138,7 +144,7 @@ class SecimSatiri extends StatelessWidget {
                         Text(
                           ad,
                           style: MimYazi.gorevAdi.copyWith(
-                            color: r.metin,
+                            color: marka ? r.metinMarka : r.metin,
                             letterSpacing: 0,
                             fontWeight: kalin
                                 ? FontWeight.w600

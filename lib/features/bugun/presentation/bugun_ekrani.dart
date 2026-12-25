@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_dizisi.dart';
@@ -68,7 +70,7 @@ class BugunEkrani extends ConsumerWidget {
               ),
             ),
           ),
-          GorevDizisi(satirlar: _satirlar(kalan, an)),
+          GorevDizisi.tek(satirlar: _satirlar(kalan, an)),
         ],
       );
     }
@@ -88,7 +90,7 @@ class BugunEkrani extends ConsumerWidget {
                 label: const Text('İlk görevi yaz'),
               ),
             )
-          : _bitti(ozet),
+          : _bitti(context, ozet),
     );
   }
 }
@@ -128,20 +130,27 @@ Widget _uyari(BuildContext context, Izin eksik) {
   );
 }
 
-/// Bugüne açık iş kalmadığında. "Yarına bak" Yaklaşan ile gelir (dördüncü
-/// dilim).
-BosDurum _bitti(GunOzeti o) {
+/// Bugüne açık iş kalmadığında.
+BosDurum _bitti(BuildContext context, GunOzeti o) {
+  final yarinaBak = o.yarin > 0
+      ? FilledButton(
+          onPressed: () => context.go('/yaklasan'),
+          child: const Text('Yarına bak'),
+        )
+      : null;
   final yarin = o.yarin > 0 ? 'Yarın ${o.yarin} iş var.' : null;
   if (o.biten == 0) {
     return BosDurum(
       baslik: 'Bugün için iş yok',
       metin: yarin ?? 'Yarın için de iş yok.',
+      eylem: yarinaBak,
     );
   }
   return BosDurum(
     baslik: 'Bugünlük bu kadar',
     metin: ['Bugün ${o.biten} iş bitti.', ?yarin].join(' '),
     tamam: true,
+    eylem: yarinaBak,
   );
 }
 
@@ -160,10 +169,12 @@ String _ust(Gorev g, SiradakiNeden neden, DateTime an) {
   return '${geldi ? 'Şimdi' : 'Sıradaki'}, ${saat.metin}';
 }
 
-/// Adın altındaki tekrar ve etiketler: "Her gün, sağlık".
+/// Adın altındaki bilgiler: "Her gün, 2/5, Ev, sağlık".
 String? _alt(Gorev g) {
   final bilgiler = [
     if (g.tekrar case final t?) tekrarMetni(t),
+    ?g.ilerleme,
+    ?g.liste?.ad,
     for (final e in g.etiketler) e.ad,
   ];
   return bilgiler.isEmpty ? null : bilgiler.join(', ');

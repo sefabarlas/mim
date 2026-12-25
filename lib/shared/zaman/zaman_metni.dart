@@ -31,24 +31,36 @@ const gunAdlari = [
 /// Görev satırının solundaki zaman: "15:00", "Yarın 10:30", "1 Oca".
 ///
 /// Geçmiş günde saat yazılmaz. Satır bir gün başlığının altındaysa
-/// ([gunBasligiVar]) gün yinelenmez, yalnız saat yazar.
+/// ([gunBasligiVar]) gün yinelenmez, yalnız saat yazar. [bugunuYaz], bugünün
+/// işinde de günü yazar: "Bugün 18:30".
 String satirZamani(
   Gun tarih,
   GunSaati? saat, {
   required Gun bugun,
   bool gunBasligiVar = false,
+  bool bugunuYaz = false,
 }) {
-  if (gunBasligiVar || tarih == bugun) return saat?.metin ?? 'Saatsiz';
+  if (gunBasligiVar || (tarih == bugun && !bugunuYaz)) {
+    return saat?.metin ?? 'Saatsiz';
+  }
   if (tarih == bugun.ekle(-1)) return 'Dün';
 
-  final gun = tarih == bugun.ekle(1) ? 'Yarın' : _kisaAy(tarih);
+  final gun = switch (tarih) {
+    _ when tarih == bugun => 'Bugün',
+    _ when tarih == bugun.ekle(1) => 'Yarın',
+    _ => '${_kisaAy(tarih)}${_yil(tarih, bugun)}',
+  };
   final gecmis = tarih.compareTo(bugun) < 0;
   return saat == null || gecmis ? gun : '$gun ${saat.metin}';
 }
 
-/// "24 Aralık Perşembe".
-String uzunGun(Gun g) =>
-    '${g.gun} ${ayAdlari[g.ay - 1]} ${gunAdlari[g.haftaGunu - 1]}';
+/// "24 Aralık Perşembe"; [bugun] verilirse uzak günün yılı da yazar.
+String uzunGun(Gun g, {Gun? bugun}) =>
+    '${g.gun} ${ayAdlari[g.ay - 1]}${bugun == null ? '' : _yil(g, bugun)} '
+    '${gunAdlari[g.haftaGunu - 1]}';
+
+/// Aynı ay ve gün başka yılla karışmasın diye 300 günden uzakta " 2028".
+String _yil(Gun g, Gun bugun) => g.farki(bugun).abs() > 300 ? ' ${g.yil}' : '';
 
 const _kisaGunler = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -64,7 +76,9 @@ String cipZamani(Gun tarih, GunSaati? saat, {required Gun bugun}) {
     _ when tarih == bugun => 'Bugün',
     _ when tarih == bugun.ekle(1) => 'Yarın',
     _ when tarih == bugun.ekle(-1) => 'Dün',
-    _ => '${_kisaGunler[tarih.haftaGunu - 1]}, ${_kisaAy(tarih)}',
+    _ =>
+      '${_kisaGunler[tarih.haftaGunu - 1]}, ${_kisaAy(tarih)}'
+          '${_yil(tarih, bugun)}',
   };
   return saat == null ? gun : '$gun ${saat.metin}';
 }

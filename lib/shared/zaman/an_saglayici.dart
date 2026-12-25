@@ -3,10 +3,16 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/shared/zaman/gun.dart';
 
 /// Ekranların gösterdiği an: her dakika başında ve uygulama öne gelince
 /// yenilenir. Kayıt yaparken bunun yerine [saatSaglayici] okunur.
 final anSaglayici = NotifierProvider<AnDenetimi, DateTime>(AnDenetimi.new);
+
+/// Bugün; yalnız gün dönünce değişir.
+final bugunkuGunSaglayici = Provider<Gun>(
+  (ref) => Gun.an(ref.watch(anSaglayici)),
+);
 
 /// [anSaglayici]'yı yeniler.
 class AnDenetimi extends Notifier<DateTime> {

@@ -1,11 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/shared/bilesenler/arama_alani.dart';
+import 'package:mim/shared/bilesenler/renk_noktasi.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Etiket sayfasını açar. Vazgeçilirse `null` döner.
@@ -32,21 +34,9 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
 
   /// Kayıtlı olmayan ama bu sayfada görünen etiketler.
   late final List<String> _yeni = [...widget.secili];
-  List<String> _kayitli = const [];
-  late final StreamSubscription<void> _abonelik;
-
-  @override
-  void initState() {
-    super.initState();
-    _abonelik = ref
-        .read(gorevDeposuSaglayici)
-        .etiketler()
-        .listen((e) => setState(() => _kayitli = [for (final x in e) x.ad]));
-  }
 
   @override
   void dispose() {
-    unawaited(_abonelik.cancel());
     _arama.dispose();
     super.dispose();
   }
@@ -63,60 +53,44 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
   void _ekle() {
     final ad = _aranan;
     if (ad.isEmpty) return;
-    if (!_hepsi.any((e) => _ayni(e, ad))) _yeni.add(ad);
+    // Kayıtlı olan aşağıda bir kez görünür.
+    if (!_yeni.any((e) => _ayni(e, ad))) _yeni.add(ad);
     if (!_secili.any((s) => _ayni(s, ad))) _secili.add(ad);
     setState(_arama.clear);
   }
 
-  List<String> get _hepsi => [
-    ..._kayitli,
+  /// Yeni yazılan gridir; rengi etiketin ekranında seçilir.
+  List<({String ad, Renk renk})> _hepsi(List<Etiket> kayitli) => [
+    for (final e in kayitli) (ad: e.ad, renk: e.renk),
     for (final y in _yeni)
-      if (!_kayitli.any((k) => _ayni(k, y))) y,
+      if (!kayitli.any((k) => _ayni(k.ad, y))) (ad: y, renk: Renk.gri),
   ];
 
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
     final aranan = _aranan;
-    final hepsi = _hepsi;
-    final kenar = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(MimKose.tam),
-      borderSide: BorderSide.none,
-    );
+    final hepsi = _hepsi(ref.watch(etiketlerSaglayici).value ?? const []);
     return SecimSayfasi(
       ad: 'Etiketler',
       satirlar: [
-        TextField(
-          controller: _arama,
-          style: MimYazi.govde.copyWith(color: r.metin),
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-          onEditingComplete: _ekle,
-          decoration: InputDecoration(
-            hintText: 'Etiket ara veya yeni yaz',
-            fillColor: r.zeminIkincil,
-            prefixIcon: Icon(LucideIcons300.search, size: 20, color: r.metin),
-            border: kenar,
-            enabledBorder: kenar,
-          ),
+        AramaAlani(
+          denetleyici: _arama,
+          ipucu: 'Etiket ara veya yeni yaz',
+          eylem: TextInputAction.done,
+          onYaz: (_) => setState(() {}),
+          onBitti: _ekle,
         ),
         const SizedBox(height: MimBosluk.b2),
-        for (final ad in hepsi)
+        for (final (:ad, :renk) in hepsi)
           if (kucult(ad).contains(kucult(aranan)))
             SecimSatiri(
               ad: ad,
-              // Renk dördüncü dilimde seçilir; o zamana dek gri.
-              sol: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: r.renkGri,
-                  shape: BoxShape.circle,
-                ),
-                child: const SizedBox.square(dimension: 12),
-              ),
+              sol: RenkNoktasi(renk: renk),
               secili: _secili.any((s) => _ayni(s, ad)),
               onBas: () => _degistir(ad),
             ),
-        if (aranan.isNotEmpty && !hepsi.any((e) => _ayni(e, aranan)))
+        if (aranan.isNotEmpty && !hepsi.any((e) => _ayni(e.ad, aranan)))
           SecimSatiri(
             ad: '“$aranan” ekle',
             sol: Icon(LucideIcons300.plus, size: 20, color: r.metin),

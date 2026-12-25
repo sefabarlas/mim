@@ -16,6 +16,9 @@ enum IsaretTuru {
 
   /// Öncelik.
   oncelik,
+
+  /// Liste; yazılandan tanınmaz, yalnız elle seçilir.
+  liste,
 }
 
 /// Yazılan metinde tanınan aralık; `metin`, `bas` ile `son` arasıdır.
@@ -31,6 +34,7 @@ final class Cozum {
     this.tekrar,
     this.etiketler = const [],
     this.oncelik = Oncelik.yok,
+    this.liste,
     this.isaretler = const [],
   });
 
@@ -51,6 +55,9 @@ final class Cozum {
 
   /// Öncelik.
   final Oncelik oncelik;
+
+  /// Elle seçilen listenin kimliği.
+  final String? liste;
 
   /// Tanınan aralıklar, metindeki sırayla.
   final List<Isaret> isaretler;

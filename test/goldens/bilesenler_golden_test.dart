@@ -17,6 +17,7 @@ import 'package:mim/shared/bilesenler/sekme_cubugu.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 void _hicbirSey() {}
@@ -81,7 +82,7 @@ const _satirlar = [
     ad: 'Elektrik faturasını öde',
     zaman: 'Dün',
     geciken: true,
-    etiketler: ['fatura'],
+    etiketler: [(ad: 'fatura', renk: Renk.bal)],
     onHalka: _hicbirSey,
     onBas: _hicbirSey,
   ),
@@ -91,7 +92,9 @@ const _satirlar = [
     durum: HalkaDurumu.bekliyor,
     tekrar: 'Her perşembe',
     oncelik: Oncelik.dusuk,
-    etiketler: ['alışveriş', 'ev'],
+    altGorev: '2/5',
+    liste: 'Ev',
+    etiketler: [(ad: 'alışveriş', renk: Renk.cam)],
     onHalka: _hicbirSey,
     onBas: _hicbirSey,
   ),
@@ -157,13 +160,21 @@ Future<void> main() async {
     ]);
   }
 
+  // 390 genişlikte dört ikon da tam yarım piksele düşer; macOS ile Linux bunu
+  // ayrı yöne yuvarlar. 388'de çeyrek piksele kayar, ikisi aynı çizer.
   await _golden('sekme_cubugu', const [
-    SekmeCubugu(secili: 0, gelenSayisi: 4, onSec: _sec, onEkle: _hicbirSey),
-    SekmeCubugu(
-      secili: 1,
-      onSec: _sec,
-      onEkle: _hicbirSey,
-      sekmeler: [Sekme.bugun, Sekme.gelen],
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1),
+      child: SekmeCubugu(
+        secili: 0,
+        gelenSayisi: 4,
+        onSec: _sec,
+        onEkle: _hicbirSey,
+      ),
+    ),
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1),
+      child: SekmeCubugu(secili: 1, onSec: _sec, onEkle: _hicbirSey),
     ),
   ]);
 

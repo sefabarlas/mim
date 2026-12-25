@@ -36,11 +36,10 @@ class SekmeCubugu extends StatelessWidget {
     required this.onSec,
     required this.onEkle,
     this.gelenSayisi = 0,
-    this.sekmeler = Sekme.values,
     super.key,
   });
 
-  /// [sekmeler] içindeki seçili sıra.
+  /// Seçili sekmenin [Sekme] içindeki sırası.
   final int secili;
 
   /// Sekmeye dokununca sırasıyla çalışır; seçili sekmede de çalışır.
@@ -51,9 +50,6 @@ class SekmeCubugu extends StatelessWidget {
 
   /// + düğmesine dokununca çalışır.
   final VoidCallback onEkle;
-
-  /// Gösterilen sekmeler.
-  final List<Sekme> sekmeler;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +73,7 @@ class SekmeCubugu extends StatelessWidget {
             child: Row(
               spacing: 6,
               children: [
-                for (final (i, sekme) in sekmeler.indexed)
+                for (final (i, sekme) in Sekme.values.indexed)
                   Expanded(
                     child: _SekmeDugmesi(
                       sekme: sekme,

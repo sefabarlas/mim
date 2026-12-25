@@ -1,3 +1,4 @@
+import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -82,7 +83,9 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
 /// Görev [an] itibarıyla gecikmiş mi: günü geçti veya saatinin üstünden bir
 /// saat geçti. Yanıt bekleyen görev daha gecikmiş sayılmaz.
 bool gecikenMi(Gorev g, DateTime an) =>
-    !yanitBekliyor(g, an) && _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
+    g.tarih!.compareTo(Gun.an(an)) <= 0 &&
+    !yanitBekliyor(g, an) &&
+    _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
 
 SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   if (g.tarih!.compareTo(bugun) < 0) return SiradakiNeden.geciken;
@@ -91,8 +94,4 @@ SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   return gecen >= 60 ? SiradakiNeden.geciken : SiradakiNeden.saatli;
 }
 
-/// Günün kaçıncı dakikası; saatsiz görev günün sonundadır.
-int _dakika(Gorev g) => switch (g.saat) {
-  null => 24 * 60,
-  final s => s.saat * 60 + s.dakika,
-};
+int _dakika(Gorev g) => dakikasi(g.saat);

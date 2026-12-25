@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/secim_cipi.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tekrar/tekrar_metni.dart';
@@ -177,7 +178,7 @@ class _OzelTekrarSayfasiDurumu extends State<OzelTekrarSayfasi> {
             Expanded(
               child: Text('Her', style: MimYazi.govde.copyWith(color: r.metin)),
             ),
-            _Cip(
+            SecimCipi(
               enAz: 48,
               onBas: _aralik > 1 ? () => _degistir(-1) : null,
               child: const Icon(
@@ -203,7 +204,7 @@ class _OzelTekrarSayfasiDurumu extends State<OzelTekrarSayfasi> {
                 ),
               ),
             ),
-            _Cip(
+            SecimCipi(
               enAz: 48,
               onBas: () => _degistir(1),
               child: const Icon(
@@ -224,7 +225,7 @@ class _OzelTekrarSayfasiDurumu extends State<OzelTekrarSayfasi> {
               (TekrarBirimi.ay, 'Ay'),
               (TekrarBirimi.yil, 'Yıl'),
             ])
-              _Cip(
+              SecimCipi(
                 secili: birim == _birim,
                 onBas: () => setState(() => _birim = birim),
                 child: Text(ad),
@@ -261,74 +262,6 @@ class _OzelTekrarSayfasiDurumu extends State<OzelTekrarSayfasi> {
       alt: FilledButton(
         onPressed: () => Navigator.pop(context, _bitince ? _bitincesi : takvim),
         child: const Text('Tamam'),
-      ),
-    );
-  }
-}
-
-/// Görünen boyu 36, dokunma alanı 48 olan seçim çipi.
-class _Cip extends StatelessWidget {
-  const new({
-    required this.child,
-    required this.onBas,
-    this.secili,
-    this.enAz = 0,
-  });
-
-  final Widget child;
-
-  /// `null` ise dokunulamaz ve soluktur.
-  final VoidCallback? onBas;
-
-  /// Seçilebilen çipte seçili mi; düğmede `null`.
-  final bool? secili;
-
-  /// En az genişlik.
-  final double enAz;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    final renk = onBas == null ? r.metinDevreDisi : r.metin;
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: onBas != null,
-      selected: secili,
-      onTap: onBas,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onBas,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Container(
-            constraints: BoxConstraints(
-              minHeight: 36,
-              minWidth: enAz > 0 ? enAz : MimBoyut.dokunmaMin,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: enAz > 0 ? 0 : 14),
-            decoration: BoxDecoration(
-              color: (secili ?? false) ? r.zeminSecili : r.zeminIkincil,
-              border: Border.all(
-                width: 1.5,
-                color: (secili ?? false) ? r.marka : r.zeminIkincil,
-              ),
-              borderRadius: BorderRadius.circular(MimKose.tam),
-            ),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: IconTheme.merge(
-                data: IconThemeData(color: renk),
-                child: DefaultTextStyle.merge(
-                  style: MimYazi.etiketKucuk.copyWith(color: renk),
-                  child: child,
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

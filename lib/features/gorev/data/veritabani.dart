@@ -55,6 +55,9 @@ class Gorevler extends Table {
   /// Serinin saati; ertelenince değişmez.
   TextColumn get seriSaat => text().map(const GunSaatiCevirici()).nullable()();
 
+  /// Görevin listesi.
+  TextColumn get liste => text().nullable().references(Listeler, #kimlik)();
+
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
 
@@ -62,6 +65,54 @@ class Gorevler extends Table {
   List<String> get customConstraints => [
     'CHECK (saat IS NULL OR tarih IS NOT NULL)',
   ];
+}
+
+/// Kullanıcının açtığı listeler.
+@DataClassName('ListeKaydi')
+class Listeler extends Table {
+  @override
+  String get tableName => 'liste';
+
+  /// UUID v7.
+  TextColumn get kimlik => text()();
+
+  /// Yazıldığı gibi ad.
+  TextColumn get ad => text()();
+
+  /// Mobil Sistem'deki renk adı.
+  TextColumn get renk => text().withDefault(const Constant('gri'))();
+
+  /// Açılma sırası.
+  IntColumn get sira => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kimlik};
+}
+
+/// Görevlerin tek düzeyli alt görevleri.
+@DataClassName('AltGorevKaydi')
+class AltGorevler extends Table {
+  @override
+  String get tableName => 'alt_gorev';
+
+  /// UUID v7.
+  TextColumn get kimlik => text()();
+
+  /// Ana görevin kimliği.
+  TextColumn get gorev => text().references(Gorevler, #kimlik)();
+
+  /// Yapılacak adım.
+  TextColumn get ad => text()();
+
+  /// Görev içindeki sırası.
+  IntColumn get sira => integer()();
+
+  /// Tamamlandığı an. Ana görevle birlikte bittiyse onunkiyle aynıdır;
+  /// yeniden açılınca yalnız bunlar açılır.
+  DateTimeColumn get tamamlanma => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kimlik};
 }
 
 /// Etiketler.
@@ -112,7 +163,7 @@ class Degisiklikler extends Table {
   /// Yazılma sırası.
   IntColumn get no => integer().autoIncrement()();
 
-  /// Kaydın tablosu: `gorev` veya `etiket`.
+  /// Kaydın tablosu: `gorev`, `alt_gorev`, `liste` veya `etiket`.
   TextColumn get tur => text()();
 
   /// Kaydın kimliği.
@@ -188,7 +239,9 @@ void kilidiBekle(CommonDatabase vt) {
 /// Telefondaki veritabanı.
 @DriftDatabase(
   tables: [
+    Listeler,
     Gorevler,
+    AltGorevler,
     Etiketler,
     GorevEtiketleri,
     Degisiklikler,
@@ -201,7 +254,7 @@ class Veritabani extends _$Veritabani {
   new(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -217,6 +270,12 @@ class Veritabani extends _$Veritabani {
         await m.addColumn(gorevler, gorevler.seri);
         await m.addColumn(gorevler, gorevler.seriTarih);
         await m.addColumn(gorevler, gorevler.seriSaat);
+      }
+      // 4: listeler ve alt görevler (0.4.0).
+      if (eski < 4) {
+        await m.createTable(listeler);
+        await m.createTable(altGorevler);
+        await m.addColumn(gorevler, gorevler.liste);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
@@ -40,6 +42,34 @@ final gorevDeposuSaglayici = Provider<GorevDeposu>(
   ),
 );
 
+/// Liste ve etiket deposu.
+final listeDeposuSaglayici = Provider<ListeDeposu>(
+  (ref) => ListeDeposu(
+    ref.watch(veritabaniSaglayici),
+    simdi: ref.watch(saatSaglayici),
+    kimlikUret: ref.watch(kimlikSaglayici),
+  ),
+);
+
+/// Alt görev deposu.
+final altGorevDeposuSaglayici = Provider<AltGorevDeposu>(
+  (ref) => AltGorevDeposu(
+    ref.watch(veritabaniSaglayici),
+    simdi: ref.watch(saatSaglayici),
+    kimlikUret: ref.watch(kimlikSaglayici),
+  ),
+);
+
+/// Listeler ve açık görev sayıları.
+final listelerSaglayici = StreamProvider<List<ListeOzeti>>(
+  (ref) => ref.watch(listeDeposuSaglayici).listeler(),
+);
+
+/// Bütün etiketler.
+final etiketlerSaglayici = StreamProvider<List<Etiket>>(
+  (ref) => ref.watch(listeDeposuSaglayici).etiketler(),
+);
+
 /// Bugün ekranının blok ve listesi; dakikada bir ve görev değişince yenilenir.
 final bugunSaglayici = StreamProvider<BugunListesi>(
   (ref) => ref.watch(gorevDeposuSaglayici).bugun(ref.watch(anSaglayici)),
@@ -55,9 +85,41 @@ final gelenKutusuSaglayici = StreamProvider<List<Gorev>>(
   (ref) => ref.watch(gorevDeposuSaglayici).gelenKutusu(),
 );
 
+/// Yarından sonrası; gün dönünce ve görev değişince yenilenir.
+final yaklasanSaglayici = StreamProvider<List<Gorev>>(
+  (ref) =>
+      ref.watch(gorevDeposuSaglayici).yaklasan(ref.watch(bugunkuGunSaglayici)),
+);
+
 /// Tek görev; yoksa veya silindiyse `null`.
 // Aile türünün adı Riverpod'da dışa açık değil.
 // ignore: specify_nonobvious_property_types
 final gorevSaglayici = StreamProvider.autoDispose.family<Gorev?, String>(
   (ref, kimlik) => ref.watch(gorevDeposuSaglayici).gorev(kimlik),
+);
+
+/// Listenin açık görevleri.
+// ignore: specify_nonobvious_property_types
+final listeGorevleriSaglayici = StreamProvider.autoDispose
+    .family<List<Gorev>, String>(
+      (ref, liste) => ref.watch(gorevDeposuSaglayici).listedekiler(liste),
+    );
+
+/// Etiketin açık görevleri.
+// ignore: specify_nonobvious_property_types
+final etiketGorevleriSaglayici = StreamProvider.autoDispose
+    .family<List<Gorev>, String>(
+      (ref, etiket) => ref.watch(gorevDeposuSaglayici).etikettekiler(etiket),
+    );
+
+/// Bitmiş görevler; yalnız ekranı açıkken okunur.
+// ignore: specify_nonobvious_property_types
+final tamamlananlarSaglayici = StreamProvider.autoDispose<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).tamamlananlar(),
+);
+
+/// Arananlar: açık ve bitmiş bütün görevler; yalnız arama açıkken okunur.
+// ignore: specify_nonobvious_property_types
+final butunGorevlerSaglayici = StreamProvider.autoDispose<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).hepsi(),
 );

@@ -34,6 +34,28 @@ void main() {
     expect(metin(const Gun(2026, 12, 23), const GunSaati(18, 20)), '18:20');
   });
 
+  test('istenirse bugün de yazar', () {
+    String metin(Gun tarih, GunSaati? saat) =>
+        satirZamani(tarih, saat, bugun: bugun, bugunuYaz: true);
+
+    expect(metin(bugun, const GunSaati(18, 30)), 'Bugün 18:30');
+    expect(metin(bugun, null), 'Bugün');
+    expect(metin(const Gun(2026, 12, 23), const GunSaati(18, 30)), 'Dün');
+    expect(metin(const Gun(2026, 12, 25), null), 'Yarın');
+  });
+
+  test('300 günden uzak günün yılı yazar', () {
+    const uzak = Gun(2028, 1, 1);
+    expect(satirZamani(uzak, null, bugun: bugun), '1 Oca 2028');
+    expect(
+      satirZamani(const Gun(2025, 12, 1), null, bugun: bugun),
+      '1 Ara 2025',
+    );
+    expect(uzunGun(uzak, bugun: bugun), '1 Ocak 2028 Cumartesi');
+    expect(uzunGun(const Gun(2027, 1, 1), bugun: bugun), '1 Ocak Cuma');
+    expect(cipZamani(uzak, null, bugun: bugun), 'Cmt, 1 Oca 2028');
+  });
+
   test('uzun gün, gün, ay ve haftanın gününü yazar', () {
     expect(uzunGun(bugun), '24 Aralık Perşembe');
     expect(uzunGun(const Gun(2027, 1, 1)), '1 Ocak Cuma');
@@ -60,7 +82,7 @@ void main() {
     expect(
       [
         for (var ay = 1; ay <= 12; ay++)
-          satirZamani(Gun(2027, ay, 9), null, bugun: bugun),
+          satirZamani(Gun(2027, ay, 9), null, bugun: Gun(2027, ay, 1)),
       ],
       [
         '9 Oca',

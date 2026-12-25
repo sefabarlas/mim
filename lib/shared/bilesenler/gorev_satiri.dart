@@ -5,6 +5,7 @@ import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/oncelik_isareti.dart';
 import 'package:mim/shared/bilesenler/yazi_boyu.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Listelerdeki görev: zaman solda, ad ortada, halka sağda.
@@ -20,7 +21,9 @@ class GorevSatiri extends StatelessWidget {
     this.geciken = false,
     this.durum = HalkaDurumu.bos,
     this.tekrar,
+    this.altGorev,
     this.oncelik = Oncelik.yok,
+    this.liste,
     this.etiketler = const [],
     this.onYarina,
     super.key,
@@ -41,11 +44,17 @@ class GorevSatiri extends StatelessWidget {
   /// Adın altında gösterilen tekrar: "Her pazartesi".
   final String? tekrar;
 
+  /// Biten ve toplam alt görev: "2/5".
+  final String? altGorev;
+
   /// Adın altında gösterilen öncelik.
   final Oncelik oncelik;
 
+  /// Adın altında gösterilen liste.
+  final String? liste;
+
   /// Adın altında gösterilen etiketler.
-  final List<String> etiketler;
+  final List<({String ad, Renk renk})> etiketler;
 
   /// Halkaya dokununca çalışır.
   final VoidCallback onHalka;
@@ -76,6 +85,22 @@ class GorevSatiri extends StatelessWidget {
             ),
           );
 
+    Text bilgi(String metin, {String? okunan}) => Text(
+      metin,
+      semanticsLabel: okunan,
+      style: MimYazi.ikincil.copyWith(
+        color: r.metinIkincil,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+    final bilgiler = [
+      if (tekrar case final tekrar?) bilgi(tekrar),
+      if (altGorev case final sayi?) bilgi(sayi, okunan: 'Alt görev $sayi'),
+      if (oncelik != Oncelik.yok) OncelikIsareti(duzey: oncelik),
+      if (liste case final liste?) bilgi(liste),
+      for (final (:ad, :renk) in etiketler) EtiketYazisi(ad: ad, renk: renk),
+    ];
+
     final icerik = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -89,20 +114,12 @@ class GorevSatiri extends StatelessWidget {
             fontVariations: tamam ? const [FontVariation('wght', 500)] : null,
           ),
         ),
-        if (tekrar != null || oncelik != Oncelik.yok || etiketler.isNotEmpty)
+        if (bilgiler.isNotEmpty)
           Wrap(
             spacing: 10,
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (tekrar case final tekrar?)
-                Text(
-                  tekrar,
-                  style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
-                ),
-              if (oncelik != Oncelik.yok) OncelikIsareti(duzey: oncelik),
-              for (final etiket in etiketler) EtiketYazisi(ad: etiket),
-            ],
+            children: bilgiler,
           ),
       ],
     );

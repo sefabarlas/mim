@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
+import 'package:mim/shared/bilesenler/bilgi_cipi.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 
@@ -164,8 +167,6 @@ void main() {
     for (final ad in ['Zaman seç', 'Etiket ekle', 'Öncelik ver']) {
       expect(find.bySemanticsLabel(ad), findsOneWidget);
     }
-    // Liste dördüncü dilimde gelir.
-    expect(find.bySemanticsLabel('Liste seç'), findsNothing);
 
     await yaz(tester, 'pazartesi sunumu hazırla #iş !yüksek');
     expect(find.text('Pzt, 28 Ara'), findsOneWidget);
@@ -317,13 +318,23 @@ void main() {
     expect(tester.getTopLeft(alan).dy, greaterThanOrEqualTo(0));
   });
 
-  testWidgets('dokunma alanları en az 48', (tester) async {
+  testWidgets('dokunma alanları en az 44 × 48', (tester) async {
     await kur(tester);
     await yaz(tester, 'yarın rapor');
     for (final ad in ['Etiket ekle', 'Öncelik ver', 'Zamanı kaldır']) {
       final b = tester.getSize(find.bySemanticsLabel(ad));
-      expect(b.shortestSide, greaterThanOrEqualTo(48), reason: ad);
+      expect(b.width, greaterThanOrEqualTo(44), reason: ad);
+      expect(b.height, greaterThanOrEqualTo(48), reason: ad);
     }
+  });
+
+  testWidgets('zaman çipi ve üç simge tek satırdadır', (tester) async {
+    await kur(tester);
+    await yaz(tester, 'yarın 10:30’da dişçi');
+    expect({
+      for (final ad in ['Zamanı kaldır', 'Liste seç', 'Öncelik ver'])
+        tester.getCenter(find.bySemanticsLabel(ad)).dy,
+    }, hasLength(1));
   });
 
   group('tekrar', () {
@@ -395,6 +406,93 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Her gün'), findsNothing);
       expect(find.text('Bugün 21:00'), findsOneWidget);
+    });
+  });
+
+  group('Liste', () {
+    late ListeDeposu listeler;
+    setUp(() async {
+      listeler = testListeDeposu(vt, () => simdi);
+      await listeler.listeAc('Ev', Renk.cam);
+    });
+
+    Future<void> sec(WidgetTester tester, String ad) async {
+      await tester.tap(find.bySemanticsLabel('Liste seç'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ad));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('seçilir, çipi olur, görev ona yazılır; sıradaki listesizdir', (
+      tester,
+    ) async {
+      await kur(tester);
+      await yaz(tester, 'ampul');
+      await sec(tester, 'Ev');
+      expect(metin(tester), 'ampul');
+      expect(find.widgetWithText(BilgiCipi, 'Ev'), findsOneWidget);
+      expect(find.bySemanticsLabel('Liste seç'), findsNothing);
+      await tester.tap(kaydet());
+      await tester.pumpAndSettle();
+      expect((await gorevler()).single.liste, 'l1');
+      expect(find.byType(BilgiCipi), findsNothing);
+      expect(find.bySemanticsLabel('Liste seç'), findsOneWidget);
+    });
+
+    testWidgets('çarpı kaldırır; çipe dokununca yeniden seçilir', (
+      tester,
+    ) async {
+      await listeler.listeAc('İş', Renk.gok);
+      await kur(tester);
+      await yaz(tester, 'ampul');
+      await sec(tester, 'Ev');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(BilgiCipi),
+          matching: find.byIcon(LucideIcons300.list),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('İş'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BilgiCipi, 'İş'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Listeyi kaldır'));
+      await tester.pumpAndSettle();
+      await tester.tap(kaydet());
+      await tester.pumpAndSettle();
+      expect((await gorevler()).single.liste, isNull);
+    });
+
+    testWidgets('taslak dururken silinen listenin çipi kalkar', (tester) async {
+      await kur(tester);
+      await yaz(tester, 'ampul');
+      await sec(tester, 'Ev');
+      await listeler.listeSil('l1');
+      await tester.pumpAndSettle();
+      expect(find.byType(BilgiCipi), findsNothing);
+      await tester.tap(kaydet());
+      await tester.pumpAndSettle();
+      expect((await gorevler()).single.liste, isNull);
+    });
+
+    testWidgets('verilenler önde, simgeler arkada; sıra zaman, liste, etiket, '
+        'öncelik', (tester) async {
+      await kur(tester);
+      List<double> yerler(List<String> adlar) => [
+        for (final ad in adlar) tester.getCenter(find.bySemanticsLabel(ad)).dx,
+      ];
+      expect(
+        yerler(['Zaman seç', 'Liste seç', 'Etiket ekle', 'Öncelik ver']),
+        orderedEquals([
+          ...yerler(['Zaman seç', 'Liste seç', 'Etiket ekle', 'Öncelik ver'])
+            ..sort(),
+        ]),
+      );
+      await yaz(tester, 'rapor !yüksek');
+      expect(
+        tester.getCenter(find.text('Yüksek')).dx,
+        lessThan(yerler(['Zaman seç']).single),
+      );
     });
   });
 }

@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat ve Dilim 3, Tekrarla: kod tamam, telefon denemesi bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, Dilim 3, Tekrarla ve Dilim 4, Düzenle: kod tamam, telefon denemesi bekliyor.
 
 | Yer | Ne |
 | --- | --- |
@@ -11,6 +11,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/dilimler/dilim-02-hatirlat.md](docs/dilimler/dilim-02-hatirlat.md) | İkinci dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-03-tekrarla.md](docs/dilimler/dilim-03-tekrarla.md) | Üçüncü dilimin planı ve kalan telefon denemeleri |
+| [docs/dilimler/dilim-04-duzenle.md](docs/dilimler/dilim-04-duzenle.md) | Dördüncü dilimin planı ve kalan telefon denemeleri |
 | [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; onayını bekler |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
@@ -27,12 +28,27 @@ import 'package:mim/shared/zaman/zaman_metni.dart';
 ///
 /// İki sayfa üst üste açılmaz: seçim istenince kart kapanır, seçimden sonra
 /// taslağıyla geri gelir.
-Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref) async {
+///
+/// [liste] verilirse yazılan görevler o listeye gider; alan boş kapanınca liste
+/// taslakta kalmaz.
+Future<void> yazmaAlaniAc(
+  BuildContext context,
+  WidgetRef ref, {
+  String? liste,
+}) async {
+  if (liste == null) return await _ac(context, ref, null);
+  final denetim = ref.read(taslakSaglayici.notifier)..listeSec(liste);
+  await _ac(context, ref, liste);
+  denetim.bosKapandi();
+}
+
+Future<void> _ac(BuildContext context, WidgetRef ref, String? liste) async {
   while (true) {
     if (!context.mounted) return;
     final zemin = context.mimRenkler.zemin;
     final secim = await showModalBottomSheet<IsaretTuru>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
@@ -41,7 +57,7 @@ Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref) async {
       backgroundColor: zemin.withValues(alpha: 0),
       // Arkadaki ekran solar, kararmaz.
       barrierColor: zemin.withValues(alpha: 0.78),
-      builder: (_) => const HizliEkleme(),
+      builder: (_) => HizliEkleme(liste: liste),
     );
     if (secim == null || !context.mounted) return;
     await _elleSec(context, ref, secim);
@@ -84,13 +100,19 @@ Future<void> _elleSec(
     case IsaretTuru.oncelik:
       final o = await oncelikSor(context, secili: c.oncelik);
       if (o != null && o != c.oncelik) denetim.oncelikSec(o);
+    case IsaretTuru.liste:
+      final l = await listeSor(context, ref, secili: c.liste);
+      if (l != null) denetim.listeSec(l.liste);
   }
 }
 
 /// Klavyenin üstünde yüzen yazma kartı. Elle seçim istenince türüyle kapanır.
 class HizliEkleme extends ConsumerStatefulWidget {
   /// Kartı kurar.
-  const new({super.key});
+  const new({this.liste, super.key});
+
+  /// Ekranı açık olan liste; her yeni görev ona yazılır.
+  final String? liste;
 
   @override
   ConsumerState<HizliEkleme> createState() => _HizliEklemeDurumu();
@@ -120,7 +142,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     if (cozum.ad.isEmpty) return;
     final denetim = _denetim;
     final depo = ref.read(gorevDeposuSaglayici);
-    final eski = denetim.bosalt();
+    final eski = denetim.bosalt(liste: widget.liste);
     _metin.clear();
     try {
       await depo.ekle(cozum);
@@ -197,6 +219,14 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     final simdi = ref.watch(saatSaglayici)();
     final taslak = ref.watch(taslakSaglayici);
     final cozum = taslak.cozumle(simdi);
+    // Silinmiş liste çip olmaz; görev de listesiz kaydedilir.
+    final liste = ref
+        .watch(listelerSaglayici)
+        .value
+        ?.where((o) => o.liste.kimlik == cozum.liste)
+        .firstOrNull
+        ?.liste
+        .ad;
     _metin
       ..isaretler = cozum.isaretler
       ..isaretRengi = r.metinIsaret;
@@ -256,7 +286,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                         child: Wrap(
                           runSpacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          children: _bilgiler(cozum, Gun.an(simdi)),
+                          children: _bilgiler(cozum, liste, Gun.an(simdi)),
                         ),
                       ),
                     ),
@@ -346,8 +376,8 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     ),
   );
 
-  /// Verilen bilgi çip, verilmeyen aynı yerde simgedir.
-  List<Widget> _bilgiler(Cozum c, Gun bugun) => [
+  /// Verilen bilgiler çiptir ve öndedir; verilmeyenler arkada simge olur.
+  List<Widget> _bilgiler(Cozum c, String? liste, Gun bugun) => [
     if (c.tarih case final tarih?)
       _cip(
         ikon: c.saat == null ? LucideIcons300.calendar : LucideIcons300.bell,
@@ -355,12 +385,6 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         kaldirAdi: 'Zamanı kaldır',
         tur: IsaretTuru.zaman,
         onKaldir: _denetim.zamaniKaldir,
-      )
-    else
-      _SecenekDugmesi(
-        ikon: LucideIcons300.calendar,
-        ad: 'Zaman seç',
-        onBas: () => _sec(IsaretTuru.zaman),
       ),
     // Tekrar yokken simgesi de yoktur; yazılınca veya görev ekranından gelir.
     if (c.tekrar case final tekrar?)
@@ -371,11 +395,13 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.tekrar,
         onKaldir: _denetim.tekrariKaldir,
       ),
-    if (c.etiketler.isEmpty)
-      _SecenekDugmesi(
-        ikon: LucideIcons300.tag,
-        ad: 'Etiket ekle',
-        onBas: () => _sec(IsaretTuru.etiket),
+    if (liste != null)
+      _cip(
+        ikon: LucideIcons300.list,
+        ad: liste,
+        kaldirAdi: 'Listeyi kaldır',
+        tur: IsaretTuru.liste,
+        onKaldir: () => _denetim.listeSec(null),
       ),
     for (final e in c.etiketler)
       _cip(
@@ -385,13 +411,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.etiket,
         onKaldir: () => _denetim.etiketKaldir(e),
       ),
-    if (c.oncelik == Oncelik.yok)
-      _SecenekDugmesi(
-        ikon: LucideIcons300.flag,
-        ad: 'Öncelik ver',
-        onBas: () => _sec(IsaretTuru.oncelik),
-      )
-    else
+    if (c.oncelik != Oncelik.yok)
       _cip(
         ikon: LucideIcons300.flag,
         ad: c.oncelik.metin,
@@ -399,6 +419,24 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.oncelik,
         onKaldir: () => _denetim.oncelikSec(Oncelik.yok),
       ),
+    for (final (verilmedi, ikon, ad, tur) in [
+      (c.tarih == null, LucideIcons300.calendar, 'Zaman seç', IsaretTuru.zaman),
+      (liste == null, LucideIcons300.list, 'Liste seç', IsaretTuru.liste),
+      (
+        c.etiketler.isEmpty,
+        LucideIcons300.tag,
+        'Etiket ekle',
+        IsaretTuru.etiket,
+      ),
+      (
+        c.oncelik == Oncelik.yok,
+        LucideIcons300.flag,
+        'Öncelik ver',
+        IsaretTuru.oncelik,
+      ),
+    ])
+      if (verilmedi)
+        _SecenekDugmesi(ikon: ikon, ad: ad, onBas: () => _sec(tur)),
   ];
 }
 
@@ -414,10 +452,13 @@ class _SecenekDugmesi extends StatelessWidget {
     message: ad,
     excludeFromSemantics: true,
     child: IconButton(
+      // Dört simge ve bir zaman çipi tek satıra sığsın diye 44 geniştir.
       constraints: const BoxConstraints.tightFor(
-        width: MimBoyut.dokunmaMin,
+        width: 44,
         height: MimBoyut.dokunmaMin,
       ),
+      padding: EdgeInsets.zero,
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       onPressed: onBas,
       icon: Icon(
         ikon,

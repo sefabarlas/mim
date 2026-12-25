@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
@@ -9,17 +8,25 @@ import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/presentation/alt_gorevler.dart';
+import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/shared/bilesenler/ayar_satiri.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
+import 'package:mim/shared/bilesenler/duz_alan.dart';
 import 'package:mim/shared/bilesenler/eylem_cubugu.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
+import 'package:mim/shared/bilesenler/oncelik_isareti.dart';
+import 'package:mim/shared/bilesenler/renk_noktasi.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
+import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
@@ -66,8 +73,10 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
   String _sonNot = '';
 
   Timer? _sayac;
-  bool _isliyor = false;
-  bool _tamam = false;
+  final _altlar = GlobalKey<AltGorevlerDurumu>();
+
+  /// Süren eylem.
+  GorevEylemi? _eylem;
 
   @override
   void initState() {
@@ -114,6 +123,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
   Future<bool> _kaydet() async {
     _sayac?.cancel();
     if (_gorev == null) return true;
+    if (!await (_altlar.currentState?.kaydet() ?? Future.syncValue(true))) {
+      return false;
+    }
     final ad = _gecerliAd;
     final not = _not.text.trim();
     if (ad == _sonAd && not == _sonNot) return true;
@@ -131,13 +143,21 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
 
   void _sessizKaydet() => unawaited(_kaydet());
 
-  /// Eylemi yapar ve önceki ekrana döner; olmazsa ekran açık kalır.
+  /// Seçileni yazar; olmazsa söyler.
+  Future<void> _yaz(Future<void> Function() yaz) async {
+    try {
+      await yaz();
+    } on Object catch (hata, iz) {
+      kaydedilemediGoster(_mesajlar);
+      hatayiBildir(hata, iz);
+    }
+  }
+
+  /// Eylemi yapar ve önceki ekrana döner. Olmazsa ve görev yeniden açılınca
+  /// ekran açık kalır.
   Future<void> _uygula(GorevEylemi eylem) async {
-    if (_isliyor) return;
-    setState(() {
-      _isliyor = true;
-      _tamam = eylem == GorevEylemi.tamamla;
-    });
+    if (_eylem != null) return;
+    setState(() => _eylem = eylem);
     var oldu = false;
     try {
       if (await _kaydet() && mounted) {
@@ -154,13 +174,17 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       hatayiBildir(hata, iz);
     }
     if (!mounted) return;
-    if (oldu) {
+    if (oldu && eylem != GorevEylemi.yenidenAc) {
       // Bu sırada geri dönüldüyse alttaki ekran kapanmasın.
       if (ModalRoute.isCurrentOf(context) ?? false) context.pop();
       return;
     }
-    setState(() => _isliyor = _tamam = false);
+    setState(() => _eylem = null);
   }
+
+  /// Halka, eylem bitmeden yeni hâlini gösterir.
+  bool get _halkaDegisiyor =>
+      _eylem == GorevEylemi.tamamla || _eylem == GorevEylemi.yenidenAc;
 
   /// Yeni zamanı sorar. [erteleme], tekrarlayan görevin yalnız bu seferini
   /// kaydırır.
@@ -191,12 +215,16 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
         _ad.text = _sonAd = gelen.ad;
         _not.text = _sonNot = gelen.not ?? '';
       }
-      _gorev = gelen;
+      // Kapanan ekran, eylemin sonucunu göstermeden önceki hâliyle gider.
+      if (_eylem == null) _gorev = gelen;
     }
     final g = _gorev;
     final an = ref.watch(anSaglayici);
     final bugun = Gun.an(an);
-    final hal = g != null && (widget.bildirimden || yanitBekliyor(g, an))
+    final hal =
+        g != null &&
+            g.tamamlanma == null &&
+            (widget.bildirimden || yanitBekliyor(g, an))
         ? hatirlatmaHali(g, an)
         : null;
     return Scaffold(
@@ -230,6 +258,11 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       ),
       bottomNavigationBar: g == null
           ? null
+          : g.tamamlanma != null
+          ? EylemCubugu(
+              ad: 'Yeniden aç',
+              onBas: () => unawaited(_uygula(GorevEylemi.yenidenAc)),
+            )
           : EylemCubugu(
               ad: 'Tamamla',
               ikon: LucideIcons300.check,
@@ -250,12 +283,31 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       gun: g.seri?.tarih ?? g.tarih ?? Gun.an(ref.read(saatSaglayici)()),
     );
     if (secim == null) return;
-    try {
-      await _depo.tekrarla(widget.kimlik, secim.tekrar);
-    } on Object catch (hata, iz) {
-      kaydedilemediGoster(_mesajlar);
-      hatayiBildir(hata, iz);
-    }
+    await _yaz(() => _depo.tekrarla(widget.kimlik, secim.tekrar));
+  }
+
+  Future<void> _listeSor(Gorev g) async {
+    FocusScope.of(context).unfocus();
+    final secim = await listeSor(context, ref, secili: g.liste?.kimlik);
+    if (secim == null) return;
+    await _yaz(() => _depo.listeyeTasi(widget.kimlik, secim.liste));
+  }
+
+  Future<void> _oncelikSor(Gorev g) async {
+    FocusScope.of(context).unfocus();
+    final oncelik = await oncelikSor(context, secili: g.oncelik);
+    if (oncelik == null) return;
+    await _yaz(() => _depo.oncelikVer(widget.kimlik, oncelik));
+  }
+
+  Future<void> _etiketSor(Gorev g) async {
+    FocusScope.of(context).unfocus();
+    final adlar = await etiketSor(
+      context,
+      secili: [for (final e in g.etiketler) e.ad],
+    );
+    if (adlar == null) return;
+    await _yaz(() => _depo.etiketle(widget.kimlik, adlar));
   }
 
   Widget _tekrar(Gorev g) => OzellikSatiri(
@@ -269,12 +321,43 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     onBas: () => unawaited(_tekrarSor(g)),
   );
 
+  List<Widget> _duzen(Gorev g) => [
+    OzellikSatiri(
+      ikon: LucideIcons300.list,
+      ad: 'Liste',
+      isaret: switch (g.liste) {
+        final l? => RenkNoktasi(renk: l.renk),
+        null => null,
+      },
+      deger: g.liste?.ad,
+      bosDeger: 'Yok',
+      onBas: () => unawaited(_listeSor(g)),
+    ),
+    OzellikSatiri(
+      ikon: LucideIcons300.flag,
+      ad: 'Öncelik',
+      isaret: g.oncelik == Oncelik.yok
+          ? null
+          : OncelikCubuklari(duzey: g.oncelik),
+      deger: g.oncelik == Oncelik.yok ? null : g.oncelik.metin,
+      bosDeger: 'Yok',
+      onBas: () => unawaited(_oncelikSor(g)),
+    ),
+    OzellikSatiri(
+      ikon: LucideIcons300.tag,
+      ad: 'Etiketler',
+      etiketler: [for (final e in g.etiketler) (ad: e.ad, renk: e.renk)],
+      bosDeger: 'Yok',
+      onBas: () => unawaited(_etiketSor(g)),
+    ),
+  ];
+
   /// Hatırlatan görevin yeni zamanı.
   List<Widget> _erteleme(Gorev g, DateTime an) => [
     OzellikSatiri(
       ikon: LucideIcons300.clock,
       ad: '1 saat sonra',
-      deger: _saat(an.add(const Duration(hours: 1))).metin,
+      deger: GunSaati.an(an.add(const Duration(hours: 1))).metin,
       onBas: () => unawaited(_uygula(GorevEylemi.birSaat)),
     ),
     OzellikSatiri(
@@ -295,184 +378,149 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       final r = context.mimRenkler;
       final bugun = Gun.an(an);
       final tarih = g.tarih;
-      return ListView(
+      final bitis = g.tamamlanma;
+      return CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        // Son satır, geri al çubuğu açıkken de altında kalmaz.
-        padding: EdgeInsets.only(
-          bottom:
-              MediaQuery.paddingOf(context).bottom +
-              MimBoyut.kontrol +
-              2 * MimBosluk.b3,
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              MimBosluk.b5,
-              4,
-              MimBosluk.b3,
-              0,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: MimBosluk.b2,
-              children: [
-                Expanded(
-                  child: _Alan(
-                    ad: 'Görevin adı',
-                    denetleyici: _ad,
-                    odak: _adOdagi,
-                    stil: MimYazi.siradaki.copyWith(color: r.metin),
-                    bosluk: const EdgeInsets.only(top: 6, bottom: 7),
-                    // Başlık zaten büyük; 2 kat yazıda 48'de durur.
-                    enCokKat: 1.6,
-                    tekSatir: true,
-                    onYaz: _yazildi,
+        slivers: [
+          SliverList.list(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  MimBosluk.b5,
+                  4,
+                  MimBosluk.b3,
+                  0,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: MimBosluk.b2,
+                  children: [
+                    Expanded(
+                      child: DuzAlan(
+                        ad: 'Görevin adı',
+                        denetleyici: _ad,
+                        odak: _adOdagi,
+                        stil: MimYazi.siradaki.copyWith(color: r.metin),
+                        bosluk: const EdgeInsets.only(top: 6, bottom: 7),
+                        // Başlık zaten büyük; 2 kat yazıda 48'de durur.
+                        enCokKat: 1.6,
+                        tekSatir: true,
+                        onYaz: _yazildi,
+                      ),
+                    ),
+                    GorevHalkasi(
+                      durum: (bitis != null) != _halkaDegisiyor
+                          ? HalkaDurumu.tamam
+                          : hal != null
+                          ? HalkaDurumu.bekliyor
+                          : HalkaDurumu.bos,
+                      boy: 32,
+                      onBas: () => unawaited(
+                        _uygula(
+                          bitis == null
+                              ? GorevEylemi.tamamla
+                              : GorevEylemi.yenidenAc,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              DuzAlan(
+                ad: 'Not',
+                ipucu: 'Not ekle',
+                denetleyici: _not,
+                stil: MimYazi.govde.copyWith(color: r.metinIkincil),
+                bosluk: const EdgeInsets.fromLTRB(
+                  MimBosluk.b5,
+                  4,
+                  MimBosluk.b5,
+                  MimBosluk.b5,
+                ),
+                onYaz: _yazildi,
+              ),
+              if (hal != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    MimBosluk.b3,
+                    0,
+                    MimBosluk.b3,
+                    MimBosluk.b3,
+                  ),
+                  child: UyariSeridi(
+                    baslik: '${saatinde(GunSaati.an(hal.son))} hatırlattı',
+                    metin: switch (hal.sonraki) {
+                      final s? =>
+                        'Bir şey seçmezsen ${saatinde(GunSaati.an(s))} yeniden '
+                            'hatırlatır.',
+                      null when g.tekrar != null =>
+                        'Bu seferin son hatırlatmasıydı. Yeni bir zaman '
+                            'seçebilirsin.',
+                      null =>
+                        'Bu son hatırlatmaydı. Yeni bir zaman seçebilirsin.',
+                    },
                   ),
                 ),
-                GorevHalkasi(
-                  durum: _tamam
-                      ? HalkaDurumu.tamam
-                      : hal != null
-                      ? HalkaDurumu.bekliyor
-                      : HalkaDurumu.bos,
-                  boy: 32,
-                  onBas: () => unawaited(_uygula(GorevEylemi.tamamla)),
-                ),
-              ],
-            ),
-          ),
-          _Alan(
-            ad: 'Not',
-            ipucu: 'Not ekle',
-            denetleyici: _not,
-            stil: MimYazi.govde.copyWith(color: r.metinIkincil),
-            bosluk: const EdgeInsets.fromLTRB(
-              MimBosluk.b5,
-              4,
-              MimBosluk.b5,
-              MimBosluk.b5,
-            ),
-            onYaz: _yazildi,
-          ),
-          if (hal != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                MimBosluk.b3,
-                0,
-                MimBosluk.b3,
-                MimBosluk.b3,
-              ),
-              child: UyariSeridi(
-                baslik: '${saatinde(_saat(hal.son))} hatırlattı',
-                metin: switch (hal.sonraki) {
-                  final s? =>
-                    'Bir şey seçmezsen ${saatinde(_saat(s))} yeniden '
-                        'hatırlatır.',
-                  null when g.tekrar != null =>
-                    'Bu seferin son hatırlatmasıydı. Yeni bir zaman '
-                        'seçebilirsin.',
-                  null => 'Bu son hatırlatmaydı. Yeni bir zaman seçebilirsin.',
-                },
-              ),
-            ),
-          if (hal != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                MimBosluk.b3,
-                0,
-                MimBosluk.b3,
-                MimBosluk.b3,
-              ),
-              child: AyarGrubu(satirlar: _erteleme(g, an)),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
-            child: AyarGrubu(
-              satirlar: [
-                if (hal == null)
-                  OzellikSatiri(
-                    ikon: LucideIcons300.bell,
-                    ad: 'Zaman',
-                    deger: tarih == null
-                        ? null
-                        : cipZamani(tarih, g.saat, bugun: bugun),
-                    bosDeger: 'Yok',
-                    onBas: () => unawaited(_zamanSor(g)),
+              if (hal != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    MimBosluk.b3,
+                    0,
+                    MimBosluk.b3,
+                    MimBosluk.b3,
                   ),
-                _tekrar(g),
-              ],
+                  child: AyarGrubu(satirlar: _erteleme(g, an)),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
+                child: AyarGrubu(
+                  satirlar: [
+                    if (bitis != null)
+                      OzellikSatiri(
+                        ikon: LucideIcons300.check,
+                        ad: 'Tamamlandı',
+                        deger: cipZamani(
+                          Gun.an(bitis),
+                          GunSaati.an(bitis),
+                          bugun: bugun,
+                        ),
+                        onBas: null,
+                      ),
+                    if (bitis == null && hal == null)
+                      OzellikSatiri(
+                        ikon: LucideIcons300.bell,
+                        ad: 'Zaman',
+                        deger: tarih == null
+                            ? null
+                            : cipZamani(tarih, g.saat, bugun: bugun),
+                        bosDeger: 'Yok',
+                        onBas: () => unawaited(_zamanSor(g)),
+                      ),
+                    if (bitis == null) _tekrar(g),
+                    ..._duzen(g),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AltGorevler(
+            key: _altlar,
+            gorev: g.kimlik,
+            altGorevler: g.altGorevler,
+            ilerleme: g.ilerleme,
+            duzenlenir: bitis == null,
+          ),
+          // Son satır, geri al çubuğu açıkken de altında kalmaz.
+          SliverPadding(
+            padding: EdgeInsets.only(
+              bottom:
+                  MediaQuery.paddingOf(context).bottom +
+                  MimBoyut.kontrol +
+                  2 * MimBosluk.b3,
             ),
           ),
         ],
       );
     },
-  );
-}
-
-GunSaati _saat(DateTime an) => GunSaati(an.hour, an.minute);
-
-/// Kutusuz yazı alanı; düz metin gibi durur.
-class _Alan extends StatelessWidget {
-  const new({
-    required this.ad,
-    required this.denetleyici,
-    required this.stil,
-    required this.bosluk,
-    required this.onYaz,
-    this.odak,
-    this.ipucu,
-    this.enCokKat = double.infinity,
-    this.tekSatir = false,
-  });
-
-  /// Ekran okuyucunun okuduğu ad.
-  final String ad;
-  final TextEditingController denetleyici;
-  final TextStyle stil;
-  final EdgeInsets bosluk;
-  final ValueChanged<String> onYaz;
-  final FocusNode? odak;
-  final String? ipucu;
-  final double enCokKat;
-
-  /// Uzun metin alta iner ama satır sonu yazılamaz.
-  final bool tekSatir;
-
-  @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: enCokKat,
-    child: Semantics(
-      label: ad,
-      child: TextField(
-        controller: denetleyici,
-        focusNode: odak,
-        maxLines: null,
-        keyboardType: tekSatir ? TextInputType.text : TextInputType.multiline,
-        textInputAction: tekSatir
-            ? TextInputAction.done
-            : TextInputAction.newline,
-        textCapitalization: TextCapitalization.sentences,
-        inputFormatters: [
-          if (tekSatir)
-            FilteringTextInputFormatter.deny(
-              RegExp(r'\s*[\r\n]+\s*'),
-              replacementString: ' ',
-            ),
-        ],
-        style: stil,
-        cursorColor: context.mimRenkler.odak,
-        decoration: InputDecoration(
-          isCollapsed: true,
-          contentPadding: bosluk,
-          filled: false,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          hintText: ipucu,
-          hintStyle: stil,
-        ),
-        onChanged: onYaz,
-      ),
-    ),
   );
 }

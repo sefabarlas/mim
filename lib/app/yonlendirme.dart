@@ -2,10 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/ana_kabuk.dart';
+import 'package:mim/features/arama/presentation/arama_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
+import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
+import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
+import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
 final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
@@ -22,6 +27,32 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
             bildirimden: durum.uri.queryParameters.containsKey('bildirim'),
           ),
         ),
+      ),
+      GoRoute(
+        path: '/liste/:kimlik',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: ListeEkrani(kimlik: durum.pathParameters['kimlik']!),
+        ),
+      ),
+      GoRoute(
+        path: '/etiket/:kimlik',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: EtiketEkrani(kimlik: durum.pathParameters['kimlik']!),
+        ),
+      ),
+      GoRoute(
+        path: '/tamamlananlar',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: const TamamlananlarEkrani(),
+        ),
+      ),
+      GoRoute(
+        path: '/ara',
+        pageBuilder: (_, durum) =>
+            MaterialPage(key: durum.pageKey, child: const AramaEkrani()),
       ),
       GoRoute(
         path: '/kontrol',
@@ -50,6 +81,22 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/gelen',
                 builder: (_, _) => const GelenKutusuEkrani(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/yaklasan',
+                builder: (_, _) => const YaklasanEkrani(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/listeler',
+                builder: (_, _) => const ListelerEkrani(),
               ),
             ],
           ),

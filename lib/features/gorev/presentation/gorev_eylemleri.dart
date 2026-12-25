@@ -13,6 +13,9 @@ enum GorevEylemi {
   /// Görevi tamamlar.
   tamamla,
 
+  /// Bitmiş görevi yeniden açar.
+  yenidenAc,
+
   /// Şu andan bir saat sonraya alır.
   birSaat,
 
@@ -38,10 +41,12 @@ Future<bool> eylemUygula(
   VoidCallback? geriAlinca,
 }) async {
   final mesajlar = ScaffoldMessenger.of(context);
+  final goster = geriAlHazirla(context);
   final GeriAlma? geriAl;
   try {
     geriAl = await switch (eylem) {
       GorevEylemi.tamamla => depo.tamamla(kimlik),
+      GorevEylemi.yenidenAc => depo.yenidenAc(kimlik),
       GorevEylemi.birSaat => depo.birSaatErtele(kimlik),
       GorevEylemi.yarin => depo.yarinaAl(kimlik),
       GorevEylemi.sil => depo.sil(kimlik),
@@ -51,15 +56,15 @@ Future<bool> eylemUygula(
     rethrow;
   }
   if (geriAl == null) return false;
-  if (!context.mounted) return true;
 
   final yapilan = switch (eylem) {
     GorevEylemi.tamamla => 'Tamamlandı',
+    GorevEylemi.yenidenAc => 'Yeniden açıldı',
     GorevEylemi.birSaat => _ertelendi(simdi),
     GorevEylemi.yarin => 'Yarına alındı',
     GorevEylemi.sil => 'Silindi',
   };
-  geriAlGoster(context, '$yapilan: $ad', () async {
+  goster('$yapilan: $ad', () async {
     geriAlinca?.call();
     try {
       await geriAl!();

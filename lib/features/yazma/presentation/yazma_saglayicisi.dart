@@ -20,6 +20,7 @@ final class Taslak {
     this.tekrar,
     this.etiketler = const [],
     this.oncelik,
+    this.liste,
     this.kaydedilemedi = false,
   });
 
@@ -41,6 +42,9 @@ final class Taslak {
   /// Elle seçilen öncelik; metindekinin yerine geçer.
   final Oncelik? oncelik;
 
+  /// Elle seçilen listenin kimliği.
+  final String? liste;
+
   /// Son kaydetme denemesi başarısız oldu.
   final bool kaydedilemedi;
 
@@ -59,6 +63,7 @@ final class Taslak {
           if (!_iceriyor(c.etiketler, e)) e,
       ],
       oncelik: oncelik ?? c.oncelik,
+      liste: liste,
       isaretler: c.isaretler,
     );
   }
@@ -70,6 +75,7 @@ final class Taslak {
     Tekrar? Function()? tekrar,
     List<String>? etiketler,
     Oncelik? Function()? oncelik,
+    String? Function()? liste,
     bool? kaydedilemedi,
   }) => Taslak(
     metin: metin ?? this.metin,
@@ -78,6 +84,7 @@ final class Taslak {
     tekrar: tekrar == null ? this.tekrar : tekrar(),
     etiketler: etiketler ?? this.etiketler,
     oncelik: oncelik == null ? this.oncelik : oncelik(),
+    liste: liste == null ? this.liste : liste(),
     kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
   );
 }
@@ -172,11 +179,21 @@ class TaslakDenetimi extends Notifier<Taslak> {
     if (yok) _kapat((i) => i.tur == IsaretTuru.oncelik);
   }
 
-  /// Taslağı boşaltır ve eskisini verir.
-  Taslak bosalt() {
+  /// Listeyi seçer; `null` kaldırır.
+  void listeSec(String? kimlik) => state = state._kopya(liste: () => kimlik);
+
+  /// Taslağı boşaltır ve eskisini verir. Bir listenin ekranından yazılıyorsa
+  /// sıradaki görev de [liste]yedir.
+  Taslak bosalt({String? liste}) {
     final eski = state;
-    state = const Taslak();
+    state = Taslak(liste: liste);
     return eski;
+  }
+
+  /// Bir listenin ekranından açılan alan kapandı: bir şey yazılmadıysa liste
+  /// unutulur, yazıldıysa taslakla durur.
+  void bosKapandi() {
+    if (state.metin.trim().isEmpty) listeSec(null);
   }
 
   /// Kaydedilemeyen taslağı geri koyar; bu arada yazılan sona eklenir.

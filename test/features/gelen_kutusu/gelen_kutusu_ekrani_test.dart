@@ -43,7 +43,7 @@ void main() {
     await ac(tester);
     await gelen(tester);
     expect(find.text('Gelen kutusu'), findsOneWidget);
-    expect(find.text('Zamanı olmayan 2 görev'), findsOneWidget);
+    expect(find.text('Zamanı ve listesi olmayan 2 görev'), findsOneWidget);
     expect(satirlar(tester), [('raf', null), ('pasaport', null)]);
   });
 
@@ -79,12 +79,8 @@ void main() {
     );
   });
 
-  testWidgets('yalnız iki sekme vardır; geri tuşu Bugün’e döner', (
-    tester,
-  ) async {
+  testWidgets('geri tuşu Bugün’e döner', (tester) async {
     await ac(tester);
-    expect(find.text('Yaklaşan'), findsNothing);
-    expect(find.text('Listeler'), findsNothing);
     await gelen(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

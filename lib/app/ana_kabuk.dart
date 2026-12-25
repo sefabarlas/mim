@@ -39,8 +39,6 @@ class AnaKabuk extends ConsumerWidget {
       bottomNavigationBar: SekmeCubugu(
         secili: secili,
         onSec: onSec,
-        // Yaklaşan ve Listeler dördüncü dilimde açılır.
-        sekmeler: const [Sekme.bugun, Sekme.gelen],
         gelenSayisi: ref.watch(gelenKutusuSaglayici).value?.length ?? 0,
         onEkle: () => unawaited(yazmaAlaniAc(context, ref)),
       ),

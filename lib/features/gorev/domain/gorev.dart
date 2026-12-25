@@ -1,5 +1,6 @@
 import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -14,7 +15,10 @@ final class Gorev {
     this.tarih,
     this.saat,
     this.oncelik = Oncelik.yok,
+    this.liste,
     this.etiketler = const [],
+    this.altGorevler = const [],
+    this.tamamlanma,
     this.hatirlatmalar = const {},
     this.seri,
     this.sonrakiHatirlatmalar = const {},
@@ -38,8 +42,17 @@ final class Gorev {
   /// Saatsiz görevlerin sırasını belirler.
   final Oncelik oncelik;
 
+  /// Listesi; yoksa `null`.
+  final Liste? liste;
+
   /// Etiketler, yazıldığı sırayla.
   final List<Etiket> etiketler;
+
+  /// Alt görevler, sırasıyla.
+  final List<AltGorev> altGorevler;
+
+  /// Tamamlandığı an, yerel saatle; açık görevde `null`.
+  final DateTime? tamamlanma;
 
   /// Görevin bu saati için telefona kurulmuş hatırlatmaların sıraları (0, 1,
   /// 2); anı geçmiş olan gelmiştir.
@@ -54,6 +67,11 @@ final class Gorev {
 
   /// Tekrar kuralı.
   Tekrar? get tekrar => seri?.tekrar;
+
+  /// Biten ve toplam alt görev: "2/5"; alt görev yoksa `null`.
+  String? get ilerleme => altGorevler.isEmpty
+      ? null
+      : '${altGorevler.where((a) => a.tamam).length}/${altGorevler.length}';
 
   /// Tarih ve saat birlikte, telefonun bulunduğu yerde; saatsizse `null`.
   DateTime? get an => switch ((tarih, saat)) {
@@ -85,6 +103,36 @@ final class Etiket {
   /// Yazıldığı gibi ad: "iş".
   final String ad;
 
-  /// Mobil Sistem'deki renk adı: "gri", "gok".
-  final String renk;
+  /// Noktasının rengi.
+  final Renk renk;
+}
+
+/// Kullanıcının açtığı liste.
+final class Liste {
+  /// Listeyi kurar.
+  const new({required this.kimlik, required this.ad, required this.renk});
+
+  /// UUID v7.
+  final String kimlik;
+
+  /// Yazıldığı gibi ad: "Ev".
+  final String ad;
+
+  /// Noktasının rengi.
+  final Renk renk;
+}
+
+/// Görevin bir adımı; tarihi ve önceliği yoktur.
+final class AltGorev {
+  /// Alt görevi kurar.
+  const new({required this.kimlik, required this.ad, this.tamam = false});
+
+  /// UUID v7.
+  final String kimlik;
+
+  /// Yapılacak adım.
+  final String ad;
+
+  /// Bitti mi.
+  final bool tamam;
 }
