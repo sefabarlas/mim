@@ -66,8 +66,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
   String _sonNot = '';
 
   Timer? _sayac;
-  bool _isliyor = false;
-  bool _tamam = false;
+
+  /// Süren eylem.
+  GorevEylemi? _eylem;
 
   @override
   void initState() {
@@ -131,13 +132,11 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
 
   void _sessizKaydet() => unawaited(_kaydet());
 
-  /// Eylemi yapar ve önceki ekrana döner; olmazsa ekran açık kalır.
+  /// Eylemi yapar ve önceki ekrana döner. Olmazsa ve görev yeniden açılınca
+  /// ekran açık kalır.
   Future<void> _uygula(GorevEylemi eylem) async {
-    if (_isliyor) return;
-    setState(() {
-      _isliyor = true;
-      _tamam = eylem == GorevEylemi.tamamla;
-    });
+    if (_eylem != null) return;
+    setState(() => _eylem = eylem);
     var oldu = false;
     try {
       if (await _kaydet() && mounted) {
@@ -154,13 +153,17 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       hatayiBildir(hata, iz);
     }
     if (!mounted) return;
-    if (oldu) {
+    if (oldu && eylem != GorevEylemi.yenidenAc) {
       // Bu sırada geri dönüldüyse alttaki ekran kapanmasın.
       if (ModalRoute.isCurrentOf(context) ?? false) context.pop();
       return;
     }
-    setState(() => _isliyor = _tamam = false);
+    setState(() => _eylem = null);
   }
+
+  /// Halka, eylem bitmeden yeni hâlini gösterir.
+  bool get _halkaDegisiyor =>
+      _eylem == GorevEylemi.tamamla || _eylem == GorevEylemi.yenidenAc;
 
   /// Yeni zamanı sorar. [erteleme], tekrarlayan görevin yalnız bu seferini
   /// kaydırır.
@@ -191,12 +194,16 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
         _ad.text = _sonAd = gelen.ad;
         _not.text = _sonNot = gelen.not ?? '';
       }
-      _gorev = gelen;
+      // Kapanan ekran, eylemin sonucunu göstermeden önceki hâliyle gider.
+      if (_eylem == null) _gorev = gelen;
     }
     final g = _gorev;
     final an = ref.watch(anSaglayici);
     final bugun = Gun.an(an);
-    final hal = g != null && (widget.bildirimden || yanitBekliyor(g, an))
+    final hal =
+        g != null &&
+            g.tamamlanma == null &&
+            (widget.bildirimden || yanitBekliyor(g, an))
         ? hatirlatmaHali(g, an)
         : null;
     return Scaffold(
@@ -230,6 +237,11 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       ),
       bottomNavigationBar: g == null
           ? null
+          : g.tamamlanma != null
+          ? EylemCubugu(
+              ad: 'Yeniden aç',
+              onBas: () => unawaited(_uygula(GorevEylemi.yenidenAc)),
+            )
           : EylemCubugu(
               ad: 'Tamamla',
               ikon: LucideIcons300.check,
@@ -274,7 +286,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     OzellikSatiri(
       ikon: LucideIcons300.clock,
       ad: '1 saat sonra',
-      deger: _saat(an.add(const Duration(hours: 1))).metin,
+      deger: GunSaati.an(an.add(const Duration(hours: 1))).metin,
       onBas: () => unawaited(_uygula(GorevEylemi.birSaat)),
     ),
     OzellikSatiri(
@@ -295,6 +307,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       final r = context.mimRenkler;
       final bugun = Gun.an(an);
       final tarih = g.tarih;
+      final bitis = g.tamamlanma;
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         // Son satır, geri al çubuğu açıkken de altında kalmaz.
@@ -330,13 +343,19 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                   ),
                 ),
                 GorevHalkasi(
-                  durum: _tamam
+                  durum: (bitis != null) != _halkaDegisiyor
                       ? HalkaDurumu.tamam
                       : hal != null
                       ? HalkaDurumu.bekliyor
                       : HalkaDurumu.bos,
                   boy: 32,
-                  onBas: () => unawaited(_uygula(GorevEylemi.tamamla)),
+                  onBas: () => unawaited(
+                    _uygula(
+                      bitis == null
+                          ? GorevEylemi.tamamla
+                          : GorevEylemi.yenidenAc,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -363,10 +382,10 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                 MimBosluk.b3,
               ),
               child: UyariSeridi(
-                baslik: '${saatinde(_saat(hal.son))} hatırlattı',
+                baslik: '${saatinde(GunSaati.an(hal.son))} hatırlattı',
                 metin: switch (hal.sonraki) {
                   final s? =>
-                    'Bir şey seçmezsen ${saatinde(_saat(s))} yeniden '
+                    'Bir şey seçmezsen ${saatinde(GunSaati.an(s))} yeniden '
                         'hatırlatır.',
                   null when g.tekrar != null =>
                     'Bu seferin son hatırlatmasıydı. Yeni bir zaman '
@@ -389,7 +408,18 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
             padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
             child: AyarGrubu(
               satirlar: [
-                if (hal == null)
+                if (bitis != null)
+                  OzellikSatiri(
+                    ikon: LucideIcons300.check,
+                    ad: 'Tamamlandı',
+                    deger: cipZamani(
+                      Gun.an(bitis),
+                      GunSaati.an(bitis),
+                      bugun: bugun,
+                    ),
+                    onBas: null,
+                  ),
+                if (bitis == null && hal == null)
                   OzellikSatiri(
                     ikon: LucideIcons300.bell,
                     ad: 'Zaman',
@@ -399,7 +429,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                     bosDeger: 'Yok',
                     onBas: () => unawaited(_zamanSor(g)),
                   ),
-                _tekrar(g),
+                if (bitis == null) _tekrar(g),
               ],
             ),
           ),
@@ -408,8 +438,6 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     },
   );
 }
-
-GunSaati _saat(DateTime an) => GunSaati(an.hour, an.minute);
 
 /// Kutusuz yazı alanı; düz metin gibi durur.
 class _Alan extends StatelessWidget {

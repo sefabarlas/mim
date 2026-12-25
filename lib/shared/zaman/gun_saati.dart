@@ -8,6 +8,12 @@ final class GunSaati {
     : assert(saat >= 0 && saat < 24, 'Saat 0–23 olmalı'),
       assert(dakika >= 0 && dakika < 60, 'Dakika 0–59 olmalı');
 
+  /// [an] zamanının telefondaki saati.
+  factory an(DateTime an) {
+    assert(!an.isUtc, 'Saat, telefonun yerel zamanından alınır');
+    return GunSaati(an.hour, an.minute);
+  }
+
   /// Saat, 0–23.
   final int saat;
 

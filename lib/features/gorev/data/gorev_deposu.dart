@@ -449,6 +449,13 @@ class GorevDeposu extends Depo {
     [OrderingTerm.asc(vt.gorevler.sira)],
   );
 
+  /// Bitmiş görevler, yeni bitenden eskiye.
+  Stream<List<Gorev>> tamamlananlar() =>
+      _izle(vt.gorevler.tamamlanma.isNotNull() & vt.gorevler.silinme.isNull(), [
+        OrderingTerm.desc(vt.gorevler.tamamlanma),
+        OrderingTerm.desc(vt.gorevler.sira),
+      ]);
+
   /// [an]'ın gününde biten işler ve yarının açık işleri.
   Stream<GunOzeti> gunOzeti(DateTime an) {
     final g = vt.gorevler;

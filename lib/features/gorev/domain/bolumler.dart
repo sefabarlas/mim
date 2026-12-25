@@ -94,6 +94,35 @@ List<Bolum> listeBolumleri(List<Gorev> gorevler, DateTime an) {
   ];
 }
 
+/// Tamamlananlar: bittiği gün altında, solda bittiği saat. [gorevler] yeni
+/// bitenden eskiyedir.
+List<Bolum> tamamlananBolumleri(List<Gorev> gorevler, {required Gun bugun}) {
+  final gunler = <Gun, List<Gorev>>{};
+  for (final g in gorevler) {
+    (gunler[Gun.an(g.tamamlanma!)] ??= []).add(g);
+  }
+  return [
+    for (final MapEntry(key: gun, value: gorevler) in gunler.entries)
+      (
+        ad: switch (gun) {
+          _ when gun == bugun => 'Bugün',
+          _ when gun == bugun.ekle(-1) => 'Dün',
+          _ => uzunGun(gun, bugun: bugun),
+        },
+        geciken: false,
+        satirlar: [
+          for (final g in gorevler)
+            (
+              gorev: g,
+              zaman: GunSaati.an(g.tamamlanma!).metin,
+              geciken: false,
+              bekliyor: false,
+            ),
+        ],
+      ),
+  ];
+}
+
 /// Gün başlığı olmayan listedeki satır: "Bugün 18:30", "1 Oca". Tarihsiz
 /// görevin zaman sütunu yoktur.
 DiziSatiri gunluSatir(Gorev g, DateTime an) {

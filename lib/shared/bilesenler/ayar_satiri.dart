@@ -56,7 +56,7 @@ class OzellikSatiri extends StatelessWidget {
   final String? bosDeger;
 
   /// Dokununca.
-  final VoidCallback onBas;
+  final VoidCallback? onBas;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ class OzellikSatiri extends StatelessWidget {
       _ => null,
     };
     return Semantics(
-      button: true,
+      button: onBas != null,
       child: InkWell(
         onTap: onBas,
         child: _Satir(
@@ -99,7 +99,8 @@ class OzellikSatiri extends StatelessWidget {
                       children: [adYazisi, ?degerYazisi],
                     ),
             ),
-            Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
+            if (onBas != null)
+              Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
           ],
         ),
       ),

@@ -99,10 +99,10 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tuvaldeki Tamamlanan.
 
-- [ ] Test yaz: gün gün, yenisi üstte; solda bittiği saat
-- [ ] Test yaz: halkaya basınca yeniden açılır, Geri al çalışır
-- [ ] Test yaz: tamamlanmış görevin ekranında “Yeniden aç” vardır
-- [ ] Commit: `feat(listeler): Tamamlananlar`
+- [x] Test yaz: gün gün, yenisi üstte; solda bittiği saat
+- [x] Test yaz: halkaya basınca yeniden açılır, Geri al çalışır
+- [x] Test yaz: tamamlanmış görevin ekranında “Yeniden aç” vardır
+- [x] Commit: `feat(listeler): Tamamlananlar`
 
 ## Görev 7: Arama
 

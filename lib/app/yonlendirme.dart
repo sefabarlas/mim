@@ -8,6 +8,7 @@ import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
+import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
@@ -38,6 +39,13 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
         pageBuilder: (_, durum) => MaterialPage(
           key: durum.pageKey,
           child: EtiketEkrani(kimlik: durum.pathParameters['kimlik']!),
+        ),
+      ),
+      GoRoute(
+        path: '/tamamlananlar',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: const TamamlananlarEkrani(),
         ),
       ),
       GoRoute(

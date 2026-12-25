@@ -101,3 +101,9 @@ final etiketGorevleriSaglayici = StreamProvider.autoDispose
     .family<List<Gorev>, String>(
       (ref, etiket) => ref.watch(gorevDeposuSaglayici).etikettekiler(etiket),
     );
+
+/// Bitmiş görevler; yalnız ekranı açıkken okunur.
+// ignore: specify_nonobvious_property_types
+final tamamlananlarSaglayici = StreamProvider.autoDispose<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).tamamlananlar(),
+);

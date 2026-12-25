@@ -72,6 +72,11 @@ class ListelerEkrani extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: MimBosluk.b3),
+            _Satir(
+              sol: Icon(LucideIcons300.check, size: 20, color: r.metinIkincil),
+              ad: 'Tamamlananlar',
+              onBas: () => unawaited(context.push('/tamamlananlar')),
+            ),
           ],
         ),
       ],

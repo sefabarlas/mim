@@ -19,6 +19,7 @@ import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
+import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
@@ -196,6 +197,18 @@ final List<Gorev> _faturalar = [
   ),
 ];
 
+Gorev _biten(String ad, DateTime an, [Liste? liste]) =>
+    Gorev(kimlik: '$ad $an', ad: ad, liste: liste, tamamlanma: an);
+
+final List<Gorev> _bitenler = [
+  _biten('Toplantı notlarını yolla', DateTime(2026, 12, 24, 11, 5), _is),
+  _biten('Çöpü çıkar', DateTime(2026, 12, 24, 8, 40)),
+  _biten('Eczaneye uğra', DateTime(2026, 12, 23, 18, 20)),
+  _biten('Berber randevusu', DateTime(2026, 12, 23, 13)),
+  _biten('Çöpü çıkar', DateTime(2026, 12, 23, 8, 35)),
+  _biten('Su faturasını öde', DateTime(2026, 12, 21, 20, 10), _ev),
+];
+
 typedef _Hal = ({
   int sekme,
   List<Gorev> bugun,
@@ -261,6 +274,7 @@ Widget _ekran(
         .overrideWithValue(const AsyncData([])),
     etiketGorevleriSaglayici(_fatura.kimlik)
         .overrideWithValue(AsyncData(_faturalar)),
+    tamamlananlarSaglayici.overrideWithValue(AsyncData(_bitenler)),
     yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
@@ -375,6 +389,7 @@ Future<void> main() async {
   await _altGolden('ekran_liste', ListeEkrani(kimlik: _ev.kimlik));
   await _altGolden('ekran_liste_2x', ListeEkrani(kimlik: _ev.kimlik), yazi: 2);
   await _altGolden('ekran_liste_bos', ListeEkrani(kimlik: _kisisel.kimlik));
+  await _altGolden('ekran_tamamlananlar', const TamamlananlarEkrani());
   await _altGolden('ekran_etiket', EtiketEkrani(kimlik: _fatura.kimlik));
   await _gorevGolden('ekran_gorev', _market);
   await _gorevGolden('ekran_gorev_2x', _market, yazi: 2);
@@ -382,6 +397,8 @@ Future<void> main() async {
     'ekran_gorev_zamansiz',
     const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
   );
+
+  await _gorevGolden('ekran_gorev_bitmis', _bitenler.last);
 
   final tekrarli = Gorev(
     kimlik: '12',

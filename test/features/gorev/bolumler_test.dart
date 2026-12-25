@@ -127,4 +127,31 @@ void main() {
       expect(bolum.satirlar.single.bekliyor, isTrue);
     });
   });
+
+  test('Tamamlananlar: gün gün, yenisi üstte, solda bittiği saat', () {
+    Gorev biten(String ad, DateTime an) =>
+        Gorev(kimlik: ad, ad: ad, tarih: yarin, tamamlanma: an);
+    expect(
+      yazili(
+        tamamlananBolumleri([
+          biten('not', DateTime(2026, 12, 24, 11, 5)),
+          biten('çöp', DateTime(2026, 12, 24, 8, 40)),
+          biten('gece', DateTime(2026, 12, 23, 23, 59)),
+          biten('su', DateTime(2026, 12, 21, 20, 10)),
+          biten('eski', DateTime(2025, 12, 21, 20, 10)),
+        ], bugun: bugun),
+      ),
+      [
+        'Bugün (2)',
+        '11:05 | not',
+        '08:40 | çöp',
+        'Dün (1)',
+        '23:59 | gece',
+        '21 Aralık Pazartesi (1)',
+        '20:10 | su',
+        '21 Aralık 2025 Pazar (1)',
+        '20:10 | eski',
+      ],
+    );
+  });
 }
