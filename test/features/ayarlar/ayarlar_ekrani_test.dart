@@ -120,7 +120,8 @@ void main() {
       await ac(tester);
       expect(
         find.text(
-          '“Bir hatırlatman var” yazar. Kilit ekranı widget’ı da adı göstermez.',
+          '“Bir hatırlatman var” yazar. '
+          'Kilit ekranı widget’ı da adı göstermez.',
         ),
         findsOneWidget,
       );

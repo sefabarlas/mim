@@ -14,6 +14,7 @@ Yediye bırakılan başka fark kalmadı.
 ## Tuvalde olmayan, eklenen
 
 - Klasör seçilmemişken: Klasör satırında “Seçilmedi”, altta “Yedek alınması için önce bir klasör seç.”, Ayarlar’da “Klasör seç”.
+- Klasör seçilmemişken Bugün’de “Yedek alınmıyor” uyarısı (25 Aralık 2026’da eklendi). Var olan uyarı şerididir, sağ üstünde kapatma çarpısı vardır. Kılavuzdaki “sorun çözülene kadar kapatılamaz” kuralı hatırlatmayı etkileyen ayarlar için geçerlidir; onların şeridi aynı kaldı.
 - Klasör var ama dosya yoksa “Henüz yedek yok.”
 - Yüklemeden önce alınan yedeğin satırında “yükleme öncesi” yazar.
 - Günlük yedek kapalıysa Ayarlar’da “Kapalı”, son deneme başarısızsa “Alınamadı”.

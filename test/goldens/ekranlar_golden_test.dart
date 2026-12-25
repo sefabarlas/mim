@@ -36,6 +36,7 @@ import 'package:mim/features/yedek/data/yedekci.dart';
 import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
 import 'package:mim/features/yedek/domain/yedek_durumu.dart';
 import 'package:mim/features/yedek/presentation/yedek_ekrani.dart';
+import 'package:mim/features/yedek/presentation/yedek_uyarisi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -272,7 +273,13 @@ const _Hal _bosHal = (
   ozet: (ilk: false, biten: 0, yarin: 0),
 );
 
-Widget _anaEkran(_Hal hal, ThemeData tema, double yazi, Izin? uyari) => _ekran(
+Widget _anaEkran(
+  _Hal hal,
+  ThemeData tema,
+  double yazi, {
+  Izin? uyari,
+  bool yedekUyarisi = false,
+}) => _ekran(
   AnaKabuk(
     secili: hal.sekme,
     onSec: (_) {},
@@ -287,6 +294,7 @@ Widget _anaEkran(_Hal hal, ThemeData tema, double yazi, Izin? uyari) => _ekran(
   yazi,
   hal: hal,
   uyari: uyari,
+  yedekUyarisi: yedekUyarisi,
 );
 
 Widget _ekran(
@@ -296,6 +304,7 @@ Widget _ekran(
   _Hal hal = _bosHal,
   Gorev? gorev,
   Izin? uyari,
+  bool yedekUyarisi = false,
   SahteTelefon? telefon,
   List<Silinen> cop = _cop,
   YedekDurumu? yedek,
@@ -338,6 +347,7 @@ Widget _ekran(
     yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
+    yedekUyarisiSaglayici.overrideWithValue(yedekUyarisi),
     odaktaGosterSaglayici.overrideWithValue(const AsyncData(false)),
     ...telefonla(telefon ?? SahteTelefon()),
     if (gorev != null)
@@ -360,8 +370,17 @@ Widget _ekran(
   ),
 );
 
-Future<void> _golden(String dosya, _Hal hal, {double yazi = 1, Izin? uyari}) =>
-    _ciz(dosya, (tema) => _anaEkran(hal, tema, yazi, uyari));
+Future<void> _golden(
+  String dosya,
+  _Hal hal, {
+  double yazi = 1,
+  Izin? uyari,
+  bool yedekUyarisi = false,
+}) => _ciz(
+  dosya,
+  (tema) =>
+      _anaEkran(hal, tema, yazi, uyari: uyari, yedekUyarisi: yedekUyarisi),
+);
 
 /// Hatırlatma kontrolü; [bas] verilirse iki temada da o düğmeye basılır.
 Future<void> _kontrolGolden(
@@ -550,6 +569,8 @@ Future<void> main() async {
   await _golden('ekran_bugun_hatirlatti', hatirlatti);
   await _golden('ekran_bugun_uyari', dolu, uyari: Izin.pil);
   await _golden('ekran_bugun_uyari_2x', dolu, uyari: Izin.pil, yazi: 2);
+  await _golden('ekran_bugun_yedek', dolu, yedekUyarisi: true);
+  await _golden('ekran_bugun_yedek_2x', dolu, yedekUyarisi: true, yazi: 2);
   await _gorevGolden('ekran_gorev_bekliyor', bekleyen);
   await _gorevGolden('ekran_gorev_bekliyor_2x', bekleyen, yazi: 2);
 

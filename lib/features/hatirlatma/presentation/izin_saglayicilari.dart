@@ -49,6 +49,19 @@ final uyariSaglayici = Provider<Izin?>((ref) {
   return gerekli ? ref.watch(izinlerSaglayici).value?.eksik : null;
 });
 
+/// [uyariSaglayici]'nın dayandığı her şey okundu mu; okunana kadar `null`
+/// “sorun yok” demek değildir.
+final uyariBelliSaglayici = Provider<bool>(
+  (ref) =>
+      ref.watch(izinlerSaglayici)._okundu &&
+      ref.watch(_kontrolGorulduSaglayici)._okundu &&
+      ref.watch(_saatliVarSaglayici)._okundu,
+);
+
+extension<T> on AsyncValue<T> {
+  bool get _okundu => hasValue || hasError;
+}
+
 final _kontrolGorulduSaglayici = StreamProvider<bool>(
   (ref) => ref.watch(ayarDeposuSaglayici).izle(Ayar.kontrolGoruldu),
 );

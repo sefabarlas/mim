@@ -1,3 +1,4 @@
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -10,6 +11,7 @@ class UyariSeridi extends StatelessWidget {
     this.ikon,
     this.dugme,
     this.onBas,
+    this.onKapat,
     super.key,
   }) : assert((dugme == null) == (onBas == null), 'Düğme işiyle verilir');
 
@@ -28,6 +30,10 @@ class UyariSeridi extends StatelessWidget {
   /// Düğmeye basınca.
   final VoidCallback? onBas;
 
+  /// Sağ üstteki çarpıya basınca; `null` ise şerit kapatılamaz. Hatırlatmayı
+  /// etkileyen uyarı kapatılmaz.
+  final VoidCallback? onKapat;
+
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
@@ -41,11 +47,9 @@ class UyariSeridi extends StatelessWidget {
       container: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(
-          MimBosluk.b5,
-          MimBosluk.b4,
-          MimBosluk.b5,
-          0,
+        padding: EdgeInsets.only(
+          left: MimBosluk.b5,
+          right: onKapat == null ? MimBosluk.b5 : MimBosluk.b1,
         ),
         decoration: BoxDecoration(
           color: r.zeminIsaret,
@@ -56,11 +60,15 @@ class UyariSeridi extends StatelessWidget {
           spacing: MimBosluk.b3,
           children: [
             if (ikon case final ikon?)
-              Icon(ikon, size: 24, color: r.metinIsaret),
+              Padding(
+                padding: const EdgeInsets.only(top: MimBosluk.b4),
+                child: Icon(ikon, size: 24, color: r.metinIsaret),
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: MimBosluk.b4),
                   Text(baslik, style: kalin),
                   const SizedBox(height: 2),
                   Text(
@@ -86,6 +94,16 @@ class UyariSeridi extends StatelessWidget {
                 ],
               ),
             ),
+            if (onKapat case final onKapat?)
+              // Çarpı başlığın hizasına gelir.
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: IconButton(
+                  tooltip: 'Uyarıyı kapat',
+                  onPressed: onKapat,
+                  icon: Icon(LucideIcons300.x, size: 20, color: r.metinIsaret),
+                ),
+              ),
           ],
         ),
       ),
