@@ -1,25 +1,57 @@
 package com.sefabarlas.mim
 
+import android.content.Intent
+import android.os.Bundle
 import android.view.inputmethod.InputMethodManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private var ilkOdak = true
+    private var klavyeBekler = true
+
+    /** Widget, kutucuk veya kısayolun Dart'ın daha almadığı isteği. */
+    private var istek: String? = null
+    private var hizliKanal: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Son uygulamalardan dönülünce Android eski niyeti yeniden verir; istek yinelenmesin.
+        val yinelenen = savedInstanceState != null ||
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!yinelenen) istek = HizliErisim.istek(intent)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        istek = HizliErisim.istek(intent) ?: return
+        klavyeBekler = true
+        hizliKanal?.invokeMethod("geldi", null)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         TelefonKanali(applicationContext).bagla(flutterEngine)
+        hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
+            setMethodCallHandler { cagri, sonuc ->
+                if (cagri.method == "istekAl") {
+                    sonuc.success(istek)
+                    istek = null
+                } else {
+                    sonuc.notImplemented()
+                }
+            }
+        }
     }
 
     /**
-     * Bildirimle açılınca pencere odağı, bildirim perdesi kapandıktan sonra gelir. Yazma alanı o
+     * Bildirimle veya kutucukla açılınca pencere odağı, perde kapandıktan sonra gelir. Yazma alanı o
      * sırada açıldıysa telefon klavye isteğini yok saymıştır; istek odak gelince yinelenir.
      */
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus || !ilkOdak) return
-        ilkOdak = false
+        if (!hasFocus || !klavyeBekler) return
+        klavyeBekler = false
         val gorunum = currentFocus ?: return
         // Telefon odak değişirken klavyeyi kendisi kapatır; istek ondan sonraya kalır.
         gorunum.postDelayed({

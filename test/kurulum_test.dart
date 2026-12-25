@@ -59,7 +59,7 @@ void main() {
     expect(bildirim, contains('android:allowBackup="true"'));
   });
 
-  test('kurulu bildirimlerin listesi telefonun yedeğine girmez', () {
+  test('kurulu bildirimlerin listesi ve widget özeti yedeğe girmez', () {
     final bildirim = oku('android/app/src/main/AndroidManifest.xml');
     for (final (ozellik, dosya) in [
       ('fullBackupContent', 'yedek_android11'),
@@ -70,8 +70,64 @@ void main() {
       // Yalnız dışarıda bırakılan yazılırsa kalan her şey yedeğe girer.
       expect(kural, isNot(contains('<include')));
       expect(kural, contains('<exclude domain="sharedpref" path="."/>'));
-      expect(kural, isNot(contains('domain="file"')));
+      // Her bölümde aynı iki satır; veritabanı ve kalan dosyalar yedeğe girer.
+      expect(
+        RegExp('<exclude [^>]*>').allMatches(kural).map((e) => e[0]).toSet(),
+        {
+          '<exclude domain="sharedpref" path="."/>',
+          '<exclude domain="file" path="widget/"/>',
+        },
+      );
+      expect(
+        'path="widget/"'.allMatches(kural).length,
+        'domain="sharedpref"'.allMatches(kural).length,
+      );
     }
+  });
+
+  test('Android widget’ının renkleri temadan', () {
+    for (final (klasor, i) in [('values', 0), ('values-night', 1)]) {
+      final renkler = oku('$res/$klasor/colors.xml');
+      for (final ad in [
+        'zeminYukseltilmis',
+        'zeminSecili',
+        'metin',
+        'metinIkincil',
+        'geciken',
+        'marka',
+        'markaUstu',
+        'cizgi',
+      ]) {
+        expect(renkler, contains('"$ad">#${renk(ad)[i]}<'));
+      }
+    }
+    // Düzenlere elle renk yazılmaz.
+    for (final d in [
+      ...Directory('$res/layout').listSync(),
+      ...Directory('$res/drawable').listSync(),
+      File('$res/values/widget.xml'),
+    ].whereType<File>()) {
+      if (!d.path.contains(RegExp('widget|arti|kisayol'))) continue;
+      expect(d.readAsStringSync(), isNot(contains('"#')), reason: d.path);
+    }
+  });
+
+  test('Android’de widget, kutucuk ve özeti izleyen uygulama kayıtlı', () {
+    final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+    for (final parca in [
+      'android:name=".MimUygulamasi"',
+      '".MimWidget"',
+      'action.APPWIDGET_UPDATE',
+      'action.TIME_SET',
+      '".GorevEkleKutucugu"',
+      'permission.BIND_QUICK_SETTINGS_TILE',
+    ]) {
+      expect(bildirim, contains(parca));
+    }
+    expect(
+      oku('$res/xml/widget.xml'),
+      contains('widgetCategory="home_screen|keyguard"'),
+    );
   });
 
   test('Android hatırlatmayı kurabilir ve yeniden kurabilir', () {

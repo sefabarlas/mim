@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Görevler yedeğe girer. Kurulu bildirimlerin listesi girmez: yeni telefonda alarmı yoktur. -->
+<!-- Görevler yedeğe girer. Kurulu bildirimlerin listesi girmez: yeni telefonda alarmı yoktur. Widget'ın özeti de girmez: görevlerden yeniden çıkar. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="file" path="widget/"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="file" path="widget/"/>
     </device-transfer>
 </data-extraction-rules>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- design/kaynak/ikonlar/plus.svg, uyarlanan ikonun güvenli alanında. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:scaleX="0.44"
+        android:scaleY="0.44">
+        <path
+            android:pathData="M5,12h14M12,5v14"
+            android:strokeWidth="1.75"
+            android:strokeLineCap="round"
+            android:strokeColor="@color/marka" />
+    </group>
+</vector>

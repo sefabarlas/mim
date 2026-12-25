@@ -64,6 +64,9 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --debug
+      - name: Widget'ın Kotlin testleri
+        run: ./gradlew -q :app:testDebugUnitTest
+        working-directory: android
 
   ios:
     needs: denetim

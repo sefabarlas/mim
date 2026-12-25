@@ -81,12 +81,12 @@ görev, ayar veya bildirim düğmesi
 
 **Sonuç:** Tuvaldeki HizliAndroid ve destekleyen telefonda kilit ekranı.
 
-- [ ] Test yaz (Kotlin): özetten anın karesi ve sonraki an; bozuk veya eski özet boş hâl verir; boya göre satır sayısı
-- [ ] Test yaz: renkler temayla aynı, bildirim dosyasındaki girişler, özet yedeğe girmez
-- [ ] Widget: orta ve küçük boy, açık ve koyu, görev, ekleme düğmesi, kilit ekranında ad gizleme
-- [ ] Hızlı Ayarlar kutucuğu ve simge kısayolu
-- [ ] Klavye soğuk ve sıcak açılışta gelir
-- [ ] Commit: `feat(hizli-erisim): Android widget’ı, kutucuk ve simge kısayolu`
+- [x] Test yaz (Kotlin): özetten anın karesi ve sonraki an; bozuk veya eski özet boş hâl verir; boya göre satır sayısı
+- [x] Test yaz: renkler temayla aynı, bildirim dosyasındaki girişler, özet yedeğe girmez
+- [x] Widget: orta ve küçük boy, açık ve koyu, görev, ekleme düğmesi, kilit ekranında ad gizleme
+- [x] Hızlı Ayarlar kutucuğu ve simge kısayolu
+- [x] Klavye soğuk ve sıcak açılışta gelir
+- [x] Commit: `feat(hizli-erisim): Android widget’ı, kutucuk ve simge kısayolu`
 
 ## Görev 4: iPhone
 

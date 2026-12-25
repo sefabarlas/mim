@@ -7,7 +7,7 @@
     <!-- allowBackup: görevler telefonun kendi yedeğine girer (docs/urun/ilk-surum.md, Veri ve yedek). -->
     <application
         android:label="Mim"
-        android:name="${applicationName}"
+        android:name=".MimUygulamasi"
         android:allowBackup="true"
         android:fullBackupContent="@xml/yedek_android11"
         android:dataExtractionRules="@xml/yedek"
@@ -53,6 +53,30 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
             </intent-filter>
         </receiver>
+        <!-- Hızlı erişim: widget ve Hızlı Ayarlar kutucuğu. Simge kısayolu `HizliErisim.kt` içinde kurulur. -->
+        <receiver
+            android:name=".MimWidget"
+            android:exported="false"
+            android:label="@string/widget_adi">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget"/>
+        </receiver>
+        <service
+            android:name=".GorevEkleKutucugu"
+            android:exported="true"
+            android:icon="@drawable/arti"
+            android:label="@string/gorev_ekle"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

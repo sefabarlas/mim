@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget seçilirken görünen örnek; işler tuvaldekilerdir. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_zemin"
+    android:orientation="vertical"
+    android:paddingTop="10dp"
+    android:paddingBottom="8dp"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="10dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/WidgetBasligi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/widget_adi" />
+
+            <TextView
+                android:id="@+id/widget_alt"
+                style="@style/WidgetAlti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="5 iş, 1 geciken" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/widget_ekle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/widget_ekle_zemin"
+            android:contentDescription="@string/gorev_ekle"
+            android:scaleType="center"
+            android:src="@drawable/arti" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            style="@style/WidgetZamani"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="15:00" />
+
+        <TextView
+            style="@style/WidgetIsi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Ayşe’yi ara" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            style="@style/WidgetZamani.Geciken"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dün" />
+
+        <TextView
+            style="@style/WidgetIsi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Elektrik faturasını öde" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            style="@style/WidgetZamani"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="18:30" />
+
+        <TextView
+            style="@style/WidgetIsi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Market alışverişi" />
+    </LinearLayout>
+</LinearLayout>

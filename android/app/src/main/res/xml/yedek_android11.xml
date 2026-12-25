@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Görevler yedeğe girer. Kurulu bildirimlerin listesi girmez: yeni telefonda alarmı yoktur. -->
+<!-- Görevler yedeğe girer. Kurulu bildirimlerin listesi girmez: yeni telefonda alarmı yoktur. Widget'ın özeti de girmez: görevlerden yeniden çıkar. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="."/>
+    <exclude domain="file" path="widget/"/>
 </full-backup-content>

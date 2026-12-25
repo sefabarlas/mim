@@ -3,4 +3,13 @@
 <resources>
     <color name="acilis">#262D4E</color>
     <color name="zemin">#10131F</color>
+    <!-- Widget ve kısayol; adlar temadakiyle aynıdır. -->
+    <color name="zeminYukseltilmis">#1A1E2F</color>
+    <color name="zeminSecili">#242A47</color>
+    <color name="metin">#F3EFE6</color>
+    <color name="metinIkincil">#A9AEC6</color>
+    <color name="geciken">#F2A78F</color>
+    <color name="marka">#C4C8E0</color>
+    <color name="markaUstu">#0F1326</color>
+    <color name="cizgi">#2B3046</color>
 </resources>
