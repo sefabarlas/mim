@@ -41,14 +41,14 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Liste ve etiketin adı ile rengi kaydedilir; silinince görevler kalır.
 
-- [ ] Test yaz: 1, 2 ve 3. sürümün kayıtları geçişten aynen çıkar; tekrarlayan görev dahil
-- [ ] Test yaz: liste eklenir, adı ve rengi değişir; görev sayısı yalnız açık görevlerdir
-- [ ] Test yaz: liste silinince görevleri listesiz kalır; geri alınca döner, arada başka listeye konan kalır
-- [ ] Test yaz: etiket silinince görevlerden kalkar; geri alınca aynı sırada döner
-- [ ] Test yaz: aynı adda ikinci liste veya etiket açılmaz (“İş” ile “iş”)
-- [ ] Test yaz: görevin listesi, önceliği ve etiketleri değişir; hepsi değişiklik kaydındadır
-- [ ] Test yaz: listesi olan tarihsiz görev Gelen kutusu’nda görünmez
-- [ ] Commit: `feat(gorev): listeler, etiketler ve şema 4`
+- [x] Test yaz: 1, 2 ve 3. sürümün kayıtları geçişten aynen çıkar; tekrarlayan görev dahil
+- [x] Test yaz: liste eklenir, adı ve rengi değişir; görev sayısı yalnız açık görevlerdir
+- [x] Test yaz: liste silinince görevleri listesiz kalır; geri alınca döner, arada başka listeye konan kalır
+- [x] Test yaz: etiket silinince görevlerden kalkar; geri alınca aynı sırada döner
+- [x] Test yaz: aynı adda ikinci liste veya etiket açılmaz (“İş” ile “iş”)
+- [x] Test yaz: görevin listesi, önceliği ve etiketleri değişir; hepsi değişiklik kaydındadır
+- [x] Test yaz: listesi olan tarihsiz görev Gelen kutusu’nda görünmez
+- [x] Commit: `feat(gorev): listeler, etiketler ve şema 4`
 
 ## Görev 2: Alt görevler
 

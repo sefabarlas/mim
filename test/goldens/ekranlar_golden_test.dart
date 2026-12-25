@@ -18,6 +18,7 @@ import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -30,7 +31,7 @@ import '../yardimci/uygulama.dart';
 final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
-Etiket _etiket(String ad) => Etiket(kimlik: ad, ad: ad, renk: 'gri');
+Etiket _etiket(String ad) => Etiket(kimlik: ad, ad: ad, renk: Renk.gri);
 
 final _gorevler = [
   Gorev(

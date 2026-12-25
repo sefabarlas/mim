@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show InsertMode, Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
@@ -11,9 +12,12 @@ import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
+
+import '../../yardimci/uygulama.dart';
 
 void main() {
   // 24 Aralık 2026 Perşembe, 15:05.
@@ -319,7 +323,7 @@ void main() {
         expect((g.tarih, g.saat), (yarin, const GunSaati(9, 5)));
         expect(g.oncelik, Oncelik.yuksek);
         expect([for (final e in g.etiketler) e.ad], ['iş', 'acil']);
-        expect(g.etiketler.first.renk, 'gri');
+        expect(g.etiketler.first.renk, Renk.gri);
       }
       expect(okunan.kimlik, eklenen.kimlik);
     });
@@ -375,7 +379,13 @@ void main() {
   test('etiketler Türkçe sırayla okunur', () async {
     await ekle('a', etiketler: ['şarkı', 'İş', 'çarşı']);
     expect(
-      [for (final e in await depo.etiketler().first) e.ad],
+      [
+        for (final e in await testListeDeposu(
+          vt,
+          () => simdi,
+        ).etiketler().first)
+          e.ad,
+      ],
       ['çarşı', 'İş', 'şarkı'],
     );
   });

@@ -39,7 +39,7 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
   void initState() {
     super.initState();
     _abonelik = ref
-        .read(gorevDeposuSaglayici)
+        .read(listeDeposuSaglayici)
         .etiketler()
         .listen((e) => setState(() => _kayitli = [for (final x in e) x.ad]));
   }

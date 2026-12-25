@@ -8,6 +8,7 @@ import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/app/uygulama.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
@@ -106,4 +107,10 @@ Future<void> kontrolGorulsun(Veritabani vt) =>
 GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {
   var no = 0;
   return GorevDeposu(vt, simdi: simdi, kimlikUret: () => 'k${++no}');
+}
+
+/// Kimlikleri l1, l2… olan liste ve etiket deposu.
+ListeDeposu testListeDeposu(Veritabani vt, DateTime Function() simdi) {
+  var no = 0;
+  return ListeDeposu(vt, simdi: simdi, kimlikUret: () => 'l${++no}');
 }

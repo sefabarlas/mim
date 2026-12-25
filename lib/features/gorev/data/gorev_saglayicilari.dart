@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
@@ -38,6 +39,25 @@ final gorevDeposuSaglayici = Provider<GorevDeposu>(
     simdi: ref.watch(saatSaglayici),
     kimlikUret: ref.watch(kimlikSaglayici),
   ),
+);
+
+/// Liste ve etiket deposu.
+final listeDeposuSaglayici = Provider<ListeDeposu>(
+  (ref) => ListeDeposu(
+    ref.watch(veritabaniSaglayici),
+    simdi: ref.watch(saatSaglayici),
+    kimlikUret: ref.watch(kimlikSaglayici),
+  ),
+);
+
+/// Listeler ve açık görev sayıları.
+final listelerSaglayici = StreamProvider<List<ListeOzeti>>(
+  (ref) => ref.watch(listeDeposuSaglayici).listeler(),
+);
+
+/// Bütün etiketler.
+final etiketlerSaglayici = StreamProvider<List<Etiket>>(
+  (ref) => ref.watch(listeDeposuSaglayici).etiketler(),
 );
 
 /// Bugün ekranının blok ve listesi; dakikada bir ve görev değişince yenilenir.
