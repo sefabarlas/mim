@@ -22,8 +22,13 @@ typedef _Aday = ({int gun, int saat});
 
   final saat = yazilan.saat;
   if (saat == null) {
-    final gun = tarih ?? bugun;
     final bolumSaati = bolumler.saati(yazilan.bolum!);
+    final gun = tarih ?? bugun;
+    if (_ertesiGune(yazilan.bolum!, bolumSaati)) {
+      // "Bu gece" 00:10'da yazıldıysa 00:30 daha bugündür.
+      final bugune = gun == bugun && _gelecekte(gun, bolumSaati, simdi);
+      return (bugune ? gun : gun.ekle(1), bolumSaati);
+    }
     return (gun, _gelecekte(gun, bolumSaati, simdi) ? bolumSaati : null);
   }
 
@@ -56,7 +61,8 @@ typedef _Aday = ({int gun, int saat});
 ) {
   final saat = yazilan.saat;
   if (saat == null) {
-    return (saat: bolumler.saati(yazilan.bolum!), ertesi: false);
+    final bolumSaati = bolumler.saati(yazilan.bolum!);
+    return (saat: bolumSaati, ertesi: _ertesiGune(yazilan.bolum!, bolumSaati));
   }
   final adaylar = _adaylar(saat, yazilan);
   return (
@@ -113,6 +119,10 @@ List<_Aday> _adaylar(int saat, YazilanSaat yazilan) {
     null => [(gun: 0, saat: saat), aksamustu],
   };
 }
+
+/// Gece yarısından sonraya ayarlanan gece, takvimde ertesi güne düşer.
+bool _ertesiGune(GunBolumu bolum, GunSaati saat) =>
+    bolum == GunBolumu.gece && saat.saat < 6;
 
 bool _gelecekte(Gun gun, GunSaati saat, DateTime simdi) =>
     DateTime(gun.yil, gun.ay, gun.gun, saat.saat, saat.dakika).isAfter(simdi);

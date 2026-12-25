@@ -14,6 +14,16 @@ final class GunSaati {
     return GunSaati(an.hour, an.minute);
   }
 
+  /// `09:05` biçimini okur; başka biçimde veya olmayan saatte `null`.
+  static GunSaati? dene(String metin) {
+    final es = _bicim.firstMatch(metin);
+    if (es == null) return null;
+    final (saat, dakika) = (int.parse(es[1]!), int.parse(es[2]!));
+    return saat < 24 && dakika < 60 ? GunSaati(saat, dakika) : null;
+  }
+
+  static final _bicim = RegExp(r'^(\d{2}):(\d{2})$');
+
   /// Saat, 0–23.
   final int saat;
 

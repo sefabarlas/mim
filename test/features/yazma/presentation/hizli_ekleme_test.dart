@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
@@ -10,6 +11,7 @@ import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 
 import '../../../yardimci/uygulama.dart';
 
@@ -104,6 +106,16 @@ void main() {
     expect(find.text('Yarın 10:30'), findsNothing);
     expect(alan, findsOneWidget);
     expect(tester.testTextInput.isVisible, isTrue);
+  });
+
+  testWidgets('gün bölümü ayardaki saatle yazılır', (tester) async {
+    await AyarDeposu(vt).saatYaz(SaatAyari.aksam, const GunSaati(18, 15));
+    await kur(tester);
+    await yaz(tester, 'yarın akşam ütü');
+    expect(find.text('Yarın 18:15'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect((await gorevler()).single.saat, const GunSaati(18, 15));
   });
 
   testWidgets('ad yoksa kaydet kapalıdır', (tester) async {

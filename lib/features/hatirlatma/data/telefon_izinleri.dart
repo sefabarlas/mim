@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/telefon_bildirimleri.dart';
 import 'package:mim/features/hatirlatma/data/telefon_kanali.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';

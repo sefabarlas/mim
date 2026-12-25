@@ -50,12 +50,12 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 **Sonuç:** Ayarlar telefonda durur; “yarın akşam” ayardaki saati alır.
 
-- [ ] Test yaz: hiçbir şey yazılmamışken varsayılanlar belgedekilerdir; yazılan değer okunur ve akışta yenilenir
-- [ ] Test yaz: tanınmayan değer varsayılana döner
-- [ ] Test yaz: çözücü ayarlı saatleri kullanır; tek günde, tekrarda ve yazma alanında
-- [ ] Test yaz: gece yarısından sonraya kurulan “gece” takvimde ertesi güne düşer
-- [ ] Test yaz: varsayılanlarla bütün örnek cümleler aynı kalır
-- [ ] Commit: `feat(ayarlar): ayarlar ve ayarlı gün bölümleri`
+- [x] Test yaz: hiçbir şey yazılmamışken varsayılanlar belgedekilerdir; yazılan değer okunur ve akışta yenilenir
+- [x] Test yaz: tanınmayan değer varsayılana döner
+- [x] Test yaz: çözücü ayarlı saatleri kullanır; tek günde, tekrarda ve yazma alanında
+- [x] Test yaz: gece yarısından sonraya kurulan “gece” takvimde ertesi güne düşer
+- [x] Test yaz: varsayılanlarla bütün örnek cümleler aynı kalır
+- [x] Commit: `feat(ayarlar): ayarlar ve ayarlı gün bölümleri`
 
 ## Görev 2: Ritim planı
 

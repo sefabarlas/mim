@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
@@ -71,7 +72,9 @@ Future<void> _elleSec(
 ) async {
   final denetim = ref.read(taslakSaglayici.notifier);
   final simdi = ref.read(saatSaglayici)();
-  final c = ref.read(taslakSaglayici).cozumle(simdi);
+  final c = ref
+      .read(taslakSaglayici)
+      .cozumle(simdi, ref.read(gunBolumleriSaglayici));
   // Aynısı seçilirse metindeki geçerli kalır; sonra düzeltilirse o izlenir.
   switch (tur) {
     case IsaretTuru.zaman:
@@ -138,7 +141,9 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   /// Taslak hemen boşalır: ikinci dokunuş aynı görevi bir daha eklemez ve
   /// beklemeden yenisi yazılabilir.
   Future<void> _kaydet() async {
-    final cozum = ref.read(taslakSaglayici).cozumle(ref.read(saatSaglayici)());
+    final cozum = ref
+        .read(taslakSaglayici)
+        .cozumle(ref.read(saatSaglayici)(), ref.read(gunBolumleriSaglayici));
     if (cozum.ad.isEmpty) return;
     final denetim = _denetim;
     final depo = ref.read(gorevDeposuSaglayici);
@@ -218,7 +223,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     final r = context.mimRenkler;
     final simdi = ref.watch(saatSaglayici)();
     final taslak = ref.watch(taslakSaglayici);
-    final cozum = taslak.cozumle(simdi);
+    final cozum = taslak.cozumle(simdi, ref.watch(gunBolumleriSaglayici));
     // Silinmiş liste çip olmaz; görev de listesiz kaydedilir.
     final liste = ref
         .watch(listelerSaglayici)

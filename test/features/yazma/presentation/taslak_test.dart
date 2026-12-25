@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -14,11 +15,13 @@ void main() {
   const bugun = Gun(2026, 12, 24);
   const yarin = Gun(2026, 12, 25);
 
+  var bolumler = const GunBolumleri();
   late ProviderContainer kap;
   late TaslakDenetimi d;
-  Cozum c() => kap.read(taslakSaglayici).cozumle(simdi);
+  Cozum c() => kap.read(taslakSaglayici).cozumle(simdi, bolumler);
 
   setUp(() {
+    bolumler = const GunBolumleri();
     kap = ProviderContainer.test(
       overrides: [saatSaglayici.overrideWithValue(() => simdi)],
     );
@@ -33,6 +36,13 @@ void main() {
     );
     expect(c().etiketler, ['iş']);
     expect(c().oncelik, Oncelik.yuksek);
+  });
+
+  test('gün bölümü ayardaki saati alır', () {
+    d.metinYaz('yarın akşam ütü');
+    expect(c().saat, const GunSaati(19, 0));
+    bolumler = const GunBolumleri(aksam: GunSaati(18, 15));
+    expect(c().saat, const GunSaati(18, 15));
   });
 
   test('zaman kaldırılınca ayrı duran gün ve saat birlikte gider', () {
