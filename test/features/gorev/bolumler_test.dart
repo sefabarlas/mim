@@ -154,4 +154,86 @@ void main() {
       ],
     );
   });
+
+  group('Arama', () {
+    final an = DateTime(2026, 12, 24, 15, 5);
+    List<String> bulunan(String aranan, List<Gorev> gorevler) =>
+        yazili(aramaBolumleri(gorevler, aranan, an));
+    bool bulur(String aranan, String ad) =>
+        aramaBolumleri([gorev(ad)], aranan, an).isNotEmpty;
+
+    test('ad, not ve alt görev adında arar', () {
+      const gorevler = [
+        Gorev(kimlik: '1', ad: 'Vergi öde'),
+        Gorev(kimlik: '2', ad: 'Bankaya git', not: 'Emlak vergisi dekontu'),
+        Gorev(
+          kimlik: '3',
+          ad: 'Evrak',
+          altGorevler: [AltGorev(kimlik: 'a', ad: 'vergi levhası')],
+        ),
+        Gorev(kimlik: '4', ad: 'Market'),
+      ];
+      expect(bulunan('vergi', gorevler), [
+        'Açık (3)',
+        ' | Evrak',
+        ' | Bankaya git',
+        ' | Vergi öde',
+      ]);
+    });
+
+    for (final (aranan, ad, sonuc) in const [
+      ('IŞIK', 'ışıkları kapat', true),
+      ('ışık', 'IŞIKLARI KAPAT', true),
+      ('iğne', 'İĞNE AL', true),
+      ('İğne', 'iğne al', true),
+      ('ığne', 'iğne al', false),
+      ('ÇÖPÜ', 'çöpü çıkar', true),
+      ('cop', 'çöpü çıkar', false),
+      ('  öde   fatura ', 'Elektrik faturasını öde', true),
+      ('fatura kira', 'Elektrik faturasını öde', false),
+      ("ayşe'yi", 'Ayşe’yi ara', true),
+      ('Ayşe’yi', "ayşe'yi ara", true),
+    ]) {
+      test('“$aranan” ile “$ad”: ${sonuc ? 'bulur' : 'bulmaz'}', () {
+        expect(bulur(aranan, ad), sonuc);
+      });
+    }
+
+    test('açıklar zamana göre, tamamlananlar yeniden eskiye', () {
+      expect(
+        bulunan('fatura', [
+          Gorev(
+            kimlik: '1',
+            ad: 'su faturası',
+            tamamlanma: DateTime(2026, 12, 21, 20, 10),
+          ),
+          gorev('eski fatura'),
+          gorev('telefon faturası', tarih: const Gun(2027, 1, 5)),
+          gorev('market faturası', tarih: bugun, saat: const GunSaati(18, 30)),
+          gorev('elektrik faturası', tarih: const Gun(2026, 12, 23)),
+          Gorev(
+            kimlik: '2',
+            ad: 'gaz faturası',
+            tamamlanma: DateTime(2026, 12, 24, 8),
+          ),
+          gorev('yeni fatura'),
+        ]),
+        [
+          'Açık (5)',
+          '!Dün | elektrik faturası',
+          'Bugün 18:30 | market faturası',
+          '5 Oca | telefon faturası',
+          ' | yeni fatura',
+          ' | eski fatura',
+          'Tamamlanan (2)',
+          'Bugün | gaz faturası',
+          '21 Ara | su faturası',
+        ],
+      );
+    });
+
+    test('boş aramada bölüm yoktur', () {
+      expect(bulunan('  ', [gorev('a')]), isEmpty);
+    });
+  });
 }

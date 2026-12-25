@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/ana_kabuk.dart';
+import 'package:mim/features/arama/presentation/arama_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
@@ -47,6 +48,11 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
           key: durum.pageKey,
           child: const TamamlananlarEkrani(),
         ),
+      ),
+      GoRoute(
+        path: '/ara',
+        pageBuilder: (_, durum) =>
+            MaterialPage(key: durum.pageKey, child: const AramaEkrani()),
       ),
       GoRoute(
         path: '/kontrol',

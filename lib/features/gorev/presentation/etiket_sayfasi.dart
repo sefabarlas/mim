@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/shared/bilesenler/arama_alani.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -79,26 +80,15 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
     final r = context.mimRenkler;
     final aranan = _aranan;
     final hepsi = _hepsi;
-    final kenar = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(MimKose.tam),
-      borderSide: BorderSide.none,
-    );
     return SecimSayfasi(
       ad: 'Etiketler',
       satirlar: [
-        TextField(
-          controller: _arama,
-          style: MimYazi.govde.copyWith(color: r.metin),
-          textInputAction: TextInputAction.done,
-          onChanged: (_) => setState(() {}),
-          onEditingComplete: _ekle,
-          decoration: InputDecoration(
-            hintText: 'Etiket ara veya yeni yaz',
-            fillColor: r.zeminIkincil,
-            prefixIcon: Icon(LucideIcons300.search, size: 20, color: r.metin),
-            border: kenar,
-            enabledBorder: kenar,
-          ),
+        AramaAlani(
+          denetleyici: _arama,
+          ipucu: 'Etiket ara veya yeni yaz',
+          eylem: TextInputAction.done,
+          onYaz: (_) => setState(() {}),
+          onBitti: _ekle,
         ),
         const SizedBox(height: MimBosluk.b2),
         for (final ad in hepsi)

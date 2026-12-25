@@ -24,11 +24,7 @@ class UstCubuk extends StatelessWidget {
       child: Row(
         spacing: MimBosluk.b2,
         children: [
-          UstDugme(
-            ad: 'Geri',
-            ikon: LucideIcons300.chevronLeft,
-            onBas: () => Navigator.maybePop(context),
-          ),
+          const GeriDugmesi(),
           Expanded(
             child: ad == null
                 ? const SizedBox.shrink()
@@ -49,6 +45,19 @@ class UstCubuk extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Önceki ekrana döner.
+class GeriDugmesi extends StatelessWidget {
+  /// Düğmeyi kurar.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => UstDugme(
+    ad: 'Geri',
+    ikon: LucideIcons300.chevronLeft,
+    onBas: () => Navigator.maybePop(context),
   );
 }
 

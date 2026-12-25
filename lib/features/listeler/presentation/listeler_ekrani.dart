@@ -11,6 +11,7 @@ import 'package:mim/shared/bilesenler/etiket_yazisi.dart';
 import 'package:mim/shared/bilesenler/renk_noktasi.dart';
 import 'package:mim/shared/bilesenler/secim_cipi.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
+import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Listeler, etiketler ve geçmişe giden yollar. Çöp kutusu yedinci, Ayarlar
@@ -34,6 +35,11 @@ class ListelerEkrani extends ConsumerWidget {
     }
     return SekmeEkrani(
       ad: _ad,
+      eylem: UstDugme(
+        ad: 'Ara',
+        ikon: LucideIcons300.search,
+        onBas: () => unawaited(context.push('/ara')),
+      ),
       icerik: [
         SliverList.list(
           children: [

@@ -108,10 +108,10 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tuvaldeki Ara ve AraYok.
 
-- [ ] Test yaz: ad, not ve alt görev adı; Türkçe büyük küçük harf; sözcük sırası önemsiz; iki kesme işareti aynı
-- [ ] Test yaz: açıklar ve tamamlananlar ayrı bölümde; silinen görünmez
-- [ ] Test yaz: görevden geri dönünce aranan durur
-- [ ] Commit: `feat(arama): görev, not ve alt görevlerde arama`
+- [x] Test yaz: ad, not ve alt görev adı; Türkçe büyük küçük harf; sözcük sırası önemsiz; iki kesme işareti aynı
+- [x] Test yaz: açıklar ve tamamlananlar ayrı bölümde; silinen görünmez
+- [x] Test yaz: görevden geri dönünce aranan durur
+- [x] Commit: `feat(arama): görev, not ve alt görevlerde arama`
 
 ## Görev 8: Görev ekranı ve yazma alanı
 

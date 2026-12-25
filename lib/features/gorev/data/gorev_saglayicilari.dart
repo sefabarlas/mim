@@ -107,3 +107,9 @@ final etiketGorevleriSaglayici = StreamProvider.autoDispose
 final tamamlananlarSaglayici = StreamProvider.autoDispose<List<Gorev>>(
   (ref) => ref.watch(gorevDeposuSaglayici).tamamlananlar(),
 );
+
+/// Arananlar: açık ve bitmiş bütün görevler; yalnız arama açıkken okunur.
+// ignore: specify_nonobvious_property_types
+final butunGorevlerSaglayici = StreamProvider.autoDispose<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).hepsi(),
+);

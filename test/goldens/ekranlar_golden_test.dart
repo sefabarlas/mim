@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/ana_kabuk.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/arama/presentation/arama_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
@@ -275,6 +276,9 @@ Widget _ekran(
     etiketGorevleriSaglayici(_fatura.kimlik)
         .overrideWithValue(AsyncData(_faturalar)),
     tamamlananlarSaglayici.overrideWithValue(AsyncData(_bitenler)),
+    butunGorevlerSaglayici.overrideWithValue(
+      AsyncData([..._faturalar, _bitenler.last]),
+    ),
     yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
@@ -390,6 +394,8 @@ Future<void> main() async {
   await _altGolden('ekran_liste_2x', ListeEkrani(kimlik: _ev.kimlik), yazi: 2);
   await _altGolden('ekran_liste_bos', ListeEkrani(kimlik: _kisisel.kimlik));
   await _altGolden('ekran_tamamlananlar', const TamamlananlarEkrani());
+  await _altGolden('ekran_arama', const AramaEkrani(aranan: 'fatura'));
+  await _altGolden('ekran_arama_yok', const AramaEkrani(aranan: 'vergi'));
   await _altGolden('ekran_etiket', EtiketEkrani(kimlik: _fatura.kimlik));
   await _gorevGolden('ekran_gorev', _market);
   await _gorevGolden('ekran_gorev_2x', _market, yazi: 2);

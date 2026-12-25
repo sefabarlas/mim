@@ -449,6 +449,10 @@ class GorevDeposu extends Depo {
     [OrderingTerm.asc(vt.gorevler.sira)],
   );
 
+  /// Silinmemiş bütün görevler, eklenme sırasıyla.
+  Stream<List<Gorev>> hepsi() =>
+      _izle(vt.gorevler.silinme.isNull(), [OrderingTerm.asc(vt.gorevler.sira)]);
+
   /// Bitmiş görevler, yeni bitenden eskiye.
   Stream<List<Gorev>> tamamlananlar() =>
       _izle(vt.gorevler.tamamlanma.isNotNull() & vt.gorevler.silinme.isNull(), [

@@ -1,6 +1,7 @@
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
+import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
@@ -122,6 +123,77 @@ List<Bolum> tamamlananBolumleri(List<Gorev> gorevler, {required Gun bugun}) {
       ),
   ];
 }
+
+/// Arama sonuçları: önce açıklar, sonra tamamlananlar. [gorevler] eklenme
+/// sırasındadır.
+///
+/// Aranan bütün sözcükler görev adında, notta veya alt görev adlarında geçer;
+/// sıraları önemsizdir. Büyük küçük harf Türkçe kurallarla eşleşir, "ş" ile "s"
+/// ayrı harflerdir.
+List<Bolum> aramaBolumleri(List<Gorev> gorevler, String aranan, DateTime an) {
+  final sozcukler = _aranir(aranan).split(RegExp(r'\s+'))
+    ..removeWhere((s) => s.isEmpty);
+  if (sozcukler.isEmpty) return const [];
+  final bulunan = [
+    for (final g in gorevler)
+      if (_aranir(
+            [g.ad, ?g.not, for (final a in g.altGorevler) a.ad].join('\n'),
+          )
+          case final metin when sozcukler.every(metin.contains))
+        g,
+  ];
+  final acik = listeBolumleri([
+    for (final g in bulunan)
+      if (g.tamamlanma == null) g,
+  ], an).expand((b) => b.satirlar).toList();
+  final biten = sirala<Gorev>(
+    [
+      for (final g in bulunan)
+        if (g.tamamlanma != null) g,
+    ],
+    [(a, b) => b.tamamlanma!.compareTo(a.tamamlanma!)],
+  );
+  final bugun = Gun.an(an);
+  return [
+    if (acik.isNotEmpty)
+      (
+        ad: 'Açık',
+        geciken: false,
+        satirlar: [
+          // Tarihsizin sütunu boş kalır ki adlar aynı hizada dursun.
+          for (final (:gorev, :zaman, :geciken, :bekliyor) in acik)
+            (
+              gorev: gorev,
+              zaman: zaman ?? '',
+              geciken: geciken,
+              bekliyor: bekliyor,
+            ),
+        ],
+      ),
+    if (biten.isNotEmpty)
+      (
+        ad: 'Tamamlanan',
+        geciken: false,
+        satirlar: [
+          for (final g in biten)
+            (
+              gorev: g,
+              zaman: satirZamani(
+                Gun.an(g.tamamlanma!),
+                null,
+                bugun: bugun,
+                bugunuYaz: true,
+              ),
+              geciken: false,
+              bekliyor: false,
+            ),
+        ],
+      ),
+  ];
+}
+
+/// Küçük harfli ve tek tür kesme işaretli hâli.
+String _aranir(String metin) => kucult(metin).replaceAll('’', "'");
 
 /// Gün başlığı olmayan listedeki satır: "Bugün 18:30", "1 Oca". Tarihsiz
 /// görevin zaman sütunu yoktur.
