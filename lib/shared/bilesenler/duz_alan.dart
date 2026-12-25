@@ -86,7 +86,7 @@ class DuzAlan extends StatelessWidget {
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
           hintText: ipucu,
-          hintStyle: stil,
+          hintStyle: stil.copyWith(color: context.mimRenkler.metinIkincil),
         ),
         onChanged: onYaz,
         onEditingComplete: onBitti,

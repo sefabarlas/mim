@@ -114,6 +114,26 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
+  testWidgets('klavye açıkken yazılan yer hep görünür', (tester) async {
+    await ac(tester);
+    await tester.ensureVisible(find.text('Alt görev ekle'));
+    await bas(tester, find.text('Alt görev ekle'));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    void gorunur() {
+      final yer = tester.getRect(alan);
+      expect(yer.bottom, lessThanOrEqualTo(844 - 336));
+      expect(yer.top, greaterThan(100));
+    }
+
+    gorunur();
+    for (final ad in ['peynir', 'zeytin', 'deterjan', 'sabun', 'biber']) {
+      await tester.enterText(alan, ad);
+      await enter(tester);
+      gorunur();
+    }
+  });
+
   testWidgets('yazılıp Enter’a basılmadan geri dönülse de eklenir', (
     tester,
   ) async {
