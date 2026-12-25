@@ -1,0 +1,171 @@
+# Yapım planı: Dilim 8, Söyle
+
+26 Ara 2026 · @Sefa Barlas · Tasarım onaylandı, plan onay bekliyor
+
+> **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
+
+Bu dilimin sonunda mikrofona basıp “yarın akşam sekizde annemi ara” dersin, saat işaretlenir ve Kaydet’e basarsın. Mim’i ilk kez açan kişi de cümleyle yazabileceğini ilk ekranda görür.
+
+**Dayanak:** [Söyle tasarımı](../urun/soyle.md), [ilk sürüm tasarımı](../urun/ilk-surum.md), [ekran görüntüleri](../../design/ekranlar/README.md#sesle-ekleme), [QuickAdd](../../design/sistem/mobil/components/QuickAdd/README.md), [EmptyState](../../design/sistem/mobil/components/EmptyState/README.md) ve [Tip](../../design/sistem/mobil/components/Tip/README.md) kılavuzları.
+
+**Mimari:** Telefon yalnız metin üretir. Metin, yazılanla aynı taslağa (`TaslakDenetimi.metinYaz`) girer; işaret, çip ve kaydetme değişmez. Söylenen sayılar çözücünün girişinde rakama çevrilir, var olan kalıplar aynen çalışır.
+
+```
+mikrofon → SesDinleyici (Kotlin / Swift, cihaz içi) → metin
+  → taslak → sözcükler → “sekizde” = “8’de” → var olan kalıplar → çip
+```
+
+**Teknolojiler:** Yeni Flutter paketi yok. Android `SpeechRecognizer`, iPhone `Speech` ve `AVFoundation`.
+
+## Her görevde geçerli kurallar
+
+Önceki dilimlerin kurallarının hepsi geçerlidir. Ek olarak:
+
+- Şema değişmez. Android’e yalnız `RECORD_AUDIO` eklenir; `INTERNET` eklenmez.
+- İnternetli tanımaya hiçbir durumda geçilmez. Ses ve söylenen metin saklanmaz, günlüğe yazılmaz.
+- Android 13’ten eskide mikrofon görünmez.
+- Hiçbir görev kendiliğinden kaydedilmez.
+- Ekrandaki metinler [soyle.md](../urun/soyle.md) içindekilerin aynısıdır.
+
+## Özellikle denenecek durumlar
+
+1. **Geç gelen söz:** Kaydet’ten veya kapattıktan sonra gelen son sonuç yeni, boş alana yazılmaz (Görev 4).
+2. **Mikrofona iki kez basmak:** tek dinleme başlar (Görev 4).
+3. **Ekran okuyucu:** telefon kendi sesini görev adına yazmaz; “Dinliyorum” okunmaz, yalnız titrer (Görev 4).
+4. **İzin sonradan kapatılırsa:** düğme sessizce ölmez, Ayarları aç çıkar (Görev 4).
+5. **Dinlerken Hatırlatma kontrolü veya bildirim açılırsa:** dinleme durur, sözler taslakta kalır (Görev 4).
+
+## Dosyalar
+
+| Yer | Görevi |
+| --- | --- |
+| `lib/features/yazma/domain/soz_sayi.dart` (yeni) | Sayı sözcüklerini rakama çevirir; saf Dart |
+| `lib/features/yazma/domain/saat_kaliplari.dart` | Saat ve dakika, çeyrek, kala, geçe |
+| `lib/features/ses/data/ses_dinleyici.dart` (yeni) | Telefonun dinleyicisi; testler sahtesini verir |
+| `lib/features/ses/presentation/dinleme.dart` (yeni) | Dinlemenin hâli; sözleri taslağa yazar |
+| `lib/features/yazma/presentation/hizli_ekleme.dart` | Mikrofon, dinleme ve mesaj hâlleri |
+| `android/…/mim/SesKanali.kt`, `ios/Runner/SesKanali.swift` (yeni) | Cihaz içi tanıma; `mim/ses` kanalı |
+| `lib/features/bugun/presentation/ilk_ekran.dart` (yeni) | Örnek cümleler |
+| `lib/features/bugun/presentation/widget_ipucu.dart` (yeni) | İpucunun koşulu ve kutusu |
+| `lib/shared/bilesenler/ipucu_kutusu.dart` (yeni) | `Tip` bileşeni |
+
+## Görev 1: Ses denemesi
+
+**Sonuç:** Redmi Note 15’te ve iPhone’da cihaz içi Türkçe tanımanın çalışıp çalışmadığı bilinir. Uygulama atılır, depoya girmez.
+
+- [ ] Yalnız dinleyip sonucu ve süreleri gösteren küçük uygulama
+- [ ] İki telefonda, uçak modu açık ve kapalı: aşağıdaki on cümle (sen)
+- [ ] Sonucu bu belgeye yaz: destek, paket veya dikte dosyası, sayıların yazılışı, susunca bitme süresi, sondaki nokta
+- [ ] **Biri çalışmazsa dur ve sor.** Görev 2 ve 6 yine yapılır
+
+Cümleler: yarın akşam sekizde annemi ara · yarın üçte Ayşe’yi ara · yarın dokuz buçukta dişçi · yarın on dört otuzda toplantı · yarın dokuza çeyrek kala çıkış · on beş dakika sonra fırını kapat · her pazartesi dokuzda haftalık plan · ayın beşinde aidat · beşte bir indirim · iki ekmek al
+
+## Görev 2: Söylenen sayılar
+
+**Sonuç:** [Tasarımdaki tablo](../urun/soyle.md#söylenen-sayılar) testten geçer, eski örneklerin hiçbiri değişmez. Görev 1’in sonucu gelmeden başlamaz: telefonun yazışı kalıpları değiştirebilir.
+
+**Verdiği:** `List<Sozcuk> sozSayilari(List<Sozcuk> sozcukler)`. Sözcük tipi `cozucu.dart` içindeki `_Sozcuk`’tur, herkese açılır. Birden çok sözcük tek sözcük olur: `bas` ilkinin, `son` sonuncunun yeri, `oz` rakamlı hâli (“on beşte” → “15’te”).
+
+- [ ] Test yaz: tasarım tablosunun bütün satırları `ornekler.csv` sonuna, tablodaki an ve sonuçlarla
+- [ ] Test yaz: çift eşitliği; “sekizde/8’de”, “on beşte/15’te”, “dokuz buçukta/9 buçukta”, “on beş ocak/15 ocak”, “üç gün sonra/3 gün sonra”, “ayın beşinde/ayın 5’inde”, “her ayın birinde/her ayın 1’inde” aynı `Cozum`’u verir
+- [ ] Test yaz: “yüz beş dakika sonra”, “haftada bir”, “3 günde bir”, “iki ekmek al”, “onu ara”, “ona sor” değişmez; “ameliyattan üç gün sonra kontrol” adda kalır
+- [ ] Test yaz: “saat 8 30 ilaç” 08:30; “yarın 9’a çeyrek kala” 08:45; “yarın 8’i 20 geçe” 08:20; “yarın üçe çeyrek kala” 14:45; “yarın yediye çeyrek kala” 06:45
+- [ ] Test yaz: işarete dokununca “on beşte” bütünüyle adda kalır
+- [ ] Düştüğünü gör: `fvm flutter test test/features/yazma`
+- [ ] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Yalın “bir” ve önünde “yüz” olan sayı çevrilmez. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
+- [ ] `saat_kaliplari.dart`: saat ve ardından 10–59 dakika; çeyrek, kala, geçe. Öğleden sonra kararı söylenen saate göre, çıkarma ondan sonra
+- [ ] Geçtiğini gör: `fvm flutter test test/features/yazma`
+- [ ] Commit: `feat(yazma): yazıyla söylenen saat ve sayı anlaşılır`
+
+## Görev 3: Telefonun dinleyicisi
+
+**Sonuç:** İki platform aynı olayları gönderir; ekran henüz değişmez.
+
+**Verdiği:**
+
+```dart
+enum SesDurumu { yok, hazir, paketYok }
+enum SesSonu { tamam, duyulmadi, izinYok, paketYok, hata }
+
+sealed class SesOlayi {}
+class SesMetni extends SesOlayi { final String metin; }   // o ana kadarki bütün metin
+class SesDuzeyi extends SesOlayi { final double duzey; }  // 0–1
+class SesBitti extends SesOlayi { final SesSonu sonu; }   // her dinlemede bir kez, en son
+
+abstract interface class SesDinleyici {
+  Future<SesDurumu> durum();
+  Stream<SesOlayi> dinle();          // izni gerekirse o anda sorar; abonelik bitince dinleme durur
+  Future<void> bitir();              // o ana kadarkini sonuçlandırır
+  Future<bool> paketIndir();         // indi mi
+  Future<void> ayarlariAc();
+}
+final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
+```
+
+- [ ] Test yaz (Dart, sahte kanal): olayların çözülmesi, bilinmeyen olay yok sayılır, `SesBitti` akışı kapatır, kanal hatası `SesSonu.hata` olur
+- [ ] Test yaz: bildirim dosyasında `RECORD_AUDIO` var, `INTERNET` yok; `Info.plist` içinde mikrofon ve konuşma tanıma açıklamaları var
+- [ ] Test yaz (Kotlin): tanıma hata kodunun `SesSonu` karşılığı; 7 (eşleşme yok) ve 6 (söz yok) `duyulmadi`, 9 `izinYok`, 13 `paketYok`, kalanı `hata`
+- [ ] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
+- [ ] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. `supportsOnDeviceRecognition` yanlışsa `yok`
+- [ ] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; başta ve sonda titreşim
+- [ ] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
+- [ ] Commit: `feat(ses): cihaz içi Türkçe tanıma`
+
+İzin açıklamaları (iPhone): mikrofon “Görevi söyleyerek eklemen için. Ses telefonundan çıkmaz.”, konuşma tanıma “Söylediğini telefonunda yazıya çevirmek için.”
+
+## Görev 4: Yazma alanında dinleme
+
+**Sonuç:** Tuvaldeki Yaz, YazSes, YazSesYazi, YazSesSon, YazSesYok, YazSesIzin ve YazSesPaket.
+
+**Kullandığı:** Görev 3’ün `SesDinleyici`’si. **Verdiği:** `yazmaAlaniAc(context, ref, {liste, bool sesle = false})` ve `Notifier` olan `dinlemeSaglayici` (`basla()`, `bitir()`, `yeniden()`, `birak()`).
+
+- [ ] Test yaz: boş alanda “Sesle ekle”, ilk harfte “Kaydet”; `SesDurumu.yok` iken kapalı Kaydet
+- [ ] Test yaz: basınca klavye kapanır, “Dinliyorum” görünür; sözler alana, “Yarın 20:00” çipi yerine gelir; bitince Kaydet ve “Yeniden söyle”
+- [ ] Test yaz: hiçbir yol kendiliğinden kaydetmez; Kaydet’ten sonra alan boş, klavye kapalı, mikrofon geri gelir
+- [ ] Test yaz: “Yeniden söyle” metni siler, elle seçilen liste, zaman, etiket ve öncelik kalır; metin elle değişince düğme kalkar
+- [ ] Test yaz: sesle gelen metnin sonundaki nokta atılır, yazılanınki kalır
+- [ ] Test yaz: yarım kalan metin varken `sesle: true` dinlemez, “Yarım kalan görevin duruyor.” yazar
+- [ ] Test yaz: duyulmadı, izin kapalı, paket yok, iniyor, inmedi ve hata metinleri; klavyenin açıldığı ve kapalı kaldığı hâller tasarımdaki gibi
+- [ ] Test yaz: “Özellikle denenecek durumlar”ın beşi
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/yazma test/features/ses`
+- [ ] Golden: yedi ekran, açık ve koyu; dinleme ve mesaj 2 kat yazıda. Hareketi azalt açıksa ses çizgileri durur
+- [ ] Commit: `feat(yazma): sesle ekleme`
+
+## Görev 5: Hızlı yollar
+
+**Sonuç:** “Sesle ekle” simge menüsünde, orta boy widget’ta ve Siri’de; hepsi dinleyerek açar.
+
+**Kullandığı:** `yazmaAlaniAc(sesle: true)`. **Verdiği:** yeni dış istek `"sesle"`; widget özetinde `ses` alanı (`true` ise mikrofon çizilir).
+
+- [ ] Test yaz: `"sesle"` isteği kapalıyken ve açıkken dinleyerek açar, bir kez karşılanır; taslak varsa dinlemez; `SesDurumu.yok` iken klavyeyle açar
+- [ ] Test yaz: özette `ses`; alanı olmayan eski özet mikrofonsuz çizilir (Dart, Kotlin, Swift)
+- [ ] Android: ikinci kısayol, orta boyda mikrofon. `kisayolKur` bugün kısayol varsa hiçbir şey yapmıyor; 0.7’den gelen telefonda da ikincisi eklenir
+- [ ] iPhone: simge menüsü `Info.plist`’ten koda taşınır, orta boyda mikrofon, `SesleEkle` niyeti: “Mim’de sesle ekle”
+- [ ] `fvm flutter test test/features/hizli_erisim`, `cd android && ./gradlew :app:testDebugUnitTest`, `swift test --package-path ios/Ozet`
+- [ ] Commit: `feat(hizli-erisim): sesle ekle`
+
+## Görev 6: İlk ekran ve widget ipucu
+
+**Sonuç:** Tuvaldeki BugunIlk, YazOrnek ve BugunIpucu.
+
+**Verdiği:** `BosDurum(ornekler, dip)`, `IpucuKutusu(baslik, metin, dugme, onBas, onKapat)`, `GorevDeposu.yazilanSayisi()` (silinen ve biten dahil, seri bir sayılır), `HizliErisim.widgetVar()`, `HizliErisim.widgetEkle()`, `Ayar.widgetIpucuKapandi`.
+
+- [ ] Test yaz: üç örnek ve o ana göre altlarındaki zaman; “2 saat sonra çamaşırı as” 23:00’te “Yarın 01:00” der
+- [ ] Test yaz: örneğe dokununca cümle işaretli gelir, görev eklenmez; taslak varken üstüne yazılmaz; ilk görevden sonra örnek yok
+- [ ] Test yaz: mikrofon yokken metin “Zamanını da yazarsan vakti gelince üç kez hatırlatır.”
+- [ ] Test yaz: ipucu 4 görevde yok, 5’te var; widget varken, Bugün boşken ve hatırlatma veya yedek uyarısı varken yok; çarpıdan sonra gelmez; yedeğe girmez
+- [ ] Test yaz: “Widget ekle” Android’de `widgetEkle()` çağırır; eklenmediyse ve iPhone’da yol metni görünür
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/bugun test/features/yedek`
+- [ ] Golden: BugunIlk (2 kat yazıda da) ve BugunIpucu, açık ve koyu
+- [ ] Commit: `feat(bugun): örnek cümleler ve widget ipucu`
+
+## Görev 7: Deneme ve kapanış
+
+- [ ] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, Kotlin ve Swift testleri
+- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [ ] Android emülatörü ve iPhone simülatörü: 0.7’nin üstüne kurulum, dinleme dışındaki her yol
+- [ ] Tuvalle karşılaştır, farkları `dilim-08-tasarim-karsilastirma.md` içine yaz
+- [ ] claude.ai’deki uygulama tasarımları ve Mobil Sistem depodakiyle eşitlenir
+- [ ] `AGENTS.md`, `README.md`, ekran listesi; sürüm 0.8.0
+- [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
+- [ ] Sana göster; onayınla dilim kapanır

@@ -1,6 +1,6 @@
 # Dilim 8 tasarımı: Söyle
 
-26 Ara 2026 · Durum: **taslak, onay bekliyor.** Onaydan önce kod yazılmaz.
+26 Ara 2026 · Durum: **onaylandı** (26 Aralık 2026). Yapım planı: [Dilim 8](../dilimler/dilim-08-soyle.md).
 
 Bu belge, [ilk sürümün](ilk-surum.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey ilk sürümdeki gibidir; ayrıldığı yerde bu belge geçerlidir.
 
