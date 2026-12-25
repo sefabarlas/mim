@@ -102,13 +102,13 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 **Sonuç:** Tuvaldeki Ayarlar, AyarBildirim, AyarGun ve AyarTema; Listeler’de Ayarlar düğmesi.
 
-- [ ] Test yaz: Listeler’den açılır; Yedek ve Çöp kutusu satırları yok; kontrol satırı hazır mı söyler
-- [ ] Test yaz: anahtarlar, saatler ve haftanın günü hemen kaydedilir; kapalı bildirimin saati sorulmaz
-- [ ] Test yaz: bildirim izni kapalıysa Günlük bildirimler bunu söyler
-- [ ] Test yaz: tema hemen değişir ve açılışta geçerlidir; durum çubuğu simgeleri ona uyar
-- [ ] Test yaz: sürüm `pubspec.yaml` ile aynıdır; lisanslarda yazı tipi ve ikonlar vardır
-- [ ] Golden: yeni ekranlar, açık ve koyu; 2 kat yazıda taşma yok
-- [ ] Commit: `feat(ayarlar): Ayarlar, Günlük bildirimler, Gün bölümleri ve Tema`
+- [x] Test yaz: Listeler’den açılır; Yedek ve Çöp kutusu satırları yok; kontrol satırı hazır mı söyler
+- [x] Test yaz: anahtarlar, saatler ve haftanın günü hemen kaydedilir; kapalı bildirimin saati sorulmaz
+- [x] Test yaz: bildirim izni kapalıysa Günlük bildirimler bunu söyler
+- [x] Test yaz: tema hemen değişir ve açılışta geçerlidir; durum çubuğu simgeleri ona uyar
+- [x] Test yaz: sürüm `pubspec.yaml` ile aynıdır; lisanslarda yazı tipi ve ikonlar vardır
+- [x] Golden: yeni ekranlar, açık ve koyu; 2 kat yazıda taşma yok
+- [x] Commit: `feat(ayarlar): Ayarlar, Günlük bildirimler, Gün bölümleri ve Tema`
 
 ## Görev 7: Deneme ve kapanış
 

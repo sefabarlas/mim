@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/ana_kabuk.dart';
 import 'package:mim/features/arama/presentation/arama_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
@@ -55,6 +58,16 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
         pageBuilder: (_, durum) =>
             MaterialPage(key: durum.pageKey, child: const AramaEkrani()),
       ),
+      for (final (yol, ekran) in const [
+        ('/ayarlar', AyarlarEkrani()),
+        ('/ayarlar/bildirimler', AyarBildirimEkrani()),
+        ('/ayarlar/gun', AyarGunEkrani()),
+      ])
+        GoRoute(
+          path: yol,
+          pageBuilder: (_, durum) =>
+              MaterialPage(key: durum.pageKey, child: ekran),
+        ),
       GoRoute(
         path: '/haftalik',
         pageBuilder: (_, durum) =>

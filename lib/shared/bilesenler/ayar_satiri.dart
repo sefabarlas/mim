@@ -134,20 +134,91 @@ class OzellikSatiri extends StatelessWidget {
   }
 }
 
-/// Kart içinde açılıp kapanan ayar.
-class AnahtarSatiri extends StatelessWidget {
+/// Kart içinde bir ayar: ad, varsa açıklaması ve sağda değeri. Dokununca
+/// başka bir ekran veya seçim açılır.
+class AyarSatiri extends StatelessWidget {
   /// Satırı kurar.
   const new({
-    required this.ikon,
     required this.ad,
-    required this.aciklama,
-    required this.acik,
-    required this.onDegis,
+    required this.onBas,
+    this.ikon,
+    this.aciklama,
+    this.deger,
     super.key,
   });
 
   /// Soldaki ikon.
-  final IconData ikon;
+  final IconData? ikon;
+
+  /// Ayarın adı.
+  final String ad;
+
+  /// Adın altındaki açıklama.
+  final String? aciklama;
+
+  /// Şimdiki değeri.
+  final String? deger;
+
+  /// Dokununca.
+  final VoidCallback onBas;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = context.mimRenkler;
+    final deger = switch (this.deger) {
+      final d? => Text(
+        d,
+        style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+      ),
+      null => null,
+    };
+    final ad = _AdVeAciklama(ad: this.ad, aciklama: aciklama);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onBas,
+          child: _Satir(
+            enAz: 60,
+            children: [
+              if (ikon case final ikon?) Icon(ikon, size: 24, color: r.metin),
+              Expanded(
+                child: context.yaziBuyuk
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [ad, ?deger],
+                      )
+                    // Yan yana sığmayan değer alta iner.
+                    : Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: MimBosluk.b3,
+                        children: [ad, ?deger],
+                      ),
+              ),
+              Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kart içinde açılıp kapanan ayar.
+class AnahtarSatiri extends StatelessWidget {
+  /// Satırı kurar.
+  const new({
+    required this.ad,
+    required this.aciklama,
+    required this.acik,
+    required this.onDegis,
+    this.ikon,
+    super.key,
+  });
+
+  /// Soldaki ikon.
+  final IconData? ikon;
 
   /// Ayarın adı.
   final String ad;
@@ -170,23 +241,43 @@ class AnahtarSatiri extends StatelessWidget {
         child: _Satir(
           enAz: 60,
           children: [
-            Icon(ikon, size: 22, color: r.metin),
+            if (ikon case final ikon?) Icon(ikon, size: 24, color: r.metin),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(ad, style: MimYazi.govde.copyWith(color: r.metin)),
-                  Text(
-                    aciklama,
-                    style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
-                  ),
-                ],
-              ),
+              child: _AdVeAciklama(ad: ad, aciklama: aciklama),
             ),
-            Switch(value: acik, onChanged: onDegis),
+            Switch(
+              value: acik,
+              onChanged: onDegis,
+              // Satırın her yeri dokunulur; anahtar onu uzatmaz.
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AdVeAciklama extends StatelessWidget {
+  const new({required this.ad, required this.aciklama});
+
+  final String ad;
+  final String? aciklama;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = context.mimRenkler;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(ad, style: MimYazi.govde.copyWith(color: r.metin)),
+        if (aciklama case final aciklama?)
+          Text(
+            aciklama,
+            style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+          ),
+      ],
     );
   }
 }

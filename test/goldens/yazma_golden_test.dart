@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
+import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/gun_saat_sayfasi.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
@@ -132,6 +135,10 @@ Future<void> main() async {
         gun: _bugun,
       ),
     ),
+  ]);
+  await _golden('ayar_sayfalari', [
+    _sayfa(const TemaSayfasi(secili: TemaSecimi.telefon)),
+    _sayfa(const GunSaatSayfasi(gun: DateTime.sunday, saat: GunSaati(19, 0))),
   ]);
   await _golden('duzenle_sayfasi', [
     _sayfa(
