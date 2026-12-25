@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -15,7 +17,7 @@ class ListeDeposu extends Depo {
   /// `simdi` şu anki yerel zamanı, `kimlikUret` yeni bir UUID v7 verir.
   new(super.vt, {required super.simdi, required super.kimlikUret});
 
-  /// Listeler, açılma sırasıyla.
+  /// Listeler, kullanıcının sırasıyla.
   Stream<List<ListeOzeti>> listeler() {
     final acik = vt.gorevler.kimlik.count();
     final sorgu =
@@ -30,7 +32,7 @@ class ListeDeposu extends Depo {
           ])
           ..addColumns([acik])
           ..groupBy([vt.listeler.kimlik])
-          ..orderBy([OrderingTerm.asc(vt.listeler.sira)]);
+          ..orderBy(_sirala(vt.listeler));
     return sorgu.watch().map(
       (satirlar) => [
         for (final s in satirlar)
@@ -88,6 +90,26 @@ class ListeDeposu extends Depo {
       if (renk.name != eski.renk) 'renk',
     ]);
     return true;
+  });
+
+  /// Listeyi [yer]. sıraya taşır; ilk yer sıfırdır.
+  Future<void> listeTasi(String kimlik, int yer) => islem(() async {
+    final eski = await (vt.select(
+      vt.listeler,
+    )..orderBy([for (final o in _sirala(vt.listeler)) (_) => o])).get();
+    final i = eski.indexWhere((l) => l.kimlik == kimlik);
+    if (i < 0) return;
+    final yeni = [...eski]
+      ..removeAt(i)
+      ..insert(yer, eski[i]);
+    var onceki = 0;
+    for (final (i, l) in yeni.indexed) {
+      // Geri alınan liste başkasıyla aynı numarayı taşıyabilir.
+      onceki = max(eski[i].sira, onceki + 1);
+      if (l.sira == onceki) continue;
+      await vt.update(vt.listeler).replace(l.copyWith(sira: onceki));
+      await kaydet('liste', l.kimlik, ['sira']);
+    }
   });
 
   /// Listeyi siler; görevleri listesiz kalır. Geri alınca liste ve arada başka
@@ -215,6 +237,12 @@ class ListeDeposu extends Depo {
     }
   }
 }
+
+/// Aynı numaralı iki liste her yerde aynı sırada durur.
+List<OrderingTerm> _sirala($ListelerTable l) => [
+  OrderingTerm.asc(l.sira),
+  OrderingTerm.asc(l.kimlik),
+];
 
 String _adDenetle(String ad) {
   final temiz = ad.trim();

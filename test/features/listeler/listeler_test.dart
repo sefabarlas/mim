@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -99,6 +100,92 @@ void main() {
       await ac(tester);
       expect(find.text('Yeni liste'), findsOneWidget);
       expect(basliklar(tester), isEmpty);
+    });
+
+    group('sıralama', () {
+      List<String> ekrandaki(WidgetTester tester) {
+        double y(String ad) => tester.getTopLeft(find.text(ad)).dy;
+        return ['Ev', 'İş', 'Kişisel', 'Yeni liste']
+          ..sort((a, b) => y(a).compareTo(y(b)));
+      }
+
+      Future<List<String>> kayitli() async {
+        final hepsi = await vt.select(vt.listeler).get();
+        return [
+          for (final l in hepsi..sort((a, b) => a.sira.compareTo(b.sira))) l.ad,
+        ];
+      }
+
+      Future<void> surukle(WidgetTester tester, String ad, double dy) async {
+        final parmak = await tester.startGesture(
+          tester.getCenter(find.text(ad)),
+        );
+        await tester.pump(const Duration(milliseconds: 600));
+        for (var i = 0; i < 10; i++) {
+          await parmak.moveBy(Offset(0, dy / 10));
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        await parmak.up();
+        await tester.pumpAndSettle();
+      }
+
+      setUp(() async {
+        for (final ad in ['Ev', 'İş', 'Kişisel']) {
+          await liste(ad);
+        }
+      });
+
+      testWidgets('uzun basıp sürükleyince taşınır, liste açılmaz', (
+        tester,
+      ) async {
+        await ac(tester);
+        await surukle(tester, 'Kişisel', -120);
+        expect(await kayitli(), ['Kişisel', 'Ev', 'İş']);
+        expect(ekrandaki(tester), ['Kişisel', 'Ev', 'İş', 'Yeni liste']);
+      });
+
+      testWidgets('Yeni liste’nin altına geçmez', (tester) async {
+        await ac(tester);
+        await surukle(tester, 'Ev', 300);
+        expect(await kayitli(), ['İş', 'Kişisel', 'Ev']);
+        expect(ekrandaki(tester), ['İş', 'Kişisel', 'Ev', 'Yeni liste']);
+      });
+
+      testWidgets('ekran okuyucuyla sürüklemeden taşınır', (tester) async {
+        await ac(tester);
+        final dugum = tester.getSemantics(
+          find.bySemanticsLabel('Kişisel\n0 görev'),
+        );
+        final eylemler = {
+          for (final k in dugum.getSemanticsData().customSemanticsActionIds!)
+            CustomSemanticsAction.getAction(k)!.label!: k,
+        };
+        expect(eylemler.keys, ['Başa taşı', 'Yukarı taşı']);
+        tester.binding.performSemanticsAction(
+          SemanticsActionEvent(
+            type: SemanticsAction.customAction,
+            nodeId: dugum.id,
+            viewId: tester.view.viewId,
+            arguments: eylemler['Yukarı taşı'],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(await kayitli(), ['Ev', 'Kişisel', 'İş']);
+      });
+
+      testWidgets('kaydedilemezse eski yerine döner ve söylenir', (
+        tester,
+      ) async {
+        await ac(tester);
+        await vt.customStatement(
+          'CREATE TRIGGER bozuk BEFORE UPDATE ON liste '
+          "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+        );
+        await surukle(tester, 'Kişisel', -120);
+        expect(tester.takeException(), isNotNull);
+        expect(ekrandaki(tester), ['Ev', 'İş', 'Kişisel', 'Yeni liste']);
+        expect(find.textContaining('Kaydedilemedi'), findsOneWidget);
+      });
     });
 
     testWidgets('2 kat yazıda taşmaz', (tester) async {
