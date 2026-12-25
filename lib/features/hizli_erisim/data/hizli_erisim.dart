@@ -1,0 +1,49 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Widget, kutucuk ve kısayolların telefon tarafı: `HizliErisim.kt`,
+/// `HizliErisim.swift`. Testler sahtesini verir.
+abstract interface class HizliErisim {
+  /// Widget'ın özetini yazar ve widget'ı yeniler. Uygulama kapalıyken, bildirim
+  /// düğmesinin motorunda da çalışır.
+  Future<void> ozetYaz(String ozet);
+
+  /// Uygulama açıkken yeni istek gelince [geldi] çalışır.
+  void dinle(VoidCallback geldi);
+
+  /// Bekleyen isteği alır: "yaz", "bugun" veya `gorev/<kimlik>`. Yoksa `null`.
+  Future<String?> istekAl();
+}
+
+/// Telefonun kendisi.
+class TelefonHizliErisimi implements HizliErisim {
+  /// Telefonla konuşur.
+  const new();
+
+  static const _kanal = MethodChannel('mim/hizli');
+
+  @override
+  Future<void> ozetYaz(String ozet) async {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      // App Group'un yerini yalnız yerel taraf bilir.
+      return await _kanal.invokeMethod<void>('ozetYaz', ozet);
+    }
+    // Android'de bildirim düğmesi, bizim kanalımızın olmadığı bir motorda
+    // çalışır. Dosyayı `MimUygulamasi.kt` izler ve widget'ı yeniler.
+    final kok = await getApplicationSupportDirectory();
+    final klasor = await Directory('${kok.path}/widget').create();
+    final gecici = File('${klasor.path}/ozet.yeni');
+    await gecici.writeAsString(ozet, flush: true);
+    await gecici.rename('${klasor.path}/ozet.json');
+  }
+
+  @override
+  void dinle(VoidCallback geldi) =>
+      _kanal.setMethodCallHandler((_) async => geldi());
+
+  @override
+  Future<String?> istekAl() => _kanal.invokeMethod<String>('istekAl');
+}

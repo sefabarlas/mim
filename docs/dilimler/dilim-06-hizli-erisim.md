@@ -61,21 +61,21 @@ görev, ayar veya bildirim düğmesi
 
 **Sonuç:** Verilen görevler ve saatle widget’ın 14 gün boyunca ne göstereceği bellidir; her değişiklikte telefona yazılır.
 
-- [ ] Test yaz: sıra ve zamanlar Bugün ekranıyla aynı; “5 iş, 1 geciken”; saatsiz işte zaman yok; iş yoksa “Bugün için iş yok”
-- [ ] Test yaz: saat gelince, bir saat geçince ve gün dönünce yeni kare; aynı görünen kare yinelenmez; 14 gün sonrası yok
-- [ ] Test yaz: tekrarlayan işin sonraki zamanı; yanıt bekleyen iş başta
-- [ ] Test yaz: adı gizle ayarı özete yazılır
-- [ ] Test yaz: görev ve ayar değişince, bildirim düğmesinden ve telefon yeniden başlayınca yazılır; içerik aynıysa yazılmaz; yazılamaması hatırlatmayı durdurmaz
-- [ ] Commit: `feat(hizli-erisim): widget özeti`
+- [x] Test yaz: sıra ve zamanlar Bugün ekranıyla aynı; “5 iş, 1 geciken”; saatsiz işte zaman yok; iş yoksa “Bugün için iş yok”
+- [x] Test yaz: saat gelince, bir saat geçince ve gün dönünce yeni kare; aynı görünen kare yinelenmez; 14 gün sonrası yok
+- [x] Test yaz: tekrarlayan işin sonraki zamanı; yanıt bekleyen iş başta
+- [x] Test yaz: adı gizle ayarı özete yazılır
+- [x] Test yaz: görev ve ayar değişince, bildirim düğmesinden ve telefon yeniden başlayınca yazılır; içerik aynıysa yazılmaz; yazılamaması hatırlatmayı durdurmaz
+- [x] Commit: Görev 2 ile birlikte
 
 ## Görev 2: Dışarıdan açmak
 
 **Sonuç:** Telefondan gelen “yaz”, “görev” ve “bugün” isteği uygulama kapalıyken de açıkken de doğru yeri açar.
 
-- [ ] Test yaz: yaz isteği yazma alanını klavyesiyle açar; başka ekranda ve sayfa açıkken de; taslak durur
-- [ ] Test yaz: görev isteği görevi açar, silinmişse Bugün’ü
-- [ ] Test yaz: istek bir kez karşılanır
-- [ ] Commit: `feat(hizli-erisim): widget ve kısayoldan açmak`
+- [x] Test yaz: yaz isteği yazma alanını klavyesiyle açar; başka ekranda ve sayfa açıkken de; taslak durur
+- [x] Test yaz: görev isteği görevi açar, silinmişse Bugün’ü
+- [x] Test yaz: istek bir kez karşılanır
+- [x] Commit: `feat(hizli-erisim): widget özeti ve dışarıdan açma`
 
 ## Görev 3: Android
 
