@@ -202,7 +202,7 @@ abstract interface class Bildirimler {
 - [x] Tuvalle karşılaştır, farkları [dilim-02-tasarim-karsilastirma.md](dilim-02-tasarim-karsilastirma.md) içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
 - [ ] Redmi Note 15: aşağıdaki listenin 1–6. adımları sorunsuz (25 Aralık 2026, 0.7.0); “2 dakika sonra …” yazılan görevin hatırlatması da geldi (0.7.1); gece denemesi kaldı
-- [ ] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri ve Odak modu sorunsuz (25 Aralık 2026, 0.7.0); tekrarlayan hatırlatmaların tek grupta durması, uçak modu, yeniden başlatma ve gece denemesi kaldı
+- [ ] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri, Odak modu, üç hatırlatmanın tek grupta durması, uçak modu ve yeniden başlatma sorunsuz (25 Aralık 2026, 0.7.0); gece denemesi kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen

@@ -117,7 +117,7 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 - [x] Tuvalle karşılaştır, farkları `dilim-05-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.5.0
 - [ ] Redmi Note 15: güncelleme ve koyu tema sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin 2–6. adımları sorunsuz (25 Aralık 2026, 0.7.1); telefon 08:30’da kapalıyken özetin sonradan gelmesi (8) kaldı
-- [ ] iPhone: güncelleme ve koyu tema sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin kalanı duruyor
+- [ ] iPhone: güncelleme, koyu tema, üç günlük bildirimin gelmesi, akşam sorusunun klavyeyi açması ve adı gizleme sorunsuz (25 Aralık 2026, 0.7.0); haftalık bakışın düğmeleri, gün bölümleri, kapalı telefon ve aşağıdaki 3–7. adımlar kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen

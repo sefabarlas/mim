@@ -235,9 +235,9 @@ Her ölçüt gerçek bir Android telefonda ve gerçek bir iPhone’da sağlanır
 - [ ] Uçak modunda her özellik çalışır
 - [ ] 200 saatli görev varken sonraki 48 saatteki görevlerin hepsi en az bir kez hatırlatır (iPhone’da 54’e kadar); 18 veya daha azsa üçer kez
 - [ ] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar
-- [ ] Alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir
+- [x] Alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir
 - [ ] Uygulama kapalıyken bildirimden “Tamamla” görevi bitirir ve sonraki tekrarı kurar
-- [ ] Telefon yeniden başlayınca hatırlatmalar gelmeye devam eder
+- [x] Telefon yeniden başlayınca hatırlatmalar gelmeye devam eder
 - [ ] Bir ay boyunca ertelenen, kaçan ve tamamlanan günlük görevde seri kopmaz
 - [x] Android’de alınan yedek iPhone’a yüklenince görevler, alt görevler, listeler, etiketler ve tekrarlar aynen gelir
 - [ ] Büyük yazı, ekran okuyucu ve koyu temada bütün ekranlar kullanılabilir

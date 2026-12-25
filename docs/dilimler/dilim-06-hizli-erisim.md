@@ -105,7 +105,7 @@ görev, ayar veya bildirim düğmesi
 - [x] Tuvalle karşılaştır, farkları `dilim-06-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.6.0
 - [ ] Redmi Note 15: aşağıdaki listenin 1–4. adımları sorunsuz, widget’tan yazmak 5 saniyeyi geçmedi (25 Aralık 2026, 0.7.0); 5., 8. ve 10. adımlar sorunsuz (25 Aralık 2026, 0.7.1); tamamlanan işin widget’tan kalkması (6), ertesi sabah (7) ve kilit ekranı (9) kaldı
-- [ ] iPhone: ana ekran widget’ı, artıyla 5 saniyede yazma, simge kısayolu ve Siri sorunsuz (25 Aralık 2026, 0.7.0); kilit ekranı widget’ı ve ertesi sabah kaldı
+- [ ] iPhone: ana ekran widget’ı, artıyla 5 saniyede yazma, simge kısayolu, Siri, kilit ekranı widget’ları ve orada ad gizleme sorunsuz (25 Aralık 2026, 0.7.0); küçük boy (5), tamamlanan işin widget’tan kalkması (10), ertesi sabah (11) ve renkli ana ekran (12) kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
