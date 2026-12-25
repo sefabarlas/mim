@@ -87,13 +87,13 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 **Sonuç:** Veri dosyaya, dosya veriye eksiksiz döner; bozuk dosya veriye dokunmaz.
 
-- [ ] Test yaz: gidiş dönüş; örnek veri her tablonun her sütununu doldurur
-- [ ] Test yaz: yedeklenen sütunların listesi biçim numarasıyla sabittir; yeni sütun veya tablo testi düşürür
-- [ ] Test yaz: depodaki örnek dosya (biçim 1) açılır ve beklenen veriyi verir
-- [ ] Test yaz: yalnız paylaşılan ayarlar girer; yükleme telefona özel ayarlara dokunmaz
-- [ ] Test yaz: reddedilen dosyalar ve metinleri; her birinden sonra veritabanı satır satır aynı
-- [ ] Test yaz: yüklemenin değişiklik kaydı: gelen, değişen ve kalkan kayıtlar
-- [ ] Commit: `feat(yedek): yedek dosyası ve tek işlemde yükleme`
+- [x] Test yaz: gidiş dönüş; örnek veri her tablonun her sütununu doldurur
+- [x] Test yaz: yedeklenen sütunların listesi biçim numarasıyla sabittir; yeni sütun veya tablo testi düşürür
+- [x] Test yaz: depodaki örnek dosya (biçim 1) açılır ve beklenen veriyi verir
+- [x] Test yaz: yalnız paylaşılan ayarlar girer; yükleme telefona özel ayarlara dokunmaz
+- [x] Test yaz: reddedilen dosyalar ve metinleri; her birinden sonra veritabanı satır satır aynı
+- [x] Test yaz: yüklemenin değişiklik kaydı: gelen, değişen ve kalkan kayıtlar
+- [x] Commit: `feat(yedek): yedek dosyası ve tek işlemde yükleme`
 
 ## Görev 3: Yedekleme
 

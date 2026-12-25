@@ -4,7 +4,8 @@ import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
-/// Açık/kapalı ayarlar; adı veritabanına yazılır.
+/// Açık/kapalı ayarlar; adı veritabanına yazılır. [yedeklenir] olmayan yalnız
+/// bu telefonda anlamlıdır.
 enum Ayar {
   /// Hatırlatma kontrolü kendiliğinden bir kez açıldı.
   kontrolGoruldu,
@@ -18,22 +19,28 @@ enum Ayar {
   /// Rahatsız Etmeyin veya Odak açıkken de göster.
   odaktaGoster,
 
+  /// Her gün yedek alınsın.
+  gunlukYedek(varsayilan: true),
+
   /// Bildirimde görevin adı yazmasın.
-  adiGizle,
+  adiGizle(yedeklenir: true),
 
   /// Sabah özeti gelsin.
-  sabahOzeti(varsayilan: true),
+  sabahOzeti(varsayilan: true, yedeklenir: true),
 
   /// Akşam sorusu gelsin.
-  aksamSorusu(varsayilan: true),
+  aksamSorusu(varsayilan: true, yedeklenir: true),
 
   /// Haftalık bakış gelsin.
-  haftalikBakis(varsayilan: true);
+  haftalikBakis(varsayilan: true, yedeklenir: true);
 
-  new({this.varsayilan = false});
+  new({this.varsayilan = false, this.yedeklenir = false});
 
   /// Yazılmadıysa.
   final bool varsayilan;
+
+  /// Yedekle başka telefona geçer mi.
+  final bool yedeklenir;
 }
 
 /// Saat tutan ayarlar; veritabanındaki adı [anahtar]dır.
@@ -122,6 +129,15 @@ class AyarDeposu {
   static const _hayir = 'hayir';
   static const _haftalikGun = 'haftalikGun';
   static const _tema = 'tema';
+
+  /// Yedeğe giren ayarların veritabanındaki adları.
+  static final Set<String> yedeklenenler = {
+    for (final a in Ayar.values)
+      if (a.yedeklenir) a.name,
+    for (final s in SaatAyari.values) s.anahtar,
+    _haftalikGun,
+    _tema,
+  };
 
   static bool _acikMi(Ayar ayar, String? deger) => switch (deger) {
     _evet => true,

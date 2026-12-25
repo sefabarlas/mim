@@ -30,7 +30,7 @@ abstract class Depo {
     try {
       return await vt.transaction(yap);
     } on Object catch (e, iz) {
-      Error.throwWithStackTrace(KayitHatasi._(e), iz);
+      Error.throwWithStackTrace(KayitHatasi(e), iz);
     }
   }
 
@@ -136,7 +136,8 @@ extension GorevKaydiIslemleri on GorevKaydi {
 
 /// Yazma başarısız oldu. Yalnız hatanın türünü ve SQLite kodunu taşır.
 final class KayitHatasi implements Exception {
-  new _(Object neden)
+  /// Asıl hatadan.
+  new(Object neden)
     : tur = '${neden.runtimeType}',
       kod = RegExp(r'SqliteException\((\d+)\)').firstMatch('$neden')?[1];
 
