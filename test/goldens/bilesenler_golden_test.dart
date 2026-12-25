@@ -160,9 +160,22 @@ Future<void> main() async {
     ]);
   }
 
+  // 390 genişlikte dört ikon da tam yarım piksele düşer; macOS ile Linux bunu
+  // ayrı yöne yuvarlar. 388'de çeyrek piksele kayar, ikisi aynı çizer.
   await _golden('sekme_cubugu', const [
-    SekmeCubugu(secili: 0, gelenSayisi: 4, onSec: _sec, onEkle: _hicbirSey),
-    SekmeCubugu(secili: 1, onSec: _sec, onEkle: _hicbirSey),
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1),
+      child: SekmeCubugu(
+        secili: 0,
+        gelenSayisi: 4,
+        onSec: _sec,
+        onEkle: _hicbirSey,
+      ),
+    ),
+    Padding(
+      padding: EdgeInsets.symmetric(horizontal: 1),
+      child: SekmeCubugu(secili: 1, onSec: _sec, onEkle: _hicbirSey),
+    ),
   ]);
 
   await _golden('bolum_basligi', const [
