@@ -1,6 +1,6 @@
 # Dilim 2: tasarımla karşılaştırma
 
-Uygulamanın gerçek yazı tipiyle çizilen görüntüleri, [design/ekranlar](../../design/ekranlar) ile açık ve koyu temada yan yana kondu (25 Aralık 2026). Bildirimler, uyarı ve bekleyen görev Android emülatöründe de görüldü. iPhone görüntüsü yalnız çizimdir, telefonda bakılmadı. Aşağıda yalnız kalan farklar var.
+Uygulamanın gerçek yazı tipiyle çizilen görüntüleri, [design/ekranlar](../../design/ekranlar) ile açık ve koyu temada yan yana kondu (25 Aralık 2026). Bildirimler, uyarı ve bekleyen görev Android emülatöründe de görüldü. Hatırlatma kontrolü ve hatırlatan görev iPhone simülatöründe de görüldü; gerçek iPhone’da bakılmadı. Aşağıda yalnız kalan farklar var.
 
 [Dilim 1’den kalan](dilim-01-tasarim-karsilastirma.md) üç hatırlatma farkı kapandı: BugunIlk cümlesi, “15:00’te hatırlattı” hâli ve “Ne zaman?” sayfasındaki cümle.
 
