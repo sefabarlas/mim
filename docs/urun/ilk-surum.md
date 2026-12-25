@@ -26,7 +26,7 @@ Uygulama Bugün ekranıyla açılır. Dört sekme vardır:
 - **Bugün:** en üstte şimdi yapılacak tek iş, büyük bir blokta. Altında gecikenler, ardından bugünün görevleri. Saatliler saat sırasında, saatsizler altta ve öncelik sırasında.
 - **Gelen kutusu:** ne tarihi ne de listesi olan görevler.
 - **Yaklaşan:** yarından başlayarak gün gün görevler.
-- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar.
+- **Listeler:** kendi açtığın listeler, etiketler, arama, tamamlananlar, çöp kutusu ve ayarlar. Listeye uzun basıp sürükleyince yeri değişir; yeni sıra liste seçerken de geçerlidir. Yeni liste sona eklenir.
 
 Bloğa hangi iş gelir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra günün ilk saatli işi, sonra ilk saatsiz iş. Bloktaki düğmeler bildirimle aynıdır: Tamamla, 1 saat, Yarın.
 

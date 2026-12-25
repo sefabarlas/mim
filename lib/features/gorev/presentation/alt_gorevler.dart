@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import 'package:mim/shared/bilesenler/bolum_basligi.dart';
 import 'package:mim/shared/bilesenler/duz_alan.dart';
 import 'package:mim/shared/bilesenler/geri_al.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
+import 'package:mim/shared/bilesenler/tasinan_satir.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Görev ekranının alt görevleri; kaydırılan ekranın bir dilimidir.
@@ -232,13 +232,9 @@ class AltGorevlerDurumu extends ConsumerState<AltGorevler> {
       ),
       SliverReorderableList(
         itemCount: _satirlar.length,
-        onReorderStart: (_) => unawaited(HapticFeedback.mediumImpact()),
+        onReorderStart: (_) => unawaited(satirKalkti()),
         onReorderItem: _tasi,
-        proxyDecorator: (satir, _, _) => Material(
-          color: context.mimRenkler.zeminYukseltilmis,
-          borderRadius: BorderRadius.circular(MimKose.md),
-          child: satir,
-        ),
+        proxyDecorator: (satir, _, _) => tasinanSatir(context, satir),
         itemBuilder: (_, i) {
           final a = _satirlar[i];
           return ReorderableDelayedDragStartListener(
