@@ -201,8 +201,8 @@ abstract interface class Bildirimler {
 - [x] 0.1.0 üstüne kurulumda görevler durur (emülatörde, iki paket de aynı yerel anahtarla)
 - [x] Tuvalle karşılaştır, farkları [dilim-02-tasarim-karsilastirma.md](dilim-02-tasarim-karsilastirma.md) içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: aşağıdaki listenin 1–6. adımları sorunsuz (25 Aralık 2026, 0.7.0); gece denemesi kaldı
+- [ ] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri ve Odak modu sorunsuz (25 Aralık 2026, 0.7.0); tekrarlayan hatırlatmaların tek grupta durması, uçak modu, yeniden başlatma ve gece denemesi kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen

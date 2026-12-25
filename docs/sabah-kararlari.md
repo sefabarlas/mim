@@ -1,8 +1,8 @@
 # Sabah kararları
 
-Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini söylemen yeter.
+Gece, sorulmadan seçilen yollar. **Hepsini 25 Aralık 2026’da okuyup kabul ettin.** Her satır yine geri alınabilir; istemediğini söylemen yeter.
 
-Yanında **Karar** yazan satırlara sen karar verdin. Ötekiler senin okumanı bekliyor.
+Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 
 ## Dilim 2, Hatırlat
 
@@ -119,7 +119,7 @@ Yanında **Karar** yazan satırlara sen karar verdin. Ötekiler senin okumanı b
 
 ## Senden cevap bekleyen
 
-- **Yukarıdaki tablolar:** yanında **Karar** yazmayan satırlar.
+Karar bekleyen satır kalmadı. Kalan telefon denemeleri planların sonundadır.
 
 ## Kapananlar
 

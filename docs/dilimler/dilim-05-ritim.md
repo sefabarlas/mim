@@ -116,8 +116,8 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 - [x] 0.4.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-05-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.5.0
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: güncelleme ve koyu tema sorunsuz (25 Aralık 2026, 0.7.0); günlük bildirimler, haftalık bakış, gün bölümleri ve adı gizleme kaldı
+- [ ] iPhone: güncelleme ve koyu tema sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin kalanı duruyor
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen

@@ -133,8 +133,8 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 - [x] Tuvalle karşılaştır, farkları `dilim-07-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.7.0
 - [x] İlk sürümün kabul ölçütlerini tek tek gez, aşağıya yaz
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: aşağıdaki listenin 1., 2., 3. ve 6. adımları, koyu tema ve en büyük yazı sorunsuz (25 Aralık 2026, 0.7.0); 4, 5, 7, 8 ve 9 kaldı
+- [ ] iPhone: güncelleme, Mim klasöründe yalnız yedek dosyaları ve Redmi yedeğinin yüklenmesi sorunsuz (25 Aralık 2026, 0.7.0); iPhone yedeğini Redmi’de yüklemek, iCloud Drive, çöp kutusu ve VoiceOver kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
@@ -186,18 +186,18 @@ Kod imzasız derleniyor; klasör işlemleri Mac’te gerçek dosyalarla test edi
 
 ## İlk sürümün kabul ölçütleri
 
-[Ölçütler](../urun/ilk-surum.md#kabul-ölçütleri) gerçek bir Android telefon ve gerçek bir iPhone ister. Hiçbiri henüz iki telefonda doğrulanmadı, o yüzden belgede hiçbir kutu işaretlenmedi. 25 Aralık 2026’daki durum:
+[Ölçütler](../urun/ilk-surum.md#kabul-ölçütleri) gerçek bir Android telefon ve gerçek bir iPhone ister. İki telefonda da doğrulananın kutusu işaretlenir. 25 Aralık 2026’daki durum, 0.7.0 ile:
 
 | Ölçüt | Testle | Android emülatöründe | Telefonda bekleyen |
 | --- | --- | --- | --- |
-| Widget’tan Kaydet’e 5 saniye | Ölçülemez; yazma alanının klavyesiyle açıldığı testte | Dokunuştan klavyeye en çok 0,94 sn (Dilim 6) | İkisinde de süre tutulacak |
+| Widget’tan Kaydet’e 5 saniye | Ölçülemez; yazma alanının klavyesiyle açıldığı testte | Dokunuştan klavyeye en çok 0,94 sn (Dilim 6) | Tamam: ikisinde de 5 saniyeyi geçmedi |
 | 200 örnek cümle, dokuz örnek içinde | Geçiyor: `ornekler.csv`, 200’den çok cümle | Birkaç cümle yazıldı | Kısa bir deneme yeter |
 | Uçak modunda her özellik | Uygulamanın internet izni olmadığı testte | Her dilim uçak modunda denendi | İkisinde de |
 | 200 saatli görevde kapasite | Geçiyor: Android 200, iPhone 54, 18 görevde üçer | 200 görevde 390 hatırlatma kuruldu (Dilim 2) | iPhone’da gerçek sınır |
 | Gece boyu Redmi’de en çok 1 dakika sapma | Testle görülemez | Görülemez | Redmi’de; en önemli açık ölçüt |
-| Yeni seferin alt görevleri işaretsiz | Geçiyor | Görüldü (Dilim 4) | İkisinde de |
-| Uygulama kapalıyken bildirimden Tamamla | Geçiyor | Görüldü (Dilim 3 ve 4) | İkisinde de |
-| Yeniden başlayınca hatırlatmalar | Sistemin işi, testle görülemez | Görüldü (Dilim 2, 3 ve 5) | İkisinde de |
+| Yeni seferin alt görevleri işaretsiz | Geçiyor | Görüldü (Dilim 4) | Redmi’de tamam; iPhone’da bekliyor |
+| Uygulama kapalıyken bildirimden Tamamla | Geçiyor | Görüldü (Dilim 3 ve 4) | İkisinde de bitirdi ve yarına geçti; yarınkinin gelmesi görülecek |
+| Yeniden başlayınca hatırlatmalar | Sistemin işi, testle görülemez | Görüldü (Dilim 2, 3 ve 5) | Redmi’de tamam; iPhone’da yalnız simülatörde görüldü |
 | Bir ay ertelenen, kaçan, biten günlük görev | Geçiyor: `bir_ay_test.dart` | Birkaç günlük kısmı (Dilim 3) | Kullandıkça görülecek |
-| Android yedeği iPhone’da aynen açılır | Gidiş dönüş her tablonun her sütunuyla geçiyor; dosyada platforma bağlı alan yok | Android’de alınıp Android’de yüklendi | Redmi’den iPhone’a gerçek dosyayla |
-| Büyük yazı, ekran okuyucu, koyu tema | 2 kat yazı, iki tema ve düğme adları testte | Büyük yazı ve koyu tema görüldü; TalkBack denenmedi | İkisinde de; ekran okuyucu hiç denenmedi |
+| Android yedeği iPhone’da aynen açılır | Gidiş dönüş her tablonun her sütunuyla geçiyor; dosyada platforma bağlı alan yok | Android’de alınıp Android’de yüklendi | Tamam: Redmi’nin yedeği iPhone’a yüklendi |
+| Büyük yazı, ekran okuyucu, koyu tema | 2 kat yazı, iki tema ve düğme adları testte | Büyük yazı ve koyu tema görüldü; TalkBack denenmedi | Büyük yazı ve koyu temada birkaç ekrana ikisinde de bakıldı; ekran okuyucu hiç denenmedi |

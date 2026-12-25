@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, telefon denemesi bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; gece denemesi ve birkaç adım bekliyor.
 
 | Yer | Ne |
 | --- | --- |
@@ -15,7 +15,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/dilimler/dilim-05-ritim.md](docs/dilimler/dilim-05-ritim.md) | Beşinci dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-06-hizli-erisim.md](docs/dilimler/dilim-06-hizli-erisim.md) | Altıncı dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-07-koru.md](docs/dilimler/dilim-07-koru.md) | Yedinci dilimin planı, kalan telefon denemeleri ve kabul ölçütlerinin durumu |
-| [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; onayını bekler |
+| [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; 25 Aralık 2026’da kabul edildi |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
