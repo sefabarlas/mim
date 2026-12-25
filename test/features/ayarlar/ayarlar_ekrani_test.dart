@@ -118,11 +118,16 @@ void main() {
 
     testWidgets('adı gizle açılıp kapanır', (tester) async {
       await ac(tester);
-      expect(find.text('“Bir hatırlatman var” yazar'), findsOneWidget);
-      await bas(tester, 'Kilit ekranında adı gizle');
+      expect(
+        find.text(
+          '“Bir hatırlatman var” yazar. Kilit ekranı widget’ı da adı göstermez.',
+        ),
+        findsOneWidget,
+      );
+      await bas(tester, 'Bildirimlerde adı gizle');
       expect((await tercihler()).adiGizle, isTrue);
       expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-      await bas(tester, 'Kilit ekranında adı gizle');
+      await bas(tester, 'Bildirimlerde adı gizle');
       expect((await tercihler()).adiGizle, isFalse);
     });
 

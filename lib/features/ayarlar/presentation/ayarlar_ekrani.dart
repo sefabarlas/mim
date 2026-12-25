@@ -59,8 +59,10 @@ class AyarlarEkrani extends ConsumerWidget {
                 ),
                 AnahtarSatiri(
                   ikon: LucideIcons300.smartphone,
-                  ad: 'Kilit ekranında adı gizle',
-                  aciklama: '“Bir hatırlatman var” yazar',
+                  ad: 'Bildirimlerde adı gizle',
+                  aciklama:
+                      '“Bir hatırlatman var” yazar. '
+                      'Kilit ekranı widget’ı da adı göstermez.',
                   acik: t.adiGizle,
                   onDegis: (acik) => unawaited(
                     ayarYaz(

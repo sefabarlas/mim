@@ -22,6 +22,7 @@ Uygulamanın gerçek yazı tipiyle çizilen görüntüleri, [design/ekranlar](..
 
 ## Bilerek farklı
 
+- **“Bildirimlerde adı gizle”** tuvalde “Kilit ekranında adı gizle” yazar. Ad bildirimin her yerinde gizlendiği için adı 25 Aralık 2026’da değişti; alt yazısı kilit ekranı widget’ını da söyler. Tuval aynı kaldı.
 - **Kapalı bildirimin saati** görünmez; satır anahtar açılınca gelir. Tuvalde hepsi açık.
 - **Satır aralarındaki çizgi** yüksekliğe 1 birim ekler; dört satırlık kart tuvalden 3 birim uzundur.
 - **Günlük bildirimler’in alt yazısı** bir sözcük sonra bölünür.

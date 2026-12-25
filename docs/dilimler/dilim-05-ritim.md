@@ -75,7 +75,7 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 - [x] Test yaz: günlük bildirimler kurulur; ikinci çalıştırma bir şey yapmaz; iş veya ayar değişince yalnız değişen yenilenir
 - [x] Test yaz: dolu kapasitede toplam 400 ve 64; deneme beklerken de
-- [x] Test yaz: “Kilit ekranında adı gizle” kurulu hatırlatmalara uygulanır, başlık “Bir hatırlatman var” olur
+- [x] Test yaz: “Bildirimlerde adı gizle” kurulu hatırlatmalara uygulanır, başlık “Bir hatırlatman var” olur
 - [x] Test yaz: kaçan bu sabahın özeti durur, eskisi kalkar; tarihsiz iş kalmayınca ekrandaki haftalık bakış kalkar
 - [x] Test yaz: günlük bildirimler Rahatsız Etmeyin’i delmez
 - [x] Commit: `feat(hatirlatma): günlük bildirimleri kur ve yenile`
@@ -129,7 +129,7 @@ Pixel 9 Pro emülatörü, sürüm derlemesi, saat elle ileri alınarak.
 - Özete dokununca Bugün, haftalık bakışa dokununca kendi ekranı, akşam sorusuna dokununca klavyesiyle birlikte yazma alanı açıldı.
 - Akşam sorusu iki akşam üst üste Mim açılmadan geldi. Mim bir hafta açılmayınca son özetten sonra 12:00’de “Mim’i bir kez aç” geldi, açılınca kalktı.
 - Haftalık bakışta Tarih ver, Kalsın, Sil, Geri al ve Bitti çalıştı.
-- “Kilit ekranında adı gizle” açıkken görev hatırlatması “Bir hatırlatman var” diye geldi; Tamamla düğmesi çalıştı.
+- “Bildirimlerde adı gizle” açıkken görev hatırlatması “Bir hatırlatman var” diye geldi; Tamamla düğmesi çalıştı.
 - Saat dilimi Londra’ya alınınca bildirimler oranın 08:30, 19:00 ve 21:00’ine geçti, geri alınınca döndü. Yeniden başlatınca hepsi kuruluydu.
 - Tema telefondan bağımsız değişti; durum çubuğu simgeleri ona uydu.
 - Uçak modu, 2 kat yazı ve geri tuşu sorunsuz.
@@ -145,7 +145,7 @@ Emülatörde denenmeyen, yalnız testlerde geçen: telefonun 08:30’da kapalı 
 3. Akşam sorusuna dokun. Yazma alanı klavyesiyle birlikte açılmalı.
 4. Tarihsiz iki iş yaz, haftalık bakışı bugüne ve birkaç dakika sonraya al. Bildirimine dokun; Tarih ver, Kalsın ve Sil’i dene.
 5. Gün bölümleri’nde akşamı 18:00 yap, “yarın akşam annemi ara” yaz. Çipte 18:00 görünmeli.
-6. “Kilit ekranında adı gizle”yi aç, birkaç dakika sonrasına görev yaz, ekranı kilitle. “Bir hatırlatman var” yazmalı, düğmeler çalışmalı.
+6. “Bildirimlerde adı gizle”yi aç, birkaç dakika sonrasına görev yaz, ekranı kilitle. “Bir hatırlatman var” yazmalı, düğmeler çalışmalı.
 7. Tema’yı Koyu yap, Mim’i kapatıp aç. Açılışta açık renk görünüp görünmediğine bak.
 8. Saatleri eski hâline getir. Gece telefonu kapat, 08:30’dan sonra aç; o sabahın özeti gelmeli.
 

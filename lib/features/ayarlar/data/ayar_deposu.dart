@@ -22,7 +22,7 @@ enum Ayar {
   /// Her gün yedek alınsın.
   gunlukYedek(varsayilan: true),
 
-  /// Bildirimde görevin adı yazmasın.
+  /// Bildirimde ve kilit ekranı widget'ında görevin adı yazmasın.
   adiGizle(yedeklenir: true),
 
   /// Sabah özeti gelsin.

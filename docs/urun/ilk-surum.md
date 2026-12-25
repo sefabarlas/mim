@@ -94,6 +94,8 @@ Tek bildirim kolayca kaydırılıp unutulur. Bu yüzden saatli görev, sen bir �
 
 Bildirimde iki platformda da aynı üç düğme vardır: **Tamamla**, **1 saat**, **Yarın**. İlki görevi bitirir, diğerleri yeni bir zaman kurar; “Yarın” ertesi gün aynı saattir. Bildirimin kendisine dokununca görev açılır ve başka bir zaman seçilebilir. Bildirimi kaydırıp kapatmak hiçbir şey yapmış sayılmaz.
 
+Ayarlar’daki “Bildirimlerde adı gizle” açıksa bildirimde görevin adı yerine “Bir hatırlatman var” yazar; telefon açıkken de böyledir. Kilit ekranı widget’ı da adı göstermez, ana ekran widget’ı gösterir.
+
 ### Günlük ritim
 
 | Bildirim | Varsayılan zaman | İçerik |

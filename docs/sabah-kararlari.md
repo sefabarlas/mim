@@ -69,7 +69,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | --- | --- | --- | --- | --- |
 | Plan onaysız uygulansın mı? | [Dilim 5 planı](dilimler/dilim-05-ritim.md) yazıldı ve beklenmeden kodlandı; sürüm 0.5.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
 | “Bugün 7 işin var” neyi sayar? | O gün yapılacakları ve gecikenleri; tekrarlayan iş bir kez sayılır | Bugün ekranında gördüğün sayıyla tutsun | Gecikenleri ayrı saymak | Küçük: tek işlev |
-| “Kilit ekranında adı gizle” nerede geçerli? | Bildirimin her yerinde; açık telefonda da, sabah özetinde de ad yazmaz | Kullanılan bildirim paketinde kilit ekranına ayrı metin verme yolu yok | Android’e özel kod yazmak; iPhone’da karşılığı ayrıca araştırılır | Orta |
+| “Bildirimlerde adı gizle” nerede geçerli? | Bildirimin her yerinde; açık telefonda da, sabah özetinde de ad yazmaz | Kullanılan bildirim paketinde kilit ekranına ayrı metin verme yolu yok | Android’e özel kod yazmak; iPhone’da karşılığı ayrıca araştırılır | Orta |
 | Günlük bildirimler ne kadar dikkat çeksin? | Sesli gelir, ekranın üstüne açılmaz, Rahatsız Etmeyin’i delmez. Android ayarlarında ayrı durur | Acil değiller; hatırlatmalardan ayrı kapatılabilsin | Hatırlatmalar gibi | Küçük; kanal kurulduktan sonra adı değişmeli |
 | Telefon o saatte kapalıysa? | Sabah özeti aynı gün açılınca gelir. Kaçan akşam sorusu ertesi gün sorulmaz | Özet gün boyu işe yarar, dünkü soru yaramaz | İkisi de gelsin | Küçük |
 | Gece 06:00’dan önceye alınırsa? | “bu gece” takvimde ertesi gündür; 00:30 o gecenin sonudur | “cuma gece 12’de” ile aynı kural | Aynı takvim günü | Küçük: tek işlev |
@@ -90,7 +90,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Hazır `home_widget` paketi kullanılsın mı? | Hayır, Kotlin ve Swift ile yazıldı | Paket bize gerekmeyen parçalar da getiriyor; gereken bir dosya ve bir çağrı | Pakete geçmek | Orta |
 | iPhone’da küçük widget’a dokununca? | Neresine dokunulsa yazma alanı açılır | iPhone küçük boyda tek dokunma yeri verir; dilimin amacı hızlı yazmak | Bugün’ü açmak | Küçük: tek satır |
 | iPhone kilit ekranındaki dikdörtgene dokununca? | Sıradaki iş açılır | Ekran listesindeki “göreve dokununca görev açılır” kuralı; tuvalde Bugün’e bağlı | Bugün’ü açmak | Küçük: tek satır |
-| “Kilit ekranında adı gizle” açıkken kilit ekranı widget’ı? | Ad yazmaz, yalnız iş sayısı görünür. Ana ekran widget’ı adları gösterir | Ayarın adı kilit ekranını söylüyor | Ana ekranda da gizlemek | Küçük |
+| “Bildirimlerde adı gizle” açıkken kilit ekranı widget’ı? | Ad yazmaz, yalnız iş sayısı görünür. Ana ekran widget’ı adları gösterir | Ayarın o günkü adı kilit ekranını söylüyordu | Ana ekranda da gizlemek | Küçük |
 | Widget hangi temada? | Telefonunkinde; Ayarlar’daki Tema’ya uymaz | Ana ekranla uyumlu dursun | Uygulamanın temasında | Orta |
 | Android widget’ında yazı tipi? | Telefonunki | Android, widget’a uygulamanın yazı tipini yükletmez | Yazıyı resim olarak çizmek; büyük yazı ve ekran okuyucu bozulur | Orta |
 | Widget gece yarısı telefonu uyandırsın mı? | Hayır; ekran açılınca yetişir | Pil; kapalı ekranda widget’a bakılmaz | Uyandırmak | Küçük |
@@ -171,7 +171,7 @@ iPhone’da Dilim 5’in de hiçbir denemesi yapılmadı. Ayrıntılı liste [pl
 3. Akşam sorusuna dokun; yazma alanı klavyesiyle açılsın.
 4. Haftalık bakışta Tarih ver, Kalsın ve Sil’i dene.
 5. Akşam bölümünü değiştir, “yarın akşam …” yaz; çipte yeni saat görünsün.
-6. Kilit ekranında adı gizle; “Bir hatırlatman var” yazsın, düğmeler çalışsın.
+6. “Bildirimlerde adı gizle”yi aç; “Bir hatırlatman var” yazsın, düğmeler çalışsın.
 7. Tema’yı değiştir; Mim’i kapatıp aç. Yeni ekranlara açık, koyu ve en büyük yazıda bak.
 
 ### Dilim 6

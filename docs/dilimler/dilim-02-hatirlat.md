@@ -257,4 +257,4 @@ Aşağıdakilerin çoğu simülatörde görüldü, ama gerçek telefonda hiçbir
 
 - Sabah özeti, akşam sorusu ve haftalık bakış beşinci dilimde gelir; yerleri ayrılmıştır.
 - Tekrarlayan görevin sonraki üç zamanı üçüncü dilimde kurulur. Planlayıcı aynı görevin birden çok zamanını şimdiden kabul eder.
-- “Kilit ekranında adı gizle” Ayarlar ile beşinci dilimde gelir. O zamana kadar telefonun kendi kilit ekranı ayarı geçerlidir.
+- “Bildirimlerde adı gizle” Ayarlar ile beşinci dilimde gelir. O zamana kadar telefonun kendi kilit ekranı ayarı geçerlidir.

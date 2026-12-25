@@ -8,7 +8,7 @@
 
 - Bugüne iş yoksa “Bugün için iş yok”.
 - Özet yoksa veya Mim 14 gün açılmadıysa “Aklında ne var?”; dokununca yazma alanı açılır.
-- “Kilit ekranında adı gizle” açıkken kilit ekranı: iPhone’da “Bugün” ve “5 iş, 1 geciken”, Android’de “Görev adları gizli”.
+- “Bildirimlerde adı gizle” açıkken kilit ekranı: iPhone’da “Bugün” ve “5 iş, 1 geciken”, Android’de “Görev adları gizli”.
 - Saatsiz işte zaman sütunu boş kalır; kilit ekranının üst satırına “Bugün” yazar.
 - Android’de widget seçilirken görünen örnek; işleri tuvaldekilerdir.
 

@@ -143,7 +143,7 @@ Denenmeyen: kilit ekranı widget’ı ve orada ad gizleme (emülatörde yok), ki
 6. Birkaç dakika sonrasına görev yaz, Mim’i kapat, bildirimden Tamamla’ya bas. İş widget’tan kalkmalı.
 7. Ertesi sabah Mim’i açmadan widget’a bak. Dün kalan “Dün” yazmalı, bugünün işleri gelmeli. Gelmediyse Hatırlatma kontrolü’ndeki otomatik başlatma ve pil adımlarına bak.
 8. Telefonu yeniden başlat; widget dolu gelmeli.
-9. Telefon kilit ekranında widget’a izin veriyorsa ekle; Ayarlar’dan “Kilit ekranında adı gizle”yi aç. Orada “Görev adları gizli” yazmalı.
+9. Telefon kilit ekranında widget’a izin veriyorsa ekle; Ayarlar’dan “Bildirimlerde adı gizle”yi aç. Orada “Görev adları gizli” yazmalı.
 10. Widget’ı küçült, telefonu koyu temaya al, yazıyı büyüt.
 
 ### iPhone’da denenecekler
@@ -156,7 +156,7 @@ Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac�
 4. Bir işe dokun; görevi açılmalı. Başlığa dokun; Bugün açılmalı.
 5. Küçük boyu ekle. Neresine dokunursan dokun yazma alanı açılır.
 6. Kilit ekranına yuvarlağı ve dikdörtgeni ekle. Yuvarlak yazma alanını, dikdörtgen sıradaki işi açmalı.
-7. “Kilit ekranında adı gizle”yi aç. Dikdörtgende ad yerine “Bugün” ve iş sayısı yazmalı.
+7. “Bildirimlerde adı gizle”yi aç. Dikdörtgende ad yerine “Bugün” ve iş sayısı yazmalı.
 8. Simgeye uzun bas, “Görev ekle”ye bas; Mim kapalıyken ve açıkken.
 9. “Hey Siri, Mim’de görev ekle” de. Kısayollar uygulamasında da “Görev ekle” görünmeli.
 10. Mim kapalıyken kilit ekranından Tamamla’ya bas; iş widget’tan kalkmalı.
@@ -167,5 +167,5 @@ Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac�
 
 - Widget’tan veya Siri’yle konuşarak görev kaydetmek. Siri yalnız yazma alanını açar.
 - iPhone Denetim Merkezi düğmesi; tuvalde ve belgede yok.
-- iPhone’da ana ekran widget’ı, kilitli telefonda sola kaydırınca açılan sayfada da görünür. “Kilit ekranında adı gizle” orayı kapsamaz; iPhone bunu Ayarlar › Face ID ve Parola’dan kapatır.
+- iPhone’da ana ekran widget’ı, kilitli telefonda sola kaydırınca açılan sayfada da görünür. “Bildirimlerde adı gizle” orayı kapsamaz; iPhone bunu Ayarlar › Face ID ve Parola’dan kapatır.
 - iPhone’da Mim kapalıyken saat dilimi değişirse widget, Mim açılana kadar eski dilime göre kalır.
