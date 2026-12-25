@@ -63,6 +63,24 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Yazma alanındaki simgeler | 48 yerine tuvaldeki 44 genişlik, yükseklik 48 | Dört simge ve zaman çipi tek satıra sığsın | 48; bayrak simgesi alt satıra iner | Küçük: tek sayı |
 | iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
 
+## Dilim 5, Ritim
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Plan onaysız uygulansın mı? | [Dilim 5 planı](dilimler/dilim-05-ritim.md) yazıldı ve beklenmeden kodlandı; sürüm 0.5.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
+| “Bugün 7 işin var” neyi sayar? | O gün yapılacakları ve gecikenleri; tekrarlayan iş bir kez sayılır | Bugün ekranında gördüğün sayıyla tutsun | Gecikenleri ayrı saymak | Küçük: tek işlev |
+| “Kilit ekranında adı gizle” nerede geçerli? | Bildirimin her yerinde; açık telefonda da, sabah özetinde de ad yazmaz | Kullanılan bildirim paketinde kilit ekranına ayrı metin verme yolu yok | Android’e özel kod yazmak; iPhone’da karşılığı ayrıca araştırılır | Orta |
+| Günlük bildirimler ne kadar dikkat çeksin? | Sesli gelir, ekranın üstüne açılmaz, Rahatsız Etmeyin’i delmez. Android ayarlarında ayrı durur | Acil değiller; hatırlatmalardan ayrı kapatılabilsin | Hatırlatmalar gibi | Küçük; kanal kurulduktan sonra adı değişmeli |
+| Telefon o saatte kapalıysa? | Sabah özeti aynı gün açılınca gelir. Kaçan akşam sorusu ertesi gün sorulmaz | Özet gün boyu işe yarar, dünkü soru yaramaz | İkisi de gelsin | Küçük |
+| Gece 06:00’dan önceye alınırsa? | “bu gece” takvimde ertesi gündür; 00:30 o gecenin sonudur | “cuma gece 12’de” ile aynı kural | Aynı takvim günü | Küçük: tek işlev |
+| Haftalık bakışta “Kalsın” ne yapar? | Satırı o bakışlık kaldırır, işi değiştirmez; haftaya yine sorar | Belgede ertelenen bir süre yok | Bir daha sormamak | Orta: yeni sütun ister |
+| Haftalık bakışta “Tarih ver” geri alınır mı? | Alınmaz; yalnız Sil’de Geri al var | Tarih görevden değiştirilebilir | Geri al eklemek | Küçük |
+| Kapalı bildirimin saat satırı? | Gizlenir | Etkisi olmayan ayar sorulmasın | Soluk göstermek | Küçük |
+| Haftanın günü nasıl seçilir? | “Gün ve saat” sayfası: yedi gün, saat ve Tamam | Tuvalde sayfası yok; var olan parçalarla yapıldı | Ayrı tasarım | Küçük |
+| Lisanslar ekranı? | Flutter’ın hazır ekranı | Bütün paketlerin lisansını kendiliğinden toplar | Mim görünümünde ekran | Orta |
+| Yedek ve Çöp kutusu satırları? | Dilim 7’ye kadar gizli | Çalışmayan satır gösterilmez | Soluk göstermek | Yok |
+| iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
+
 ## Senden cevap bekleyen
 
 - **“15 dakika sonra” tanınsın mı?** Bugün yalnız “2 saat sonra” kalıbı var; “15 dakika sonra fırını kapat” bütünüyle görev adında kalıyor ve hatırlatma kurulmuyor. Belgedeki örneklerde olmadığı için eklenmedi. Önerim: eklemek; küçük iş.
@@ -104,3 +122,15 @@ iPhone’da Dilim 4’ün de hiçbir denemesi yapılmadı. Ayrıntılı liste [p
 5. Tamamlananlar’dan yeniden aç; “IŞIK” gibi büyük harfle ara.
 6. Alt ekranlardan sol kenardan kaydırarak dön.
 7. Yeni ekranlara açık, koyu ve en büyük yazıda bak.
+
+### Dilim 5
+
+iPhone’da Dilim 5’in de hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 7. görevinde](dilimler/dilim-05-ritim.md#iphoneda-denenecekler); kısası:
+
+1. Eskisinin üstüne kur; eski görevler dursun.
+2. Ayarlar’dan üç günlük bildirimi birkaç dakika sonraya al, Mim’i kapat; üçü de gelsin.
+3. Akşam sorusuna dokun; yazma alanı klavyesiyle açılsın.
+4. Haftalık bakışta Tarih ver, Kalsın ve Sil’i dene.
+5. Akşam bölümünü değiştir, “yarın akşam …” yaz; çipte yeni saat görünsün.
+6. Kilit ekranında adı gizle; “Bir hatırlatman var” yazsın, düğmeler çalışsın.
+7. Tema’yı değiştir; Mim’i kapatıp aç. Yeni ekranlara açık, koyu ve en büyük yazıda bak.

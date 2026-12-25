@@ -112,10 +112,58 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 ## Görev 7: Deneme ve kapanış
 
-- [ ] Android emülatörü: üç bildirim, dokunma, ayarlar, uçak modu, koyu tema, 2 kat yazı, geri tuşu
-- [ ] 0.4.0 üstüne kurulumda görevler durur
-- [ ] Tuvalle karşılaştır, farkları `dilim-05-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.5.0
+- [x] Android emülatörü: üç bildirim, dokunma, ayarlar, uçak modu, koyu tema, 2 kat yazı, geri tuşu
+- [x] 0.4.0 üstüne kurulumda görevler durur
+- [x] Tuvalle karşılaştır, farkları `dilim-05-tasarim-karsilastirma.md` içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.5.0
 - [ ] Redmi Note 15: aşağıdaki liste (sen)
 - [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+Pixel 9 Pro emülatörü, sürüm derlemesi, saat elle ileri alınarak.
+
+- 0.4.0’daki dört görev güncellemeden sonra durdu. Mim hiç açılmadan yedi sabah özeti, akşam sorusu ve haftalık bakış kuruldu.
+- Sabah özeti 08:30’da, akşam sorusu 21:00’de, haftalık bakış Ayarlar’dan seçilen cuma 19:00’da geldi. Özet ve akşam sorusu Mim’in süreci kapalıyken, haftalık bakış Mim arka plandayken denendi.
+- Özete dokununca Bugün, haftalık bakışa dokununca kendi ekranı, akşam sorusuna dokununca klavyesiyle birlikte yazma alanı açıldı.
+- Akşam sorusu iki akşam üst üste Mim açılmadan geldi. Mim bir hafta açılmayınca son özetten sonra 12:00’de “Mim’i bir kez aç” geldi, açılınca kalktı.
+- Haftalık bakışta Tarih ver, Kalsın, Sil, Geri al ve Bitti çalıştı.
+- “Kilit ekranında adı gizle” açıkken görev hatırlatması “Bir hatırlatman var” diye geldi; Tamamla düğmesi çalıştı.
+- Saat dilimi Londra’ya alınınca bildirimler oranın 08:30, 19:00 ve 21:00’ine geçti, geri alınınca döndü. Yeniden başlatınca hepsi kuruluydu.
+- Tema telefondan bağımsız değişti; durum çubuğu simgeleri ona uydu.
+- Uçak modu, 2 kat yazı ve geri tuşu sorunsuz.
+
+Denemede bulunan ve düzeltilen: akşam sorusuna dokununca yazma alanı açılıyor ama klavye gelmiyordu. Telefon, bildirim perdesi kapanmadan istenen klavyeyi yok sayıyor. Yazma alanı artık Mim öne gelince açılır (testi var) ve klavye pencere odağı gelince yeniden istenir (`MainActivity.kt`; testi yok, yalnız emülatörde görüldü).
+
+Emülatörde denenmeyen, yalnız testlerde geçen: telefonun 08:30’da kapalı olması, adı gizliyken ilk saatli işi söyleyen özet ve değiştirilmiş gün bölümüyle görev yazmak. Ekran klavyesi yüzer hâldeydi; alta yapışık klavye görülmedi.
+
+### Redmi Note 15’te denenecekler
+
+1. 0.5.0’ı eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
+2. Listeler’den Ayarlar’ı aç, Günlük bildirimler’de sabah özetini ve akşam sorusunu birkaç dakika sonraya al. Mim’i son uygulamalardan kaydırıp kapat; ikisi de gelmeli.
+3. Akşam sorusuna dokun. Yazma alanı klavyesiyle birlikte açılmalı.
+4. Tarihsiz iki iş yaz, haftalık bakışı bugüne ve birkaç dakika sonraya al. Bildirimine dokun; Tarih ver, Kalsın ve Sil’i dene.
+5. Gün bölümleri’nde akşamı 18:00 yap, “yarın akşam annemi ara” yaz. Çipte 18:00 görünmeli.
+6. “Kilit ekranında adı gizle”yi aç, birkaç dakika sonrasına görev yaz, ekranı kilitle. “Bir hatırlatman var” yazmalı, düğmeler çalışmalı.
+7. Tema’yı Koyu yap, Mim’i kapatıp aç. Açılışta açık renk görünüp görünmediğine bak.
+8. Saatleri eski hâline getir. Gece telefonu kapat, 08:30’dan sonra aç; o sabahın özeti gelmeli.
+
+### iPhone’da denenecekler
+
+Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler), [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) ve [Dilim 4](dilim-04-duzenle.md#iphoneda-denenecekler) listelerini bitir.
+
+1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
+2. Yukarıdaki Redmi listesinin 2-8. adımlarını yap.
+3. Akşam sorusu ertesi akşam, Mim’i açmadan yeniden gelmeli.
+4. Mim’i iki gün açma. Dünkü sabah özeti bildirim merkezinde kalabilir; Mim’i açınca kalkmalı.
+5. Odak modunda günlük bildirimler sessiz kalmalı, görev hatırlatması anahtarına uymalı.
+6. Ayarlar’ın alt ekranlarından ve Haftalık bakış’tan sol kenardan kaydırarak dön.
+7. Tema telefonun tersindeyken saat ve pil simgeleri okunmalı.
+8. Yeni ekranlara açık, koyu ve en büyük yazıda bak.
+
+## Bu dilimde olmayan
+
+- Yedek ve Çöp kutusu yedinci dilimdedir; satırları gizlidir.
+- Yaz saati uygulayan bir ülkede, saat değişince akşam sorusu ve haftalık bakış Mim bir kez çalışana kadar bir saat kayar. Türkiye’de saat değişmez.
+- Mim açılırken görünen ilk ekran telefonun temasındadır, Ayarlar’daki temaya uymaz.
