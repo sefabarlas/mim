@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/yazma/domain/cozucu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -49,8 +50,14 @@ final class Taslak {
   final bool kaydedilemedi;
 
   /// Metinden anlaşılan ile elle seçilenin toplamı.
-  Cozum cozumle(DateTime simdi) {
-    final c = coz(metin, simdi: simdi, yoksay: kapali, tekrar: tekrar);
+  Cozum cozumle(DateTime simdi, GunBolumleri bolumler) {
+    final c = coz(
+      metin,
+      simdi: simdi,
+      bolumler: bolumler,
+      yoksay: kapali,
+      tekrar: tekrar,
+    );
     final (tarih, saat) = zaman ?? (c.tarih, c.saat);
     return Cozum(
       ad: c.ad,
@@ -168,7 +175,7 @@ class TaslakDenetimi extends Notifier<Taslak> {
 
   /// Etiketi, elle seçilmiş de yazılmış da olsa kaldırır.
   void etiketKaldir(String ad) => etiketleriSec([
-    for (final e in state.cozumle(_simdi()).etiketler)
+    for (final e in _cozum().etiketler)
       if (kucult(e) != kucult(ad)) e,
   ]);
 
@@ -207,12 +214,15 @@ class TaslakDenetimi extends Notifier<Taslak> {
 
   DateTime _simdi() => ref.read(saatSaglayici)();
 
+  /// İşaretler ve etiketler için; gün bölümünün saati onları değiştirmez.
+  Cozum _cozum() => state.cozumle(_simdi(), const GunBolumleri());
+
   /// Koşula uyan işaretleri kapatır. Biri kapanınca arkasındaki sözcük
   /// tanınabilir ("yarın cuma"); hiçbiri kalmayana dek sürer.
   void _kapat(bool Function(Isaret) kosul) {
     while (true) {
       final acik = {
-        for (final i in state.cozumle(_simdi()).isaretler)
+        for (final i in _cozum().isaretler)
           if (kosul(i)) i.metin,
       };
       if (acik.isEmpty) return;

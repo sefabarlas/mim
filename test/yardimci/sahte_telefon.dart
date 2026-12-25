@@ -29,6 +29,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   /// Bu numaralar kurulurken hata verir.
   final bozuk = <int>{};
 
+  /// Verilirse kurulu bildirim sayısı hiçbir anda bunu geçmez.
+  int? enCok;
+
   /// Açılan izinler.
   final acilan = <Izin>[];
 
@@ -46,16 +49,35 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   /// Bildirime dokunur.
   void dokun(BildirimYaniti y) => _onDokun!(y);
 
-  /// Anı gelenleri ekrana taşır.
+  /// Anı gelenleri ekrana taşır; yinelenen sıradaki anına kurulu kalır.
   void gelsin(DateTime an) {
     for (final b in [...kurulu.values]) {
       if (b.an.isAfter(an)) continue;
       kurulu.remove(b.no);
       ekranda.add(b.no);
+      final aralik = switch (b.tekrar) {
+        BildirimTekrari.gunluk => const Duration(days: 1),
+        BildirimTekrari.haftalik => const Duration(days: 7),
+        null => null,
+      };
+      if (aralik == null) continue;
+      var sonraki = b.an;
+      while (!sonraki.isAfter(an)) {
+        sonraki = sonraki.add(aralik);
+      }
+      kurulu[b.no] = Bildirim(
+        no: b.no,
+        tur: b.tur,
+        baslik: b.baslik,
+        govde: b.govde,
+        an: sonraki,
+        kesin: b.kesin,
+        tekrar: b.tekrar,
+      );
     }
   }
 
-  /// Kurulu görev bildirimleri: "Ayşe’yi ara 15:00".
+  /// Kurulu bildirimler: "Ayşe’yi ara 15:00".
   List<String> get liste =>
       (kurulu.values.toList()..sort((a, b) => a.an.compareTo(b.an)))
           .map(_yaz)
@@ -95,6 +117,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
     if (bozuk.contains(b.no)) throw StateError('olmadı: ${b.baslik}');
     islemler.add('kur ${_yaz(b)}');
     kurulu[b.no] = b;
+    if (enCok case final n? when kurulu.length > n) {
+      throw StateError('$n aşıldı: ${kurulu.length}');
+    }
   }
 
   @override

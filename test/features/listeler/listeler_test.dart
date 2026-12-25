@@ -93,7 +93,6 @@ void main() {
         ['fatura', 'telefon'],
       );
       expect(find.text('Çöp kutusu'), findsNothing);
-      expect(find.byTooltip('Ayarlar'), findsNothing);
     });
 
     testWidgets('hiç liste ve etiket yokken yalnız Yeni liste', (tester) async {

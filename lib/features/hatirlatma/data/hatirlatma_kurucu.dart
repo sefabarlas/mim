@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
-import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
+import 'package:mim/features/hatirlatma/domain/ritim.dart';
+import 'package:mim/shared/zaman/gun.dart';
 
 /// Telefonda kurulu bildirimleri görevlerle eşitler. Her şeyi yeniden hesaplar,
 /// ama yalnız farkı kurar.
@@ -25,6 +28,7 @@ class HatirlatmaKurucu {
   Future<void>? _calisan;
   var _yeniden = false;
   var _tazele = false;
+  DateTime? _deneme;
 
   /// Kaçan hatırlatma bu süreden sonra artık gösterilmez.
   static const _eski = Duration(hours: 24);
@@ -43,6 +47,33 @@ class HatirlatmaKurucu {
     return _calisan = _dongu().whenComplete(() => _calisan = null);
   }
 
+  /// Hatırlatma kontrolünün denemesini kurar. Sınır aşılmasın diye beklediği
+  /// sürece görevlerden bir yer alır.
+  Future<void> denemeKur(DateTime an) {
+    _deneme = an;
+    return kur();
+  }
+
+  /// Denemeyi kaldırır; yeri görevlere döner.
+  Future<void> denemeyiKaldir() async {
+    await _bildirimler.kaldir(denemeBildirimi);
+    await kur();
+  }
+
+  /// Mim açıldı: ekrandaki sabah özetinin ve "Mim’i bir kez aç"ın işi bitti.
+  /// Aynı numara yeniden kurulabildiği için kurmadan önce çalışır.
+  Future<void> acildi() async {
+    final simdi = _simdi();
+    final gorunen = await _bildirimler.gorunenler();
+    final bekleyen = await _bildirimler.bekleyenler();
+    for (final no in [uygulamayiAcBildirimi, ...ozetBildirimleri]) {
+      // Kaçan özet de artık gelmesin.
+      if (gorunen.contains(no) || _gecmis(bekleyen[no], simdi)) {
+        await _bildirimler.kaldir(no);
+      }
+    }
+  }
+
   Future<void> _dongu() async {
     do {
       _yeniden = false;
@@ -57,38 +88,85 @@ class HatirlatmaKurucu {
     final izin = await _bildirimler.izinVar();
     final kesin = await _bildirimler.kesinOlur();
     final odakta = await _ayarlar.acik(Ayar.odaktaGoster);
+    final tercihler = await _ayarlar.oku();
     final isler = await _depo.hatirlatilacaklar();
     final kayitlar = {
       for (final k in await _vt.select(_vt.hatirlatmalar).get()) k.bildirim: k,
     };
 
+    final bekleyen = {...await _bildirimler.bekleyenler()};
+    final deneme = _deneme;
+    _deneme = null;
+    final denemeVar = deneme != null || bekleyen.containsKey(denemeBildirimi);
+
+    final ritim = izin
+        ? ritimPlanla(
+            await _depo.acikIsler(),
+            simdi: simdi,
+            tercihler: tercihler,
+          )
+        : _ritimYok;
+    // Telefon kapalıyken kaçan bugünkü özet birazdan gelecek; numarası aynı
+    // olan gelecek haftanınki onu ezmesin.
+    final kacan = _kacanOzet(bekleyen, ritim, tercihler, simdi);
+    final ozetler = [
+      for (final o in ritim.ozetler)
+        if (kacan == null || o.an.weekday != kacan.weekday) o,
+    ];
     final plan = izin
-        ? planla(isler, simdi: simdi, kapasite: _bildirimler.kapasite)
+        ? planla(
+            isler,
+            simdi: simdi,
+            kapasite: _bildirimler.kapasite - (denemeVar ? 1 : 0),
+            kurulmayanOzet: ozetler.length == ritim.ozetler.length
+                ? ritim.kurulmayanOzet
+                : ritim.ozetler.last.an,
+          )
         : (kurulacak: const <Hatirlatma>[], uygulamayiAc: null);
+    final gizli = tercihler.adiGizle;
     final istenen = {
-      for (final h in plan.kurulacak)
-        h.bildirim: Bildirim.gorevden(h, kesin: kesin, odakta: odakta),
-      if (plan.uygulamayiAc case final an?)
-        uygulamayiAcBildirimi: Bildirim.uygulamayiAc(an, kesin: kesin),
+      for (final b in [
+        if (deneme != null)
+          Bildirim.deneme(deneme, kesin: kesin, odakta: odakta),
+        for (final h in plan.kurulacak)
+          Bildirim.gorevden(h, kesin: kesin, odakta: odakta, gizli: gizli),
+        if (plan.uygulamayiAc case final an?)
+          Bildirim.uygulamayiAc(an, kesin: kesin),
+        for (final o in ozetler)
+          Bildirim.sabahOzeti(o, kesin: kesin, gizli: gizli),
+        if (ritim.aksam case final an?) Bildirim.aksamSorusu(an, kesin: kesin),
+        if (ritim.haftalik case final h?)
+          Bildirim.haftalikBakis(h, kesin: kesin),
+      ])
+        b.no: b,
     };
     final gelenler = _gecerliGelenler(isler, kayitlar.values, simdi);
 
     // Önce boşaltılır: iPhone 64'ten fazlasını tutmaz.
-    final bekleyen = {...await _bildirimler.bekleyenler()};
-    for (final no in bekleyen.keys) {
+    for (final no in [...bekleyen.keys]) {
       final kalsin =
           istenen.containsKey(no) ||
           no == denemeBildirimi ||
+          kacan != null && no == ozetBildirimleri[kacan.weekday - 1] ||
           izin && gelenler.contains(no);
       if (!kalsin) await _dene(() => _bildirimler.kaldir(no));
     }
+    // Kaçan akşam sorusu ertesi gün sorulmaz; sıradaki akşama kurulur.
+    if (tazele) bekleyen.remove(aksamBildirimi);
     for (final no in await _bildirimler.gorunenler()) {
-      if (no >= ayrilmisBildirim && !gelenler.contains(no)) {
-        await _dene(() => _bildirimler.kaldir(no));
-      }
-      // Hatırlatmalar şimdi kuruluyor. Aynı numarayla kurulu olan da kalkar,
-      // aşağıda yeniden kurulur.
-      if (no == uygulamayiAcBildirimi) {
+      final eski = switch (no) {
+        // Hatırlatmalar ve özetler şimdi kuruluyor.
+        uygulamayiAcBildirimi => true,
+        aksamBildirimi || haftalikBildirimi => !istenen.containsKey(no),
+        _ when ozetBildirimleri.contains(no) => !_bugunGeldi(
+          no,
+          tercihler,
+          simdi,
+        ),
+        _ => no >= ayrilmisBildirim && !gelenler.contains(no),
+      };
+      // Aynı numarayla kurulu olan da kalkar, aşağıda yeniden kurulur.
+      if (eski) {
         await _dene(() => _bildirimler.kaldir(no));
         bekleyen.remove(no);
       }
@@ -110,6 +188,38 @@ class HatirlatmaKurucu {
     );
     if (tazele) await _dene(_bildirimler.tazele);
   }
+
+  static const RitimPlani _ritimYok = (
+    ozetler: [],
+    kurulmayanOzet: null,
+    aksam: null,
+    haftalik: null,
+  );
+
+  /// Kurulu bildirimin anı geçti mi; yinelenenin anı yoktur.
+  static bool _gecmis(String? imza, DateTime simdi) {
+    final an = bildirimAni(imza);
+    return an != null && !an.isAfter(simdi);
+  }
+
+  /// Bu sabah gelmesi gerekirken hâlâ kurulu duran özetin anı.
+  DateTime? _kacanOzet(
+    Map<int, String> bekleyen,
+    RitimPlani ritim,
+    Tercihler tercihler,
+    DateTime simdi,
+  ) {
+    if (ritim.ozetler.isEmpty) return null;
+    final an = bildirimAni(bekleyen[ozetBildirimleri[simdi.weekday - 1]]);
+    if (an == null || an.isAfter(simdi)) return null;
+    return Gun.an(an) == Gun.an(simdi) ? an : null;
+  }
+
+  /// Ekrandaki özet bu sabahınki mi.
+  bool _bugunGeldi(int no, Tercihler tercihler, DateTime simdi) =>
+      tercihler.sabahOzeti.acik &&
+      no == ozetBildirimleri[simdi.weekday - 1] &&
+      !Gun.an(simdi).saatte(tercihler.sabahOzeti.saat).isAfter(simdi);
 
   /// Her açık görevin gelmiş son hatırlatması. Ötekiler ekranda durmaz; telefon
   /// kapalıyken kaçanlardan da yalnız bu gelir.

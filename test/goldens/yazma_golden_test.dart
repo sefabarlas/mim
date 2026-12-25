@@ -7,6 +7,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
+import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/gun_saat_sayfasi.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
@@ -14,6 +18,7 @@ import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
+import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
 import 'package:mim/shared/renk.dart';
@@ -58,6 +63,7 @@ final List<Override> _kayitlar = [
 Widget _yazma(String metin, {String? liste}) => ProviderScope(
   overrides: [
     saatSaglayici.overrideWithValue(() => _simdi),
+    gunBolumleriSaglayici.overrideWithValue(const GunBolumleri()),
     taslakSaglayici.overrideWith(() => _HazirTaslak(metin, liste)),
     ..._kayitlar,
   ],
@@ -129,6 +135,10 @@ Future<void> main() async {
         gun: _bugun,
       ),
     ),
+  ]);
+  await _golden('ayar_sayfalari', [
+    _sayfa(const TemaSayfasi(secili: TemaSecimi.telefon)),
+    _sayfa(const GunSaatSayfasi(gun: DateTime.sunday, saat: GunSaati(19, 0))),
   ]);
   await _golden('duzenle_sayfasi', [
     _sayfa(

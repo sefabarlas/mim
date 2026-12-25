@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
-import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 

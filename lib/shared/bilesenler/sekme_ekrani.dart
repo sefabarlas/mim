@@ -38,7 +38,7 @@ class SekmeEkrani extends StatelessWidget {
   /// Başlığın altındaki bilgi.
   final String? alt;
 
-  /// Başlığın sağındaki yuvarlak düğme.
+  /// Başlığın sağındaki yuvarlak düğmeler.
   final Widget? eylem;
 
   /// Başlığın hemen altındaki uyarı.

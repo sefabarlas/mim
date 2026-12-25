@@ -85,6 +85,12 @@ final gelenKutusuSaglayici = StreamProvider<List<Gorev>>(
   (ref) => ref.watch(gorevDeposuSaglayici).gelenKutusu(),
 );
 
+/// Haftalık bakıştaki tarihsiz görevler; yalnız ekranı açıkken okunur.
+// ignore: specify_nonobvious_property_types
+final tarihsizlerSaglayici = StreamProvider.autoDispose<List<Gorev>>(
+  (ref) => ref.watch(gorevDeposuSaglayici).tarihsizler(),
+);
+
 /// Yarından sonrası; gün dönünce ve görev değişince yenilenir.
 final yaklasanSaglayici = StreamProvider<List<Gorev>>(
   (ref) =>

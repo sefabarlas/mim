@@ -14,8 +14,8 @@ import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
-/// Listeler, etiketler ve geçmişe giden yollar. Çöp kutusu yedinci, Ayarlar
-/// beşinci dilimde gelir.
+/// Listeler, etiketler ve geçmişe giden yollar. Çöp kutusu yedinci dilimde
+/// gelir.
 class ListelerEkrani extends ConsumerWidget {
   /// Ekranı kurar.
   const new({super.key});
@@ -35,10 +35,21 @@ class ListelerEkrani extends ConsumerWidget {
     }
     return SekmeEkrani(
       ad: _ad,
-      eylem: UstDugme(
-        ad: 'Ara',
-        ikon: LucideIcons300.search,
-        onBas: () => unawaited(context.push('/ara')),
+      eylem: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: MimBosluk.b2,
+        children: [
+          UstDugme(
+            ad: 'Ara',
+            ikon: LucideIcons300.search,
+            onBas: () => unawaited(context.push('/ara')),
+          ),
+          UstDugme(
+            ad: 'Ayarlar',
+            ikon: LucideIcons300.settings,
+            onBas: () => unawaited(context.push('/ayarlar')),
+          ),
+        ],
       ),
       icerik: [
         SliverList.list(

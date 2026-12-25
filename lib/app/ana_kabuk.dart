@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
+import 'package:mim/features/yazma/presentation/yazma_istegi.dart';
 import 'package:mim/shared/bilesenler/sekme_cubugu.dart';
 
 /// Sekmelerin ortak çerçevesi: yüzen çubuk, + düğmesi ve geri al çubuğunun
-/// yeri.
-class AnaKabuk extends ConsumerWidget {
+/// yeri. Bildirimin istediği yazma alanını da bu açar.
+class AnaKabuk extends ConsumerStatefulWidget {
   /// Çerçeveyi kurar.
   const new({
     required this.secili,
@@ -27,20 +28,55 @@ class AnaKabuk extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PopScope(
+  ConsumerState<AnaKabuk> createState() => _AnaKabukDurumu();
+}
+
+class _AnaKabukDurumu extends ConsumerState<AnaKabuk> {
+  late final AppLifecycleListener _yasam;
+
+  @override
+  void initState() {
+    super.initState();
+    _yasam = AppLifecycleListener(onResume: _istegiKarsila);
+    ref.listenManual(yazmaIstegiSaglayici, (_, istendi) {
+      if (istendi) _istegiKarsila();
+    }, fireImmediately: true);
+  }
+
+  @override
+  void dispose() {
+    _yasam.dispose();
+    super.dispose();
+  }
+
+  /// İstek, uygulama önde ve Bugün'e dönüş çizilmişken karşılanır. Android,
+  /// pencere odağı almadan istenen klavyeyi göstermez.
+  void _istegiKarsila() => WidgetsBinding.instance
+    ..addPostFrameCallback((_) {
+      final hal = WidgetsBinding.instance.lifecycleState;
+      final onde = hal == null || hal == AppLifecycleState.resumed;
+      if (!mounted || !onde) return;
+      if (ref.read(yazmaIstegiSaglayici.notifier).al()) _yaz();
+    })
+    ..ensureVisualUpdate();
+
+  void _yaz() => unawaited(yazmaAlaniAc(context, ref));
+
+  @override
+  Widget build(BuildContext context) => PopScope(
     // Geri tuşu önce Bugün'e döner, oradan çıkar.
-    canPop: secili == 0,
+    canPop: widget.secili == 0,
     onPopInvokedWithResult: (cikti, _) {
-      if (!cikti) onSec(0);
+      if (!cikti) widget.onSec(0);
     },
     child: Scaffold(
       extendBody: true,
-      body: child,
+      body: widget.child,
       bottomNavigationBar: SekmeCubugu(
-        secili: secili,
-        onSec: onSec,
+        secili: widget.secili,
+        onSec: widget.onSec,
         gelenSayisi: ref.watch(gelenKutusuSaglayici).value?.length ?? 0,
-        onEkle: () => unawaited(yazmaAlaniAc(context, ref)),
+        onEkle: _yaz,
       ),
     ),
   );

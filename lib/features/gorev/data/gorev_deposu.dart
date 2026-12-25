@@ -6,6 +6,7 @@ import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
+import 'package:mim/features/hatirlatma/domain/ritim.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/geri_alma.dart';
@@ -492,6 +493,13 @@ class GorevDeposu extends Depo {
     [OrderingTerm.desc(vt.gorevler.sira)],
   );
 
+  /// Bütün tarihsiz açık görevler: önce listesizler, sonra liste sırasıyla;
+  /// içlerinde yeni eklenen üstte.
+  Stream<List<Gorev>> tarihsizler() => _izle(
+    vt.gorevler.tarih.isNull() & _acik,
+    [OrderingTerm.asc(vt.listeler.sira), OrderingTerm.desc(vt.gorevler.sira)],
+  );
+
   /// Tek görev; yoksa veya silindiyse `null`.
   Stream<Gorev?> gorev(String kimlik) => _izle(
     vt.gorevler.kimlik.equals(kimlik) & vt.gorevler.silinme.isNull(),
@@ -538,6 +546,12 @@ class GorevDeposu extends Depo {
           (kimlik: g.kimlik, ad: g.ad, an: zaman),
     ];
   }
+
+  /// Bütün açık işler; günlük bildirimler bunlardan hesaplanır.
+  Future<List<AcikIs>> acikIsler() async => [
+    for (final g in await (vt.select(vt.gorevler)..where((_) => _acik)).get())
+      (ad: g.ad, tarih: g.tarih, saat: g.saat, seri: _seri(g)),
+  ];
 
   Expression<bool> get _acik =>
       vt.gorevler.tamamlanma.isNull() & vt.gorevler.silinme.isNull();

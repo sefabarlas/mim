@@ -1,12 +1,24 @@
 import 'dart:convert';
 
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
+import 'package:mim/features/hatirlatma/domain/ritim.dart';
+import 'package:mim/shared/zaman/zaman_metni.dart';
 
 /// "1 dakika sonra bir deneme gelecek" bildiriminin numarası.
 const denemeBildirimi = 1;
 
 /// "Mim’i bir kez aç" bildiriminin numarası.
 const uygulamayiAcBildirimi = 2;
+
+/// Akşam sorusunun numarası.
+const aksamBildirimi = 3;
+
+/// Haftalık bakışın numarası.
+const haftalikBildirimi = 4;
+
+/// Sabah özetlerinin numaraları, pazartesiden pazara. Her günün numarası
+/// bellidir ki gün geçince ötekiler yerinde kalsın.
+const ozetBildirimleri = [5, 6, 7, 8, 9, 10, 11];
 
 /// Bildirimin türü; adı bildirimin verisine yazılır.
 enum BildirimTuru {
@@ -16,8 +28,32 @@ enum BildirimTuru {
   /// Hatırlatma kontrolünün denemesi.
   deneme,
 
-  /// Sığmayan hatırlatma olduğunda "Mim’i bir kez aç".
+  /// Kurulamayan hatırlatma veya özet varsa "Mim’i bir kez aç".
   uygulamayiAc,
+
+  /// "Bugün 7 işin var".
+  sabahOzeti,
+
+  /// "Aklında kalan bir şey var mı?"
+  aksamSorusu,
+
+  /// "6 işin tarihi yok".
+  haftalikBakis;
+
+  /// Her gün veya her hafta gelenler; telefonun ayarlarında ayrı durur.
+  bool get gunluk => switch (this) {
+    sabahOzeti || aksamSorusu || haftalikBakis => true,
+    gorev || deneme || uygulamayiAc => false,
+  };
+}
+
+/// Geldikten sonra kendiliğinden yinelenen bildirimin aralığı.
+enum BildirimTekrari {
+  /// Her gün aynı saatte.
+  gunluk,
+
+  /// Her hafta aynı gün ve saatte.
+  haftalik,
 }
 
 /// Görev bildiriminin düğmeleri; adı düğmenin kimliğidir.
@@ -58,15 +94,23 @@ final class Bildirim {
     this.omur,
     this.kesin = true,
     this.odakta = false,
+    this.tekrar,
   });
 
   /// Planlayıcının hatırlatmasından.
-  factory gorevden(Hatirlatma h, {required bool kesin, required bool odakta}) {
+  ///
+  /// [gizli] ise görevin adı yazmaz: telefon kilitliyken de görünür.
+  factory gorevden(
+    Hatirlatma h, {
+    required bool kesin,
+    required bool odakta,
+    bool gizli = false,
+  }) {
     final sonraki = h.sonraki;
     return Bildirim(
       no: h.bildirim,
       tur: BildirimTuru.gorev,
-      baslik: h.ad,
+      baslik: gizli ? 'Bir hatırlatman var' : h.ad,
       an: h.an,
       gorev: h.kimlik,
       // Yaklaşık kurulan sonraki gecikebilir; o gelmeden bu kalkmasın.
@@ -90,7 +134,45 @@ final class Bildirim {
         odakta: odakta,
       );
 
-  /// Sığmayan hatırlatmalar için.
+  /// O sabahın işleri. [gizli] ise ilk işin adı yazmaz.
+  factory sabahOzeti(
+    SabahOzeti o, {
+    required bool kesin,
+    required bool gizli,
+  }) => Bildirim(
+    no: ozetBildirimleri[o.an.weekday - 1],
+    tur: BildirimTuru.sabahOzeti,
+    baslik: 'Bugün ${o.sayi} işin var',
+    govde: _ozetMetni(o, gizli: gizli),
+    an: o.an,
+    // Ertesi sabahın özeti gelirken bu kalkar.
+    omur: const Duration(days: 1),
+    kesin: kesin,
+  );
+
+  /// Her akşam gelen soru.
+  factory aksamSorusu(DateTime an, {required bool kesin}) => Bildirim(
+    no: aksamBildirimi,
+    tur: BildirimTuru.aksamSorusu,
+    baslik: 'Aklında kalan bir şey var mı?',
+    govde: 'Dokun ve yaz.',
+    an: an,
+    kesin: kesin,
+    tekrar: BildirimTekrari.gunluk,
+  );
+
+  /// Haftada bir, bekleyen tarihsiz işler.
+  factory haftalikBakis(HaftalikBakis h, {required bool kesin}) => Bildirim(
+    no: haftalikBildirimi,
+    tur: BildirimTuru.haftalikBakis,
+    baslik: '${h.sayi} işin tarihi yok',
+    govde: 'Haftaya başlamadan bir göz at.',
+    an: h.an,
+    kesin: kesin,
+    tekrar: BildirimTekrari.haftalik,
+  );
+
+  /// Kurulamayan hatırlatmalar ve özetler için.
   factory uygulamayiAc(DateTime an, {required bool kesin}) => Bildirim(
     no: uygulamayiAcBildirimi,
     tur: BildirimTuru.uygulamayiAc,
@@ -127,12 +209,18 @@ final class Bildirim {
   /// Rahatsız Etmeyin veya Odak açıkken de gösterilsin mi.
   final bool odakta;
 
+  /// Doluysa [an]dan sonra yinelenir.
+  final BildirimTekrari? tekrar;
+
   /// Bildirimle taşınan veri. Görevin adı burada yoktur. Bildirimi belirleyen
   /// her şey yazılır ki kurulu olanın değişip değişmediği anlaşılsın.
   String get veri => jsonEncode({
     'tur': tur.name,
     'gorev': ?gorev,
-    'an': an.millisecondsSinceEpoch,
+    if (tekrar case final t?)
+      't': _yinelenen(t)
+    else
+      'an': an.millisecondsSinceEpoch,
     'omur': ?omur?.inSeconds,
     'kesin': kesin,
     'odakta': odakta,
@@ -141,12 +229,46 @@ final class Bildirim {
   /// Aynı imzalı iki bildirim aynıdır.
   String get imza => bildirimImzasi(baslik, govde, veri);
 
+  /// Yinelenen bildirimin düzeni; hangi gün kurulduğu yazılmaz ki geldikten
+  /// sonra da aynı bildirim sayılsın. Telefona evrensel saatle kurulur.
+  String _yinelenen(BildirimTekrari t) {
+    final u = an.toUtc();
+    return switch (t) {
+      BildirimTekrari.gunluk => '${u.hour}:${u.minute}',
+      BildirimTekrari.haftalik => '${u.weekday} ${u.hour}:${u.minute}',
+    };
+  }
+
+  static String? _ozetMetni(SabahOzeti o, {required bool gizli}) {
+    final cumleler = [
+      if (o.ilk case (:final saat, :final ad))
+        _noktali(
+          'İlk saatli iş ${saatinde(saat)}${gizli ? '' : ': ${ad.trim()}'}',
+        ),
+      if (o.geciken > 0) '${o.geciken} geciken var.',
+    ];
+    return cumleler.isEmpty ? null : cumleler.join(' ');
+  }
+
+  static String _noktali(String s) =>
+      RegExp(r'[.!?…]$').hasMatch(s) ? s : '$s.';
+
   static const _ortusme = Duration(seconds: 5);
 }
 
 /// Telefonda kurulu bir bildirimin imzası; [Bildirim.imza] ile karşılaştırılır.
 String bildirimImzasi(String? baslik, String? govde, String? veri) =>
     '$baslik\n$govde\n$veri';
+
+/// [bildirimImzasi]ndaki an; yinelenen veya tanınmayan bildirimde `null`.
+DateTime? bildirimAni(String? imza) {
+  try {
+    final veri = jsonDecode(imza!.split('\n').last) as Map<String, dynamic>;
+    return DateTime.fromMillisecondsSinceEpoch(veri['an'] as int);
+  } on Object {
+    return null;
+  }
+}
 
 /// Bildirimin verisinden yanıtı çözer. Tanınmayan veri `null` verir.
 BildirimYaniti? yanitCoz(String? veri, String? dugme) {

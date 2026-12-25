@@ -180,6 +180,28 @@ void main() {
     expect(c.saat, const GunSaati(18, 15));
   });
 
+  group('gece yarısından sonraya kurulan gece', () {
+    void gece(String yazilan, String tarih, {DateTime? an}) =>
+        test('$yazilan (${an ?? simdi})', () {
+          final c = coz(
+            yazilan,
+            simdi: an ?? simdi,
+            bolumler: const GunBolumleri(gece: GunSaati(0, 30)),
+          );
+          expect(
+            (c.ad, c.tarih?.iso, c.saat),
+            ('ilaç', tarih, const GunSaati(0, 30)),
+          );
+        });
+
+    // O günün gecesi, takvimde ertesi gündür.
+    gece('bu gece ilaç', '2026-12-25');
+    gece('yarın gece ilaç', '2026-12-26');
+    gece('bu gece ilaç', '2026-12-24', an: DateTime(2026, 12, 24, 0, 10));
+    gece('her gece ilaç', '2026-12-25');
+    gece('her cuma gece ilaç', '2026-12-26');
+  });
+
   group('işaret', () {
     List<String> isaretler(String metin) => [
       for (final i in coz(metin, simdi: simdi).isaretler) i.metin,

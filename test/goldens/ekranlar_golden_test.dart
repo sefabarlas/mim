@@ -8,6 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/ana_kabuk.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/arama/presentation/arama_ekrani.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
+import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
+import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
@@ -15,6 +20,7 @@ import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/haftalik/presentation/haftalik_ekrani.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
@@ -279,6 +285,10 @@ Widget _ekran(
     butunGorevlerSaglayici.overrideWithValue(
       AsyncData([..._faturalar, _bitenler.last]),
     ),
+    tarihsizlerSaglayici.overrideWithValue(
+      AsyncData([..._gelen, ..._evdekiler.reversed.take(2)]),
+    ),
+    tercihlerSaglayici.overrideWithValue(const AsyncData(Tercihler())),
     yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
@@ -396,6 +406,15 @@ Future<void> main() async {
   await _altGolden('ekran_tamamlananlar', const TamamlananlarEkrani());
   await _altGolden('ekran_arama', const AramaEkrani(aranan: 'fatura'));
   await _altGolden('ekran_arama_yok', const AramaEkrani(aranan: 'vergi'));
+  for (final (ad, ekran) in const [
+    ('haftalik', HaftalikEkrani()),
+    ('ayarlar', AyarlarEkrani()),
+    ('ayar_bildirim', AyarBildirimEkrani()),
+    ('ayar_gun', AyarGunEkrani()),
+  ]) {
+    await _altGolden('ekran_$ad', ekran);
+    await _altGolden('ekran_${ad}_2x', ekran, yazi: 2);
+  }
   await _altGolden('ekran_etiket', EtiketEkrani(kimlik: _fatura.kimlik));
   await _gorevGolden('ekran_gorev', _market);
   await _gorevGolden('ekran_gorev_2x', _market, yazi: 2);

@@ -10,6 +10,7 @@ class SecimCipi extends StatelessWidget {
     required this.onBas,
     this.secili,
     this.enAz = 0,
+    this.sade = false,
     super.key,
   });
 
@@ -25,10 +26,21 @@ class SecimCipi extends StatelessWidget {
   /// En az genişlik.
   final double enAz;
 
+  /// Zeminsiz ve ince çerçeveli; asıl seçeneğin yanındakiler.
+  final bool sade;
+
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
-    final renk = onBas == null ? r.metinDevreDisi : r.metin;
+    final renk = switch (onBas) {
+      null => r.metinDevreDisi,
+      _ => sade ? r.metinIkincil : r.metin,
+    };
+    final (zemin, cerceve) = switch (secili) {
+      true => (r.zeminSecili, r.marka),
+      _ when sade => (null, r.cizgi),
+      _ => (r.zeminIkincil, r.zeminIkincil),
+    };
     return Semantics(
       container: true,
       button: true,
@@ -48,11 +60,8 @@ class SecimCipi extends StatelessWidget {
             ),
             padding: EdgeInsets.symmetric(horizontal: enAz > 0 ? 0 : 14),
             decoration: BoxDecoration(
-              color: (secili ?? false) ? r.zeminSecili : r.zeminIkincil,
-              border: Border.all(
-                width: 1.5,
-                color: (secili ?? false) ? r.marka : r.zeminIkincil,
-              ),
+              color: zemin,
+              border: Border.all(width: 1.5, color: cerceve),
               borderRadius: BorderRadius.circular(MimKose.tam),
             ),
             child: Center(

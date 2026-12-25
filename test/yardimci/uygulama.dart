@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/app/uygulama.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
-import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -103,6 +103,14 @@ Future<void> mimAc(
 /// Hatırlatma kontrolü kendiliğinden bir daha açılmaz.
 Future<void> kontrolGorulsun(Veritabani vt) =>
     AyarDeposu(vt).yaz(Ayar.kontrolGoruldu, acik: true);
+
+/// Sabah özeti, akşam sorusu ve haftalık bakış kurulmaz; yalnız görevler.
+Future<void> ritimKapat(Veritabani vt) async {
+  final ayarlar = AyarDeposu(vt);
+  for (final a in [Ayar.sabahOzeti, Ayar.aksamSorusu, Ayar.haftalikBakis]) {
+    await ayarlar.yaz(a, acik: false);
+  }
+}
 
 /// Kimlikleri k1, k2… olan depo.
 GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {
