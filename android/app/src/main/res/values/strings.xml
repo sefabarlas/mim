@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telefonun çizdiği yerlerdeki metinler; uygulamanın içindekiler Dart'tadır. -->
+<resources>
+    <string name="gorev_ekle">Görev ekle</string>
+    <string name="widget_adi">Bugün</string>
+    <string name="widget_aciklama">Bugünün ilk işleri ve görev ekleme düğmesi</string>
+    <string name="widget_is_yok">Bugün için iş yok</string>
+    <string name="widget_ozet_yok">Aklında ne var?</string>
+    <string name="widget_gizli">Görev adları gizli</string>
+    <string name="widget_geciken">%s, geciken</string>
+    <string name="widget_saat_yeri" translatable="false">00:00</string>
+</resources>

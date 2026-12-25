@@ -64,6 +64,9 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --debug
+      - name: Widget'ın Kotlin testleri
+        run: ./gradlew -q :app:testDebugUnitTest
+        working-directory: android
 
   ios:
     needs: denetim
@@ -86,3 +89,5 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --no-codesign
+      - name: Widget'ın Swift testleri
+        run: swift test --package-path ios/Ozet

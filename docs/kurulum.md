@@ -46,6 +46,16 @@ base64 -i AuthKey_XXXX.p8 | gh secret set APP_STORE_CONNECT_KEY_P8_B64 --repo se
 
 API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `APPLE_DEVELOPMENT_CERT_PASSWORD` isteğe bağlıdır; verilmezse her yüklemede Apple hesabında yeni bir geliştirme sertifikası açılır ve bunlar birikir.
 
+### Bir kez: widget kaydı
+
+0.6.0 ile gelen widget, Apple’da ayrı bir kimlik ister. Bu adımlar yapılmadan **ios** iş akışının imzalama adımı büyük olasılıkla düşer; telefondaki uygulama etkilenmez, yalnız yeni TestFlight yapısı yüklenmez. Sırası önemlidir.
+
+1. [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında sağ üstteki türü **App Groups** yap, artıya bas: açıklama `Mim`, kimlik `group.com.sefabarlas.mim`.
+2. Türü **App IDs** yap, `com.sefabarlas.mim` kaydını aç: **App Groups** kutusunu işaretle, yanındaki Configure ile bu grubu seç, kaydet. “Time Sensitive Notifications” da işaretli kalsın.
+3. Aynı yerde artıya bas: App IDs › App, açıklama `Mim widget`, kimlik (Explicit) `com.sefabarlas.mim.widget`. **App Groups** kutusunu işaretle, aynı grubu seç, kaydet.
+4. Actions › **ios** › Run workflow. Profilleri iş akışı kendisi alır; `ios.yml` içinde değişecek bir şey yoktur. App Store Connect’te widget için ayrı uygulama açılmaz.
+5. İş akışı yine düşerse Arşiv adımındaki `error:` satırlarına bak: “App Groups” veya “doesn’t include … entitlement” diyorsa 2. veya 3. adımda grup seçilmemiştir.
+
 ### Her sürümde
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget yazıları. RemoteViews uygulamanın yazı tipini yüklemez; telefonunki kullanılır. -->
+<resources>
+    <style name="WidgetBasligi">
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:lineHeight">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="WidgetAlti">
+        <item name="android:textColor">@color/metinIkincil</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">16sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="WidgetIsi">
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineHeight">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="WidgetZamani" parent="WidgetIsi">
+        <item name="android:textColor">@color/metinIkincil</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:minWidth">54dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="WidgetZamani.Geciken">
+        <item name="android:textColor">@color/geciken</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

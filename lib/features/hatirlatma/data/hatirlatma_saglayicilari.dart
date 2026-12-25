@@ -5,7 +5,9 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/data/telefon_bildirimleri.dart';
+import 'package:mim/features/hatirlatma/data/telefon_esitleyici.dart';
 import 'package:mim/features/hatirlatma/data/telefon_izinleri.dart';
+import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
 
 /// Telefonun bildirimleri; testler sahtesini verir.
 final bildirimlerSaglayici = Provider<Bildirimler>(
@@ -24,5 +26,13 @@ final hatirlatmaKurucuSaglayici = Provider<HatirlatmaKurucu>(
     ref.watch(gorevDeposuSaglayici),
     ref.watch(bildirimlerSaglayici),
     simdi: ref.watch(saatSaglayici),
+  ),
+);
+
+/// Bildirimleri ve widget'ı görevlerle eşitleyen.
+final telefonEsitleyiciSaglayici = Provider<TelefonEsitleyici>(
+  (ref) => TelefonEsitleyici(
+    ref.watch(hatirlatmaKurucuSaglayici),
+    ref.watch(widgetYaziciSaglayici),
   ),
 );

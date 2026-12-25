@@ -1,0 +1,81 @@
+import AppIntents
+import Flutter
+import WidgetKit
+
+/// Widget, simge kısayolu ve Siri'nin ortak açma yolu; Dart tarafı `hizli_erisim.dart`.
+final class HizliErisim {
+  static let ortak = HizliErisim()
+
+  /// Dart'ın daha almadığı istek.
+  private var istek: String?
+  private var kanal: FlutterMethodChannel?
+
+  /// Uygulamanın kendi motoru: istekleri de o alır.
+  func bagla(_ haberci: FlutterBinaryMessenger) {
+    let kanal = Self.ozetKanali(haberci) { [weak self] in
+      defer { self?.istek = nil }
+      return self?.istek
+    }
+    self.kanal = kanal
+  }
+
+  /// Bildirim düğmesinin arka plandaki motoru: yalnız özeti yazar, isteklere dokunmaz.
+  static func arkaPlaniBagla(_ haberci: FlutterBinaryMessenger) {
+    _ = ozetKanali(haberci) { nil }
+  }
+
+  func iste(_ istek: String) {
+    self.istek = istek
+    kanal?.invokeMethod("geldi", arguments: nil)
+  }
+
+  private static func ozetKanali(
+    _ haberci: FlutterBinaryMessenger, istekAl: @escaping () -> String?
+  ) -> FlutterMethodChannel {
+    let kanal = FlutterMethodChannel(name: "mim/hizli", binaryMessenger: haberci)
+    kanal.setMethodCallHandler { cagri, sonuc in
+      switch cagri.method {
+      case "istekAl":
+        sonuc(istekAl())
+      case "ozetYaz":
+        do {
+          try OzetDosyasi.yaz(cagri.arguments as? String ?? "", klasor: OzetDosyasi.klasor)
+          WidgetCenter.shared.reloadAllTimelines()
+          sonuc(nil)
+        } catch {
+          sonuc(FlutterError(code: "ozet", message: nil, details: nil))
+        }
+      default:
+        sonuc(FlutterMethodNotImplemented)
+      }
+    }
+    return kanal
+  }
+}
+
+/// Kısayollar'da ve Siri'de "Görev ekle": yazma alanını açar, kendisi kaydetmez.
+struct GorevEkle: AppIntent {
+  static let title: LocalizedStringResource = "Görev ekle"
+  static let description = IntentDescription("Mim’in yazma alanını açar.")
+  static let openAppWhenRun = true
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    HizliErisim.ortak.iste(Istek.yaz)
+    return .result()
+  }
+}
+
+struct MimKisayollari: AppShortcutsProvider {
+  static var appShortcuts: [AppShortcut] {
+    AppShortcut(
+      intent: GorevEkle(),
+      phrases: [
+        "\(.applicationName)’de görev ekle",
+        "\(.applicationName)'de görev ekle",
+        "\(.applicationName) görev ekle",
+      ],
+      shortTitle: "Görev ekle",
+      systemImageName: "plus")
+  }
+}

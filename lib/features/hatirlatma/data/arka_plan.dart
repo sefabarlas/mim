@@ -17,10 +17,7 @@ const degisiklikKapisi = 'mim/degisiklik';
 Future<void> bildirimDugmesi(NotificationResponse yanit) async {
   final y = yanitCoz(yanit.payload, yanit.actionId);
   if (y == null) return;
-  await _arkaPlanda((kap) async {
-    await eylemiUygula(kap.read(gorevDeposuSaglayici), y);
-    await kap.read(hatirlatmaKurucuSaglayici).kur();
-  });
+  await _arkaPlanda((kap) => dugmeyiUygula(kap, y));
   IsolateNameServer.lookupPortByName(degisiklikKapisi)?.send(null);
 }
 
@@ -32,7 +29,7 @@ Future<void> yenidenKur() async {
   await _arkaPlanda((kap) async {
     // Güncellemeden sonra bildirim düğmelerinin girişi de yenilenir.
     await kap.read(bildirimlerSaglayici).baslat();
-    await kap.read(hatirlatmaKurucuSaglayici).kur(tazele: true);
+    await kap.read(telefonEsitleyiciSaglayici).esitle(tazele: true);
   });
   await telefonKanali.invokeMethod<void>('bitti');
 }
@@ -46,6 +43,12 @@ Future<void> _arkaPlanda(Future<void> Function(ProviderContainer) yap) async {
     await kap.read(veritabaniSaglayici).close();
     kap.dispose();
   }
+}
+
+/// Düğmenin işini yapar, hatırlatmaları ve widget'ı ona uydurur.
+Future<void> dugmeyiUygula(ProviderContainer kap, BildirimYaniti y) async {
+  await eylemiUygula(kap.read(gorevDeposuSaglayici), y);
+  await kap.read(telefonEsitleyiciSaglayici).esitle();
 }
 
 /// Düğmenin işini görevde yapar. Bitmiş veya silinmiş görev değişmez.

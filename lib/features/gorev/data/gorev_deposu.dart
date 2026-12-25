@@ -547,6 +547,14 @@ class GorevDeposu extends Depo {
     ];
   }
 
+  /// Günü [once]den önce olan açık görevler, eklenme sırasıyla; widget'ın özeti
+  /// bunlardan hesaplanır.
+  Future<List<Gorev>> tarihliler({required Gun once}) async => _topla(
+    await _sorgu(vt.gorevler.tarih.isSmallerThanValue(once.iso) & _acik, [
+      OrderingTerm.asc(vt.gorevler.sira),
+    ]).get(),
+  );
+
   /// Bütün açık işler; günlük bildirimler bunlardan hesaplanır.
   Future<List<AcikIs>> acikIsler() async => [
     for (final g in await (vt.select(vt.gorevler)..where((_) => _acik)).get())
@@ -560,62 +568,66 @@ class GorevDeposu extends Depo {
   Stream<List<Gorev>> _izle(
     Expression<bool> kosul,
     List<OrderingTerm> siralama,
-  ) {
-    final sorgu =
-        vt.select(vt.gorevler).join([
-            leftOuterJoin(
-              vt.listeler,
-              vt.listeler.kimlik.equalsExp(vt.gorevler.liste),
-            ),
-            leftOuterJoin(
-              vt.gorevEtiketleri,
-              vt.gorevEtiketleri.gorev.equalsExp(vt.gorevler.kimlik),
-            ),
-            leftOuterJoin(
-              vt.etiketler,
-              vt.etiketler.kimlik.equalsExp(vt.gorevEtiketleri.etiket),
-            ),
-            leftOuterJoin(
-              vt.altGorevler,
-              vt.altGorevler.gorev.equalsExp(vt.gorevler.kimlik),
-            ),
-            leftOuterJoin(
-              vt.hatirlatmalar,
-              vt.hatirlatmalar.gorev.equalsExp(vt.gorevler.kimlik),
-            ),
-          ])
-          ..where(kosul)
-          ..orderBy([
-            ...siralama,
-            OrderingTerm.asc(vt.gorevEtiketleri.sira),
-            OrderingTerm.asc(vt.altGorevler.sira),
-          ]);
+  ) => _sorgu(kosul, siralama).watch().map(_topla);
 
-    return sorgu.watch().map((satirlar) {
-      final gorevler = <String, _Okunan>{};
-      for (final satir in satirlar) {
-        final g = satir.readTable(vt.gorevler);
-        final o = gorevler.putIfAbsent(
-          g.kimlik,
-          () => _Okunan(g, satir.readTableOrNull(vt.listeler)),
+  Selectable<TypedResult> _sorgu(
+    Expression<bool> kosul,
+    List<OrderingTerm> siralama,
+  ) =>
+      vt.select(vt.gorevler).join([
+          leftOuterJoin(
+            vt.listeler,
+            vt.listeler.kimlik.equalsExp(vt.gorevler.liste),
+          ),
+          leftOuterJoin(
+            vt.gorevEtiketleri,
+            vt.gorevEtiketleri.gorev.equalsExp(vt.gorevler.kimlik),
+          ),
+          leftOuterJoin(
+            vt.etiketler,
+            vt.etiketler.kimlik.equalsExp(vt.gorevEtiketleri.etiket),
+          ),
+          leftOuterJoin(
+            vt.altGorevler,
+            vt.altGorevler.gorev.equalsExp(vt.gorevler.kimlik),
+          ),
+          leftOuterJoin(
+            vt.hatirlatmalar,
+            vt.hatirlatmalar.gorev.equalsExp(vt.gorevler.kimlik),
+          ),
+        ])
+        ..where(kosul)
+        ..orderBy([
+          ...siralama,
+          OrderingTerm.asc(vt.gorevEtiketleri.sira),
+          OrderingTerm.asc(vt.altGorevler.sira),
+        ]);
+
+  /// Satırları görev başına birleştirir.
+  List<Gorev> _topla(List<TypedResult> satirlar) {
+    final gorevler = <String, _Okunan>{};
+    for (final satir in satirlar) {
+      final g = satir.readTable(vt.gorevler);
+      final o = gorevler.putIfAbsent(
+        g.kimlik,
+        () => _Okunan(g, satir.readTableOrNull(vt.listeler)),
+      );
+      final e = satir.readTableOrNull(vt.etiketler);
+      if (e != null) o.etiketler[e.kimlik] ??= etiketKaydindan(e);
+      final a = satir.readTableOrNull(vt.altGorevler);
+      if (a != null) {
+        o.altlar[a.kimlik] ??= AltGorev(
+          kimlik: a.kimlik,
+          ad: a.ad,
+          tamam: a.tamamlanma != null,
         );
-        final e = satir.readTableOrNull(vt.etiketler);
-        if (e != null) o.etiketler[e.kimlik] ??= etiketKaydindan(e);
-        final a = satir.readTableOrNull(vt.altGorevler);
-        if (a != null) {
-          o.altlar[a.kimlik] ??= AltGorev(
-            kimlik: a.kimlik,
-            ad: a.ad,
-            tamam: a.tamamlanma != null,
-          );
-        }
-        final h = satir.readTableOrNull(vt.hatirlatmalar);
-        if (h != null) {
-          (o.kurulular[h.gorevAni.toLocal()] ??= {}).add(h.sira);
-        }
       }
-      return [for (final o in gorevler.values) o.gorev];
-    });
+      final h = satir.readTableOrNull(vt.hatirlatmalar);
+      if (h != null) {
+        (o.kurulular[h.gorevAni.toLocal()] ??= {}).add(h.sira);
+      }
+    }
+    return [for (final o in gorevler.values) o.gorev];
   }
 
   /// Adları verilen etiketler, aynı sırayla; olmayanı açar.

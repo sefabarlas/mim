@@ -254,7 +254,7 @@ void main() {
     FlutterError.onError = eski;
 
     expect(telefon.kurulu, hasLength(2));
-    expect('${hatalar.single.exception}', 'BildirimHatasi(StateError, kodsuz)');
+    expect('${hatalar.single.exception}', 'TelefonHatasi(StateError, kodsuz)');
     // Kurulamayan, hatırlatacak diye bilinmez.
     expect((await gorev(k)).$3, {1, 2});
   });

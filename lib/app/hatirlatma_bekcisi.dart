@@ -5,57 +5,46 @@ import 'dart:ui';
 import 'package:drift/drift.dart' show TableUpdate, TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mim/app/yonlendirme.dart';
+import 'package:mim/app/disaridan_ac.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
-import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
-import 'package:mim/features/hatirlatma/domain/bildirim.dart';
-import 'package:mim/features/yazma/presentation/yazma_istegi.dart';
+import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
+import 'package:mim/shared/telefon_hatasi.dart';
 
-/// Uygulama açık kaldıkça hatırlatmaları görevlerle eşit tutar: açılınca, öne
-/// gelince, görev veya ayar değişince ve bildirim düğmesi arka planda yazınca.
-/// Dokunulan bildirimin ekranını da açar.
+/// Uygulama açık kaldıkça hatırlatmaları ve widget'ı görevlerle eşit tutar:
+/// açılınca, öne gelince, görev veya ayar değişince ve bildirim düğmesi arka
+/// planda yazınca. Dokunulan bildirimin, widget'ın ve kısayolun ekranını da
+/// açar.
 final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   final vt = ref.watch(veritabaniSaglayici);
   final kurucu = ref.watch(hatirlatmaKurucuSaglayici);
+  final esitleyici = ref.watch(telefonEsitleyiciSaglayici);
   final bildirimler = ref.watch(bildirimlerSaglayici);
 
-  Future<void> dokunuldu(BildirimYaniti y) async {
-    final yollar = ref.read(yonlendirmeSaglayici);
-    // Alttan açılmış sayfa, dönülen ekranın üstünde kalmasın.
-    yollar.routerDelegate.navigatorKey.currentState?.popUntil(
-      (yol) => yol.settings is Page,
-    );
-    yollar.go('/');
-    switch (y.tur) {
-      case BildirimTuru.gorev:
-        final gorev = y.gorev;
-        // Bildirim eski kalmış olabilir; olmayan görevin ekranı açılmaz.
-        if (gorev != null &&
-            await ref.read(gorevDeposuSaglayici).varMi(gorev)) {
-          unawaited(yollar.push('/gorev/$gorev?bildirim'));
-        }
-      case BildirimTuru.deneme:
-        unawaited(yollar.push('/kontrol?geldi'));
-      case BildirimTuru.aksamSorusu:
-        ref.read(yazmaIstegiSaglayici.notifier).iste();
-      case BildirimTuru.haftalikBakis:
-        unawaited(yollar.push('/haftalik'));
-      case BildirimTuru.sabahOzeti || BildirimTuru.uygulamayiAc:
-    }
-  }
+  final acici = DisaridanAcici(ref);
+
+  // Telefonda widget veya kısayol tarafı çalışmasa da uygulama açılır.
+  final erisim = ref.watch(hizliErisimSaglayici);
+  void istegiKarsila() => _calistir(() async {
+    final istek = await erisim.istekAl();
+    if (istek != null) await acici.istek(istek);
+  });
+  erisim.dinle(istegiKarsila);
+  istegiKarsila();
 
   Future<void> basla() async {
-    await bildirimler.baslat(onDokun: (y) => _calistir(() => dokunuldu(y)));
+    await bildirimler.baslat(
+      onDokun: (y) => _calistir(() => acici.bildirim(y)),
+    );
     final acan = await bildirimler.acilis();
-    if (acan != null) _calistir(() => dokunuldu(acan));
+    if (acan != null) _calistir(() => acici.bildirim(acan));
   }
 
   final hazir = basla();
   void kur({bool tazele = false}) => _calistir(() async {
     await hazir;
-    await kurucu.kur(tazele: tazele);
+    await esitleyici.esitle(tazele: tazele);
   });
 
   Future<void> acildi() async {
@@ -85,15 +74,5 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   _calistir(() => acildi().whenComplete(() => kur(tazele: true)));
 });
 
-void _calistir(Future<void> Function() yap) => unawaited(
-  yap().then(
-    (_) {},
-    onError: (Object hata, StackTrace iz) => FlutterError.reportError(
-      FlutterErrorDetails(
-        exception: BildirimHatasi(hata),
-        stack: iz,
-        library: 'mim',
-      ),
-    ),
-  ),
-);
+void _calistir(Future<void> Function() yap) =>
+    unawaited(yap().then((_) {}, onError: TelefonHatasi.bildir));

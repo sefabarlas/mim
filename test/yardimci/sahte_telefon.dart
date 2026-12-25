@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/data/telefon_izinleri.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
+import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
 
 /// Bellekteki telefon: kurulan bildirimler ve izinler.
 class SahteTelefon implements Bildirimler, TelefonIzinleri {
@@ -13,6 +16,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   @override
   final int kapasite;
+
+  /// Widget, kutucuk ve kısayollar.
+  final hizli = SahteHizliErisim();
 
   /// Kurulu bildirimler.
   final kurulu = <int, Bildirim>{};
@@ -143,4 +149,50 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   @override
   Future<void> odagiUygula({required bool acik}) async => odakta = acik;
+}
+
+/// Bellekteki widget ve kısayollar.
+class SahteHizliErisim implements HizliErisim {
+  /// Yazılan özetler, sırasıyla.
+  final ozetler = <String>[];
+
+  /// Özet yazılamasın.
+  bool bozuk = false;
+
+  /// Uygulama açılırken bekleyen istek.
+  String? bekleyen;
+
+  void Function()? _geldi;
+
+  /// Widget'a veya kısayola uygulama açıkken dokunur.
+  void iste(String istek) {
+    bekleyen = istek;
+    _geldi!();
+  }
+
+  /// Son özetteki ilk karenin iş adları.
+  List<String> get adlar {
+    final ozet = jsonDecode(ozetler.last) as Map<String, dynamic>;
+    final kare = (ozet['kareler'] as List).first as Map<String, dynamic>;
+    return [
+      for (final i in kare['isler'] as List)
+        (i as Map<String, dynamic>)['ad'] as String,
+    ];
+  }
+
+  @override
+  Future<void> ozetYaz(String ozet) async {
+    if (bozuk) throw StateError('yazılamadı');
+    ozetler.add(ozet);
+  }
+
+  @override
+  void dinle(void Function() geldi) => _geldi = geldi;
+
+  @override
+  Future<String?> istekAl() async {
+    final istek = bekleyen;
+    bekleyen = null;
+    return istek;
+  }
 }

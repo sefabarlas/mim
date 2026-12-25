@@ -59,7 +59,7 @@ void main() {
     expect(bildirim, contains('android:allowBackup="true"'));
   });
 
-  test('kurulu bildirimlerin listesi telefonun yedeğine girmez', () {
+  test('kurulu bildirimlerin listesi ve widget özeti yedeğe girmez', () {
     final bildirim = oku('android/app/src/main/AndroidManifest.xml');
     for (final (ozellik, dosya) in [
       ('fullBackupContent', 'yedek_android11'),
@@ -70,8 +70,64 @@ void main() {
       // Yalnız dışarıda bırakılan yazılırsa kalan her şey yedeğe girer.
       expect(kural, isNot(contains('<include')));
       expect(kural, contains('<exclude domain="sharedpref" path="."/>'));
-      expect(kural, isNot(contains('domain="file"')));
+      // Her bölümde aynı iki satır; veritabanı ve kalan dosyalar yedeğe girer.
+      expect(
+        RegExp('<exclude [^>]*>').allMatches(kural).map((e) => e[0]).toSet(),
+        {
+          '<exclude domain="sharedpref" path="."/>',
+          '<exclude domain="file" path="widget/"/>',
+        },
+      );
+      expect(
+        'path="widget/"'.allMatches(kural).length,
+        'domain="sharedpref"'.allMatches(kural).length,
+      );
     }
+  });
+
+  test('Android widget’ının renkleri temadan', () {
+    for (final (klasor, i) in [('values', 0), ('values-night', 1)]) {
+      final renkler = oku('$res/$klasor/colors.xml');
+      for (final ad in [
+        'zeminYukseltilmis',
+        'zeminSecili',
+        'metin',
+        'metinIkincil',
+        'geciken',
+        'marka',
+        'markaUstu',
+        'cizgi',
+      ]) {
+        expect(renkler, contains('"$ad">#${renk(ad)[i]}<'));
+      }
+    }
+    // Düzenlere elle renk yazılmaz.
+    for (final d in [
+      ...Directory('$res/layout').listSync(),
+      ...Directory('$res/drawable').listSync(),
+      File('$res/values/widget.xml'),
+    ].whereType<File>()) {
+      if (!d.path.contains(RegExp('widget|arti|kisayol'))) continue;
+      expect(d.readAsStringSync(), isNot(contains('"#')), reason: d.path);
+    }
+  });
+
+  test('Android’de widget, kutucuk ve özeti izleyen uygulama kayıtlı', () {
+    final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+    for (final parca in [
+      'android:name=".MimUygulamasi"',
+      '".MimWidget"',
+      'action.APPWIDGET_UPDATE',
+      'action.TIME_SET',
+      '".GorevEkleKutucugu"',
+      'permission.BIND_QUICK_SETTINGS_TILE',
+    ]) {
+      expect(bildirim, contains(parca));
+    }
+    expect(
+      oku('$res/xml/widget.xml'),
+      contains('widgetCategory="home_screen|keyguard"'),
+    );
   });
 
   test('Android hatırlatmayı kurabilir ve yeniden kurabilir', () {
@@ -106,6 +162,84 @@ void main() {
       'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'.allMatches(proje),
       hasLength(3),
     );
+  });
+
+  group('iPhone widget’ı', () {
+    final proje = oku('ios/Runner.xcodeproj/project.pbxproj');
+
+    test('renkleri temadan', () {
+      final klasorler = Directory('ios/MimWidget/Assets.xcassets')
+          .listSync()
+          .whereType<Directory>();
+      expect(klasorler, isNotEmpty);
+      final adlar = <String>{};
+      for (final k in klasorler) {
+        final ad = k.path.split('/').last.replaceAll('.colorset', '');
+        adlar.add(ad);
+        final kanallar = RegExp('"0x(..)"')
+            .allMatches(oku('${k.path}/Contents.json'))
+            .map((e) => e[1])
+            .join();
+        expect(kanallar, renk(ad).join(), reason: ad);
+      }
+      // Görünümlerde geçen her ad var; elle yazılmış renk yok.
+      final kod = oku('ios/MimWidget/Gorunumler.swift');
+      final gecen = RegExp(r'"(zemin\w+|metin\w*|geciken|marka\w*)"')
+          .allMatches(kod)
+          .map((e) => e[1]!)
+          .toSet();
+      expect(gecen, adlar);
+      expect(kod, isNot(contains('Color(red')));
+    });
+
+    test('uygulamayla aynı App Group’ta', () {
+      const grup = '<string>group.com.sefabarlas.mim</string>';
+      expect(oku('ios/Runner/Runner.entitlements'), contains(grup));
+      expect(oku('ios/MimWidget/MimWidget.entitlements'), contains(grup));
+      expect(
+        oku('ios/Ozet/Sources/Ozet/OzetDosyasi.swift'),
+        contains('"group.com.sefabarlas.mim"'),
+      );
+      expect(
+        'CODE_SIGN_ENTITLEMENTS = MimWidget/MimWidget.entitlements;'.allMatches(
+          proje,
+        ),
+        hasLength(3),
+      );
+    });
+
+    test('uygulamanın içinde ve onunla aynı sürümde', () {
+      expect(
+        'PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.widget;'.allMatches(
+          proje,
+        ),
+        hasLength(3),
+      );
+      expect(proje, contains('MimWidget.appex in Embed Foundation Extensions'));
+      // App Store, uzantının sürümü uygulamanınkinden farklıysa paketi almaz.
+      for (final d in ['Runner', 'MimWidget']) {
+        final bilgi = oku('ios/$d/Info.plist');
+        expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NAME)</string>'));
+        expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NUMBER)</string>'));
+      }
+    });
+
+    test('simge kısayolu yazma alanını ister, adresi Flutter açmaz', () {
+      final bilgi = oku('ios/Runner/Info.plist');
+      expect(
+        bilgi,
+        matches(
+          RegExp(
+            r'UIApplicationShortcutItemTitle</key>\s*<string>Görev ekle<'
+            r'[^§]*UIApplicationShortcutItemType</key>\s*<string>yaz<',
+          ),
+        ),
+      );
+      expect(
+        bilgi,
+        matches(RegExp(r'FlutterDeepLinkingEnabled</key>\s*<false/>')),
+      );
+    });
   });
 
   test('yayın paketi internet izni istemez', () {

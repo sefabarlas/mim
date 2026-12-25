@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, Dilim 3, Tekrarla, Dilim 4, Düzenle ve Dilim 5, Ritim: kod tamam, telefon denemesi bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim ve Dilim 6, Hızlı erişim: kod tamam, telefon denemesi bekliyor.
 
 | Yer | Ne |
 | --- | --- |
@@ -13,10 +13,12 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/dilimler/dilim-03-tekrarla.md](docs/dilimler/dilim-03-tekrarla.md) | Üçüncü dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-04-duzenle.md](docs/dilimler/dilim-04-duzenle.md) | Dördüncü dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-05-ritim.md](docs/dilimler/dilim-05-ritim.md) | Beşinci dilimin planı ve kalan telefon denemeleri |
+| [docs/dilimler/dilim-06-hizli-erisim.md](docs/dilimler/dilim-06-hizli-erisim.md) | Altıncı dilimin planı ve kalan telefon denemeleri |
 | [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; onayını bekler |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
+| [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |
 | [design/ekranlar](design/ekranlar) | 53 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
 | [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |

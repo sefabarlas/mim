@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -10,6 +8,7 @@ import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hatirlatma/domain/ritim.dart';
+import 'package:mim/shared/telefon_hatasi.dart';
 import 'package:mim/shared/zaman/gun.dart';
 
 /// Telefonda kurulu bildirimleri görevlerle eşitler. Her şeyi yeniden hesaplar,
@@ -291,34 +290,10 @@ class HatirlatmaKurucu {
       await yap();
       return true;
     } on Object catch (e, iz) {
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: BildirimHatasi(e),
-          stack: iz,
-          library: 'mim',
-        ),
-      );
+      TelefonHatasi.bildir(e, iz);
       return false;
     }
   }
-}
-
-/// Bildirim kurulamadı veya kaldırılamadı. Paketin hata metni görevin adını
-/// taşıyabilir; yalnız hatanın türü ve kodu tutulur.
-final class BildirimHatasi implements Exception {
-  /// Asıl hatadan.
-  new(Object neden)
-    : tur = '${neden.runtimeType}',
-      kod = neden is PlatformException ? neden.code : null;
-
-  /// Asıl hatanın türü.
-  final String tur;
-
-  /// Telefonun hata kodu.
-  final String? kod;
-
-  @override
-  String toString() => 'BildirimHatasi($tur, ${kod ?? 'kodsuz'})';
 }
 
 extension on HatirlatmaKaydi {
