@@ -80,7 +80,16 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 - [x] Test yaz: günlük bildirimler Rahatsız Etmeyin’i delmez
 - [x] Commit: `feat(hatirlatma): günlük bildirimleri kur ve yenile`
 
-## Görev 4: Dokununca
+## Görev 4: Haftalık bakış
+
+**Sonuç:** Tuvaldeki Haftalik.
+
+- [x] Test yaz: bütün tarihsiz işler; önce listesizler, sonra liste sırasıyla; listesi sağda
+- [x] Test yaz: Tarih ver tarihi yazar ve satır gider; Kalsın satırı kaldırır, işi değiştirmez; Sil geri alınır
+- [x] Test yaz: hepsine bakılınca ve hiç iş yokken boş durum; Bitti Bugün’e döner
+- [x] Commit: `feat(haftalik): Haftalık bakış`
+
+## Görev 5: Dokununca
 
 **Sonuç:** Sabah özeti Bugün’ü, akşam sorusu yazma alanını, haftalık bakış kendi ekranını açar.
 
@@ -88,15 +97,6 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 - [ ] Test yaz: açık bir sayfa varken gelen dokunuş onun altında kalmaz; yazılan taslak durur
 - [ ] Test yaz: Mim açılınca sabah özeti ekrandan kalkar
 - [ ] Commit: `feat(hatirlatma): günlük bildirimlere dokununca`
-
-## Görev 5: Haftalık bakış
-
-**Sonuç:** Tuvaldeki Haftalik.
-
-- [ ] Test yaz: bütün tarihsiz işler; önce listesizler, sonra liste sırasıyla; listesi sağda
-- [ ] Test yaz: Tarih ver tarihi yazar ve satır gider; Kalsın satırı kaldırır, işi değiştirmez; Sil geri alınır
-- [ ] Test yaz: hepsine bakılınca ve hiç iş yokken boş durum; Bitti Bugün’e döner
-- [ ] Commit: `feat(haftalik): Haftalık bakış`
 
 ## Görev 6: Ayarlar ekranları
 

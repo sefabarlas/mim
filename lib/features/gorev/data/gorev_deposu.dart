@@ -493,6 +493,13 @@ class GorevDeposu extends Depo {
     [OrderingTerm.desc(vt.gorevler.sira)],
   );
 
+  /// Bütün tarihsiz açık görevler: önce listesizler, sonra liste sırasıyla;
+  /// içlerinde yeni eklenen üstte.
+  Stream<List<Gorev>> tarihsizler() => _izle(
+    vt.gorevler.tarih.isNull() & _acik,
+    [OrderingTerm.asc(vt.listeler.sira), OrderingTerm.desc(vt.gorevler.sira)],
+  );
+
   /// Tek görev; yoksa veya silindiyse `null`.
   Stream<Gorev?> gorev(String kimlik) => _izle(
     vt.gorevler.kimlik.equals(kimlik) & vt.gorevler.silinme.isNull(),

@@ -14,6 +14,7 @@ class AltEkran extends StatelessWidget {
     this.icerik = const [],
     this.bos,
     this.onEkle,
+    this.altCubuk,
     super.key,
   });
 
@@ -29,11 +30,16 @@ class AltEkran extends StatelessWidget {
   /// Verilirse sağ altta + düğmesi yüzer.
   final VoidCallback? onEkle;
 
+  /// Altta yüzen çubuk; + düğmesiyle birlikte verilmez.
+  final Widget? altCubuk;
+
   @override
   Widget build(BuildContext context) {
     final alt = MediaQuery.viewPaddingOf(context).bottom;
     return Scaffold(
       resizeToAvoidBottomInset: false,
+      extendBody: true,
+      bottomNavigationBar: altCubuk,
       floatingActionButtonLocation: const _SagAlt(),
       floatingActionButton: switch (onEkle) {
         final onEkle? => EkleDugmesi(onBas: onEkle),
@@ -71,7 +77,7 @@ class AltEkran extends StatelessWidget {
                         bottom:
                             MediaQuery.viewInsetsOf(context).bottom +
                             alt +
-                            (onEkle == null
+                            (onEkle == null && altCubuk == null
                                 ? MimBosluk.b10
                                 : MimBoyut.kontrol + 2 * MimBosluk.b8),
                       ),

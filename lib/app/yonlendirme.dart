@@ -6,6 +6,7 @@ import 'package:mim/features/arama/presentation/arama_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/haftalik/presentation/haftalik_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
@@ -53,6 +54,11 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
         path: '/ara',
         pageBuilder: (_, durum) =>
             MaterialPage(key: durum.pageKey, child: const AramaEkrani()),
+      ),
+      GoRoute(
+        path: '/haftalik',
+        pageBuilder: (_, durum) =>
+            MaterialPage(key: durum.pageKey, child: const HaftalikEkrani()),
       ),
       GoRoute(
         path: '/kontrol',
