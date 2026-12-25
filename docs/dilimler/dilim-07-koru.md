@@ -76,12 +76,12 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 **Sonuç:** Silinen görev 30 gün durur, geri gelir veya geriye yalnız silindi bilgisi kalarak silinir.
 
-- [ ] Test yaz: çöptekiler yeni silinenden eskiye; kalan gün 30’dan 1’e; süresi dolan görünmez
-- [ ] Test yaz: geri gelen görev alt görevleri, etiketleri, listesi ve serisiyle döner; geri alınca aynı silinme anıyla çöpe döner
-- [ ] Test yaz: seride başka açık iş varsa dönen görev tek seferlik olur
-- [ ] Test yaz: kalıcı silme görevi, alt görevleri, etiket bağlarını ve hatırlatma satırlarını siler; değişiklik kaydında yalnız silindi bilgisi kalır; başka göreve dokunmaz
-- [ ] Test yaz: süresi dolan silinir, 29 gün 23 saatlik durur; boşaltma yalnız sayfada sayılanları siler
-- [ ] Commit: `feat(cop): silinen görev 30 gün durur, sonra kalıcı silinir`
+- [x] Test yaz: çöptekiler yeni silinenden eskiye; kalan gün 30’dan 1’e; süresi dolan görünmez
+- [x] Test yaz: geri gelen görev alt görevleri, etiketleri, listesi ve serisiyle döner; geri alınca aynı silinme anıyla çöpe döner
+- [x] Test yaz: seride başka açık iş varsa dönen görev tek seferlik olur
+- [x] Test yaz: kalıcı silme görevi, alt görevleri, etiket bağlarını ve hatırlatma satırlarını siler; değişiklik kaydında yalnız silindi bilgisi kalır; başka göreve dokunmaz
+- [x] Test yaz: süresi dolan silinir, 29 gün 23 saatlik durur; boşaltma yalnız sayfada sayılanları siler
+- [x] Commit: `feat(cop): silinen görev 30 gün durur, sonra kalıcı silinir`
 
 ## Görev 2: Yedek dosyası
 
