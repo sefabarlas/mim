@@ -174,6 +174,7 @@ class _YedekEkraniState extends ConsumerState<YedekEkrani> {
       _soyle(
         mesajlar,
         'Şimdiki hâlin yedeklenemedi, bu yüzden yükleme başlamadı.',
+        hata: true,
       );
       return;
     }
@@ -193,11 +194,15 @@ class _YedekEkraniState extends ConsumerState<YedekEkrani> {
     } on YedekAlinamadi {
       // Nedeni ekranın üstünde yazıyor.
     } on YedekHatasi catch (h) {
-      _soyle(mesajlar, h.sorun.metin);
+      _soyle(mesajlar, h.sorun.metin, hata: true);
     } on KlasorHatasi {
-      _soyle(mesajlar, 'Dosya okunamadı. Başka bir yedek dene.');
+      _soyle(mesajlar, 'Dosya okunamadı. Başka bir yedek dene.', hata: true);
     } on Object catch (hata, iz) {
-      _soyle(mesajlar, 'Yapılamadı. Görevlerin olduğu gibi duruyor.');
+      _soyle(
+        mesajlar,
+        'Yapılamadı. Görevlerin olduğu gibi duruyor.',
+        hata: true,
+      );
       hatayiBildir(hata, iz);
     } finally {
       _suruyor = false;
@@ -205,11 +210,21 @@ class _YedekEkraniState extends ConsumerState<YedekEkrani> {
     }
   }
 
-  static void _soyle(ScaffoldMessengerState mesajlar, String metin) {
+  static void _soyle(
+    ScaffoldMessengerState mesajlar,
+    String metin, {
+    bool hata = false,
+  }) {
     if (!mesajlar.mounted) return;
     mesajlar
       ..removeCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(metin)));
+      ..showSnackBar(
+        SnackBar(
+          // Yapılamayan işin nedeni iki satırdır; okunana kadar durur.
+          duration: Duration(seconds: hata ? 8 : 4),
+          content: Text(metin),
+        ),
+      );
   }
 }
 

@@ -242,6 +242,9 @@ void main() {
       ]) {
         telefon.yedek.secilenDosya = icerik;
         await bas(tester, 'Dosyadan yükle');
+        // İki satırlık neden, okunacak kadar durur.
+        await tester.pump(const Duration(seconds: 7));
+        await tester.pumpAndSettle();
         expect(find.text(sorun.metin), findsOneWidget);
         expect(find.text('Yedekten yükle'), findsNothing);
       }
