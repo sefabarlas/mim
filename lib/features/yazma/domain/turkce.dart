@@ -29,6 +29,21 @@ const _isaretsizler = {
 String isaretsiz(String s) =>
     kucult(s).replaceAllMapped(RegExp('[çğıöşü]'), (e) => _isaretsizler[e[0]]!);
 
+/// "yemekten", "okuldan", "9’dan", "Ali'den".
+final _cikmaEki = RegExp(r"(?:..d|.[fstkçşhp]t|.['’‘][dt])[ae]n$");
+
+/// "-den" ile biter ama bir şeyin sonrasını anlatmaz: "yeniden ara".
+const _cikmaDegil = {
+  'yeniden', 'aniden', 'birden', 'neden', //
+  // Bunlar zaten şimdidir: "şu andan 15 dakika sonra".
+  'andan', 'şimdiden', 'bugünden',
+};
+
+/// Küçük harfli [sozcuk] "-den, -dan, -ten, -tan" ekiyle bir başlangıç
+/// gösteriyorsa doğrudur; ardından gelen "15 dakika sonra" ona bağlıdır.
+bool cikmaEkli(String sozcuk) =>
+    !_cikmaDegil.contains(sozcuk) && _cikmaEki.hasMatch(sozcuk);
+
 /// 1'den 10'a kadar sayıların adı, sırayla.
 const sayiAdlari = [
   'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', //

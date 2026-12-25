@@ -16,14 +16,16 @@ final _yil = RegExp(r'^\d{4}$');
 /// "15’inde", "2'sinde", "28inde".
 final _gununde = RegExp(r"^(\d{1,2})['’‘]?s?[iıuü]n[dt][ea]$");
 
-/// Küçük harfli [s] sözcüklerinin başındaki en uzun tarih kalıbı.
-TarihEslesmesi? tarihEsle(List<String> s, Gun bugun) {
+/// Küçük harfli [s] sözcüklerinin başındaki en uzun tarih kalıbı. [bagli]
+/// ise "3 gün sonra" başka bir günden sayılır ("ameliyattan 3 gün sonra") ve
+/// eşleşmez.
+TarihEslesmesi? tarihEsle(List<String> s, Gun bugun, {bool bagli = false}) {
   TarihEslesmesi? enUzun;
   for (final kalip in [
     _yakinGun,
     _haftaninGunu,
     _gelecekHafta,
-    _gunSonra,
+    if (!bagli) _gunSonra,
     _ayVeGun,
     _ayinGunundeki,
   ]) {

@@ -199,14 +199,23 @@ final class _Tarama {
     final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
     final e = sonraEsle(_obek(_i), onceki: onceki);
     if (e == null) return false;
+    // "Yemekten 15 dakika sonra": yemeğin saati bilinmez, süre adda kalır.
+    if (_oncekineBagli) {
+      _i += e.uzunluk;
+      return true;
+    }
     _sonra = simdi.add(e.sure);
     _al(e.uzunluk, IsaretTuru.zaman);
     return true;
   }
 
+  /// Önceki sözcük, sıradaki "… sonra" süresinin başlangıcını söylüyor mu?
+  bool get _oncekineBagli =>
+      _i > 0 && !sozcukler[_i - 1].kesik && cikmaEkli(sozcukler[_i - 1].oz);
+
   bool _tarihAl() {
     if (_tarih != null || (_tekrar?.gunlu ?? false)) return false;
-    final e = tarihEsle(_obek(_i), _bugun);
+    final e = tarihEsle(_obek(_i), _bugun, bagli: _oncekineBagli);
     if (e == null) return false;
     _tarih = e.gun;
     _al(e.uzunluk, IsaretTuru.zaman);
