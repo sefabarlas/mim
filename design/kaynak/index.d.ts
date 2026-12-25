@@ -13,7 +13,7 @@ export interface TaskItemProps { ad: string; zaman?: string; durum?: 'bos' | 'be
 export interface FocusTaskProps { ust: string; ad: string; alt?: string; durum?: 'bekliyor'; eylemler?: string[]; oturuyor?: boolean }
 export interface SubtaskItemProps { ad: string; tamam?: boolean }
 export interface ChipProps { ad: string; ikon?: string; sil?: boolean; bos?: boolean; secili?: boolean }
-export interface QuickAddProps { parcalar?: (string | { mim: string })[]; cipler?: ChipProps[]; secenekler?: ('zaman' | 'liste' | 'etiket' | 'oncelik')[] }
+export interface QuickAddProps { parcalar?: (string | { mim: string })[]; cipler?: ChipProps[]; secenekler?: ('zaman' | 'liste' | 'etiket' | 'oncelik')[]; dinliyor?: boolean; ses?: boolean; klavyesiz?: boolean; yeniden?: boolean; mesaj?: string; eylem?: string }
 export interface SectionHeaderProps { ad: string; sayi?: number; geciken?: boolean }
 export interface AppBarProps { ad: string; alt?: string; ince?: boolean; geri?: boolean; eylemler?: IconButtonProps[] }
 export interface TabBarProps { secili: 'bugun' | 'gelen' | 'yaklasan' | 'listeler'; rozet?: Record<string, number> }
@@ -24,7 +24,8 @@ export interface TextFieldProps { etiket?: string; deger?: string; ipucu?: strin
 export interface BottomSheetProps { ad: string; icerik?: string }
 export interface UndoBarProps { metin: string }
 export interface NoticeProps { ad: string; metin: string; eylem?: string; ikon?: string }
-export interface EmptyStateProps { ad: string; metin: string; eylem?: string; ikon?: string; mim?: boolean; tamam?: boolean }
+export interface EmptyStateProps { ad: string; metin: string; eylem?: string; ikon?: string; mim?: boolean; tamam?: boolean; ornekler?: { ad: string; sonuc: string; ikon?: string }[]; dip?: string }
+export interface TipProps { ad: string; metin: string; eylem?: string; ikon?: string }
 export interface PermissionStepProps { no: number; ad: string; metin: string; eylem?: string; tamam?: boolean }
 export interface ReminderCardProps { saat: string; ad: string; metin?: string; eylemler?: string[] }
-export interface HomeWidgetProps { ad: string; alt: string; genislik?: number; gorevler: { ad: string; zaman?: string; geciken?: boolean }[] }
+export interface HomeWidgetProps { ad: string; alt: string; genislik?: number; ses?: boolean; gorevler: { ad: string; zaman?: string; geciken?: boolean }[] }

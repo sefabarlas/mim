@@ -8,6 +8,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Kod yazan ajanın kuralları; Claude Code kendiliğinden okur |
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
+| [docs/urun/soyle.md](docs/urun/soyle.md) | Dilim 8’in tasarımı: sesle ekleme ve ilk ekran; onay bekliyor |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/dilimler/dilim-02-hatirlat.md](docs/dilimler/dilim-02-hatirlat.md) | İkinci dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-03-tekrarla.md](docs/dilimler/dilim-03-tekrarla.md) | Üçüncü dilimin planı ve kalan telefon denemeleri |
@@ -20,7 +21,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |
-| [design/ekranlar](design/ekranlar) | 53 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
+| [design/ekranlar](design/ekranlar) | 61 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
 | [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |
 | [design/kaynak](design/kaynak) | Bunları üreten betikler |
@@ -50,7 +51,7 @@ Görünümü değiştiren iş önce tasarımda yapılır, sonra kodda. Buradaki 
 ```bash
 pip install fonttools brotli playwright
 design/kaynak/uret.sh                 # sistemler, Flutter teması, tuval ekranları
-python3 design/kaynak/goruntu.py      # design/ekranlar görüntüleri; Chrome ister
+python3 design/kaynak/goruntu.py      # design/ekranlar görüntüleri; Chrome ister, ad verilirse yalnız onları yeniler
 ```
 
 `design/sistem` ve `design/tuval/project` elle düzenlenmez; değişiklik `design/kaynak` ve `design/tuval/ekranlar.cjs` içinde yapılır.

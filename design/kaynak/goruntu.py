@@ -1,4 +1,6 @@
-"""Tuvaldeki her ekranın görüntüsünü design/ekranlar altına yazar (2x). Gereken: playwright, Chrome."""
+"""Tuvaldeki her ekranın görüntüsünü design/ekranlar altına yazar (2x). Gereken: playwright, Chrome.
+
+Ad verilirse yalnız o ekranlar yenilenir, koyusuyla birlikte: `goruntu.py Yaz BugunIlk`."""
 import json, os, re, sys
 from playwright.sync_api import sync_playwright
 K = os.path.dirname(os.path.abspath(__file__)); P = os.path.join(K, '../tuval/project/'); H = os.path.join(K, '../ekranlar/')
@@ -8,6 +10,7 @@ J = json.load(open(P + 'canvas.json')); os.makedirs(H, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--allow-file-access-from-files'])
     for f, k in J['boards'].items():
+        if sys.argv[1:] and f.removesuffix('.dc.html').removesuffix('Koyu') not in sys.argv[1:]: continue
         t = re.search(r'</helmet>(.*?)</x-dc>', open(P + f).read(), re.S).group(1)
         for ad, v in ILK.items():
             t = re.sub(r'<sc-if value="\{\{ ' + ad + r' \}\}"[^>]*>(.*?)</sc-if>', (lambda m: m.group(1)) if v else '', t, flags=re.S)

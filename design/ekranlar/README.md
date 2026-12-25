@@ -9,10 +9,11 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | Dosya | Ekran | Dilim |
 | --- | --- | --- |
 | [Acilis](Acilis.png) | Açılış | 1 |
-| [BugunIlk](BugunIlk.png) | Bugün · ilk açılış | 1 |
+| [BugunIlk](BugunIlk.png) | Bugün · ilk açılış | 1, örnekler 8 |
 
 - Hesap, tanıtım turu ve izin isteği yok; uygulama doğrudan Bugün ekranına gelir.
 - İzinler ilk saatli görev kaydedilirken istenir, çünkü nedeni o an bellidir.
+- Örneğe dokununca cümle yazma alanına gelir; kaydetmek yine sana kalır. İlk görev kaydedilince örnekler bir daha görünmez.
 
 ## Bugün
 
@@ -24,6 +25,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | [BugunSilindi](BugunSilindi.png) | Bugün · görev silindi | 1 |
 | [BugunUyari](BugunUyari.png) | Bugün · hatırlatma ayarı kapalı | 2 |
 | [BugunBitti](BugunBitti.png) | Bugün · bütün işler bitti | 1 |
+| [BugunIpucu](BugunIpucu.png) | Bugün · widget ipucu | 8 |
 | [BugunBuyuk](BugunBuyuk.png) | Bugün · yazı boyutu 2 kat | 1 |
 
 - Koyu blok tek işi gösterir: önce hatırlatması yanıt bekleyen, sonra en eski geciken, sonra sıradaki saatli, sonra saatsiz. Bloktaki iş listede tekrar etmez.
@@ -32,21 +34,40 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 - Safran nokta: hatırlatma geldi, yanıt bekliyor.
 - Sağa kaydırma tamamlar, sola kaydırma yarına alır. Aynı eylemler görev ekranında düğme olarak da var.
 - Geri al 5 saniye durur; ekran okuyucu açıkken 10 saniye.
+- Widget ipucu bir kez, beşinci görevden sonra ve ana ekranda widget yoksa çıkar. Uyarı varken bekler.
 
 ## Yazma
 
 | Dosya | Ekran | Dilim |
 | --- | --- | --- |
-| [Yaz](Yaz.png) | Yazma · boş | 1 |
+| [Yaz](Yaz.png) | Yazma · boş | 1, mikrofon 8 |
 | [YazZaman](YazZaman.png) | Yazma · tarih ve saat | 1 |
 | [YazTekrar](YazTekrar.png) | Yazma · tekrarlayan | 3 |
 | [YazEtiket](YazEtiket.png) | Yazma · etiket ve öncelik | 1 |
 | [YazTarihsiz](YazTarihsiz.png) | Yazma · tarih yok | 1 |
+| [YazOrnek](YazOrnek.png) | Yazma · örnekten | 8 |
 
 - Yalnız ad gerekir; simgelerin hiçbiri zorunlu değil. Bilgi verilince simgenin yerini çip alır.
 - Tanınan sözcük işaretlenir. İşarete veya çipteki çarpıya dokununca bilgi kalkar, sözcük adda kalır.
 - Kaydettikten sonra alan boşalır ve açık kalır. Aşağı kaydırmak kapatır.
 - “3 yumurta al” içindeki 3 saat sayılmaz.
+
+## Sesle ekleme
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [YazSes](YazSes.png) | Dinliyor | 8 |
+| [YazSesYazi](YazSesYazi.png) | Sözler geliyor | 8 |
+| [YazSesSon](YazSesSon.png) | Bitti | 8 |
+| [YazSesYok](YazSesYok.png) | Duyulmadı | 8 |
+| [YazSesIzin](YazSesIzin.png) | İzin kapalı | 8 |
+| [YazSesPaket](YazSesPaket.png) | Türkçe paketi yok (Android) | 8 |
+
+- Boş alanda mikrofona basınca klavye kapanır ve Mim dinler. Sözler yazıldıkça tarih ve saat işaretlenir.
+- Susunca kendiliğinden biter; Dinlemeyi bitir hemen bitirir.
+- Hiçbir şey kendiliğinden kaydedilmez, Kaydet’e sen basarsın.
+- Metne dokununca klavye açılır, yanlış duyulan sözcük düzeltilir. Sağ üstteki mikrofon baştan söyletir.
+- Ses telefonda yazıya çevrilir; kaydedilmez, internete gitmez.
 
 ## Diğer sekmeler ve listeler
 
@@ -133,13 +154,16 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 | Dosya | Ekran | Dilim |
 | --- | --- | --- |
-| [HizliAndroid](HizliAndroid.png) | Android | 6 |
-| [HizliIphone](HizliIphone.png) | iPhone | 6 |
+| [HizliAndroid](HizliAndroid.png) | Android | 6, mikrofon 8 |
+| [HizliIphone](HizliIphone.png) | iPhone | 6, mikrofon 8 |
 
-- Hepsi yazma alanını klavye açık olarak getirir; amaç 5 saniyede kayıt.
+- Görev ekle yazma alanını klavye açık, Sesle ekle dinleyerek getirir; amaç 5 saniyede kayıt.
+- Mikrofon yalnız orta boy widget’tadır; telefon Türkçeyi cihazında tanıyamıyorsa hiçbirinde çıkmaz.
 - Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.
 - Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var.
 
 ## Durum
+
+Dilim 8’in ekranları tasarımdır, onay bekliyor; kodu yazılmadı ([soyle.md](../../docs/urun/soyle.md)).
 
 Dilim 1 kapandı. Dilim 2, 3, 4, 5, 6 ve 7: kod tamam, telefon denemesi bekliyor; tuvalden farkları [dilim-02-tasarim-karsilastirma.md](../../docs/dilimler/dilim-02-tasarim-karsilastirma.md), [dilim-03-tasarim-karsilastirma.md](../../docs/dilimler/dilim-03-tasarim-karsilastirma.md), [dilim-04-tasarim-karsilastirma.md](../../docs/dilimler/dilim-04-tasarim-karsilastirma.md), [dilim-05-tasarim-karsilastirma.md](../../docs/dilimler/dilim-05-tasarim-karsilastirma.md), [dilim-06-tasarim-karsilastirma.md](../../docs/dilimler/dilim-06-tasarim-karsilastirma.md) ve [dilim-07-tasarim-karsilastirma.md](../../docs/dilimler/dilim-07-tasarim-karsilastirma.md) içindedir.
