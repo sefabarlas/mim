@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/shared/geri_alma.dart';
 
 /// Depoların ortak tabanı: tek işlem ve değişiklik kaydı.
 ///
@@ -30,6 +31,23 @@ abstract class Depo {
     } on Object catch (e, iz) {
       Error.throwWithStackTrace(KayitHatasi._(e), iz);
     }
+  }
+
+  /// [yap] işlevini tek işlemde ve en çok bir kez çalıştıran geri alma;
+  /// başaramazsa yeniden denenebilir.
+  @protected
+  GeriAlma birKez(Future<void> Function() yap) {
+    var yapildi = false;
+    return () async {
+      if (yapildi) return;
+      yapildi = true;
+      try {
+        await islem(yap);
+      } on Object {
+        yapildi = false;
+        rethrow;
+      }
+    };
   }
 
   /// Değişen [alanlar]ı yazar. Yalnız işlem içinden çağrılır.

@@ -99,7 +99,7 @@ class ListeDeposu extends Depo {
     await _listele(gorevler, null);
     await (vt.delete(vt.listeler)..where((l) => l.kimlik.equals(kimlik))).go();
     await kaydet('liste', kimlik, ['silinme']);
-    return _birKez(() async {
+    return birKez(() async {
       // Bu arada aynı adla yenisi açıldıysa görevler ona döner.
       var hedef = await _adli(_listeAdlari, eski.ad);
       if (hedef == null) {
@@ -152,7 +152,7 @@ class ListeDeposu extends Depo {
     for (final b in baglar) {
       await kaydet('gorev', b.gorev, ['etiketler']);
     }
-    return _birKez(() async {
+    return birKez(() async {
       var hedef = await _adli(_etiketAdlari, eski.ad);
       if (hedef == null) {
         hedef = kimlik;
@@ -169,22 +169,6 @@ class ListeDeposu extends Depo {
       }
     });
   });
-
-  /// [yap] işlevini tek işlemde ve bir kez çalıştırır; başaramazsa yeniden
-  /// denenebilir.
-  GeriAlma _birKez(Future<void> Function() yap) {
-    var yapildi = false;
-    return () async {
-      if (yapildi) return;
-      yapildi = true;
-      try {
-        await islem(yap);
-      } on Object {
-        yapildi = false;
-        rethrow;
-      }
-    };
-  }
 
   Future<ListeKaydi?> _liste(String kimlik) => (vt.select(
     vt.listeler,

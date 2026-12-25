@@ -43,13 +43,15 @@ class GorevDeposu extends Depo {
         seriSaat: tekrar == null ? null : c.saat,
       );
       final etiketler = await _etiketleriBul(c.etiketler);
-      await _yeniYaz(kayit, etiketler);
+      await _yeniYaz((kayit: kayit, etiketler: etiketler, altlar: const []));
       return _gorev(kayit, etiketler: etiketler);
     });
   }
 
-  /// Yeni görevi etiketleriyle yazar. Yalnız işlem içinden çağrılır.
-  Future<void> _yeniYaz(GorevKaydi g, List<Etiket> etiketler) async {
+  /// Yeni görevi etiketleri ve alt görevleriyle yazar. Yalnız işlem içinden
+  /// çağrılır.
+  Future<void> _yeniYaz(_Butun yeni) async {
+    final (kayit: g, :etiketler, :altlar) = yeni;
     await vt.into(vt.gorevler).insert(g);
     await _etiketleriYaz(g.kimlik, etiketler);
     await kaydet('gorev', g.kimlik, [
@@ -64,6 +66,10 @@ class GorevDeposu extends Depo {
       if (g.liste != null) 'liste',
       if (etiketler.isNotEmpty) 'etiketler',
     ]);
+    for (final a in altlar) {
+      await vt.into(vt.altGorevler).insert(a);
+      await kaydet('alt_gorev', a.kimlik, ['ad', 'sira']);
+    }
   }
 
   Future<void> _etiketleriYaz(String gorev, List<Etiket> etiketler) async {
@@ -220,44 +226,103 @@ class GorevDeposu extends Depo {
     );
   });
 
-  /// Açık görevi tamamlar. Tekrarlıyorsa kayıt geçmişe geçer ve sıradaki sefer
-  /// açılır; geri alınca o da kalkar. Görev açık değilse `null` döner.
+  /// Açık görevi ve açık alt görevlerini tamamlar. Tekrarlıyorsa kayıt geçmişe
+  /// geçer ve sıradaki sefer açılır; geri alınca o da kalkar. Görev açık
+  /// değilse `null` döner.
   Future<GeriAlma?> tamamla(String kimlik) => islem(() async {
-    final eski = await _oku(kimlik);
-    if (eski == null || !_acikMi(eski)) return null;
-    final yeni = eski.copyWith(tamamlanma: Value(simdi().toUtc()));
-    await _degistir(eski, yeni);
-    return _geriAlma(eski, yeni, acilan: await _seferAc(eski));
+    final eski = await _butun(kimlik);
+    if (eski == null || !_acikMi(eski.kayit)) return null;
+    final an = simdi().toUtc();
+    final yeni = eski.kayit.copyWith(tamamlanma: Value(an));
+    await _degistir(eski.kayit, yeni);
+    await _altlariIsaretle([
+      for (final a in eski.altlar)
+        if (a.tamamlanma == null) a,
+    ], an);
+    return _geriAlma(eski.kayit, yeni, acilan: await _seferAc(eski));
   });
 
   /// [biten] görevin serisindeki sıradaki seferi açar; tekrarlamıyorsa `null`.
-  /// Görevin yeni sefere geçen her şeyi burada kopyalanır.
-  Future<GorevKaydi?> _seferAc(GorevKaydi biten) async {
-    final seri = _seri(biten);
+  Future<_Butun?> _seferAc(_Butun biten) async {
+    final seri = _seri(biten.kayit);
     if (seri == null) return null;
-    final gun = seri.sonraki(simdi());
-    final sefer = biten.copyWith(
-      kimlik: kimlikUret(),
-      tarih: Value(gun),
-      saat: Value(seri.saat),
-      seriTarih: Value(gun),
-    );
-    await _yeniYaz(sefer, await _etiketleri(biten.kimlik));
+    final sefer = _sonrakiSefer(biten, seri.sonraki(simdi()));
+    await _yeniYaz(sefer);
     return sefer;
+  }
+
+  /// [gun] gününün seferi. Görevin yeni sefere geçen her şeyi burada
+  /// kopyalanır; alt görevler işaretsizdir.
+  _Butun _sonrakiSefer(_Butun biten, Gun gun) {
+    final kimlik = kimlikUret();
+    return (
+      kayit: biten.kayit.copyWith(
+        kimlik: kimlik,
+        tarih: Value(gun),
+        saat: Value(biten.kayit.seriSaat),
+        seriTarih: Value(gun),
+        tamamlanma: const Value(null),
+      ),
+      etiketler: biten.etiketler,
+      altlar: [
+        for (final a in biten.altlar)
+          a.copyWith(
+            kimlik: kimlikUret(),
+            gorev: kimlik,
+            tamamlanma: const Value(null),
+          ),
+      ],
+    );
   }
 
   /// Hiç başlanmamış seferi bütünüyle kaldırır; geriye yalnız silindi bilgisi
   /// kalır, çöp kutusuna düşmez.
-  Future<void> _seferiKaldir(String kimlik) async {
+  Future<void> _seferiKaldir(_Butun sefer) async {
+    final kimlik = sefer.kayit.kimlik;
     await (vt.delete(
       vt.hatirlatmalar,
     )..where((h) => h.gorev.equals(kimlik))).go();
     await (vt.delete(
       vt.gorevEtiketleri,
     )..where((e) => e.gorev.equals(kimlik))).go();
+    await (vt.delete(
+      vt.altGorevler,
+    )..where((a) => a.gorev.equals(kimlik))).go();
     await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
+    for (final a in sefer.altlar) {
+      await kaydet('alt_gorev', a.kimlik, ['silinme']);
+    }
     await kaydet('gorev', kimlik, ['silinme']);
   }
+
+  Future<void> _altlariIsaretle(
+    List<AltGorevKaydi> altlar,
+    DateTime? tamamlanma,
+  ) async {
+    for (final a in altlar) {
+      await vt
+          .update(vt.altGorevler)
+          .replace(a.copyWith(tamamlanma: Value(tamamlanma)));
+      await kaydet('alt_gorev', a.kimlik, ['tamamlanma']);
+    }
+  }
+
+  /// Görev, etiketleri ve alt görevleriyle.
+  Future<_Butun?> _butun(String kimlik) async {
+    final kayit = await _oku(kimlik);
+    if (kayit == null) return null;
+    return (
+      kayit: kayit,
+      etiketler: await _etiketleri(kimlik),
+      altlar: await _altlari(kimlik),
+    );
+  }
+
+  Future<List<AltGorevKaydi>> _altlari(String gorev) =>
+      (vt.select(vt.altGorevler)
+            ..where((a) => a.gorev.equals(gorev))
+            ..orderBy([(a) => OrderingTerm.asc(a.sira)]))
+          .get();
 
   /// Açık görevi şu andan bir saat sonraya alır; görevin eski saatine bakmaz.
   Future<GeriAlma?> birSaatErtele(String kimlik) => _eylem(kimlik, (g) {
@@ -376,7 +441,7 @@ class GorevDeposu extends Depo {
   Expression<bool> get _acik =>
       vt.gorevler.tamamlanma.isNull() & vt.gorevler.silinme.isNull();
 
-  /// Koşula uyan görevler; listesi ve etiketleriyle birlikte.
+  /// Koşula uyan görevler; listesi, etiketleri ve alt görevleriyle.
   Stream<List<Gorev>> _izle(
     Expression<bool> kosul,
     List<OrderingTerm> siralama,
@@ -396,12 +461,20 @@ class GorevDeposu extends Depo {
               vt.etiketler.kimlik.equalsExp(vt.gorevEtiketleri.etiket),
             ),
             leftOuterJoin(
+              vt.altGorevler,
+              vt.altGorevler.gorev.equalsExp(vt.gorevler.kimlik),
+            ),
+            leftOuterJoin(
               vt.hatirlatmalar,
               vt.hatirlatmalar.gorev.equalsExp(vt.gorevler.kimlik),
             ),
           ])
           ..where(kosul)
-          ..orderBy([...siralama, OrderingTerm.asc(vt.gorevEtiketleri.sira)]);
+          ..orderBy([
+            ...siralama,
+            OrderingTerm.asc(vt.gorevEtiketleri.sira),
+            OrderingTerm.asc(vt.altGorevler.sira),
+          ]);
 
     return sorgu.watch().map((satirlar) {
       final gorevler = <String, _Okunan>{};
@@ -413,6 +486,14 @@ class GorevDeposu extends Depo {
         );
         final e = satir.readTableOrNull(vt.etiketler);
         if (e != null) o.etiketler[e.kimlik] ??= etiketKaydindan(e);
+        final a = satir.readTableOrNull(vt.altGorevler);
+        if (a != null) {
+          o.altlar[a.kimlik] ??= AltGorev(
+            kimlik: a.kimlik,
+            ad: a.ad,
+            tamam: a.tamamlanma != null,
+          );
+        }
         final h = satir.readTableOrNull(vt.hatirlatmalar);
         if (h != null) {
           (o.kurulular[h.gorevAni.toLocal()] ??= {}).add(h.sira);
@@ -471,35 +552,31 @@ class GorevDeposu extends Depo {
   /// [yeni] hâlini [eski] hâline döndüren, bir kez çalışan işlev; bu sırada
   /// açılmış sefer varsa ([acilan]) onu kaldırır. Görevin durumu bu arada başka
   /// yoldan değiştiyse veya açılan sefere dokunulduysa hiçbir şey yapmaz.
-  GeriAlma _geriAlma(GorevKaydi eski, GorevKaydi yeni, {GorevKaydi? acilan}) {
-    var alindi = false;
-    return () async {
-      if (alindi) return;
-      alindi = true;
-      try {
-        await islem(() async {
-          final simdiki = await _oku(yeni.kimlik);
-          if (simdiki == null || _durum(simdiki) != _durum(yeni)) return;
-          if (acilan != null) {
-            if (await _oku(acilan.kimlik) != acilan) return;
-            await _seferiKaldir(acilan.kimlik);
-          }
-          await _degistir(
-            simdiki,
-            simdiki.copyWith(
-              tarih: Value(eski.tarih),
-              saat: Value(eski.saat),
-              tamamlanma: Value(eski.tamamlanma),
-              silinme: Value(eski.silinme),
-            ),
-          );
-        });
-      } on Object {
-        alindi = false;
-        rethrow;
-      }
-    };
-  }
+  GeriAlma _geriAlma(GorevKaydi eski, GorevKaydi yeni, {_Butun? acilan}) =>
+      birKez(() async {
+        final simdiki = await _oku(yeni.kimlik);
+        if (simdiki == null || _durum(simdiki) != _durum(yeni)) return;
+        if (acilan != null) {
+          final duran = await _butun(acilan.kayit.kimlik);
+          if (duran == null || !_ayniMi(duran, acilan)) return;
+          await _seferiKaldir(acilan);
+        }
+        await _degistir(
+          simdiki,
+          simdiki.copyWith(
+            tarih: Value(eski.tarih),
+            saat: Value(eski.saat),
+            tamamlanma: Value(eski.tamamlanma),
+            silinme: Value(eski.silinme),
+          ),
+        );
+        if (eski.tamamlanma == yeni.tamamlanma) return;
+        // Görevle aynı anda biten alt görevler yeniden açılır.
+        await _altlariIsaretle([
+          for (final a in await _altlari(yeni.kimlik))
+            if (a.tamamlanma == yeni.tamamlanma) a,
+        ], null);
+      });
 
   Future<GorevKaydi?> _oku(String kimlik) => (vt.select(
     vt.gorevler,
@@ -600,20 +677,37 @@ Etiket etiketKaydindan(EtiketKaydi e) =>
 Liste listeKaydindan(ListeKaydi l) =>
     Liste(kimlik: l.kimlik, ad: l.ad, renk: Renk.adla(l.renk));
 
-/// Satır satır okunan görev; bir görevin etiketi ve hatırlatması çoksa satırı
-/// da çoktur.
+/// Görev, etiketleri ve alt görevleriyle; ikisi de sırasındadır.
+typedef _Butun = ({
+  GorevKaydi kayit,
+  List<Etiket> etiketler,
+  List<AltGorevKaydi> altlar,
+});
+
+bool _ayniMi(_Butun a, _Butun b) =>
+    a.kayit == b.kayit &&
+    listEquals(
+      [for (final e in a.etiketler) e.kimlik],
+      [for (final e in b.etiketler) e.kimlik],
+    ) &&
+    listEquals(a.altlar, b.altlar);
+
+/// Satır satır okunan görev; bir görevin etiketi, alt görevi ve hatırlatması
+/// çoksa satırı da çoktur.
 class _Okunan {
   new(this.kayit, this.liste);
 
   final GorevKaydi kayit;
   final ListeKaydi? liste;
   final etiketler = <String, Etiket>{};
+  final altlar = <String, AltGorev>{};
   final kurulular = <DateTime, Set<int>>{};
 
   Gorev get gorev => _gorev(
     kayit,
     liste: liste,
     etiketler: [...etiketler.values],
+    altGorevler: [...altlar.values],
     hatirlatmalar: kurulular[_an(kayit)] ?? const {},
     sonrakiHatirlatmalar: {
       for (final MapEntry(key: an, value: siralar) in kurulular.entries)
@@ -626,6 +720,7 @@ Gorev _gorev(
   GorevKaydi g, {
   ListeKaydi? liste,
   List<Etiket> etiketler = const [],
+  List<AltGorev> altGorevler = const [],
   Set<int> hatirlatmalar = const {},
   Map<DateTime, Set<int>> sonrakiHatirlatmalar = const {},
 }) => Gorev(
@@ -637,6 +732,7 @@ Gorev _gorev(
   oncelik: g.oncelik,
   liste: liste == null ? null : listeKaydindan(liste),
   etiketler: List.unmodifiable(etiketler),
+  altGorevler: List.unmodifiable(altGorevler),
   tamamlanma: g.tamamlanma?.toLocal(),
   hatirlatmalar: Set.unmodifiable(hatirlatmalar),
   seri: _seri(g),

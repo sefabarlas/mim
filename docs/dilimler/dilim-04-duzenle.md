@@ -54,13 +54,13 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Kabul ölçütü: alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir.
 
-- [ ] Test yaz: eklenir, adı değişir, işaretlenir, taşınır, silinir ve geri alınır
-- [ ] Test yaz: ana görev tamamlanınca açık olanlar da tamamlanır; geri alınca yalnız onlar açılır
-- [ ] Test yaz: bütün alt görevler bitince ana görev açık kalır
-- [ ] Test yaz: yeni sefere sırasıyla ve işaretsiz geçer; geri alma yeni seferi alt görevleriyle kaldırır
-- [ ] Test yaz: yeni seferin alt görevine dokunulduysa geri alma onu bozmaz
-- [ ] Test yaz: bildirimden Tamamla da aynı sonucu verir
-- [ ] Commit: `feat(gorev): alt görevler`
+- [x] Test yaz: eklenir, adı değişir, işaretlenir, taşınır, silinir ve geri alınır
+- [x] Test yaz: ana görev tamamlanınca açık olanlar da tamamlanır; geri alınca yalnız onlar açılır
+- [x] Test yaz: bütün alt görevler bitince ana görev açık kalır
+- [x] Test yaz: yeni sefere sırasıyla ve işaretsiz geçer; geri alma yeni seferi alt görevleriyle kaldırır
+- [x] Test yaz: yeni seferin alt görevine dokunulduysa geri alma onu bozmaz
+- [x] Test yaz: bildirimden Tamamla da aynı sonucu verir
+- [x] Commit: `feat(gorev): alt görevler`
 
 ## Görev 3: Yeniden açma
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/app/uygulama.dart';
+import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
@@ -113,4 +114,10 @@ GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {
 ListeDeposu testListeDeposu(Veritabani vt, DateTime Function() simdi) {
   var no = 0;
   return ListeDeposu(vt, simdi: simdi, kimlikUret: () => 'l${++no}');
+}
+
+/// Kimlikleri a1, a2… olan alt görev deposu.
+AltGorevDeposu testAltDeposu(Veritabani vt, DateTime Function() simdi) {
+  var no = 0;
+  return AltGorevDeposu(vt, simdi: simdi, kimlikUret: () => 'a${++no}');
 }
