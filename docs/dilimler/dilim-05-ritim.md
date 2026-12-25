@@ -61,13 +61,13 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 **Sonuç:** Verilen görevler, ayarlar ve saatle hangi günlük bildirimin ne zaman, hangi metinle geleceği bellidir.
 
-- [ ] Test yaz: özet o günün işlerini ve gecikenleri sayar; ilk saatli işi ve geciken sayısını söyler; işsiz güne özet yok
-- [ ] Test yaz: 7 gün; saati geçtiyse yarından başlar; bitmeyen iş sonraki günlerin gecikenidir, tekrarlayan iş bir kez sayılır
-- [ ] Test yaz: adı gizliyken özet ad yazmaz; adı noktayla biten iş iki nokta bırakmaz
-- [ ] Test yaz: akşam sorusu her gün, haftalık bakış seçilen günde ve tarihsiz iş varsa
-- [ ] Test yaz: kapatılan bildirim planda yoktur
-- [ ] Test yaz: kurulmayan ilk özet, sığmayan hatırlatmadan önceyse “uygulamayı aç” ona göredir
-- [ ] Commit: `feat(hatirlatma): sabah özeti, akşam sorusu ve haftalık bakış planı`
+- [x] Test yaz: özet o günün işlerini ve gecikenleri sayar; ilk saatli işi ve geciken sayısını söyler; işsiz güne özet yok
+- [x] Test yaz: 7 gün; saati geçtiyse yarından başlar; bitmeyen iş sonraki günlerin gecikenidir, tekrarlayan iş bir kez sayılır
+- [x] Test yaz: adı gizliyken özet ad yazmaz; adı noktayla biten iş iki nokta bırakmaz
+- [x] Test yaz: akşam sorusu her gün, haftalık bakış seçilen günde ve tarihsiz iş varsa
+- [x] Test yaz: kapatılan bildirim planda yoktur
+- [x] Test yaz: kurulmayan ilk özet, sığmayan hatırlatmadan önceyse “uygulamayı aç” ona göredir
+- [x] Commit: `feat(hatirlatma): sabah özeti, akşam sorusu ve haftalık bakış planı`
 
 ## Görev 3: Kurmak ve yenilemek
 

@@ -67,17 +67,21 @@ typedef HatirlatmaPlani = ({
 /// ikinci ve üçüncüsü; ardından uzaktakilerin ilki ve sonrakileri. Her
 /// kümede en yakın olan öndedir. Anı geçmiş hatırlatma kurulmaz. Bir görevin
 /// gelecekteki [tekrarZamani] zamanından sonrası, sığmayan sayılır.
+///
+/// [kurulmayanOzet], sabah özetinin yeri olmayan ilk anıdır; uyarı ondan da
+/// önce gelir.
 HatirlatmaPlani planla(
   Iterable<Hatirlatilacak> isler, {
   required DateTime simdi,
   required int kapasite,
+  DateTime? kurulmayanOzet,
 }) {
   final yakinSinir = simdi.add(_yakin);
   final numaralar = <int>{};
   final hepsi = <({Hatirlatilacak i, int taban, int sira, DateTime an})>[];
   final sirali = isler.toList()..sort(_karsilastir);
   final gelecek = <String, int>{};
-  DateTime? sigmayan;
+  var sigmayan = kurulmayanOzet;
   void sigmadi(DateTime an) {
     if (sigmayan == null || an.isBefore(sigmayan!)) sigmayan = an;
   }
