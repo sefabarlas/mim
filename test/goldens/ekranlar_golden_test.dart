@@ -580,6 +580,8 @@ Future<void> main() async {
   await _kontrolGolden('ekran_kontrol_android_2x', yarim, yazi: 2);
   await _kontrolGolden('ekran_kontrol_iphone', {Izin.bildirim: false});
   await _kontrolGolden('ekran_kontrol_deneme', acik);
+  // iPhone'un en büyük erişilebilirlik boyutu; düğmeler alt alta gelir.
+  await _kontrolGolden('ekran_kontrol_deneme_3x', acik, yazi: 3.12);
   await _kontrolGolden('ekran_kontrol_gelmedi', acik, bas: 'Gelmedi');
   await _kontrolGolden('ekran_kontrol_tamam', acik, geldi: true);
 }

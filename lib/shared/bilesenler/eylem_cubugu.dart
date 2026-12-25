@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/shared/bilesenler/yazi_boyu.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
-/// Altta yüzen çubuk: sağda asıl eylem, solda varsa ikincisi.
+/// Altta yüzen çubuk: sağda asıl eylem, solda varsa ikincisi. Büyük yazıda
+/// yan yana sığmazlarsa asıl eylem üste, ikincisi altına gelir.
 class EylemCubugu extends StatelessWidget {
   /// Çubuğu kurar.
   const new({
@@ -38,7 +39,6 @@ class EylemCubugu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = context.mimRenkler;
     final ikon = this.ikon;
     final asil = FilledButton.icon(
       style: _bicim,
@@ -61,28 +61,62 @@ class EylemCubugu extends StatelessWidget {
                 ),
                 child: SizedBox(width: double.infinity, child: asil),
               )
-            : DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: r.zeminYukseltilmis,
-                  shape: StadiumBorder(side: BorderSide(color: r.cizgi)),
-                  shadows: context.mimGolge.lg,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(MimBosluk.b2),
-                  child: Row(
-                    spacing: MimBosluk.b2,
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          style: _bicim,
-                          onPressed: onIkinci,
-                          child: Text(ikinciAd),
-                        ),
-                      ),
-                      Expanded(child: asil),
-                    ],
+            : LayoutBuilder(
+                builder: (context, sinir) => _ikili(
+                  context,
+                  asil: asil,
+                  ikinci: TextButton(
+                    style: _bicim,
+                    onPressed: onIkinci,
+                    child: Text(ikinciAd),
+                  ),
+                  yanYana: [ad, ikinciAd].every(
+                    (ad) => context.dugmeyeSigar(
+                      ad,
+                      (sinir.maxWidth - 3 * MimBosluk.b2) / 2 -
+                          2 * MimBosluk.b3,
+                    ),
                   ),
                 ),
+              ),
+      ),
+    );
+  }
+
+  static Widget _ikili(
+    BuildContext context, {
+    required Widget asil,
+    required Widget ikinci,
+    required bool yanYana,
+  }) {
+    final r = context.mimRenkler;
+    final kenar = BorderSide(color: r.cizgi);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: r.zeminYukseltilmis,
+        shape: yanYana
+            ? StadiumBorder(side: kenar)
+            : RoundedRectangleBorder(
+                side: kenar,
+                borderRadius: BorderRadius.circular(MimKose.xl),
+              ),
+        shadows: context.mimGolge.lg,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(MimBosluk.b2),
+        child: yanYana
+            ? Row(
+                spacing: MimBosluk.b2,
+                children: [
+                  Expanded(child: ikinci),
+                  Expanded(child: asil),
+                ],
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: MimBosluk.b2,
+                children: [asil, ikinci],
               ),
       ),
     );
