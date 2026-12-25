@@ -219,6 +219,18 @@ void main() {
       expect(find.text('yarım kalan'), findsOneWidget);
     });
 
+    testWidgets('uygulama öne gelmeden yazma alanı açılmaz', (tester) async {
+      // Pencere odaksızken istenen klavyeyi telefon göstermiyor.
+      await ac(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await dokun(tester, BildirimTuru.aksamSorusu);
+      expect(yazma, findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(yazma, findsOneWidget);
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
     testWidgets('ayar değişince yeniden kurulur', (tester) async {
       await ac(tester);
       expect(telefon.kurulu, isEmpty);

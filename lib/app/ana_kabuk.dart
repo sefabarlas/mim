@@ -32,22 +32,33 @@ class AnaKabuk extends ConsumerStatefulWidget {
 }
 
 class _AnaKabukDurumu extends ConsumerState<AnaKabuk> {
+  late final AppLifecycleListener _yasam;
+
   @override
   void initState() {
     super.initState();
+    _yasam = AppLifecycleListener(onResume: _istegiKarsila);
     ref.listenManual(yazmaIstegiSaglayici, (_, istendi) {
-      if (istendi) _kareSonunda(_istegiKarsila);
+      if (istendi) _istegiKarsila();
     }, fireImmediately: true);
   }
 
-  /// Bugün'e dönüş çizildikten sonra; alan onun üstüne açılır.
-  void _kareSonunda(VoidCallback yap) => WidgetsBinding.instance
-    ..addPostFrameCallback((_) => yap())
-    ..ensureVisualUpdate();
-
-  void _istegiKarsila() {
-    if (mounted && ref.read(yazmaIstegiSaglayici.notifier).al()) _yaz();
+  @override
+  void dispose() {
+    _yasam.dispose();
+    super.dispose();
   }
+
+  /// İstek, uygulama önde ve Bugün'e dönüş çizilmişken karşılanır. Android,
+  /// pencere odağı almadan istenen klavyeyi göstermez.
+  void _istegiKarsila() => WidgetsBinding.instance
+    ..addPostFrameCallback((_) {
+      final hal = WidgetsBinding.instance.lifecycleState;
+      final onde = hal == null || hal == AppLifecycleState.resumed;
+      if (!mounted || !onde) return;
+      if (ref.read(yazmaIstegiSaglayici.notifier).al()) _yaz();
+    })
+    ..ensureVisualUpdate();
 
   void _yaz() => unawaited(yazmaAlaniAc(context, ref));
 
