@@ -164,6 +164,84 @@ void main() {
     );
   });
 
+  group('iPhone widget’ı', () {
+    final proje = oku('ios/Runner.xcodeproj/project.pbxproj');
+
+    test('renkleri temadan', () {
+      final klasorler = Directory('ios/MimWidget/Assets.xcassets')
+          .listSync()
+          .whereType<Directory>();
+      expect(klasorler, isNotEmpty);
+      final adlar = <String>{};
+      for (final k in klasorler) {
+        final ad = k.path.split('/').last.replaceAll('.colorset', '');
+        adlar.add(ad);
+        final kanallar = RegExp('"0x(..)"')
+            .allMatches(oku('${k.path}/Contents.json'))
+            .map((e) => e[1])
+            .join();
+        expect(kanallar, renk(ad).join(), reason: ad);
+      }
+      // Görünümlerde geçen her ad var; elle yazılmış renk yok.
+      final kod = oku('ios/MimWidget/Gorunumler.swift');
+      final gecen = RegExp(r'"(zemin\w+|metin\w*|geciken|marka\w*)"')
+          .allMatches(kod)
+          .map((e) => e[1]!)
+          .toSet();
+      expect(gecen, adlar);
+      expect(kod, isNot(contains('Color(red')));
+    });
+
+    test('uygulamayla aynı App Group’ta', () {
+      const grup = '<string>group.com.sefabarlas.mim</string>';
+      expect(oku('ios/Runner/Runner.entitlements'), contains(grup));
+      expect(oku('ios/MimWidget/MimWidget.entitlements'), contains(grup));
+      expect(
+        oku('ios/Ozet/Sources/Ozet/OzetDosyasi.swift'),
+        contains('"group.com.sefabarlas.mim"'),
+      );
+      expect(
+        'CODE_SIGN_ENTITLEMENTS = MimWidget/MimWidget.entitlements;'.allMatches(
+          proje,
+        ),
+        hasLength(3),
+      );
+    });
+
+    test('uygulamanın içinde ve onunla aynı sürümde', () {
+      expect(
+        'PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.widget;'.allMatches(
+          proje,
+        ),
+        hasLength(3),
+      );
+      expect(proje, contains('MimWidget.appex in Embed Foundation Extensions'));
+      // App Store, uzantının sürümü uygulamanınkinden farklıysa paketi almaz.
+      for (final d in ['Runner', 'MimWidget']) {
+        final bilgi = oku('ios/$d/Info.plist');
+        expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NAME)</string>'));
+        expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NUMBER)</string>'));
+      }
+    });
+
+    test('simge kısayolu yazma alanını ister, adresi Flutter açmaz', () {
+      final bilgi = oku('ios/Runner/Info.plist');
+      expect(
+        bilgi,
+        matches(
+          RegExp(
+            r'UIApplicationShortcutItemTitle</key>\s*<string>Görev ekle<'
+            r'[^§]*UIApplicationShortcutItemType</key>\s*<string>yaz<',
+          ),
+        ),
+      );
+      expect(
+        bilgi,
+        matches(RegExp(r'FlutterDeepLinkingEnabled</key>\s*<false/>')),
+      );
+    });
+  });
+
   test('yayın paketi internet izni istemez', () {
     expect(
       oku('android/app/src/main/AndroidManifest.xml'),

@@ -92,12 +92,12 @@ görev, ayar veya bildirim düğmesi
 
 **Sonuç:** Tuvaldeki HizliIphone; imzasız derlenir.
 
-- [ ] Test yaz (Swift, simülatörsüz): özetten kareler; bozuk ve eski özet boş hâl; açılacak yerin adresi
-- [ ] Test yaz: renkler temayla aynı, uzantı ve uygulama aynı App Group’ta, sürüm numaraları aynı kaynaktan
-- [ ] Ana ekran (küçük, orta) ve kilit ekranı (yuvarlak, dikdörtgen) widget’ları
-- [ ] Simge kısayolu; Kısayollar ve Siri’de “Mim’de görev ekle”
-- [ ] `docs/kurulum.md`: Apple’da yapılacaklar
-- [ ] Commit: `feat(hizli-erisim): iPhone widget’ı, simge kısayolu ve Siri`
+- [x] Test yaz (Swift, simülatörsüz): özetten kareler; bozuk ve eski özet boş hâl; açılacak yerin adresi
+- [x] Test yaz: renkler temayla aynı, uzantı ve uygulama aynı App Group’ta, sürüm numaraları aynı kaynaktan
+- [x] Ana ekran (küçük, orta) ve kilit ekranı (yuvarlak, dikdörtgen) widget’ları
+- [x] Simge kısayolu; Kısayollar ve Siri’de “Mim’de görev ekle”
+- [x] `docs/kurulum.md`: Apple’da yapılacaklar
+- [x] Commit: `feat(hizli-erisim): iPhone widget’ı, simge kısayolu ve Siri`
 
 ## Görev 5: Deneme ve kapanış
 

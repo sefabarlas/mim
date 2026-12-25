@@ -12,6 +12,9 @@ import flutter_local_notifications
     // Bildirim düğmesi, uygulama kapalıyken kendi motorunda çalışır; eklentiler ona da gerekir.
     FlutterLocalNotificationsPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
+      if let haberci = registry.registrar(forPlugin: "HizliErisim")?.messenger() {
+        HizliErisim.arkaPlaniBagla(haberci)
+      }
     }
     UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -19,6 +22,7 @@ import flutter_local_notifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    HizliErisim.ortak.bagla(engineBridge.applicationRegistrar.messenger())
   }
 
   override func userNotificationCenter(
