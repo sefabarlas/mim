@@ -128,8 +128,8 @@ List<Bolum> tamamlananBolumleri(List<Gorev> gorevler, {required Gun bugun}) {
 /// sırasındadır.
 ///
 /// Aranan bütün sözcükler görev adında, notta veya alt görev adlarında geçer;
-/// sıraları önemsizdir. Büyük küçük harf Türkçe kurallarla eşleşir, "ş" ile "s"
-/// ayrı harflerdir.
+/// sıraları önemsizdir. Büyük küçük harf ve Türkçe işaretler ayrılmaz: "cop"
+/// ile "çöp" birbirini bulur.
 List<Bolum> aramaBolumleri(List<Gorev> gorevler, String aranan, DateTime an) {
   final sozcukler = _aranir(aranan).split(RegExp(r'\s+'))
     ..removeWhere((s) => s.isEmpty);
@@ -192,8 +192,8 @@ List<Bolum> aramaBolumleri(List<Gorev> gorevler, String aranan, DateTime an) {
   ];
 }
 
-/// Küçük harfli ve tek tür kesme işaretli hâli.
-String _aranir(String metin) => kucult(metin).replaceAll('’', "'");
+/// Küçük harfli, Türkçe işaretsiz ve tek tür kesme işaretli hâli.
+String _aranir(String metin) => isaretsiz(metin).replaceAll('’', "'");
 
 /// Gün başlığı olmayan listedeki satır: "Bugün 18:30", "1 Oca". Tarihsiz
 /// görevin zaman sütunu yoktur.

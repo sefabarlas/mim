@@ -186,9 +186,18 @@ void main() {
       ('ışık', 'IŞIKLARI KAPAT', true),
       ('iğne', 'İĞNE AL', true),
       ('İğne', 'iğne al', true),
-      ('ığne', 'iğne al', false),
+      ('ığne', 'iğne al', true),
       ('ÇÖPÜ', 'çöpü çıkar', true),
-      ('cop', 'çöpü çıkar', false),
+      // Türkçe işaretsiz yazınca da bulur, iki yönde de.
+      ('cop', 'çöpü çıkar', true),
+      ('çöp', 'cop kutusu', true),
+      ('isik', 'ışıkları kapat', true),
+      ('ISIK', 'ışıkları kapat', true),
+      ('ışık', 'isiklari kapat', true),
+      ('agac', 'AĞAÇ dik', true),
+      ('ode FATURASINI', 'Elektrik faturasını öde', true),
+      ('uc', 'Üç yumurta', true),
+      ('cop', 'çap ölç', false),
       ('  öde   fatura ', 'Elektrik faturasını öde', true),
       ('fatura kira', 'Elektrik faturasını öde', false),
       ("ayşe'yi", 'Ayşe’yi ara', true),
@@ -198,6 +207,31 @@ void main() {
         expect(bulur(aranan, ad), sonuc);
       });
     }
+
+    test('işaretsiz arama notta ve alt görevde de bulur', () {
+      expect(
+        bulunan('sut dolap', const [
+          Gorev(kimlik: '1', ad: 'Market', not: 'süt, dolapta yok'),
+          Gorev(
+            kimlik: '2',
+            ad: 'Dolap',
+            altGorevler: [AltGorev(kimlik: 'a', ad: 'süt')],
+          ),
+        ]),
+        ['Açık (2)', ' | Dolap', ' | Market'],
+      );
+    });
+
+    test('doğru harfle yazılan öne geçmez, sıra aynıdır', () {
+      expect(
+        bulunan('çöp', [
+          gorev('çöp kutusu'),
+          gorev('cop at', tarih: bugun),
+          gorev('cop poşeti'),
+        ]),
+        ['Açık (3)', 'Bugün | cop at', ' | cop poşeti', ' | çöp kutusu'],
+      );
+    });
 
     test('açıklar zamana göre, tamamlananlar yeniden eskiye', () {
       expect(

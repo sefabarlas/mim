@@ -25,7 +25,7 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 2. **Tamamlananlar’dan yeniden açma:** sıradaki sefere dokunulmadıysa o kalkar ve iş seriye döner. Dokunulduysa açılan iş tek seferlik olur, seri sürer (Görev 3).
 3. **Silinen listenin geri alınması:** arada başka listeye konan görev yerinde kalır (Görev 1).
 4. **Listeden yazmak:** art arda yazılan bütün görevler o listeye gider; alan boş kapanınca liste taslakta kalmaz (Görev 8).
-5. **Türkçe arama:** “IŞIK” yazınca “ışık” bulunur, “İğne” ile “ığne” karışmaz (Görev 7).
+5. **Türkçe arama:** “IŞIK” yazınca da “isik” yazınca da “ışık” bulunur (Görev 7).
 
 ## Dosyalar
 

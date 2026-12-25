@@ -16,6 +16,19 @@ String kucult(String s) {
   return sonuc.toString();
 }
 
+const _isaretsizler = {
+  'ç': 'c',
+  'ğ': 'g',
+  'ı': 'i',
+  'ö': 'o',
+  'ş': 's',
+  'ü': 'u',
+};
+
+/// Küçük harfli ve Türkçe işaretsiz: "Çöp" → "cop", "IŞIK" → "isik".
+String isaretsiz(String s) =>
+    kucult(s).replaceAllMapped(RegExp('[çğıöşü]'), (e) => _isaretsizler[e[0]]!);
+
 /// 1'den 10'a kadar sayıların adı, sırayla.
 const sayiAdlari = [
   'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', //

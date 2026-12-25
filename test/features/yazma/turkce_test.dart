@@ -16,6 +16,11 @@ void main() {
     expect(kucult('👩‍👧'), '👩‍👧');
   });
 
+  test('işaretsiz hâli', () {
+    expect(isaretsiz('ÇĞIİÖŞÜ çğıiöşü'), 'cgiiosu cgiiosu');
+    expect(isaretsiz('Kâğıt 2’de'), 'kâgit 2’de');
+  });
+
   test('Türk alfabesine göre sıralar, büyük küçük harfe bakmaz', () {
     expect(
       ['zam', 'şeker', 'Iğdır', 'sağlık', 'ev', 'çarşı', 'iş', 'Can', 'ev 2']
