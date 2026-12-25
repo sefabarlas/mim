@@ -5,6 +5,7 @@ import 'package:mim/features/yazma/domain/cozucu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -16,6 +17,7 @@ final class Taslak {
     this.metin = '',
     this.kapali = const {},
     this.zaman,
+    this.tekrar,
     this.etiketler = const [],
     this.oncelik,
     this.kaydedilemedi = false,
@@ -30,6 +32,9 @@ final class Taslak {
   /// Elle seçilen gün ve saat; metindekinin yerine geçer.
   final (Gun, GunSaati?)? zaman;
 
+  /// Elle seçilen tekrar; metindekinin yerine geçer.
+  final Tekrar? tekrar;
+
   /// Elle seçilen etiketler; metindekilere eklenir.
   final List<String> etiketler;
 
@@ -41,7 +46,7 @@ final class Taslak {
 
   /// Metinden anlaşılan ile elle seçilenin toplamı.
   Cozum cozumle(DateTime simdi) {
-    final c = coz(metin, simdi: simdi, yoksay: kapali);
+    final c = coz(metin, simdi: simdi, yoksay: kapali, tekrar: tekrar);
     final (tarih, saat) = zaman ?? (c.tarih, c.saat);
     return Cozum(
       ad: c.ad,
@@ -62,6 +67,7 @@ final class Taslak {
     String? metin,
     Set<String>? kapali,
     (Gun, GunSaati?)? Function()? zaman,
+    Tekrar? Function()? tekrar,
     List<String>? etiketler,
     Oncelik? Function()? oncelik,
     bool? kaydedilemedi,
@@ -69,6 +75,7 @@ final class Taslak {
     metin: metin ?? this.metin,
     kapali: kapali ?? this.kapali,
     zaman: zaman == null ? this.zaman : zaman(),
+    tekrar: tekrar == null ? this.tekrar : tekrar(),
     etiketler: etiketler ?? this.etiketler,
     oncelik: oncelik == null ? this.oncelik : oncelik(),
     kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
@@ -98,9 +105,10 @@ class TaslakDenetimi extends Notifier<Taslak> {
     );
   }
 
-  /// Tek işareti kapatır: bilgi kalkar, sözcük adda kalır.
-  void isaretiKapat(Isaret isaret) =>
-      state = state._kopya(kapali: {...state.kapali, isaret.metin});
+  /// İşaretleri kapatır: bilgi kalkar, sözcükler adda kalır.
+  void isaretleriKapat(Iterable<Isaret> isaretler) => state = state._kopya(
+    kapali: {...state.kapali, for (final i in isaretler) i.metin},
+  );
 
   /// Zamanı elle seçer; tarihsiz seçim zamanı kaldırır.
   void zamanSec(Gun? tarih, GunSaati? saat) {
@@ -108,10 +116,26 @@ class TaslakDenetimi extends Notifier<Taslak> {
     state = state._kopya(zaman: () => (tarih, saat));
   }
 
-  /// Elle seçilen ve yazılan bütün zamanı kaldırır.
+  /// Elle seçilen ve yazılan bütün zamanı kaldırır. Tekrar tarihsiz
+  /// duramayacağı için o da kalkar.
   void zamaniKaldir() {
-    state = state._kopya(zaman: () => null);
-    _kapat((i) => i.tur == IsaretTuru.zaman);
+    state = state._kopya(zaman: () => null, tekrar: () => null);
+    _kapat((i) => i.tur == IsaretTuru.zaman || i.tur == IsaretTuru.tekrar);
+  }
+
+  /// Tekrarı elle seçer. Elle seçilmiş gün ona uymuyorsa ilk uyan güne geçer.
+  void tekrarSec(Tekrar tekrar) => state = state._kopya(
+    tekrar: () => tekrar,
+    zaman: switch (state.zaman) {
+      (final gun, final saat) => () => (tekrar.ilk(gun), saat),
+      null => null,
+    },
+  );
+
+  /// Elle seçilen ve yazılan tekrarı kaldırır, zaman kalır.
+  void tekrariKaldir() {
+    state = state._kopya(tekrar: () => null);
+    _kapat((i) => i.tur == IsaretTuru.tekrar);
   }
 
   /// Görevin etiketlerini [adlar] yapar. Yazılmış olup seçilmeyen etiketin

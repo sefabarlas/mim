@@ -10,6 +10,7 @@ import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
@@ -17,6 +18,7 @@ import 'package:mim/features/yazma/presentation/isaretli_denetleyici.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
 import 'package:mim/shared/bilesenler/bilgi_cipi.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
@@ -65,7 +67,17 @@ Future<void> _elleSec(
       );
       if (z != null && z != (c.tarih, c.saat)) denetim.zamanSec(z.$1, z.$2);
     case IsaretTuru.tekrar:
-      break;
+      final t = await tekrarSor(
+        context,
+        secili: c.tekrar,
+        gun: c.tarih ?? Gun.an(simdi),
+      );
+      if (t == null || t.tekrar == c.tekrar) return;
+      if (t.tekrar case final tekrar?) {
+        denetim.tekrarSec(tekrar);
+      } else {
+        denetim.tekrariKaldir();
+      }
     case IsaretTuru.etiket:
       final e = await etiketSor(context, secili: c.etiketler);
       if (e != null) denetim.etiketleriSec(e);
@@ -145,15 +157,18 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     return bulunan;
   }
 
-  /// İşaretin satır satır yeri, yazı alanına göre.
-  Iterable<Rect> _kutular(Isaret i) {
+  /// İşaret grubunun satır satır yeri, yazı alanına göre.
+  Iterable<Rect> _kutular(List<Isaret> grup) {
     final yazi = _yazi;
     final kok = _alanKutusu.currentContext?.findRenderObject();
     if (yazi == null || kok == null) return const [];
     final kayma = yazi.localToGlobal(Offset.zero, ancestor: kok);
     return yazi
         .getBoxesForSelection(
-          TextSelection(baseOffset: i.bas, extentOffset: i.son),
+          TextSelection(
+            baseOffset: grup.first.bas,
+            extentOffset: grup.last.son,
+          ),
         )
         .map((k) {
           final d = k.toRect().shift(kayma);
@@ -168,9 +183,9 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
 
   /// Dokunulan yer bir işaretse kapatır: bilgi kalkar, sözcük adda kalır.
   void _isareteDokun() {
-    for (final i in _metin.gecerliIsaretler) {
-      if (_kutular(i).any((k) => k.contains(_dokunulan))) {
-        _denetim.isaretiKapat(i);
+    for (final grup in _metin.gruplar) {
+      if (_kutular(grup).any((k) => k.contains(_dokunulan))) {
+        _denetim.isaretleriKapat(grup);
         return;
       }
     }
@@ -266,7 +281,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     child: CustomPaint(
       key: _alanKutusu,
       painter: IsaretZemini(
-        kutular: () => _metin.gecerliIsaretler.expand(_kutular),
+        kutular: () => _metin.gruplar.expand(_kutular),
         renk: r.zeminIsaret,
         kose: MimKose.sm,
         repaint: Listenable.merge([_metin, _kaydirma]),
@@ -346,6 +361,15 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         ikon: LucideIcons300.calendar,
         ad: 'Zaman seç',
         onBas: () => _sec(IsaretTuru.zaman),
+      ),
+    // Tekrar yokken simgesi de yoktur; yazılınca veya görev ekranından gelir.
+    if (c.tekrar case final tekrar?)
+      _cip(
+        ikon: LucideIcons300.repeat,
+        ad: tekrarMetni(tekrar),
+        kaldirAdi: 'Tekrarı kaldır',
+        tur: IsaretTuru.tekrar,
+        onKaldir: _denetim.tekrariKaldir,
       ),
     if (c.etiketler.isEmpty)
       _SecenekDugmesi(

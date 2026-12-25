@@ -138,11 +138,11 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Dosyalar:** `hizli_ekleme.dart`, `yazma_saglayicisi.dart`, `isaretli_denetleyici.dart`
 
-- [ ] Test yaz: “her pazartesi 9’da” tek işaret, iki çip; işarete dokununca ikisi de gider
-- [ ] Test yaz: tekrar çipinin çarpısı yalnız tekrarı, zaman çipininki ikisini kaldırır; sözcükler adda kalır
-- [ ] Test yaz: çipe dokununca Tekrar sayfası açılır, seçilen yazılanın yerine geçer
-- [ ] Golden: tekrarlı yazma alanı
-- [ ] Commit: `feat(yazma): tekrar çipi`
+- [x] Test yaz: “her pazartesi 9’da” tek işaret, iki çip; işarete dokununca ikisi de gider
+- [x] Test yaz: tekrar çipinin çarpısı yalnız tekrarı, zaman çipininki ikisini kaldırır; sözcükler adda kalır
+- [x] Test yaz: çipe dokununca Tekrar sayfası açılır, seçilen yazılanın yerine geçer
+- [x] Golden: tekrarlı yazma alanı
+- [x] Commit: `feat(yazma): tekrar çipi`
 
 ## Görev 8: Deneme ve kapanış
 

@@ -61,4 +61,25 @@ void main() {
     final d = kur()..text = 'kargo';
     expect(await parcalar(tester, d), [('kargo', null, false)]);
   });
+
+  test('yan yana tekrar ve zaman tek işaret gibi durur', () {
+    final d = IsaretliDenetleyici(text: 'plan her gün 9’da #iş yarın')
+      ..isaretler = [
+        (bas: 5, son: 12, tur: IsaretTuru.tekrar, metin: 'her gün'),
+        (bas: 13, son: 17, tur: IsaretTuru.zaman, metin: '9’da'),
+        (bas: 18, son: 21, tur: IsaretTuru.etiket, metin: '#iş'),
+        (bas: 22, son: 27, tur: IsaretTuru.zaman, metin: 'yarın'),
+      ];
+    addTearDown(d.dispose);
+    expect(
+      [
+        for (final g in d.gruplar) [for (final i in g) i.metin],
+      ],
+      [
+        ['her gün', '9’da'],
+        ['#iş'],
+        ['yarın'],
+      ],
+    );
+  });
 }

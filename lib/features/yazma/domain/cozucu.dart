@@ -21,11 +21,15 @@ import 'package:mim/shared/zaman/gun_saati.dart';
 ///
 /// [yoksay], kullanıcının kapattığı işaretlerin metnidir. O sözcükler
 /// tanınmaz, adda kalır.
+///
+/// [tekrar], elle seçilen tekrardır; cümledeki tekrarın yerine geçer. Tarih
+/// ona uyan ilk güne kayar.
 Cozum coz(
   String metin, {
   required DateTime simdi,
   GunBolumleri bolumler = const GunBolumleri(),
   Set<String> yoksay = const {},
+  Tekrar? tekrar,
 }) {
   final sozcukler = _ayir(metin);
   final kapali = <int>{};
@@ -36,6 +40,7 @@ Cozum coz(
       kapali,
       simdi: simdi,
       bolumler: bolumler,
+      secilen: tekrar,
     ).coz();
     final kapanan = [
       for (final isaret in cozum.isaretler)
@@ -56,6 +61,7 @@ final class _Tarama {
     this.kapali, {
     required this.simdi,
     required this.bolumler,
+    this.secilen,
   });
 
   final String metin;
@@ -65,6 +71,9 @@ final class _Tarama {
   final Set<int> kapali;
   final DateTime simdi;
   final GunBolumleri bolumler;
+
+  /// Elle seçilen tekrar.
+  final Tekrar? secilen;
 
   late final Gun _bugun = Gun.an(simdi);
   final _isaretler = <Isaret>[];
@@ -95,7 +104,10 @@ final class _Tarama {
 
     final (tekrar, gun, saat) = switch ((_tekrar, _sonra, _yazilan)) {
       (final t?, _, _) => tekrarSec(
-        t.kur,
+        switch (secilen) {
+          final s? => (_) => s,
+          null => t.kur,
+        },
         baslangic: _tarih ?? _bugun,
         yazilan: _yazilan,
         simdi: simdi,
@@ -109,9 +121,9 @@ final class _Tarama {
     };
     return Cozum(
       ad: _ad(metin, _isaretler),
-      tarih: gun,
+      tarih: tekrar == null ? secilen?.ilk(gun ?? _bugun) ?? gun : gun,
       saat: saat,
-      tekrar: tekrar,
+      tekrar: tekrar ?? secilen,
       etiketler: List.unmodifiable(_etiketler),
       oncelik: _oncelik,
       isaretler: List.unmodifiable(_isaretler),

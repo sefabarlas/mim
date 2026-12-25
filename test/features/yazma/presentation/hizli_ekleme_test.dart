@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 
 import '../../../yardimci/uygulama.dart';
@@ -322,5 +324,77 @@ void main() {
       final b = tester.getSize(find.bySemanticsLabel(ad));
       expect(b.shortestSide, greaterThanOrEqualTo(48), reason: ad);
     }
+  });
+
+  group('tekrar', () {
+    testWidgets('iki çip olur; işarete dokununca ikisi de gider', (
+      tester,
+    ) async {
+      await kur(tester);
+      expect(find.byIcon(LucideIcons300.repeat), findsNothing);
+      await yaz(tester, 'her pazartesi 9’da haftalık plan');
+      expect(find.text('Pzt, 28 Ara 09:00'), findsOneWidget);
+      expect(find.text('Her pazartesi'), findsOneWidget);
+      expect(find.byIcon(LucideIcons300.repeat), findsOneWidget);
+
+      final sol = tester.getTopLeft(find.byType(EditableText));
+      await tester.tapAt(sol + const Offset(30, 18));
+      await tester.pumpAndSettle();
+      expect(find.text('Pzt, 28 Ara 09:00'), findsNothing);
+      expect(find.text('Her pazartesi'), findsNothing);
+      expect(metin(tester), 'her pazartesi 9’da haftalık plan');
+    });
+
+    testWidgets('çarpısı yalnız tekrarı kaldırır', (tester) async {
+      await kur(tester);
+      await yaz(tester, 'her gün 21:00 ilaç');
+      await tester.tap(find.bySemanticsLabel('Tekrarı kaldır'));
+      await tester.pumpAndSettle();
+      expect(find.text('Her gün'), findsNothing);
+      expect(find.text('Bugün 21:00'), findsOneWidget);
+    });
+
+    testWidgets('çipe dokununca sayfası açılır, seçilen kaydedilir', (
+      tester,
+    ) async {
+      await kur(tester);
+      await yaz(tester, 'her pazartesi 9’da plan');
+      await tester.tap(find.text('Her pazartesi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pazartesi'), findsOneWidget);
+      expect(alan, findsNothing);
+      await tester.tap(find.text('Her iş günü'));
+      await tester.pump();
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(find.text('Her iş günü'), findsOneWidget);
+      await tester.tap(kaydet());
+      await tester.pumpAndSettle();
+      final g = (await gorevler()).single;
+      expect(
+        (g.ad, g.tekrar, g.tarih, g.seriTarih),
+        (
+          'plan',
+          HaftalikTekrar.isGunu,
+          const Gun(2026, 12, 25),
+          const Gun(2026, 12, 25),
+        ),
+      );
+    });
+
+    testWidgets('sayfadan Tekrar yok seçilince yalnız tekrar gider', (
+      tester,
+    ) async {
+      await kur(tester);
+      await yaz(tester, 'her gün 21:00 ilaç');
+      await tester.tap(find.text('Her gün'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tekrar yok'));
+      await tester.pump();
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+      expect(find.text('Her gün'), findsNothing);
+      expect(find.text('Bugün 21:00'), findsOneWidget);
+    });
   });
 }

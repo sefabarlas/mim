@@ -83,6 +83,9 @@ Future<void> main() async {
     _yazma('pazartesi sunumu hazırla #iş !yüksek'),
     _yazma('bisiklet kaskı al'),
   ]);
+  await _golden('hizli_ekleme_tekrar', [
+    _yazma('her pazartesi 9’da haftalık plan'),
+  ]);
   await _golden('zaman_sayfasi', [
     _sayfa(
       ZamanSayfasi(tarih: _bugun, saat: const GunSaati(18, 30), simdi: _simdi),

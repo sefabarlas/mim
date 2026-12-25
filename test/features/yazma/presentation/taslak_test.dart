@@ -4,6 +4,7 @@ import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -47,7 +48,7 @@ void main() {
   test('kapatılan işaret yazmaya devam edince kapalı kalır', () {
     d
       ..metinYaz('yarın kargo')
-      ..isaretiKapat(c().isaretler.single)
+      ..isaretleriKapat(c().isaretler)
       ..metinYaz('yarın kargoyu al');
     expect((c().ad, c().tarih), ('yarın kargoyu al', null));
   });
@@ -144,5 +145,62 @@ void main() {
       ..metinYaz('süt')
       ..geriKoy(eski);
     expect((c().ad, c().oncelik), ('kargo süt', Oncelik.orta));
+  });
+
+  group('tekrar', () {
+    (String, String?, String?, String?) ozet() =>
+        (c().ad, c().tekrar?.kod, c().tarih?.iso, c().saat?.metin);
+
+    test('kaldırılınca zaman kalır, sözcükler ada döner', () {
+      d
+        ..metinYaz('her pazartesi 21:00 plan')
+        ..tekrariKaldir();
+      expect(ozet(), ('her pazartesi plan', null, '2026-12-24', '21:00'));
+    });
+
+    test('zaman kaldırılınca tekrar da kalkar', () {
+      d
+        ..metinYaz('her pazartesi 9’da plan')
+        ..zamaniKaldir();
+      expect(ozet(), ('her pazartesi 9’da plan', null, null, null));
+    });
+
+    test('elle seçilen yazılanın yerine geçer, bugünden başlar', () {
+      d
+        ..metinYaz('her pazartesi 9’da plan')
+        ..tekrarSec(const GunlukTekrar());
+      expect(ozet(), ('plan', 'gun/1', '2026-12-25', '09:00'));
+      // Saat hâlâ metinden izlenir.
+      d.metinYaz('her pazartesi 10’da plan');
+      expect(ozet(), ('plan', 'gun/1', '2026-12-25', '10:00'));
+    });
+
+    test('elle seçilen, yazılan tarihe uymuyorsa ilk uyan güne geçer', () {
+      d
+        ..metinYaz('yarın 10:30 fatura')
+        ..tekrarSec(const AylikTekrar.sonGun());
+      expect(ozet(), ('fatura', 'ay/1/son', '2026-12-31', '10:30'));
+    });
+
+    test('elle seçilen zamana uyar', () {
+      d
+        ..metinYaz('fatura')
+        ..zamanSec(yarin, const GunSaati(8, 0))
+        ..tekrarSec(HaftalikTekrar(const [1]));
+      expect(ozet(), ('fatura', 'hafta/1/1', '2026-12-28', '08:00'));
+      // Sonradan seçilen gün, yalnız ilk seferi kaydırır.
+      d.zamanSec(yarin, const GunSaati(8, 0));
+      expect(ozet(), ('fatura', 'hafta/1/1', '2026-12-25', '08:00'));
+      d.zamaniKaldir();
+      expect(ozet(), ('fatura', null, null, null));
+    });
+
+    test('elle seçilen kaldırılınca yazılan da gider', () {
+      d
+        ..metinYaz('her pazartesi plan')
+        ..tekrarSec(const GunlukTekrar())
+        ..tekrariKaldir();
+      expect(ozet(), ('her pazartesi plan', null, null, null));
+    });
   });
 }
