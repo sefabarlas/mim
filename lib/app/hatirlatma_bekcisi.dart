@@ -11,6 +11,7 @@ import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/yazma/presentation/yazma_istegi.dart';
 
 /// Uygulama açık kaldıkça hatırlatmaları görevlerle eşit tutar: açılınca, öne
 /// gelince, görev veya ayar değişince ve bildirim düğmesi arka planda yazınca.
@@ -21,15 +22,27 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   final bildirimler = ref.watch(bildirimlerSaglayici);
 
   Future<void> dokunuldu(BildirimYaniti y) async {
-    final yollar = ref.read(yonlendirmeSaglayici)..go('/');
-    if (y.tur == BildirimTuru.deneme) {
-      return unawaited(yollar.push('/kontrol?geldi'));
-    }
-    final gorev = y.gorev;
-    if (gorev == null) return;
-    // Bildirim eski kalmış olabilir; olmayan görevin ekranı açılmaz.
-    if (await ref.read(gorevDeposuSaglayici).varMi(gorev)) {
-      unawaited(yollar.push('/gorev/$gorev?bildirim'));
+    final yollar = ref.read(yonlendirmeSaglayici);
+    // Alttan açılmış sayfa, dönülen ekranın üstünde kalmasın.
+    yollar.routerDelegate.navigatorKey.currentState?.popUntil(
+      (yol) => yol.settings is Page,
+    );
+    yollar.go('/');
+    switch (y.tur) {
+      case BildirimTuru.gorev:
+        final gorev = y.gorev;
+        // Bildirim eski kalmış olabilir; olmayan görevin ekranı açılmaz.
+        if (gorev != null &&
+            await ref.read(gorevDeposuSaglayici).varMi(gorev)) {
+          unawaited(yollar.push('/gorev/$gorev?bildirim'));
+        }
+      case BildirimTuru.deneme:
+        unawaited(yollar.push('/kontrol?geldi'));
+      case BildirimTuru.aksamSorusu:
+        ref.read(yazmaIstegiSaglayici.notifier).iste();
+      case BildirimTuru.haftalikBakis:
+        unawaited(yollar.push('/haftalik'));
+      case BildirimTuru.sabahOzeti || BildirimTuru.uygulamayiAc:
     }
   }
 

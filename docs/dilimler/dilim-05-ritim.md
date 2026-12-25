@@ -93,10 +93,10 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 **Sonuç:** Sabah özeti Bugün’ü, akşam sorusu yazma alanını, haftalık bakış kendi ekranını açar.
 
-- [ ] Test yaz: uygulama kapalıyken ve açıkken üçü de doğru yeri açar
-- [ ] Test yaz: açık bir sayfa varken gelen dokunuş onun altında kalmaz; yazılan taslak durur
-- [ ] Test yaz: Mim açılınca sabah özeti ekrandan kalkar
-- [ ] Commit: `feat(hatirlatma): günlük bildirimlere dokununca`
+- [x] Test yaz: uygulama kapalıyken ve açıkken üçü de doğru yeri açar
+- [x] Test yaz: açık bir sayfa varken gelen dokunuş onun altında kalmaz; yazılan taslak durur
+- [x] Test yaz: Mim açılınca sabah özeti ekrandan kalkar
+- [x] Commit: `feat(hatirlatma): günlük bildirimlere dokununca`
 
 ## Görev 6: Ayarlar ekranları
 
