@@ -14,6 +14,12 @@ class BosDurum extends StatelessWidget {
     super.key,
   }) : assert(!mim || !tamam, 'Halka ya noktalıdır ya tikli');
 
+  /// Veritabanı okunamadığında.
+  static const hata = BosDurum(
+    baslik: 'Görevler açılamadı',
+    metin: 'Uygulamayı kapatıp yeniden aç.',
+  );
+
   /// Başlık.
   final String baslik;
 

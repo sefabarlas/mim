@@ -1,4 +1,6 @@
+import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
@@ -48,12 +50,75 @@ List<Bolum> yaklasanBolumleri(List<Gorev> gorevler, {required Gun bugun}) {
   ];
 }
 
+/// Liste ve Etiket ekranı: gecikenler, tarihliler ve tarihsizler. Boş bölüm
+/// yoktur.
+///
+/// Tarihsizler önceliğe, sonra yeniden eskiye göredir; [gorevler] eklenme
+/// sırasındadır.
+List<Bolum> listeBolumleri(List<Gorev> gorevler, DateTime an) {
+  final tarihli = zamanaGore([
+    for (final g in gorevler)
+      if (g.tarih != null) g,
+  ]);
+  final tarihsiz = sirala(
+    [
+      for (final g in gorevler.reversed)
+        if (g.tarih == null) g,
+    ],
+    [oncelikliOnce],
+  );
+  return [
+    for (final (ad, bolum) in [
+      (
+        'Geciken',
+        [
+          for (final g in tarihli)
+            if (gecikenMi(g, an)) g,
+        ],
+      ),
+      (
+        'Tarihli',
+        [
+          for (final g in tarihli)
+            if (!gecikenMi(g, an)) g,
+        ],
+      ),
+      ('Tarihsiz', tarihsiz),
+    ])
+      if (bolum.isNotEmpty)
+        (
+          ad: ad,
+          geciken: ad == 'Geciken',
+          satirlar: [for (final g in bolum) gunluSatir(g, an)],
+        ),
+  ];
+}
+
+/// Gün başlığı olmayan listedeki satır: "Bugün 18:30", "1 Oca". Tarihsiz
+/// görevin zaman sütunu yoktur.
+DiziSatiri gunluSatir(Gorev g, DateTime an) {
+  final tarih = g.tarih;
+  if (tarih == null) {
+    return (gorev: g, zaman: null, geciken: false, bekliyor: false);
+  }
+  return (
+    gorev: g,
+    zaman: satirZamani(tarih, g.saat, bugun: Gun.an(an), bugunuYaz: true),
+    geciken: gecikenMi(g, an),
+    bekliyor: yanitBekliyor(g, an),
+  );
+}
+
+/// Yüksek öncelik önce.
+int oncelikliOnce(Gorev a, Gorev b) =>
+    b.oncelik.index.compareTo(a.oncelik.index);
+
 /// Tarihli görevler zamana göre. Saatsizler günlerinin sonunda, önceliğe
 /// göredir; eşitlikte gelen sıra korunur.
 List<Gorev> zamanaGore(List<Gorev> gorevler) => sirala(gorevler, [
   (a, b) => a.tarih!.compareTo(b.tarih!),
   (a, b) => dakikasi(a.saat).compareTo(dakikasi(b.saat)),
-  (a, b) => a.saat == null ? b.oncelik.index.compareTo(a.oncelik.index) : 0,
+  (a, b) => a.saat == null ? oncelikliOnce(a, b) : 0,
 ]);
 
 /// [olculer]e göre sıralı yeni liste; hepsi eşitse gelen sıra korunur.

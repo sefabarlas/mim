@@ -87,3 +87,17 @@ final yaklasanSaglayici = StreamProvider<List<Gorev>>(
 final gorevSaglayici = StreamProvider.autoDispose.family<Gorev?, String>(
   (ref, kimlik) => ref.watch(gorevDeposuSaglayici).gorev(kimlik),
 );
+
+/// Listenin açık görevleri.
+// ignore: specify_nonobvious_property_types
+final listeGorevleriSaglayici = StreamProvider.autoDispose
+    .family<List<Gorev>, String>(
+      (ref, liste) => ref.watch(gorevDeposuSaglayici).listedekiler(liste),
+    );
+
+/// Etiketin açık görevleri.
+// ignore: specify_nonobvious_property_types
+final etiketGorevleriSaglayici = StreamProvider.autoDispose
+    .family<List<Gorev>, String>(
+      (ref, etiket) => ref.watch(gorevDeposuSaglayici).etikettekiler(etiket),
+    );

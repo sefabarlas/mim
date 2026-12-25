@@ -9,6 +9,8 @@ import 'package:mim/shared/tema/mim_theme.dart';
 Future<T?> secimSayfasiAc<T>(BuildContext context, WidgetBuilder kur) =>
     showModalBottomSheet<T>(
       context: context,
+      // Sekmenin içinden açılınca da çubuğun üstünde durur.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       // Tasarımdaki tutamaç sayfanın içindedir.

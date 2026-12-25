@@ -17,6 +17,8 @@ import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
+import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
+import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
@@ -148,6 +150,52 @@ final _yaklasan = [
   ),
 ];
 
+final List<Gorev> _evdekiler = [
+  _elektrik,
+  _market,
+  Gorev(
+    kimlik: '30',
+    ad: 'Kirayı yatır',
+    tarih: const Gun(2027, 1, 1),
+    liste: _ev,
+    seri: _seri(const AylikTekrar(1), const Gun(2027, 1, 1)),
+  ),
+  Gorev(
+    kimlik: '31',
+    ad: 'Su filtresini değiştir',
+    tarih: const Gun(2027, 1, 15),
+    liste: _ev,
+    seri: _seri(const AylikTekrar(15, 3), const Gun(2027, 1, 15)),
+  ),
+  const Gorev(
+    kimlik: '32',
+    ad: 'Kombi bakımı için ara',
+    liste: _ev,
+    etiketler: [_telefon],
+  ),
+  const Gorev(kimlik: '33', ad: 'Salonun ampulünü değiştir', liste: _ev),
+];
+
+final List<Gorev> _faturalar = [
+  _elektrik,
+  Gorev(
+    kimlik: '34',
+    ad: 'İnternet faturası',
+    tarih: const Gun(2026, 12, 29),
+    liste: _ev,
+    etiketler: const [_fatura],
+    seri: _seri(const AylikTekrar(29), const Gun(2026, 12, 29)),
+  ),
+  Gorev(
+    kimlik: '35',
+    ad: 'Telefon faturası',
+    tarih: const Gun(2027, 1, 5),
+    liste: _kisisel,
+    etiketler: const [_fatura],
+    seri: _seri(const AylikTekrar(5), const Gun(2027, 1, 5)),
+  ),
+];
+
 typedef _Hal = ({
   int sekme,
   List<Gorev> bugun,
@@ -172,6 +220,7 @@ Widget _anaEkran(_Hal hal, ThemeData tema, double yazi, Izin? uyari) => _ekran(
       BugunEkrani(),
       GelenKutusuEkrani(),
       YaklasanEkrani(),
+      ListelerEkrani(),
     ][hal.sekme],
   ),
   tema,
@@ -196,6 +245,22 @@ Widget _ekran(
       AsyncData(bugunListesi(hal.bugun, _simdi)),
     ),
     gelenKutusuSaglayici.overrideWithValue(AsyncData(hal.gelen)),
+    listelerSaglayici.overrideWithValue(
+      const AsyncData([
+        (liste: _ev, acik: 6),
+        (liste: _is, acik: 4),
+        (liste: _kisisel, acik: 3),
+      ]),
+    ),
+    etiketlerSaglayici.overrideWithValue(
+      const AsyncData([_alisveris, _fatura, _isEtiketi, _telefon]),
+    ),
+    listeGorevleriSaglayici(_ev.kimlik)
+        .overrideWithValue(AsyncData(_evdekiler)),
+    listeGorevleriSaglayici(_kisisel.kimlik)
+        .overrideWithValue(const AsyncData([])),
+    etiketGorevleriSaglayici(_fatura.kimlik)
+        .overrideWithValue(AsyncData(_faturalar)),
     yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
@@ -248,6 +313,9 @@ Future<void> _kontrolGolden(
     }
   },
 );
+
+Future<void> _altGolden(String dosya, Widget ekran, {double yazi = 1}) =>
+    _ciz(dosya, (tema) => _ekran(ekran, tema, yazi));
 
 Future<void> _gorevGolden(String dosya, Gorev g, {double yazi = 1}) => _ciz(
   dosya,
@@ -302,6 +370,12 @@ Future<void> main() async {
   await _golden('ekran_yaklasan', hal(2, yaklasan: _yaklasan));
   await _golden('ekran_yaklasan_2x', hal(2, yaklasan: _yaklasan), yazi: 2);
   await _golden('ekran_yaklasan_bos', hal(2));
+  await _golden('ekran_listeler', hal(3));
+  await _golden('ekran_listeler_2x', hal(3), yazi: 2);
+  await _altGolden('ekran_liste', ListeEkrani(kimlik: _ev.kimlik));
+  await _altGolden('ekran_liste_2x', ListeEkrani(kimlik: _ev.kimlik), yazi: 2);
+  await _altGolden('ekran_liste_bos', ListeEkrani(kimlik: _kisisel.kimlik));
+  await _altGolden('ekran_etiket', EtiketEkrani(kimlik: _fatura.kimlik));
   await _gorevGolden('ekran_gorev', _market);
   await _gorevGolden('ekran_gorev_2x', _market, yazi: 2);
   await _gorevGolden(

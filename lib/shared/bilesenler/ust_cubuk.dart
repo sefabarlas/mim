@@ -5,7 +5,10 @@ import 'package:mim/shared/tema/mim_theme.dart';
 /// Alt ekranların üst çubuğu: solda geri, sağda en çok bir düğme.
 class UstCubuk extends StatelessWidget {
   /// Çubuğu kurar.
-  const new({this.sag, super.key});
+  const new({this.ad, this.sag, super.key});
+
+  /// Ekranın adı; büyük başlığı olan ekranda yoktur.
+  final String? ad;
 
   /// Sağdaki düğme.
   final Widget? sag;
@@ -16,15 +19,31 @@ class UstCubuk extends StatelessWidget {
       horizontal: MimBosluk.b4,
       vertical: MimBosluk.b1,
     ),
-    child: SizedBox(
-      height: MimBoyut.ustBar,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: MimBoyut.ustBar),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: MimBosluk.b2,
         children: [
           UstDugme(
             ad: 'Geri',
             ikon: LucideIcons300.chevronLeft,
             onBas: () => Navigator.maybePop(context),
+          ),
+          Expanded(
+            child: ad == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(left: MimBosluk.b1),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        ad!,
+                        style: MimYazi.ustBarBasligi.copyWith(
+                          color: context.mimRenkler.metin,
+                        ),
+                      ),
+                    ),
+                  ),
           ),
           ?sag,
         ],

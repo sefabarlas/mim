@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -97,6 +99,27 @@ Future<void> main() async {
       const OzelTekrarSayfasi(
         tekrar: BitinceTekrar(TekrarBirimi.gun, 3),
         gun: _bugun,
+      ),
+    ),
+  ]);
+  await _golden('duzenle_sayfasi', [
+    _sayfa(
+      DuzenleSayfasi(
+        baslik: 'Yeni liste',
+        ad: 'Tatil',
+        renk: Renk.deniz,
+        adVar: '',
+        onKaydet: (_, _) async => true,
+      ),
+    ),
+    _sayfa(
+      DuzenleSayfasi(
+        baslik: 'Etiketi düzenle',
+        ad: 'fatura',
+        renk: Renk.bal,
+        adVar: '',
+        silinir: true,
+        onKaydet: (_, _) async => true,
       ),
     ),
   ]);

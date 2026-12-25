@@ -83,7 +83,9 @@ BugunListesi bugunListesi(List<Gorev> gorevler, DateTime an) {
 /// Görev [an] itibarıyla gecikmiş mi: günü geçti veya saatinin üstünden bir
 /// saat geçti. Yanıt bekleyen görev daha gecikmiş sayılmaz.
 bool gecikenMi(Gorev g, DateTime an) =>
-    !yanitBekliyor(g, an) && _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
+    g.tarih!.compareTo(Gun.an(an)) <= 0 &&
+    !yanitBekliyor(g, an) &&
+    _neden(g, Gun.an(an), an) == SiradakiNeden.geciken;
 
 SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   if (g.tarih!.compareTo(bugun) < 0) return SiradakiNeden.geciken;

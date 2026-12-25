@@ -6,6 +6,8 @@ import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
+import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
@@ -22,6 +24,20 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
             kimlik: durum.pathParameters['kimlik']!,
             bildirimden: durum.uri.queryParameters.containsKey('bildirim'),
           ),
+        ),
+      ),
+      GoRoute(
+        path: '/liste/:kimlik',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: ListeEkrani(kimlik: durum.pathParameters['kimlik']!),
+        ),
+      ),
+      GoRoute(
+        path: '/etiket/:kimlik',
+        pageBuilder: (_, durum) => MaterialPage(
+          key: durum.pageKey,
+          child: EtiketEkrani(kimlik: durum.pathParameters['kimlik']!),
         ),
       ),
       GoRoute(
@@ -59,6 +75,14 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/yaklasan',
                 builder: (_, _) => const YaklasanEkrani(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/listeler',
+                builder: (_, _) => const ListelerEkrani(),
               ),
             ],
           ),

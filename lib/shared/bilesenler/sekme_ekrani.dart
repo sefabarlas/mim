@@ -10,6 +10,7 @@ class SekmeEkrani extends StatelessWidget {
     required this.ad,
     required this.icerik,
     this.alt,
+    this.eylem,
     this.uyari,
     super.key,
   }) : bos = null;
@@ -21,22 +22,24 @@ class SekmeEkrani extends StatelessWidget {
     this.alt,
     this.uyari,
     super.key,
-  }) : icerik = const [];
+  }) : icerik = const [],
+       eylem = null;
 
   /// Görevler okunamayınca gösterilir.
   const new hata({required this.ad, this.alt, super.key})
     : icerik = const [],
+      eylem = null,
       uyari = null,
-      bos = const BosDurum(
-        baslik: 'Görevler açılamadı',
-        metin: 'Uygulamayı kapatıp yeniden aç.',
-      );
+      bos = BosDurum.hata;
 
   /// Ekranın adı.
   final String ad;
 
   /// Başlığın altındaki bilgi.
   final String? alt;
+
+  /// Başlığın sağındaki yuvarlak düğme.
+  final Widget? eylem;
 
   /// Başlığın hemen altındaki uyarı.
   final Widget? uyari;
@@ -55,7 +58,7 @@ class SekmeEkrani extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: EkranBasligi(ad: ad, alt: alt),
+            child: EkranBasligi(ad: ad, alt: alt, eylem: eylem),
           ),
           if (uyari case final uyari?)
             SliverPadding(

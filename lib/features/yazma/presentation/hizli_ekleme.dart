@@ -27,12 +27,27 @@ import 'package:mim/shared/zaman/zaman_metni.dart';
 ///
 /// İki sayfa üst üste açılmaz: seçim istenince kart kapanır, seçimden sonra
 /// taslağıyla geri gelir.
-Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref) async {
+///
+/// [liste] verilirse yazılan görevler o listeye gider; alan boş kapanınca liste
+/// taslakta kalmaz.
+Future<void> yazmaAlaniAc(
+  BuildContext context,
+  WidgetRef ref, {
+  String? liste,
+}) async {
+  if (liste == null) return await _ac(context, ref, null);
+  final denetim = ref.read(taslakSaglayici.notifier)..listeSec(liste);
+  await _ac(context, ref, liste);
+  denetim.bosKapandi();
+}
+
+Future<void> _ac(BuildContext context, WidgetRef ref, String? liste) async {
   while (true) {
     if (!context.mounted) return;
     final zemin = context.mimRenkler.zemin;
     final secim = await showModalBottomSheet<IsaretTuru>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: false,
@@ -41,7 +56,7 @@ Future<void> yazmaAlaniAc(BuildContext context, WidgetRef ref) async {
       backgroundColor: zemin.withValues(alpha: 0),
       // Arkadaki ekran solar, kararmaz.
       barrierColor: zemin.withValues(alpha: 0.78),
-      builder: (_) => const HizliEkleme(),
+      builder: (_) => HizliEkleme(liste: liste),
     );
     if (secim == null || !context.mounted) return;
     await _elleSec(context, ref, secim);
@@ -90,7 +105,10 @@ Future<void> _elleSec(
 /// Klavyenin üstünde yüzen yazma kartı. Elle seçim istenince türüyle kapanır.
 class HizliEkleme extends ConsumerStatefulWidget {
   /// Kartı kurar.
-  const new({super.key});
+  const new({this.liste, super.key});
+
+  /// Ekranı açık olan liste; her yeni görev ona yazılır.
+  final String? liste;
 
   @override
   ConsumerState<HizliEkleme> createState() => _HizliEklemeDurumu();
@@ -120,7 +138,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     if (cozum.ad.isEmpty) return;
     final denetim = _denetim;
     final depo = ref.read(gorevDeposuSaglayici);
-    final eski = denetim.bosalt();
+    final eski = denetim.bosalt(liste: widget.liste);
     _metin.clear();
     try {
       await depo.ekle(cozum);

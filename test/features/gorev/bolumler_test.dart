@@ -71,4 +71,60 @@ void main() {
       expect(yaklasanBolumleri([], bugun: bugun), isEmpty);
     });
   });
+
+  group('Liste ve Etiket', () {
+    final an = DateTime(2026, 12, 24, 15, 5);
+
+    test('Geciken, Tarihli ve Tarihsiz; tarihsizde zaman sütunu yok', () {
+      expect(
+        yazili(
+          listeBolumleri([
+            gorev('eski tarihsiz'),
+            gorev('kira', tarih: const Gun(2027, 1, 1)),
+            gorev('market', tarih: bugun, saat: const GunSaati(18, 30)),
+            gorev('fatura', tarih: const Gun(2026, 12, 23)),
+            gorev('rapor', tarih: bugun),
+            gorev('öğleki', tarih: bugun, saat: const GunSaati(13, 0)),
+            gorev('önemli tarihsiz', oncelik: Oncelik.dusuk),
+            gorev('dişçi', tarih: yarin, saat: const GunSaati(10, 30)),
+            gorev('yeni tarihsiz'),
+          ], an),
+        ),
+        [
+          '!Geciken (2)',
+          '!Dün | fatura',
+          '!Bugün 13:00 | öğleki',
+          'Tarihli (4)',
+          'Bugün 18:30 | market',
+          'Bugün | rapor',
+          'Yarın 10:30 | dişçi',
+          '1 Oca | kira',
+          'Tarihsiz (3)',
+          'null | önemli tarihsiz',
+          'null | yeni tarihsiz',
+          'null | eski tarihsiz',
+        ],
+      );
+    });
+
+    test('boş bölümün başlığı yoktur', () {
+      expect(yazili(listeBolumleri([gorev('a')], an)), [
+        'Tarihsiz (1)',
+        'null | a',
+      ]);
+    });
+
+    test('yanıt bekleyen iş gecikmiş sayılmaz', () {
+      const bekleyen = Gorev(
+        kimlik: 'x',
+        ad: 'ilaç',
+        tarih: bugun,
+        saat: GunSaati(15, 0),
+        hatirlatmalar: {0, 1, 2},
+      );
+      final bolum = listeBolumleri([bekleyen], an).single;
+      expect(bolum.ad, 'Tarihli');
+      expect(bolum.satirlar.single.bekliyor, isTrue);
+    });
+  });
 }

@@ -162,12 +162,7 @@ Future<void> main() async {
 
   await _golden('sekme_cubugu', const [
     SekmeCubugu(secili: 0, gelenSayisi: 4, onSec: _sec, onEkle: _hicbirSey),
-    SekmeCubugu(
-      secili: 1,
-      onSec: _sec,
-      onEkle: _hicbirSey,
-      sekmeler: [Sekme.bugun, Sekme.gelen],
-    ),
+    SekmeCubugu(secili: 1, onSec: _sec, onEkle: _hicbirSey),
   ]);
 
   await _golden('bolum_basligi', const [

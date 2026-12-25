@@ -1,39 +1,42 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/renk_noktasi.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
-/// Etiket: renkli nokta ve ad.
+/// Renk noktalı etiket adı.
 class EtiketYazisi extends StatelessWidget {
-  /// Etiketi kurar.
-  const new({required this.ad, this.renk = Renk.gri, super.key});
+  /// Görev satırındaki etiketi kurar.
+  const new({required this.ad, this.renk = Renk.gri, super.key})
+    : _cipte = false;
 
-  /// Etiketin adı.
+  /// Çipin içindeki etiket; yazısı çipten gelir.
+  const new cip({required this.ad, required this.renk, super.key})
+    : _cipte = true;
+
+  /// Yazıldığı gibi ad.
   final String ad;
 
-  /// Noktanın rengi; seçilmemişse gri.
+  /// Noktanın rengi.
   final Renk renk;
 
+  final bool _cipte;
+
   @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: renk.tema(r),
-            shape: BoxShape.circle,
-          ),
-          child: const SizedBox.square(dimension: 8),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      RenkNoktasi(renk: renk, boy: 8),
+      Flexible(
+        child: Text(
+          ad,
+          style: _cipte
+              ? null
+              : MimYazi.ikincil.copyWith(
+                  color: context.mimRenkler.metinIkincil,
+                ),
         ),
-        Flexible(
-          child: Text(
-            ad,
-            style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }

@@ -48,22 +48,6 @@ void main() {
     expect(find.bySemanticsLabel('Görev ekle'), findsOneWidget);
   });
 
-  testWidgets('henüz olmayan sekmeler gizlenebilir', (tester) async {
-    await sahnele(
-      tester,
-      SekmeCubugu(
-        secili: 0,
-        onSec: (_) {},
-        onEkle: () {},
-        sekmeler: const [Sekme.bugun, Sekme.gelen],
-      ),
-    );
-
-    expect(find.text('Gelen'), findsOneWidget);
-    expect(find.text('Yaklaşan'), findsNothing);
-    expect(find.text('Listeler'), findsNothing);
-  });
-
   testWidgets('dar ekranda ve 2 kat yazıda taşmaz', (tester) async {
     await sahnele(
       tester,

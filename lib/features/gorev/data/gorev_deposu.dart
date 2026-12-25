@@ -431,6 +431,24 @@ class GorevDeposu extends Depo {
     [OrderingTerm.asc(vt.gorevler.sira)],
   );
 
+  /// Listenin açık görevleri, eklenme sırasıyla.
+  Stream<List<Gorev>> listedekiler(String liste) => _izle(
+    vt.gorevler.liste.equals(liste) & _acik,
+    [OrderingTerm.asc(vt.gorevler.sira)],
+  );
+
+  /// Etiketin açık görevleri, eklenme sırasıyla. Görevlerin öteki etiketleri de
+  /// okunur.
+  Stream<List<Gorev>> etikettekiler(String etiket) => _izle(
+    vt.gorevler.kimlik.isInQuery(
+          vt.selectOnly(vt.gorevEtiketleri)
+            ..addColumns([vt.gorevEtiketleri.gorev])
+            ..where(vt.gorevEtiketleri.etiket.equals(etiket)),
+        ) &
+        _acik,
+    [OrderingTerm.asc(vt.gorevler.sira)],
+  );
+
   /// [an]'ın gününde biten işler ve yarının açık işleri.
   Stream<GunOzeti> gunOzeti(DateTime an) {
     final g = vt.gorevler;

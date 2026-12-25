@@ -88,12 +88,12 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tuvaldeki Listeler, Liste, ListeBos, ListeDuzenle ve Etiket.
 
-- [ ] Test yaz: listeler açık görev sayılarıyla, etiketler renkleriyle görünür; Çöp kutusu ve Ayarlar yok
-- [ ] Test yaz: yeni liste adsız kaydedilmez, var olan ad söylenir; ilk boş renk seçili gelir
-- [ ] Test yaz: Liste’de Geciken, Tarihli ve Tarihsiz bölümleri; boş bölümün başlığı yok
-- [ ] Test yaz: düzenleme ve silme; silinince Listeler’e dönülür, Geri al çalışır
-- [ ] Test yaz: etiket ekranında o etiket satırda yinelenmez
-- [ ] Commit: `feat(listeler): Listeler, Liste ve Etiket`
+- [x] Test yaz: listeler açık görev sayılarıyla, etiketler renkleriyle görünür; Çöp kutusu ve Ayarlar yok
+- [x] Test yaz: yeni liste adsız kaydedilmez, var olan ad söylenir; ilk boş renk seçili gelir
+- [x] Test yaz: Liste’de Geciken, Tarihli ve Tarihsiz bölümleri; boş bölümün başlığı yok
+- [x] Test yaz: düzenleme ve silme; silinince Listeler’e dönülür, Geri al çalışır
+- [x] Test yaz: etiket ekranında o etiket satırda yinelenmez
+- [x] Commit: `feat(listeler): Listeler, Liste ve Etiket`
 
 ## Görev 6: Tamamlananlar
 
