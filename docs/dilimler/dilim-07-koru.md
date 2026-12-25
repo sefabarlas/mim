@@ -121,11 +121,11 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 **Sonuç:** Tuvaldeki altı ekran; Listeler ve Ayarlar’daki kapalı satırlar açılır.
 
-- [ ] Test yaz: Çöp kutusu, geri getirme, boşaltma sayfası, boş hâl; Listeler ve Ayarlar’da sayı
-- [ ] Test yaz: Yedek ekranı iki platformda; klasör seçme, şimdi yedekle, dosyadan ve listeden yükleme, vazgeçme
-- [ ] Test yaz: klasöre ulaşılamadı hâli ve anlaşılır hata metinleri
-- [ ] Golden: altı ekran, açık ve koyu; 2 kat yazıda taşma yok
-- [ ] Commit: `feat(yedek): Çöp kutusu ve Yedek ekranları`
+- [x] Test yaz: Çöp kutusu, geri getirme, boşaltma sayfası, boş hâl; Listeler ve Ayarlar’da sayı
+- [x] Test yaz: Yedek ekranı iki platformda; klasör seçme, şimdi yedekle, dosyadan ve listeden yükleme, vazgeçme
+- [x] Test yaz: klasöre ulaşılamadı hâli ve anlaşılır hata metinleri
+- [x] Golden: altı ekran, açık ve koyu; 2 kat yazıda taşma yok
+- [x] Commit: `feat(yedek): Çöp kutusu ve Yedek ekranları`
 
 ## Görev 6: Deneme ve kapanış
 

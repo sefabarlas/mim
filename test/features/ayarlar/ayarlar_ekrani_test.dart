@@ -80,7 +80,7 @@ void main() {
   }
 
   group('Ayarlar', () {
-    testWidgets('Listeler’den açılır; yedinci dilimin satırları yoktur', (
+    testWidgets('Listeler’den açılır; bütün bölümler ve değerleri', (
       tester,
     ) async {
       await ac(tester);
@@ -97,12 +97,12 @@ void main() {
           'Günlük bildirimler',
           'Gün bölümleri',
           'Tema: Telefon ayarı',
+          'Yedek: Klasör seç',
+          'Çöp kutusu',
           'Lisanslar: Sürüm $surum',
         ],
       );
-      for (final ad in ['Veri', 'Yedek', 'Çöp kutusu']) {
-        expect(find.text(ad), findsNothing);
-      }
+      expect(find.text('Veri'), findsOneWidget);
     });
 
     testWidgets('kontrol satırı kapalı ayarları sayar ve kontrolü açar', (

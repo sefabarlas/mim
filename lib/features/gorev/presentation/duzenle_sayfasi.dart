@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/shared/bilesenler/onay_sayfasi.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
@@ -204,13 +205,9 @@ class _DuzenleSayfasiDurumu extends State<DuzenleSayfasi> {
             child: const Text('Kaydet'),
           ),
           if (widget.silinir)
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: r.hata,
-                side: BorderSide(color: r.hata, width: 1.5),
-              ),
-              onPressed: () => Navigator.pop(context, DuzenSonucu.sil),
-              child: const Text('Sil'),
+            TehlikeDugmesi(
+              ad: 'Sil',
+              onBas: () => Navigator.pop(context, DuzenSonucu.sil),
             ),
         ],
       ),

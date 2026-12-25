@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
 import 'package:mim/shared/bilesenler/bolum_basligi.dart';
@@ -14,8 +15,7 @@ import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
-/// Listeler, etiketler ve geçmişe giden yollar. Çöp kutusu yedinci dilimde
-/// gelir.
+/// Listeler, etiketler ve geçmişe giden yollar.
 class ListelerEkrani extends ConsumerWidget {
   /// Ekranı kurar.
   const new({super.key});
@@ -28,6 +28,7 @@ class ListelerEkrani extends ConsumerWidget {
     final okunan = ref.watch(listelerSaglayici);
     final listeler = okunan.value;
     final etiketler = ref.watch(etiketlerSaglayici).value;
+    final silinen = ref.watch(copSaglayici).value?.length ?? 0;
     if (listeler == null || etiketler == null) {
       return okunan.hasError
           ? const SekmeEkrani.hata(ad: _ad)
@@ -94,6 +95,12 @@ class ListelerEkrani extends ConsumerWidget {
               ad: 'Tamamlananlar',
               onBas: () => unawaited(context.push('/tamamlananlar')),
             ),
+            _Satir(
+              sol: Icon(LucideIcons300.trash2, size: 20, color: r.metinIkincil),
+              ad: 'Çöp kutusu',
+              sayi: silinen == 0 ? null : silinen,
+              onBas: () => unawaited(context.push('/cop')),
+            ),
           ],
         ),
       ],
@@ -116,7 +123,7 @@ class _Satir extends StatelessWidget {
   final String ad;
   final VoidCallback onBas;
 
-  /// Açık görev sayısı.
+  /// İçindeki görev sayısı.
   final int? sayi;
 
   /// Verilirse satır bir yere götürmez, bir şey ekler: ok çizilmez.

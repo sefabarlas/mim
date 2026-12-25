@@ -7,6 +7,7 @@ import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
+import 'package:mim/features/cop/presentation/cop_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/haftalik/presentation/haftalik_ekrani.dart';
@@ -15,6 +16,7 @@ import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
+import 'package:mim/features/yedek/presentation/yedek_ekrani.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
 final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
@@ -62,6 +64,8 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
         ('/ayarlar', AyarlarEkrani()),
         ('/ayarlar/bildirimler', AyarBildirimEkrani()),
         ('/ayarlar/gun', AyarGunEkrani()),
+        ('/yedek', YedekEkrani()),
+        ('/cop', CopEkrani()),
       ])
         GoRoute(
           path: yol,

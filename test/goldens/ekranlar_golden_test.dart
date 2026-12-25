@@ -14,6 +14,9 @@ import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
+import 'package:mim/features/cop/data/cop_deposu.dart';
+import 'package:mim/features/cop/data/cop_saglayicilari.dart';
+import 'package:mim/features/cop/presentation/cop_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
@@ -28,6 +31,11 @@ import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
+import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
+import 'package:mim/features/yedek/data/yedekci.dart';
+import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
+import 'package:mim/features/yedek/domain/yedek_durumu.dart';
+import 'package:mim/features/yedek/presentation/yedek_ekrani.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -216,6 +224,38 @@ final List<Gorev> _bitenler = [
   _biten('Su faturasını öde', DateTime(2026, 12, 21, 20, 10), _ev),
 ];
 
+const List<Silinen> _cop = [
+  (kimlik: '40', ad: 'Eski modemi iade et', kalan: 28),
+  (kimlik: '41', ad: 'Spor salonunu ara', kalan: 12),
+];
+
+YedekKaydi _yedek(int gun, int dakika, int gorev, [YedekTuru? tur]) => (
+  kimlik: '$gun',
+  ozet: (
+    tur: tur ?? YedekTuru.gunluk,
+    an: DateTime(2026, 12, gun, 3, dakika).toUtc(),
+    surum: '0.7.0',
+    gorev: gorev,
+    liste: 3,
+    etiket: 4,
+  ),
+);
+
+/// Klasörü seçilmiş, son yedeği bu gece alınmış Android.
+final _yedekVar = YedekDurumu(
+  gunluk: true,
+  secilir: true,
+  klasor: 'x',
+  klasorAdi: 'Documents/Mim',
+  son: DateTime(2026, 12, 24, 3, 10),
+);
+
+final List<YedekKaydi> _yedekler = [
+  _yedek(24, 10, 42),
+  _yedek(23, 10, 40),
+  _yedek(22, 12, 41),
+];
+
 typedef _Hal = ({
   int sekme,
   List<Gorev> bugun,
@@ -257,8 +297,14 @@ Widget _ekran(
   Gorev? gorev,
   Izin? uyari,
   SahteTelefon? telefon,
+  List<Silinen> cop = _cop,
+  YedekDurumu? yedek,
+  List<YedekKaydi>? yedekler,
 }) => ProviderScope(
   overrides: [
+    copSaglayici.overrideWithValue(AsyncData(cop)),
+    yedekDurumuSaglayici.overrideWithValue(AsyncData(yedek ?? _yedekVar)),
+    yedeklerSaglayici.overrideWithValue(AsyncData(yedekler ?? _yedekler)),
     saatSaglayici.overrideWithValue(() => _simdi),
     veritabaniSaglayici.overrideWithValue(bellekVeritabani()),
     bugunSaglayici.overrideWithValue(
@@ -414,6 +460,58 @@ Future<void> main() async {
   ]) {
     await _altGolden('ekran_$ad', ekran);
     await _altGolden('ekran_${ad}_2x', ekran, yazi: 2);
+  }
+  await _altGolden('ekran_cop', const CopEkrani());
+  await _altGolden('ekran_cop_2x', const CopEkrani(), yazi: 2);
+  await _ciz(
+    'ekran_cop_bos',
+    (tema) => _ekran(const CopEkrani(), tema, 1, cop: const []),
+  );
+  await _altGolden('ekran_yedek', const YedekEkrani());
+  await _altGolden('ekran_yedek_2x', const YedekEkrani(), yazi: 2);
+  await _ciz(
+    'ekran_yedek_iphone',
+    (tema) => _ekran(
+      const YedekEkrani(),
+      tema,
+      1,
+      yedek: YedekDurumu(
+        gunluk: true,
+        secilir: false,
+        son: DateTime(2026, 12, 24, 3, 10),
+      ),
+      yedekler: [_yedek(24, 40, 42, YedekTuru.yuklemeOncesi), ..._yedekler],
+    ),
+  );
+  await _ciz(
+    'ekran_yedek_secilmedi',
+    (tema) => _ekran(
+      const YedekEkrani(),
+      tema,
+      1,
+      yedek: const YedekDurumu(gunluk: true, secilir: true),
+      yedekler: const [],
+    ),
+  );
+  for (final yazi in const [1.0, 2.0]) {
+    await _ciz(
+      'ekran_yedek_hata${yazi == 1 ? '' : '_2x'}',
+      (tema) => _ekran(
+        const YedekEkrani(),
+        tema,
+        yazi,
+        yedek: YedekDurumu(
+          gunluk: true,
+          secilir: true,
+          klasor: 'x',
+          klasorAdi: 'Documents/Mim',
+          son: DateTime(2026, 12, 22, 3, 12),
+          ariza: YedekAriza.klasor,
+        ),
+        // Klasöre ulaşılamayınca içindekiler de okunamaz.
+        yedekler: const [],
+      ),
+    );
   }
   await _altGolden('ekran_etiket', EtiketEkrani(kimlik: _fatura.kimlik));
   await _gorevGolden('ekran_gorev', _market);
