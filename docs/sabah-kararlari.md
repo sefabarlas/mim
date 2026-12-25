@@ -19,7 +19,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Kilit ekranında görev adı görünsün mü? | Görünür; gizleme ayarı Dilim 5’e, Ayarlar’a kaldı | Ayarlar ekranı o dilimde | Şimdiden gizlemek | Küçük |
 | İki bağlantı aynı anda yazınca ne olsun? | Öteki en çok 5 saniye bekler | Emülatörde açılış ile arka plan çakıştı ve biri hatayla düştü | Yalnız görev yazmayı yeniden denemek (önceki hâl) | Küçük: tek işlev |
 | Sürüm numarası | 0.2.0 yapıldı | Telefonda hangi sürümün kurulu olduğu bilinsin | 0.1.0’da kalmak | Küçük |
-| iPhone simülatöründe denensin mi? | Atlandı | Araç izin istiyor; gece onay beklenemezdi | Sabah izin verip denemek | Yok |
+| iPhone simülatöründe denensin mi? | Gece atlandı, sabah denendi | Araç gece izin istiyordu | Yalnız gerçek telefonda denemek | Yok |
 
 ## Dilim 3, Tekrarla
 
@@ -129,7 +129,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 
 ### Dilim 2
 
-iPhone’da Dilim 2’nin hiçbir denemesi yapılmadı, simülatörde de. Ayrıntılı liste [planın 8. görevinde](dilimler/dilim-02-hatirlat.md#iphoneda-denenecekler); kısası:
+Dilim 2 iPhone simülatöründe denendi ([görülenler](dilimler/dilim-02-hatirlat.md#iphone-simülatöründe-görülen)), gerçek iPhone’da hiç denenmedi. Ayrıntılı liste [planın 8. görevinde](dilimler/dilim-02-hatirlat.md#iphoneda-denenecekler); kısası:
 
 1. TestFlight’a yükle, 0.1.0’ın üstüne kur; eski görevler dursun.
 2. İlk saatli görevi yaz; Hatırlatma kontrolünde izni ver, ekran kilitliyken denemeyi bekle.

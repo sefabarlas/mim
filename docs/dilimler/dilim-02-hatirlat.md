@@ -194,10 +194,10 @@ abstract interface class Bildirimler {
 
 ## Görev 8: Deneme ve kapanış
 
-**Sonuç:** Android emülatöründe denenmiş, sabah telefona kurulmaya hazır dal. iPhone’da hiçbir deneme yapılmadı.
+**Sonuç:** Android emülatöründe denenmiş, sabah telefona kurulmaya hazır dal. Sonradan iPhone simülatöründe de denendi; gerçek iPhone’da hiçbir deneme yapılmadı.
 
 - [x] Android emülatörü (Pixel 9 Pro, Android 16): bildirimin gelmesi, üç düğme uygulama kapalıyken, yeniden başlatma, durmaya zorla, uçak modu, koyu tema, 2 kat yazı, 200 görev
-- [ ] iPhone simülatörü: denenmedi, aşağıdaki listeye taşındı
+- [x] iPhone simülatörü (iPhone 17, iOS 27.3; 25 Aralık 2026 sabahı, 0.7.0 koduyla): aşağıda
 - [x] 0.1.0 üstüne kurulumda görevler durur (emülatörde, iki paket de aynı yerel anahtarla)
 - [x] Tuvalle karşılaştır, farkları [dilim-02-tasarim-karsilastirma.md](dilim-02-tasarim-karsilastirma.md) içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
@@ -213,6 +213,17 @@ abstract interface class Bildirimler {
 - 200 görevde 390 hatırlatma ve “Mim’i bir kez aç” kuruldu. Telefon yeniden başlayınca, Mim açılmadan, 391’i de geri geldi.
 - Bulunan hata: arka plan ile açık uygulama aynı anda yazınca biri “database is locked” ile düşüyordu. Artık sırasını bekliyor; testi `gorev_deposu_test.dart` içinde.
 
+### iPhone simülatöründe görülen
+
+- 0.1.0’ın üstüne 0.7.0 kuruldu: 0.1.0’ın veritabanına elle konan üç görev; notu, saati ve önceliğiyle durdu. Bugün’de “Hatırlatmalar gelmiyor” uyarısı çıktı.
+- İlk saatli görevde kontrol açıldı, “İzin ver” iPhone’un sorusunu gösterdi. Deneme ekran kilitliyken geldi; bildirimden açılınca “Hepsi hazır” göründü.
+- Mim kapalıyken hatırlatma dakikasında geldi. Kilit ekranında Tamamla görevi bitirdi, 1 saat bir saat sonraya, Yarın ertesi güne aldı; hiçbirinde Mim’in ekranı açılmadı.
+- Tamamlanan görevin 10 dakika sonraki hatırlatması gelmedi.
+- Simülatör yeniden başladı, Mim açılmadı; dokunulmayan görevin 10 dakika sonraki hatırlatması yine dakikasında geldi.
+- Mim kapalıyken bildirimin kendisine dokununca görev “10:04’te hatırlattı” ve yeni zaman satırlarıyla açıldı.
+- Koyu tema ve iPhone’un en büyük yazısında Bugün, hatırlatan görev ve Hatırlatma kontrolünün deneme adımı okunuyor. Tek kusur: burada “Gelmedi” düğmesi sözcüğün ortasından bölünüyor (“Gelme / di”). Düzeltilmedi; görünüm kararı.
+- Denenmedi: Odak modu, uçak modu, 1 saat sonraki üçüncü hatırlatma, aynı görevin bildirimlerinin tek grupta durması, “Gelmedi” yolu.
+
 ### Redmi Note 15’te denenecekler
 
 1. APK’yı 0.1.0’ın üstüne kur. Eski görevlerin durduğuna bak.
@@ -225,7 +236,7 @@ abstract interface class Bildirimler {
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama iPhone’a özgü hiçbir şey çalışırken görülmedi.
+Aşağıdakilerin çoğu simülatörde görüldü, ama gerçek telefonda hiçbiri denenmedi. Simülatör imzayı, pil davranışını ve Odak’ı göstermez.
 
 1. Actions › ios ile TestFlight’a yükle. İmza adımı düşerse önce “zamana duyarlı bildirim” yetkisine bak: `com.sefabarlas.mim` kimliğinde Time Sensitive Notifications açık olmalı.
 2. 0.1.0’ın üstüne kur. Eski görevler durmalı.
