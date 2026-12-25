@@ -17,6 +17,7 @@ import 'package:mim/shared/bilesenler/sekme_cubugu.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 void _hicbirSey() {}
@@ -81,7 +82,7 @@ const _satirlar = [
     ad: 'Elektrik faturasını öde',
     zaman: 'Dün',
     geciken: true,
-    etiketler: ['fatura'],
+    etiketler: [(ad: 'fatura', renk: Renk.bal)],
     onHalka: _hicbirSey,
     onBas: _hicbirSey,
   ),
@@ -91,7 +92,9 @@ const _satirlar = [
     durum: HalkaDurumu.bekliyor,
     tekrar: 'Her perşembe',
     oncelik: Oncelik.dusuk,
-    etiketler: ['alışveriş', 'ev'],
+    altGorev: '2/5',
+    liste: 'Ev',
+    etiketler: [(ad: 'alışveriş', renk: Renk.cam)],
     onHalka: _hicbirSey,
     onBas: _hicbirSey,
   ),

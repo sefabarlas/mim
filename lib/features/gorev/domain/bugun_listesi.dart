@@ -1,3 +1,4 @@
+import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -91,8 +92,4 @@ SiradakiNeden _neden(Gorev g, Gun bugun, DateTime an) {
   return gecen >= 60 ? SiradakiNeden.geciken : SiradakiNeden.saatli;
 }
 
-/// Günün kaçıncı dakikası; saatsiz görev günün sonundadır.
-int _dakika(Gorev g) => switch (g.saat) {
-  null => 24 * 60,
-  final s => s.saat * 60 + s.dakika,
-};
+int _dakika(Gorev g) => dakikasi(g.saat);

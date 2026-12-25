@@ -6,19 +6,41 @@ import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Yapılan eylemi [metin] ile söyler ve 5 saniye geri alma sunar; ekran
 /// okuyucu açıkken 10 saniye. Yeni eylem öncekinin yerine geçer.
-void geriAlGoster(BuildContext context, String metin, GeriAlma geriAl) {
-  final mesajlar = ScaffoldMessenger.of(context)..removeCurrentSnackBar();
+void geriAlGoster(BuildContext context, String metin, GeriAlma geriAl) =>
+    geriAlHazirla(context)(metin, geriAl);
+
+/// [geriAlGoster]'in, [context] kapandıktan sonra da çalışan hâli: listenin son
+/// görevi bitince liste kapanır ama çubuk yine gösterilir.
+void Function(String metin, GeriAlma geriAl) geriAlHazirla(
+  BuildContext context,
+) {
+  final mesajlar = ScaffoldMessenger.of(context);
+  final zemin = context.mimRenkler.zeminMarka;
+  final sure = Duration(
+    seconds: MediaQuery.accessibleNavigationOf(context) ? 10 : 5,
+  );
+  return (metin, geriAl) {
+    if (mesajlar.mounted) _goster(mesajlar, metin, geriAl, zemin, sure);
+  };
+}
+
+void _goster(
+  ScaffoldMessengerState mesajlar,
+  String metin,
+  GeriAlma geriAl,
+  Color zemin,
+  Duration sure,
+) {
+  mesajlar.removeCurrentSnackBar();
   var basildi = false;
   mesajlar.showSnackBar(
     SnackBar(
-      duration: Duration(
-        seconds: MediaQuery.accessibleNavigationOf(context) ? 10 : 5,
-      ),
+      duration: sure,
       behavior: SnackBarBehavior.floating,
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       padding: EdgeInsets.zero,
       elevation: 0,
-      backgroundColor: context.mimRenkler.zeminMarka,
+      backgroundColor: zemin,
       clipBehavior: Clip.none,
       content: GeriAlCubugu(
         metin: metin,

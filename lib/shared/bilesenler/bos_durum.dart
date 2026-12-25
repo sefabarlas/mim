@@ -59,7 +59,7 @@ class BosDurum extends StatelessWidget {
           const SizedBox(height: MimBosluk.b2),
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.textScalerOf(context).scale(300),
+              maxWidth: MediaQuery.textScalerOf(context).scale(312),
             ),
             child: Text(
               metin,

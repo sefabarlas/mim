@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 
 import '../yardimci/sahne.dart';
 
@@ -15,8 +16,10 @@ void main() {
   }) => GorevSatiri(
     ad: 'Market alışverişi',
     zaman: zaman,
+    altGorev: '2/5',
     oncelik: Oncelik.yuksek,
-    etiketler: const ['alışveriş'],
+    liste: 'Ev',
+    etiketler: const [(ad: 'alışveriş', renk: Renk.cam)],
     onHalka: onHalka ?? () {},
     onBas: onBas ?? () {},
     onYarina: onYarina,
@@ -91,7 +94,10 @@ void main() {
     await sahnele(tester, satir(onYarina: () => yarina++));
 
     final dugum = tester.getSemantics(find.text('Market alışverişi'));
-    expect(dugum.label, '18:30\nMarket alışverişi\nYüksek\nalışveriş');
+    expect(
+      dugum.label,
+      '18:30\nMarket alışverişi\nAlt görev 2/5\nYüksek\nEv\nalışveriş',
+    );
 
     const eylem = CustomSemanticsAction(label: 'Yarına al');
     tester.binding.performSemanticsAction(

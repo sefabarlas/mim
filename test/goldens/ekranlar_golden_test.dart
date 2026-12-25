@@ -17,6 +17,7 @@ import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
+import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -31,33 +32,56 @@ import '../yardimci/uygulama.dart';
 final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
-Etiket _etiket(String ad) => Etiket(kimlik: ad, ad: ad, renk: Renk.gri);
+const _ev = Liste(kimlik: 'ev', ad: 'Ev', renk: Renk.cam);
+const _is = Liste(kimlik: 'is', ad: 'İş', renk: Renk.gok);
+const _kisisel = Liste(kimlik: 'kisisel', ad: 'Kişisel', renk: Renk.mor);
 
-final _gorevler = [
+const _alisveris = Etiket(kimlik: 'e1', ad: 'alışveriş', renk: Renk.cam);
+const _fatura = Etiket(kimlik: 'e2', ad: 'fatura', renk: Renk.bal);
+const _isEtiketi = Etiket(kimlik: 'e3', ad: 'iş', renk: Renk.mor);
+const _telefon = Etiket(kimlik: 'e4', ad: 'telefon', renk: Renk.gok);
+
+Seri _seri(Tekrar tekrar, Gun tarih, [GunSaati? saat]) =>
+    Seri(kimlik: 's', tekrar: tekrar, tarih: tarih, saat: saat);
+
+const _market = Gorev(
+  kimlik: '3',
+  ad: 'Market alışverişi',
+  not: 'Bez çantaları al.',
+  tarih: _bugun,
+  saat: GunSaati(18, 30),
+  liste: _ev,
+  etiketler: [_alisveris],
+  altGorevler: [
+    AltGorev(kimlik: 'a1', ad: 'Süt', tamam: true),
+    AltGorev(kimlik: 'a2', ad: 'Yumurta', tamam: true),
+    AltGorev(kimlik: 'a3', ad: 'Ekmek'),
+    AltGorev(kimlik: 'a4', ad: 'Zeytin'),
+    AltGorev(kimlik: 'a5', ad: 'Bulaşık deterjanı'),
+  ],
+);
+
+const _elektrik = Gorev(
+  kimlik: '1',
+  ad: 'Elektrik faturasını öde',
+  tarih: Gun(2026, 12, 23),
+  liste: _ev,
+  etiketler: [_fatura],
+);
+
+final List<Gorev> _gorevler = [
+  const Gorev(kimlik: '2', ad: 'Ayşe’yi ara', tarih: Gun(2026, 12, 22)),
+  _elektrik,
+  _market,
   Gorev(
-    kimlik: '1',
-    ad: 'Elektrik faturasını öde',
-    tarih: const Gun(2026, 12, 22),
-    etiketler: [_etiket('fatura')],
-  ),
-  const Gorev(kimlik: '2', ad: 'Ayşe’yi ara', tarih: Gun(2026, 12, 23)),
-  Gorev(
-    kimlik: '3',
-    ad: 'Market alışverişi',
-    tarih: _bugun,
-    saat: const GunSaati(18, 30),
-    etiketler: [_etiket('alışveriş')],
-  ),
-  const Gorev(
     kimlik: '4',
     ad: 'Çiçekleri sula',
     tarih: _bugun,
-    saat: GunSaati(20, 0),
-    seri: Seri(
-      kimlik: 's',
-      tekrar: BitinceTekrar(TekrarBirimi.gun, 3),
-      tarih: _bugun,
-      saat: GunSaati(20, 0),
+    saat: const GunSaati(20, 0),
+    seri: _seri(
+      const BitinceTekrar(TekrarBirimi.gun, 3),
+      _bugun,
+      const GunSaati(20, 0),
     ),
   ),
   const Gorev(
@@ -65,29 +89,70 @@ final _gorevler = [
     ad: 'Rapor gönder',
     tarih: _bugun,
     oncelik: Oncelik.yuksek,
+    liste: _is,
   ),
   const Gorev(kimlik: '6', ad: 'Kitap siparişi ver', tarih: _bugun),
 ];
 
-final _gelen = [
-  const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
+const _gelen = [
+  Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
+  Gorev(kimlik: '8', ad: 'Kış lastiği için randevu al', etiketler: [_telefon]),
   Gorev(
-    kimlik: '8',
-    ad: 'Kış lastiği için randevu al',
-    etiketler: [_etiket('telefon')],
-  ),
-  const Gorev(
     kimlik: '9',
     ad: 'Can’a doğum günü hediyesi seç',
     oncelik: Oncelik.orta,
   ),
-  const Gorev(kimlik: '10', ad: 'Balkona raf tak'),
+  Gorev(kimlik: '10', ad: 'Balkona raf tak'),
+];
+
+final _yaklasan = [
+  const Gorev(
+    kimlik: '20',
+    ad: 'Dişçiden randevu al',
+    tarih: Gun(2026, 12, 25),
+    saat: GunSaati(10, 30),
+    etiketler: [_telefon],
+  ),
+  const Gorev(
+    kimlik: '21',
+    ad: 'Kargoyu şubeden al',
+    tarih: Gun(2026, 12, 25),
+    liste: _kisisel,
+  ),
+  const Gorev(
+    kimlik: '22',
+    ad: 'Annemlerle kahvaltı',
+    tarih: Gun(2026, 12, 26),
+    saat: GunSaati(10, 0),
+  ),
+  Gorev(
+    kimlik: '23',
+    ad: 'Haftalık plan',
+    tarih: const Gun(2026, 12, 28),
+    saat: const GunSaati(9, 0),
+    seri: _seri(HaftalikTekrar(const [1]), const Gun(2026, 12, 28)),
+  ),
+  const Gorev(
+    kimlik: '24',
+    ad: 'Sunumu hazırla',
+    tarih: Gun(2026, 12, 28),
+    oncelik: Oncelik.yuksek,
+    etiketler: [_isEtiketi],
+  ),
+  Gorev(
+    kimlik: '25',
+    ad: 'Kirayı yatır',
+    tarih: const Gun(2027, 1, 1),
+    liste: _ev,
+    seri: _seri(const AylikTekrar(1), const Gun(2027, 1, 1)),
+  ),
 ];
 
 typedef _Hal = ({
   int sekme,
   List<Gorev> bugun,
   List<Gorev> gelen,
+  List<Gorev> yaklasan,
   GunOzeti ozet,
 });
 
@@ -95,6 +160,7 @@ const _Hal _bosHal = (
   sekme: 0,
   bugun: [],
   gelen: [],
+  yaklasan: [],
   ozet: (ilk: false, biten: 0, yarin: 0),
 );
 
@@ -102,7 +168,11 @@ Widget _anaEkran(_Hal hal, ThemeData tema, double yazi, Izin? uyari) => _ekran(
   AnaKabuk(
     secili: hal.sekme,
     onSec: (_) {},
-    child: hal.sekme == 0 ? const BugunEkrani() : const GelenKutusuEkrani(),
+    child: const [
+      BugunEkrani(),
+      GelenKutusuEkrani(),
+      YaklasanEkrani(),
+    ][hal.sekme],
   ),
   tema,
   yazi,
@@ -126,6 +196,7 @@ Widget _ekran(
       AsyncData(bugunListesi(hal.bugun, _simdi)),
     ),
     gelenKutusuSaglayici.overrideWithValue(AsyncData(hal.gelen)),
+    yaklasanSaglayici.overrideWithValue(AsyncData(hal.yaklasan)),
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
     odaktaGosterSaglayici.overrideWithValue(const AsyncData(false)),
@@ -202,42 +273,37 @@ Future<void> _ciz(
 
 Future<void> main() async {
   const bos = (ilk: false, biten: 0, yarin: 0);
-  final dolu = (sekme: 0, bugun: _gorevler, gelen: _gelen, ozet: bos);
+  _Hal hal(
+    int sekme, {
+    List<Gorev> bugun = const [],
+    List<Gorev> gelen = _gelen,
+    List<Gorev> yaklasan = const [],
+    GunOzeti ozet = bos,
+  }) => (
+    sekme: sekme,
+    bugun: bugun,
+    gelen: gelen,
+    yaklasan: yaklasan,
+    ozet: ozet,
+  );
+  final dolu = hal(0, bugun: _gorevler);
   await _golden('ekran_bugun', dolu);
   await _golden('ekran_bugun_2x', dolu, yazi: 2);
-  await _golden('ekran_bugun_ilk', (
-    sekme: 0,
-    bugun: const [],
-    gelen: const [],
-    ozet: (ilk: true, biten: 0, yarin: 0),
-  ));
-  await _golden('ekran_bugun_bitti', (
-    sekme: 0,
-    bugun: const [],
-    gelen: _gelen,
-    ozet: (ilk: false, biten: 8, yarin: 2),
-  ));
-  await _golden('ekran_gelen', (
-    sekme: 1,
-    bugun: const [],
-    gelen: _gelen,
-    ozet: bos,
-  ));
-  await _golden('ekran_gelen_bos', (
-    sekme: 1,
-    bugun: const [],
-    gelen: const [],
-    ozet: bos,
-  ));
-  const gorev = Gorev(
-    kimlik: '3',
-    ad: 'Market alışverişi',
-    not: 'Bez çantaları al.',
-    tarih: _bugun,
-    saat: GunSaati(18, 30),
+  await _golden(
+    'ekran_bugun_ilk',
+    hal(0, gelen: const [], ozet: (ilk: true, biten: 0, yarin: 0)),
   );
-  await _gorevGolden('ekran_gorev', gorev);
-  await _gorevGolden('ekran_gorev_2x', gorev, yazi: 2);
+  await _golden(
+    'ekran_bugun_bitti',
+    hal(0, ozet: (ilk: false, biten: 8, yarin: 2)),
+  );
+  await _golden('ekran_gelen', hal(1));
+  await _golden('ekran_gelen_bos', hal(1, gelen: const []));
+  await _golden('ekran_yaklasan', hal(2, yaklasan: _yaklasan));
+  await _golden('ekran_yaklasan_2x', hal(2, yaklasan: _yaklasan), yazi: 2);
+  await _golden('ekran_yaklasan_bos', hal(2));
+  await _gorevGolden('ekran_gorev', _market);
+  await _gorevGolden('ekran_gorev_2x', _market, yazi: 2);
   await _gorevGolden(
     'ekran_gorev_zamansiz',
     const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
@@ -266,12 +332,7 @@ Future<void> main() async {
     saat: GunSaati(15, 0),
     hatirlatmalar: {0, 1, 2},
   );
-  final hatirlatti = (
-    sekme: 0,
-    bugun: [bekleyen, ..._gorevler],
-    gelen: _gelen,
-    ozet: bos,
-  );
+  final hatirlatti = hal(0, bugun: [bekleyen, ..._gorevler.skip(1)]);
   await _golden('ekran_bugun_hatirlatti', hatirlatti);
   await _golden('ekran_bugun_uyari', dolu, uyari: Izin.pil);
   await _golden('ekran_bugun_uyari_2x', dolu, uyari: Izin.pil, yazi: 2);

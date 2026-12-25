@@ -425,6 +425,12 @@ class GorevDeposu extends Depo {
     [OrderingTerm.asc(vt.gorevler.sira)],
   ).map((gorevler) => bugunListesi(gorevler, an));
 
+  /// [bugun]den sonraki günlerin açık görevleri, eklenme sırasıyla.
+  Stream<List<Gorev>> yaklasan(Gun bugun) => _izle(
+    vt.gorevler.tarih.isBiggerThanValue(bugun.iso) & _acik,
+    [OrderingTerm.asc(vt.gorevler.sira)],
+  );
+
   /// [an]'ın gününde biten işler ve yarının açık işleri.
   Stream<GunOzeti> gunOzeti(DateTime an) {
     final g = vt.gorevler;

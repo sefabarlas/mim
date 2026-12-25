@@ -7,6 +7,7 @@ import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -174,7 +175,7 @@ void main() {
       ],
     );
     expect(satirlar(tester)[3].oncelik, Oncelik.yuksek);
-    expect(satirlar(tester)[4].etiketler, ['okul']);
+    expect(satirlar(tester)[4].etiketler.single.ad, 'okul');
   });
 
   testWidgets('Tamamla: hareket biter, sıradaki gelir, geri al döndürür', (
@@ -404,6 +405,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bugünlük bu kadar'), findsOneWidget);
     expect(find.text('Bugün 1 iş bitti. Yarın 1 iş var.'), findsOneWidget);
+  });
+
+  testWidgets('Yarına bak Yaklaşan’ı açar, geri tuşu Bugün’e döner', (
+    tester,
+  ) async {
+    await ekle('yarınki', tarih: yarin);
+    await ac(tester);
+    await tester.tap(find.text('Yarına bak'));
+    await tester.pumpAndSettle();
+    expect(find.text('Yarın, 25 Aralık Cuma'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Yarına bak'), findsOneWidget);
+  });
+
+  testWidgets('yarın iş yoksa Yarına bak da yoktur', (tester) async {
+    await ekle('öbür günkü', tarih: const Gun(2026, 12, 26));
+    await ac(tester);
+    expect(find.text('Bugün için iş yok'), findsOneWidget);
+    expect(find.text('Yarına bak'), findsNothing);
+  });
+
+  testWidgets('satır ve blok alt görev sayısını ve listeyi yazar', (
+    tester,
+  ) async {
+    final listeler = testListeDeposu(vt, () => simdi);
+    final altlar = testAltDeposu(vt, () => simdi);
+    final ev = (await listeler.listeAc('Ev', Renk.cam))!.kimlik;
+    for (final (ad, no) in const [('blok', 'k1'), ('satır', 'k3')]) {
+      await ekle(ad, etiketler: ['iş']);
+      await altlar.ekle(no, 'a');
+      final b = await altlar.ekle(no, 'b');
+      await altlar.isaretle(b!, tamam: true);
+      await depo.listeyeTasi(no, ev);
+    }
+    final etiket = await vt.select(vt.etiketler).getSingle();
+    await listeler.etiketDegistir(etiket.kimlik, ad: 'iş', renk: Renk.mor);
+    await ac(tester);
+    expect(blok(tester).alt, '1/2, Ev, iş');
+    final s = satirlar(tester).single;
+    expect((s.altGorev, s.liste), ('1/2', 'Ev'));
+    expect(s.etiketler, [(ad: 'iş', renk: Renk.mor)]);
   });
 
   testWidgets('bugüne iş yoksa ve bir şey bitmediyse bitti denmez', (

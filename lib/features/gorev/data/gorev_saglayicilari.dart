@@ -75,6 +75,12 @@ final gelenKutusuSaglayici = StreamProvider<List<Gorev>>(
   (ref) => ref.watch(gorevDeposuSaglayici).gelenKutusu(),
 );
 
+/// Yarından sonrası; gün dönünce ve görev değişince yenilenir.
+final yaklasanSaglayici = StreamProvider<List<Gorev>>(
+  (ref) =>
+      ref.watch(gorevDeposuSaglayici).yaklasan(ref.watch(bugunkuGunSaglayici)),
+);
+
 /// Tek görev; yoksa veya silindiyse `null`.
 // Aile türünün adı Riverpod'da dışa açık değil.
 // ignore: specify_nonobvious_property_types

@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Etiket: renkli nokta ve ad.
 class EtiketYazisi extends StatelessWidget {
   /// Etiketi kurar.
-  const new({required this.ad, this.renk, super.key});
+  const new({required this.ad, this.renk = Renk.gri, super.key});
 
   /// Etiketin adı.
   final String ad;
 
   /// Noktanın rengi; seçilmemişse gri.
-  final Color? renk;
+  final Renk renk;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +22,7 @@ class EtiketYazisi extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            color: renk ?? r.renkGri,
+            color: renk.tema(r),
             shape: BoxShape.circle,
           ),
           child: const SizedBox.square(dimension: 8),

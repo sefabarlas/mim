@@ -5,7 +5,7 @@ import 'package:mim/features/gorev/presentation/gorev_dizisi.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 
-/// Zamanı belli olmayan görevler.
+/// Ne zamanı ne de listesi belli olan görevler.
 class GelenKutusuEkrani extends ConsumerWidget {
   /// Ekranı kurar.
   const new({super.key});
@@ -32,10 +32,9 @@ class GelenKutusuEkrani extends ConsumerWidget {
     }
     return SekmeEkrani(
       ad: _ad,
-      // Listeler gelince "Zamanı ve listesi olmayan" olur (dördüncü dilim).
-      alt: 'Zamanı olmayan ${gorevler.length} görev',
+      alt: 'Zamanı ve listesi olmayan ${gorevler.length} görev',
       icerik: [
-        GorevDizisi(
+        GorevDizisi.tek(
           satirlar: [
             for (final g in gorevler)
               (gorev: g, zaman: null, geciken: false, bekliyor: false),

@@ -6,6 +6,7 @@ import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 
 /// Uygulamanın yolları. Sekmeler açık kalır; geçişte yerlerini korurlar.
 final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
@@ -50,6 +51,14 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/gelen',
                 builder: (_, _) => const GelenKutusuEkrani(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/yaklasan',
+                builder: (_, _) => const YaklasanEkrani(),
               ),
             ],
           ),

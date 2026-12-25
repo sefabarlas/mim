@@ -77,12 +77,12 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 
 **Sonuç:** Tuvaldeki Yaklasan ve YaklasanBos; dört sekme açık.
 
-- [ ] Test yaz: yarından başlayarak gün gün; gün içinde saatliler, sonra önceliğe göre saatsizler; “Saatsiz” günde bir kez
-- [ ] Test yaz: gece yarısı geçince yarının işleri kalkar
-- [ ] Test yaz: zaten yarın olan iş sola kaydırılmaz
-- [ ] Test yaz: BugunBitti’de “Yarına bak” Yaklaşan’ı açar; geri tuşu Bugün’e döner
-- [ ] Test yaz: satır ve blokta alt görev sayısı, liste ve etiket renkleri
-- [ ] Commit: `feat(yaklasan): gün gün yaklaşan işler`
+- [x] Test yaz: yarından başlayarak gün gün; gün içinde saatliler, sonra önceliğe göre saatsizler; “Saatsiz” günde bir kez
+- [x] Test yaz: gece yarısı geçince yarının işleri kalkar
+- [x] Test yaz: zaten yarın olan iş sola kaydırılmaz
+- [x] Test yaz: BugunBitti’de “Yarına bak” Yaklaşan’ı açar; geri tuşu Bugün’e döner
+- [x] Test yaz: satır ve blokta alt görev sayısı, liste ve etiket renkleri
+- [x] Commit: `feat(yaklasan): gün gün yaklaşan işler`
 
 ## Görev 5: Listeler, Liste ve Etiket
 

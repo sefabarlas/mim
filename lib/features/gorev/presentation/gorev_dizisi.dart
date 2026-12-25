@@ -6,48 +6,67 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/shared/bilesenler/bolum_basligi.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
+import 'package:mim/shared/zaman/an_saglayici.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 
-/// Listedeki bir görev. `zaman` boşsa sütun boş kalır, `null` ise açılmaz.
-/// `bekliyor`, hatırlatmanın yanıtlanmadığını söyler.
-typedef DiziSatiri = ({
-  Gorev gorev,
-  String? zaman,
-  bool geciken,
-  bool bekliyor,
-});
-
-/// Kaydırılan görev listesi. Halka ve sağa kaydırma tamamlar, sola kaydırma
-/// yarına alır.
+/// Kaydırılan görev listesi, varsa bölüm başlıklarıyla. Halka ve sağa kaydırma
+/// tamamlar, sola kaydırma yarına alır; bitmiş görevde halka yeniden açar.
 class GorevDizisi extends ConsumerStatefulWidget {
-  /// Listeyi kurar.
-  const new({required this.satirlar, super.key});
+  /// Bölümleri kurar.
+  const new({
+    required this.bolumler,
+    this.listeGizli = false,
+    this.gizliEtiket,
+    super.key,
+  });
 
-  /// Görevler, gösterilecek sırayla.
-  final List<DiziSatiri> satirlar;
+  /// Başlıksız tek listeyi kurar.
+  new tek({required List<DiziSatiri> satirlar, super.key})
+    : bolumler = [(ad: null, geciken: false, satirlar: satirlar)],
+      listeGizli = false,
+      gizliEtiket = null;
+
+  /// Bölümler, gösterilecek sırayla.
+  final List<Bolum> bolumler;
+
+  /// Satırda liste adı yazmaz; ekran o listenindir.
+  final bool listeGizli;
+
+  /// Satırda yazmayan etiketin kimliği; ekran o etiketindir.
+  final String? gizliEtiket;
 
   @override
   ConsumerState<GorevDizisi> createState() => _GorevDizisiDurumu();
 }
 
+/// Görevin eylemle değişen yanı.
+typedef _Hal = (Gun?, GunSaati?, DateTime?);
+
 class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
   late final GorevDeposu _depo;
 
-  /// Halkasına dokunulmuş, birazdan tamamlanacak görevler.
-  final Map<String, Timer> _bitenler = {};
+  /// Halkasına dokunulmuş, birazdan tamamlanacak veya açılacak görevler.
+  final Map<String, ({Timer sayac, GorevEylemi eylem})> _bekleyen = {};
 
-  /// Eylemi yapılmış ama veritabanından henüz yeni listesi gelmemiş görevler.
-  final Set<String> _gizli = {};
+  /// Eylemi yapılmış ama veritabanından henüz yeni hâli gelmemiş görevler,
+  /// eski hâlleriyle.
+  final Map<String, _Hal> _gizli = {};
 
   /// Satırın kaçıncı kez geri geldiği. Kaydırılıp atılan satır aynı anahtarla
   /// yeniden çizilemez.
   final Map<String, int> _donus = {};
+
+  static _Hal _hal(Gorev g) => (g.tarih, g.saat, g.tamamlanma);
 
   @override
   void initState() {
@@ -58,33 +77,51 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
   @override
   void didUpdateWidget(GorevDizisi eski) {
     super.didUpdateWidget(eski);
-    final gelen = {for (final s in widget.satirlar) s.gorev.kimlik};
-    _gizli.removeWhere((k) => !gelen.contains(k));
+    final gelen = {
+      for (final b in widget.bolumler)
+        for (final s in b.satirlar) s.gorev.kimlik: _hal(s.gorev),
+    };
+    // Yeni hâliyle gelen görev, başka bir bölümde de olsa yeniden görünür.
+    _gizli.removeWhere((kimlik, eskiHal) {
+      final yeniHal = gelen[kimlik];
+      if (yeniHal == eskiHal) return false;
+      if (yeniHal != null) _donduSay(kimlik);
+      return true;
+    });
   }
 
   @override
   void dispose() {
-    // Liste kapansa da dokunulan görev tamamlanır.
-    for (final MapEntry(key: kimlik, value: sayac) in _bitenler.entries) {
-      sayac.cancel();
-      unawaited(_depo.tamamla(kimlik).then((_) {}, onError: hatayiBildir));
+    // Liste kapansa da dokunulan görevin eylemi yapılır.
+    for (final MapEntry(key: kimlik, value: b) in _bekleyen.entries) {
+      b.sayac.cancel();
+      final yapilan = b.eylem == GorevEylemi.yenidenAc
+          ? _depo.yenidenAc(kimlik)
+          : _depo.tamamla(kimlik);
+      unawaited(yapilan.then((_) {}, onError: hatayiBildir));
     }
     super.dispose();
   }
 
   void _halka(Gorev g) => setState(() {
-    final sayac = _bitenler.remove(g.kimlik);
-    if (sayac != null) return sayac.cancel();
-    _bitenler[g.kimlik] = Timer(
-      MimHareket.tamamlananBekler,
-      () => unawaited(_uygula(g, GorevEylemi.tamamla)),
+    final bekleyen = _bekleyen.remove(g.kimlik);
+    if (bekleyen != null) return bekleyen.sayac.cancel();
+    final eylem = g.tamamlanma == null
+        ? GorevEylemi.tamamla
+        : GorevEylemi.yenidenAc;
+    _bekleyen[g.kimlik] = (
+      sayac: Timer(
+        MimHareket.tamamlananBekler,
+        () => unawaited(_uygula(g, eylem)),
+      ),
+      eylem: eylem,
     );
   });
 
   Future<void> _uygula(Gorev g, GorevEylemi eylem) async {
     setState(() {
-      _bitenler.remove(g.kimlik)?.cancel();
-      _gizli.add(g.kimlik);
+      _bekleyen.remove(g.kimlik)?.sayac.cancel();
+      _gizli[g.kimlik] = _hal(g);
     });
     try {
       final oldu = await eylemUygula(
@@ -107,70 +144,112 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
     if (!mounted) return;
     setState(() {
       _gizli.remove(kimlik);
-      _donus.update(kimlik, (n) => n + 1, ifAbsent: () => 1);
+      _donduSay(kimlik);
     });
   }
+
+  void _donduSay(String kimlik) =>
+      _donus.update(kimlik, (n) => n + 1, ifAbsent: () => 1);
 
   ValueKey<(String, int)> _anahtar(Gorev g) =>
       ValueKey((g.kimlik, _donus[g.kimlik] ?? 0));
 
   @override
   Widget build(BuildContext context) {
-    final gorunen = [
-      for (final s in widget.satirlar)
-        if (!_gizli.contains(s.gorev.kimlik)) s,
-    ];
-    return SliverList.builder(
-      itemCount: gorunen.length,
-      findChildIndexCallback: (anahtar) {
-        final i = gorunen.indexWhere((s) => _anahtar(s.gorev) == anahtar);
-        return i < 0 ? null : i;
-      },
-      itemBuilder: (context, i) {
-        final (:gorev, :zaman, :geciken, :bekliyor) = gorunen[i];
-        final bitiyor = _bitenler.containsKey(gorev.kimlik);
-        return Dismissible(
-          key: _anahtar(gorev),
-          direction: bitiyor
-              ? DismissDirection.none
-              : DismissDirection.horizontal,
-          background: const _KaydirmaZemini(
-            ikon: LucideIcons300.check,
-            hiza: AlignmentDirectional.centerStart,
-          ),
-          secondaryBackground: const _KaydirmaZemini(
-            ikon: LucideIcons300.sunrise,
-            hiza: AlignmentDirectional.centerEnd,
-          ),
-          onDismissed: (yon) => unawaited(
-            _uygula(
-              gorev,
-              yon == DismissDirection.startToEnd
-                  ? GorevEylemi.tamamla
-                  : GorevEylemi.yarin,
+    final zemin = context.mimRenkler.zemin;
+    final yarin = ref.watch(bugunkuGunSaglayici).ekle(1);
+    return SliverMainAxisGroup(
+      slivers: [
+        for (final b in widget.bolumler)
+          if ([
+                for (final s in b.satirlar)
+                  if (!_gizli.containsKey(s.gorev.kimlik)) s,
+              ]
+              case final satirlar when satirlar.isNotEmpty)
+            SliverMainAxisGroup(
+              key: ValueKey(b.ad),
+              slivers: [
+                if (b.ad case final ad?)
+                  PinnedHeaderSliver(
+                    child: ColoredBox(
+                      color: zemin,
+                      child: BolumBasligi(
+                        ad: ad,
+                        sayi: satirlar.length,
+                        geciken: b.geciken,
+                      ),
+                    ),
+                  ),
+                SliverList.builder(
+                  itemCount: satirlar.length,
+                  findChildIndexCallback: (anahtar) {
+                    final i = satirlar.indexWhere(
+                      (s) => _anahtar(s.gorev) == anahtar,
+                    );
+                    return i < 0 ? null : i;
+                  },
+                  itemBuilder: (context, i) => _satir(satirlar[i], yarin),
+                ),
+              ],
             ),
-          ),
-          child: GorevSatiri(
-            ad: gorev.ad,
-            zaman: zaman,
-            geciken: geciken,
-            durum: bitiyor
-                ? HalkaDurumu.tamam
-                : bekliyor
-                ? HalkaDurumu.bekliyor
-                : HalkaDurumu.bos,
-            tekrar: switch (gorev.tekrar) {
-              final t? => tekrarMetni(t),
-              null => null,
-            },
-            oncelik: gorev.oncelik,
-            etiketler: [for (final e in gorev.etiketler) e.ad],
-            onHalka: () => _halka(gorev),
-            onBas: () => gorevAc(context, gorev),
-            onYarina: () => unawaited(_uygula(gorev, GorevEylemi.yarin)),
-          ),
-        );
+      ],
+    );
+  }
+
+  Widget _satir(DiziSatiri satir, Gun yarin) {
+    final (:gorev, :zaman, :geciken, :bekliyor) = satir;
+    final bitti = gorev.tamamlanma != null;
+    final dokunuldu = _bekleyen.containsKey(gorev.kimlik);
+    final yarinaAlinir = !bitti && gorev.tarih != yarin;
+    return Dismissible(
+      key: _anahtar(gorev),
+      direction: switch (yarinaAlinir) {
+        _ when bitti || dokunuldu => DismissDirection.none,
+        true => DismissDirection.horizontal,
+        false => DismissDirection.startToEnd,
       },
+      background: const _KaydirmaZemini(
+        ikon: LucideIcons300.check,
+        hiza: AlignmentDirectional.centerStart,
+      ),
+      secondaryBackground: const _KaydirmaZemini(
+        ikon: LucideIcons300.sunrise,
+        hiza: AlignmentDirectional.centerEnd,
+      ),
+      onDismissed: (yon) => unawaited(
+        _uygula(
+          gorev,
+          yon == DismissDirection.startToEnd
+              ? GorevEylemi.tamamla
+              : GorevEylemi.yarin,
+        ),
+      ),
+      child: GorevSatiri(
+        ad: gorev.ad,
+        zaman: zaman,
+        geciken: geciken,
+        durum: bitti != dokunuldu
+            ? HalkaDurumu.tamam
+            : bekliyor
+            ? HalkaDurumu.bekliyor
+            : HalkaDurumu.bos,
+        tekrar: switch (gorev.tekrar) {
+          final t? => tekrarMetni(t),
+          null => null,
+        },
+        altGorev: gorev.ilerleme,
+        oncelik: gorev.oncelik,
+        liste: widget.listeGizli ? null : gorev.liste?.ad,
+        etiketler: [
+          for (final e in gorev.etiketler)
+            if (e.kimlik != widget.gizliEtiket) (ad: e.ad, renk: e.renk),
+        ],
+        onHalka: () => _halka(gorev),
+        onBas: () => gorevAc(context, gorev),
+        onYarina: yarinaAlinir
+            ? () => unawaited(_uygula(gorev, GorevEylemi.yarin))
+            : null,
+      ),
     );
   }
 }
