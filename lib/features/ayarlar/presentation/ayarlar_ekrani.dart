@@ -8,16 +8,20 @@ import 'package:mim/app/hazirlik.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_yaz.dart';
+import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
+import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
+import 'package:mim/features/yedek/presentation/yedek_metinleri.dart';
 import 'package:mim/shared/bilesenler/alt_ekran.dart';
 import 'package:mim/shared/bilesenler/ayar_satiri.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
+import 'package:mim/shared/zaman/an_saglayici.dart';
 
-/// Bütün ayarlar. Yedek ve Çöp kutusu yedinci dilimde gelir.
+/// Bütün ayarlar.
 class AyarlarEkrani extends ConsumerWidget {
   /// Ekranı kurar.
   const new({super.key});
@@ -26,6 +30,8 @@ class AyarlarEkrani extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = tercihleriIzle(ref);
     final izinler = ref.watch(izinlerSaglayici).value;
+    final yedek = ref.watch(yedekDurumuSaglayici).value;
+    final silinen = ref.watch(copSaglayici).value?.length ?? 0;
     return AltEkran(
       cubuk: const UstCubuk(ad: 'Ayarlar'),
       icerik: [
@@ -74,6 +80,28 @@ class AyarlarEkrani extends ConsumerWidget {
                   ad: 'Tema',
                   deger: t.tema.metin,
                   onBas: () => unawaited(_temaSec(context, ref, t.tema)),
+                ),
+              ],
+            ),
+            AyarBolumu(
+              ad: 'Veri',
+              satirlar: [
+                AyarSatiri(
+                  ikon: LucideIcons300.folder,
+                  ad: 'Yedek',
+                  deger: yedek == null
+                      ? null
+                      : yedekDegeri(
+                          yedek,
+                          bugun: ref.watch(bugunkuGunSaglayici),
+                        ),
+                  onBas: () => unawaited(context.push('/yedek')),
+                ),
+                AyarSatiri(
+                  ikon: LucideIcons300.trash2,
+                  ad: 'Çöp kutusu',
+                  deger: silinen == 0 ? null : '$silinen',
+                  onBas: () => unawaited(context.push('/cop')),
                 ),
               ],
             ),

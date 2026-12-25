@@ -6,11 +6,14 @@ import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
 
+import 'sahte_yedek.dart';
+
 /// Bellekteki telefon: kurulan bildirimler ve izinler.
 class SahteTelefon implements Bildirimler, TelefonIzinleri {
   /// [ayarlar] verilmezse her izin açık bir Xiaomi'dir.
-  new({Map<Izin, bool>? ayarlar, this.kapasite = 390})
-    : ayarlar = ayarlar ?? {for (final i in Izin.values) i: true};
+  new({Map<Izin, bool>? ayarlar, this.kapasite = 390, SahteYedekKlasoru? yedek})
+    : ayarlar = ayarlar ?? {for (final i in Izin.values) i: true},
+      yedek = yedek ?? SahteYedekKlasoru();
 
   final Map<Izin, bool> ayarlar;
 
@@ -19,6 +22,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   /// Widget, kutucuk ve kısayollar.
   final hizli = SahteHizliErisim();
+
+  /// Yedek klasörü ve seçiciler.
+  final SahteYedekKlasoru yedek;
 
   /// Kurulu bildirimler.
   final kurulu = <int, Bildirim>{};

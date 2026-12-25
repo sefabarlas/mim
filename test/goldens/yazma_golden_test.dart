@@ -11,6 +11,7 @@ import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/gun_saat_sayfasi.dart';
+import 'package:mim/features/cop/presentation/cop_ekrani.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
@@ -21,6 +22,8 @@ import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
+import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
+import 'package:mim/features/yedek/presentation/yedek_ekrani.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
@@ -139,6 +142,23 @@ Future<void> main() async {
   await _golden('ayar_sayfalari', [
     _sayfa(const TemaSayfasi(secili: TemaSecimi.telefon)),
     _sayfa(const GunSaatSayfasi(gun: DateTime.sunday, saat: GunSaati(19, 0))),
+  ]);
+  final onaylar = [
+    _sayfa(copBosaltmaOnayi(2)),
+    _sayfa(
+      yuklemeOnayi((
+        tur: YedekTuru.gunluk,
+        an: DateTime(2026, 12, 23, 3, 10).toUtc(),
+        surum: '0.7.0',
+        gorev: 40,
+        liste: 3,
+        etiket: 4,
+      ), bugun: _bugun),
+    ),
+  ];
+  await _golden('onay_sayfalari', onaylar);
+  await _golden('onay_sayfalari_2x', [
+    for (final o in onaylar) _sayfa(o, yazi: 2),
   ]);
   await _golden('duzenle_sayfasi', [
     _sayfa(

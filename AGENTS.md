@@ -5,7 +5,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Başlarken
 
 1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı.
-2. Dilim planları `docs/dilimler/` altındadır. Son yazılan dilim: [Dilim 6, Hızlı erişim](docs/dilimler/dilim-06-hizli-erisim.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+2. Dilim planları `docs/dilimler/` altındadır. Son yazılan dilim, ilk sürümün de sonuncusu: [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
 3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
 4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
 
@@ -13,7 +13,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 
 ## Durum
 
-- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2'nin (Hatırlat), Dilim 3'ün (Tekrarla), Dilim 4'ün (Düzenle), Dilim 5'in (Ritim) ve Dilim 6'nın (Hızlı erişim) kodu tamam, telefon denemesi bekliyor: kalan denemeler planların son görevinde, sorulmadan seçilen yollar [docs/sabah-kararlari.md](docs/sabah-kararlari.md) içindedir.
+- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2'nin (Hatırlat), Dilim 3'ün (Tekrarla), Dilim 4'ün (Düzenle), Dilim 5'in (Ritim), Dilim 6'nın (Hızlı erişim) ve Dilim 7'nin (Koru) kodu tamam, telefon denemesi bekliyor: kalan denemeler planların son görevinde, sorulmadan seçilen yollar [docs/sabah-kararlari.md](docs/sabah-kararlari.md) içindedir. İlk sürümün kabul ölçütlerinin durumu Dilim 7 planının sonundadır.
 - Telefona kurulum ve yayın: [docs/kurulum.md](docs/kurulum.md).
 - Tema elle düzenlenmez. Değişiklik `design/kaynak/tema.py` veya `tema-kuyruk.dart.txt` içinde yapılır, tema yeniden üretilir ve `design/sistem/mobil/flutter/mim_theme.dart.txt` olduğu gibi `lib/shared/tema/mim_theme.dart` üstüne kopyalanır; test ikisinin aynı olduğunu denetler.
 
@@ -37,7 +37,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 - Bitti demek için `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos` ve `flutter test` uyarısız geçer.
 - Görünüm bilerek değiştiyse golden görüntüleri `fvm flutter test --update-goldens test/goldens` ile yenilenir. Tuvalle karşılaştırmak için başına `MIM_PLATFORM_GOLDENS=1` eklenir; gerçek yazı tipli görüntüler `test/goldens/goldens/macos` altına çıkar, depoya girmez.
 - Widget'ın ne göstereceğine Dart karar verir (`widget_ozeti.dart`); Kotlin ve Swift yalnız çizer, veritabanını açmaz. Yerel testler: `cd android && ./gradlew :app:testDebugUnitTest` ve `swift test --package-path ios/Ozet`.
-- Veritabanı tabloları değişince `fvm dart run build_runner build` ile `*.g.dart` yenilenir ve depoya girer. Telefonlara çıkmış bir şema değişirse `schemaVersion` artar, geçiş yazılır ve `fvm dart run drift_dev schema dump lib/features/gorev/data/veritabani.dart drift_schemas/` çalıştırılır.
+- Veritabanı tabloları değişince `fvm dart run build_runner build` ile `*.g.dart` yenilenir ve depoya girer. Telefonlara çıkmış bir şema değişirse `schemaVersion` artar, geçiş yazılır ve `fvm dart run drift_dev schema dump lib/features/gorev/data/veritabani.dart drift_schemas/` çalıştırılır. Yeni sütun veya tablo yedeğe de girer: yedek testi düşer, `yedekBicimi` ve örnek dosya onunla güncellenir; eski örnek dosyalar silinmez.
 - Her iş ayrı dalda ve PR ile gelir. Commit biçimi `tür(kapsam): özet`, Türkçe. Ana dala doğrudan yazılmaz.
 - Dilim, Redmi Note 15 ve bir iPhone'da denenip ürün sahibi onaylayınca kapanır.
 

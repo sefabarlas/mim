@@ -168,6 +168,18 @@ void main() {
     expect(saatinde(const GunSaati(15, 10)), '15:10’da');
   });
 
+  test('yedeğin günü: ayrılma hâli ve uzak yıl', () {
+    const bugun = Gun(2026, 12, 24);
+    expect(gundenItibaren(bugun, bugun: bugun), 'bugünden');
+    expect(gundenItibaren(const Gun(2026, 12, 23), bugun: bugun), 'dünden');
+    expect(
+      gundenItibaren(const Gun(2026, 12, 22), bugun: bugun),
+      '22 Aralık’tan',
+    );
+    expect(ayliGun(const Gun(2026, 12, 22), bugun: bugun), '22 Aralık');
+    expect(ayliGun(const Gun(2025, 12, 22), bugun: bugun), '22 Aralık 2025');
+  });
+
   test('eski günün işi hangi günden kaldığını söyler', () {
     expect(gundenBeri(const Gun(2026, 12, 23), bugun: bugun), 'Dünden kaldı');
     expect(

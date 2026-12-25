@@ -14,6 +14,7 @@ import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
+import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 import 'sahte_telefon.dart';
@@ -23,11 +24,13 @@ Veritabani bellekVeritabani() => Veritabani(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
 
-/// Bildirimleri, izinleri ve widget'ı [telefon] ile değiştirir.
+/// Bildirimleri, izinleri, widget'ı ve yedek klasörünü [telefon] ile
+/// değiştirir.
 List<Override> telefonla(SahteTelefon telefon) => [
   bildirimlerSaglayici.overrideWithValue(telefon),
   telefonIzinleriSaglayici.overrideWithValue(telefon),
   hizliErisimSaglayici.overrideWithValue(telefon.hizli),
+  yedekKlasoruSaglayici.overrideWithValue(telefon.yedek),
 ];
 
 /// [ekran]'ı sağlayıcılar, Mim teması ve Türkçe ile açar.

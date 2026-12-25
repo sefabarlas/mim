@@ -144,6 +144,7 @@ class AyarSatiri extends StatelessWidget {
     this.ikon,
     this.aciklama,
     this.deger,
+    this.sayili = false,
     super.key,
   });
 
@@ -159,6 +160,9 @@ class AyarSatiri extends StatelessWidget {
   /// Şimdiki değeri.
   final String? deger;
 
+  /// Alt alta gelen sayılar hizalansın mı.
+  final bool sayili;
+
   /// Dokununca.
   final VoidCallback onBas;
 
@@ -172,7 +176,7 @@ class AyarSatiri extends StatelessWidget {
       ),
       null => null,
     };
-    final ad = _AdVeAciklama(ad: this.ad, aciklama: aciklama);
+    final ad = _AdVeAciklama(ad: this.ad, aciklama: aciklama, sayili: sayili);
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -259,23 +263,31 @@ class AnahtarSatiri extends StatelessWidget {
 }
 
 class _AdVeAciklama extends StatelessWidget {
-  const new({required this.ad, required this.aciklama});
+  const new({required this.ad, required this.aciklama, this.sayili = false});
 
   final String ad;
   final String? aciklama;
+  final bool sayili;
 
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
+    final rakam = sayili ? const [FontFeature.tabularFigures()] : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(ad, style: MimYazi.govde.copyWith(color: r.metin)),
+        Text(
+          ad,
+          style: MimYazi.govde.copyWith(color: r.metin, fontFeatures: rakam),
+        ),
         if (aciklama case final aciklama?)
           Text(
             aciklama,
-            style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+            style: MimYazi.ikincil.copyWith(
+              color: r.metinIkincil,
+              fontFeatures: rakam,
+            ),
           ),
       ],
     );

@@ -104,7 +104,7 @@ class GorevDeposu extends Depo {
   ) => islem(() async {
     final eski = await _oku(kimlik);
     if (eski == null || eski.silinme != null) return;
-    await _degistir(eski, await uygula(eski));
+    await gorevDegistir(eski, await uygula(eski));
   });
 
   /// Görevin etiketlerini [adlar] yapar; kayıtlı olmayanı açar.
@@ -185,7 +185,7 @@ class GorevDeposu extends Depo {
       if (eski.tekrar == null || zaman == null) {
         sonuc = yeni;
       } else if (tarih == null) {
-        sonuc = _tekrarsiz(yeni);
+        sonuc = yeni.tekrarsiz;
       } else if (erteleme) {
         sonuc = yeni;
       } else {
@@ -196,7 +196,7 @@ class GorevDeposu extends Depo {
           seriSaat: Value(saat == eski.saat ? eski.seriSaat : saat),
         );
       }
-      await _degistir(eski, sonuc);
+      await gorevDegistir(eski, sonuc);
     });
   }
 
@@ -206,7 +206,7 @@ class GorevDeposu extends Depo {
     final eski = await _oku(kimlik);
     if (eski == null || !_acikMi(eski) || eski.tekrar == tekrar) return;
     if (tekrar == null) {
-      await _degistir(eski, _tekrarsiz(eski));
+      await gorevDegistir(eski, eski.tekrarsiz);
       return;
     }
     final vardi = eski.tekrar != null;
@@ -214,7 +214,7 @@ class GorevDeposu extends Depo {
     final saat = vardi ? eski.seriSaat : eski.saat;
     // Ertelenmiş sefer, günü değişmiyorsa ertelendiği yerde kalır.
     final yerinde = ilk == eski.seriTarih;
-    await _degistir(
+    await gorevDegistir(
       eski,
       eski.copyWith(
         tarih: Value(yerinde ? eski.tarih : ilk),
@@ -235,7 +235,7 @@ class GorevDeposu extends Depo {
     if (eski == null || !_acikMi(eski.kayit)) return null;
     final an = simdi().toUtc();
     final yeni = eski.kayit.copyWith(tamamlanma: Value(an));
-    await _degistir(eski.kayit, yeni);
+    await gorevDegistir(eski.kayit, yeni);
     await _altlariIsaretle([
       for (final a in eski.altlar)
         if (a.tamamlanma == null) a,
@@ -256,9 +256,9 @@ class GorevDeposu extends Depo {
       return null;
     }
     final sonraki = await _dokunulmamisSonraki(once);
-    if (sonraki != null) await _seferiKaldir(sonraki);
+    if (sonraki != null) await gorevKaldir(sonraki.kayit.kimlik);
     final acik = once.kayit.copyWith(tamamlanma: const Value(null));
-    await _degistir(once.kayit, sonraki == null ? _tekrarsiz(acik) : acik);
+    await gorevDegistir(once.kayit, sonraki == null ? acik.tekrarsiz : acik);
     final birlikte = [
       for (final a in once.altlar)
         if (a.tamamlanma == bitis) a,
@@ -269,7 +269,7 @@ class GorevDeposu extends Depo {
     return birKez(() async {
       final simdiki = await _butun(kimlik);
       if (simdiki == null || !_ayniMi(simdiki, sonra!)) return;
-      await _degistir(simdiki.kayit, once.kayit);
+      await gorevDegistir(simdiki.kayit, once.kayit);
       await _altlariIsaretle(birlikte, bitis);
       if (sonraki != null) await _yeniYaz(sonraki);
     });
@@ -340,26 +340,6 @@ class GorevDeposu extends Depo {
           ),
       ],
     );
-  }
-
-  /// Hiç başlanmamış seferi bütünüyle kaldırır; geriye yalnız silindi bilgisi
-  /// kalır, çöp kutusuna düşmez.
-  Future<void> _seferiKaldir(_Butun sefer) async {
-    final kimlik = sefer.kayit.kimlik;
-    await (vt.delete(
-      vt.hatirlatmalar,
-    )..where((h) => h.gorev.equals(kimlik))).go();
-    await (vt.delete(
-      vt.gorevEtiketleri,
-    )..where((e) => e.gorev.equals(kimlik))).go();
-    await (vt.delete(
-      vt.altGorevler,
-    )..where((a) => a.gorev.equals(kimlik))).go();
-    await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
-    for (final a in sefer.altlar) {
-      await kaydet('alt_gorev', a.kimlik, ['silinme']);
-    }
-    await kaydet('gorev', kimlik, ['silinme']);
   }
 
   Future<void> _altlariIsaretle(
@@ -672,7 +652,7 @@ class GorevDeposu extends Depo {
     final eski = await _oku(kimlik);
     if (eski == null) return null;
     final yeni = uygula(eski);
-    if (yeni == null || !await _degistir(eski, yeni)) return null;
+    if (yeni == null || !await gorevDegistir(eski, yeni)) return null;
     return _geriAlma(eski, yeni);
   });
 
@@ -686,9 +666,9 @@ class GorevDeposu extends Depo {
         if (acilan != null) {
           final duran = await _butun(acilan.kayit.kimlik);
           if (duran == null || !_ayniMi(duran, acilan)) return;
-          await _seferiKaldir(acilan);
+          await gorevKaldir(acilan.kayit.kimlik);
         }
-        await _degistir(
+        await gorevDegistir(
           simdiki,
           simdiki.copyWith(
             tarih: Value(eski.tarih),
@@ -708,29 +688,6 @@ class GorevDeposu extends Depo {
   Future<GorevKaydi?> _oku(String kimlik) => (vt.select(
     vt.gorevler,
   )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
-
-  /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
-  /// işlem içinden çağrılır.
-  Future<bool> _degistir(GorevKaydi eski, GorevKaydi yeni) async {
-    final alanlar = [
-      if (yeni.ad != eski.ad) 'ad',
-      if (yeni.notMetni != eski.notMetni) 'not',
-      if (yeni.tarih != eski.tarih) 'tarih',
-      if (yeni.saat != eski.saat) 'saat',
-      if (yeni.oncelik != eski.oncelik) 'oncelik',
-      if (yeni.liste != eski.liste) 'liste',
-      if (yeni.tamamlanma != eski.tamamlanma) 'tamamlanma',
-      if (yeni.silinme != eski.silinme) 'silinme',
-      if (yeni.tekrar != eski.tekrar) 'tekrar',
-      if (yeni.seri != eski.seri) 'seri',
-      if (yeni.seriTarih != eski.seriTarih) 'seri_tarih',
-      if (yeni.seriSaat != eski.seriSaat) 'seri_saat',
-    ];
-    if (alanlar.isEmpty) return false;
-    await vt.update(vt.gorevler).replace(yeni);
-    await kaydet('gorev', eski.kimlik, alanlar);
-    return true;
-  }
 }
 
 /// Tarih ve saat birlikte; saatsiz görevde `null`.
@@ -776,13 +733,6 @@ Iterable<DateTime> _zamanlar(
 /// Seferin anı; saatsizse gününün sonu.
 DateTime _seferAni(GorevKaydi g) =>
     _an(g) ?? g.tarih!.saatte(const GunSaati(23, 59));
-
-GorevKaydi _tekrarsiz(GorevKaydi g) => g.copyWith(
-  tekrar: const Value(null),
-  seri: const Value(null),
-  seriTarih: const Value(null),
-  seriSaat: const Value(null),
-);
 
 bool _acikMi(GorevKaydi g) => g.tamamlanma == null && g.silinme == null;
 

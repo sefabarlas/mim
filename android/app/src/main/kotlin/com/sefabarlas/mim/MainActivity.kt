@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     /** Widget, kutucuk veya kısayolun Dart'ın daha almadığı isteği. */
     private var istek: String? = null
     private var hizliKanal: MethodChannel? = null
+    private var yedek: YedekKlasoru? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Son uygulamalardan dönülünce Android eski niyeti yeniden verir; istek yinelenmesin.
@@ -32,6 +33,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         TelefonKanali(applicationContext).bagla(flutterEngine)
+        yedek = YedekKlasoru(this).apply { bagla(flutterEngine) }
         hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
             setMethodCallHandler { cagri, sonuc ->
                 if (cagri.method == "istekAl") {
@@ -42,6 +44,18 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+    }
+
+    @Deprecated("FlutterActivity yeni sonuç kapısını vermiyor.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (yedek?.secildi(requestCode, resultCode, data) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    override fun onDestroy() {
+        yedek?.birak()
+        super.onDestroy()
     }
 
     /**

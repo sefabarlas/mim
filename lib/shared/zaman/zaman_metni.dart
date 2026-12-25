@@ -117,10 +117,21 @@ String saatinde(GunSaati s) {
 /// kaldı".
 String gundenBeri(Gun g, {required Gun bugun}) {
   if (g == bugun.ekle(-1)) return 'Dünden kaldı';
+  return '${gundenItibaren(g, bugun: bugun)} kaldı';
+}
+
+/// Günün ayrılma hâli: "bugünden", "dünden", "21 Aralık’tan".
+String gundenItibaren(Gun g, {required Gun bugun}) {
+  if (g == bugun) return 'bugünden';
+  if (g == bugun.ekle(-1)) return 'dünden';
   final ek = switch (g.ay) {
     4 || 6 || 7 || 11 => 'dan',
     9 || 10 => 'den',
     _ => 'tan',
   };
-  return '${g.gun} ${ayAdlari[g.ay - 1]}’$ek kaldı';
+  return '${g.gun} ${ayAdlari[g.ay - 1]}’$ek';
 }
+
+/// "24 Aralık"; uzak günün yılı da yazar.
+String ayliGun(Gun g, {required Gun bugun}) =>
+    '${g.gun} ${ayAdlari[g.ay - 1]}${_yil(g, bugun)}';

@@ -70,7 +70,7 @@ void main() {
       null;
 
   group('Listeler', () {
-    testWidgets('açık görev sayılarıyla; olmayan ekranların satırı yok', (
+    testWidgets('açık görev sayılarıyla; çöp boşken sayısı yazmaz', (
       tester,
     ) async {
       final ev = await liste('Ev');
@@ -92,7 +92,7 @@ void main() {
         ],
         ['fatura', 'telefon'],
       );
-      expect(find.text('Çöp kutusu'), findsNothing);
+      expect(find.bySemanticsLabel('Çöp kutusu'), findsOneWidget);
     });
 
     testWidgets('hiç liste ve etiket yokken yalnız Yeni liste', (tester) async {

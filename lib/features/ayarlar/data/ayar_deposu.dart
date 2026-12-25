@@ -4,7 +4,8 @@ import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
-/// Açık/kapalı ayarlar; adı veritabanına yazılır.
+/// Açık/kapalı ayarlar; adı veritabanına yazılır. [yedeklenir] olmayan yalnız
+/// bu telefonda anlamlıdır.
 enum Ayar {
   /// Hatırlatma kontrolü kendiliğinden bir kez açıldı.
   kontrolGoruldu,
@@ -18,22 +19,28 @@ enum Ayar {
   /// Rahatsız Etmeyin veya Odak açıkken de göster.
   odaktaGoster,
 
+  /// Her gün yedek alınsın.
+  gunlukYedek(varsayilan: true),
+
   /// Bildirimde görevin adı yazmasın.
-  adiGizle,
+  adiGizle(yedeklenir: true),
 
   /// Sabah özeti gelsin.
-  sabahOzeti(varsayilan: true),
+  sabahOzeti(varsayilan: true, yedeklenir: true),
 
   /// Akşam sorusu gelsin.
-  aksamSorusu(varsayilan: true),
+  aksamSorusu(varsayilan: true, yedeklenir: true),
 
   /// Haftalık bakış gelsin.
-  haftalikBakis(varsayilan: true);
+  haftalikBakis(varsayilan: true, yedeklenir: true);
 
-  new({this.varsayilan = false});
+  new({this.varsayilan = false, this.yedeklenir = false});
 
   /// Yazılmadıysa.
   final bool varsayilan;
+
+  /// Yedekle başka telefona geçer mi.
+  final bool yedeklenir;
 }
 
 /// Saat tutan ayarlar; veritabanındaki adı [anahtar]dır.
@@ -80,11 +87,11 @@ class AyarDeposu {
 
   /// [ayar] açık mı; yazılmadıysa varsayılanı.
   Future<bool> acik(Ayar ayar) async =>
-      _acikMi(ayar, (await _sorgu(ayar).getSingleOrNull())?.deger);
+      acikMi(ayar, (await _sorgu(ayar).getSingleOrNull())?.deger);
 
   /// [ayar] değiştikçe yenilenir.
   Stream<bool> izle(Ayar ayar) =>
-      _sorgu(ayar).watchSingleOrNull().map((k) => _acikMi(ayar, k?.deger));
+      _sorgu(ayar).watchSingleOrNull().map((k) => acikMi(ayar, k?.deger));
 
   /// Bütün tercihler.
   Future<Tercihler> oku() async =>
@@ -123,7 +130,17 @@ class AyarDeposu {
   static const _haftalikGun = 'haftalikGun';
   static const _tema = 'tema';
 
-  static bool _acikMi(Ayar ayar, String? deger) => switch (deger) {
+  /// Yedeğe giren ayarların veritabanındaki adları.
+  static final Set<String> yedeklenenler = {
+    for (final a in Ayar.values)
+      if (a.yedeklenir) a.name,
+    for (final s in SaatAyari.values) s.anahtar,
+    _haftalikGun,
+    _tema,
+  };
+
+  /// [ayar]'ın veritabanındaki [deger]ine göre açık mı.
+  static bool acikMi(Ayar ayar, String? deger) => switch (deger) {
     _evet => true,
     _hayir => false,
     _ => ayar.varsayilan,
@@ -136,7 +153,7 @@ class AyarDeposu {
     GunSaati saat(SaatAyari a, GunSaati varsayilan) =>
         GunSaati.dene(d[a.anahtar] ?? '') ?? varsayilan;
     GunlukBildirim bildirim(Ayar a, SaatAyari s, GunlukBildirim varsayilan) =>
-        (acik: _acikMi(a, d[a.name]), saat: saat(s, varsayilan.saat));
+        (acik: acikMi(a, d[a.name]), saat: saat(s, varsayilan.saat));
     final gun = int.tryParse(d[_haftalikGun] ?? '');
     return Tercihler(
       sabahOzeti: bildirim(Ayar.sabahOzeti, SaatAyari.sabahOzeti, v.sabahOzeti),
@@ -157,7 +174,7 @@ class AyarDeposu {
         aksam: saat(SaatAyari.aksam, v.bolumler.aksam),
         gece: saat(SaatAyari.gece, v.bolumler.gece),
       ),
-      adiGizle: _acikMi(Ayar.adiGizle, d[Ayar.adiGizle.name]),
+      adiGizle: acikMi(Ayar.adiGizle, d[Ayar.adiGizle.name]),
       tema: TemaSecimi.values.asNameMap()[d[_tema]] ?? v.tema,
     );
   }

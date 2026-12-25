@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:meta/meta.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/geri_alma.dart';
@@ -29,7 +30,7 @@ abstract class Depo {
     try {
       return await vt.transaction(yap);
     } on Object catch (e, iz) {
-      Error.throwWithStackTrace(KayitHatasi._(e), iz);
+      Error.throwWithStackTrace(KayitHatasi(e), iz);
     }
   }
 
@@ -67,11 +68,76 @@ abstract class Depo {
           );
     }
   }
+
+  /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
+  /// işlem içinden çağrılır.
+  @protected
+  Future<bool> gorevDegistir(GorevKaydi eski, GorevKaydi yeni) async {
+    final alanlar = [
+      if (yeni.ad != eski.ad) 'ad',
+      if (yeni.notMetni != eski.notMetni) 'not',
+      if (yeni.tarih != eski.tarih) 'tarih',
+      if (yeni.saat != eski.saat) 'saat',
+      if (yeni.oncelik != eski.oncelik) 'oncelik',
+      if (yeni.liste != eski.liste) 'liste',
+      if (yeni.tamamlanma != eski.tamamlanma) 'tamamlanma',
+      if (yeni.silinme != eski.silinme) 'silinme',
+      if (yeni.tekrar != eski.tekrar) 'tekrar',
+      if (yeni.seri != eski.seri) 'seri',
+      if (yeni.seriTarih != eski.seriTarih) 'seri_tarih',
+      if (yeni.seriSaat != eski.seriSaat) 'seri_saat',
+    ];
+    if (alanlar.isEmpty) return false;
+    await vt.update(vt.gorevler).replace(yeni);
+    await kaydet('gorev', eski.kimlik, alanlar);
+    return true;
+  }
+
+  /// Görevi alt görevleri, etiket bağları ve hatırlatmalarıyla kaldırır; çöp
+  /// kutusuna düşmez. Değişiklik kaydında yalnız silindi bilgisi kalır. Yalnız
+  /// işlem içinden çağrılır.
+  @protected
+  Future<void> gorevKaldir(String kimlik) async {
+    final altlar = await (vt.select(
+      vt.altGorevler,
+    )..where((a) => a.gorev.equals(kimlik))).get();
+    await (vt.delete(
+      vt.hatirlatmalar,
+    )..where((h) => h.gorev.equals(kimlik))).go();
+    await (vt.delete(
+      vt.gorevEtiketleri,
+    )..where((e) => e.gorev.equals(kimlik))).go();
+    await (vt.delete(
+      vt.altGorevler,
+    )..where((a) => a.gorev.equals(kimlik))).go();
+    await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
+    for (final (tur, kayit) in [
+      for (final a in altlar) ('alt_gorev', a.kimlik),
+      ('gorev', kimlik),
+    ]) {
+      await (vt.delete(
+        vt.degisiklikler,
+      )..where((d) => d.kayit.equals(kayit))).go();
+      await kaydet(tur, kayit, ['silinme']);
+    }
+  }
+}
+
+/// Görev kaydının ortak dönüşümleri.
+extension GorevKaydiIslemleri on GorevKaydi {
+  /// Seriden ayrılmış, tek seferlik hâli.
+  GorevKaydi get tekrarsiz => copyWith(
+    tekrar: const Value(null),
+    seri: const Value(null),
+    seriTarih: const Value(null),
+    seriSaat: const Value(null),
+  );
 }
 
 /// Yazma başarısız oldu. Yalnız hatanın türünü ve SQLite kodunu taşır.
 final class KayitHatasi implements Exception {
-  new _(Object neden)
+  /// Asıl hatadan.
+  new(Object neden)
     : tur = '${neden.runtimeType}',
       kod = RegExp(r'SqliteException\((\d+)\)').firstMatch('$neden')?[1];
 
