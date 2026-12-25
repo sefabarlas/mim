@@ -2,6 +2,8 @@
 
 Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini söylemen yeter.
 
+Yanında **Karar** yazan satırlara sen karar verdin. Ötekiler senin okumanı bekliyor.
+
 ## Dilim 2, Hatırlat
 
 | Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
@@ -26,7 +28,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
 | --- | --- | --- | --- | --- |
 | Plan onaysız uygulansın mı? | [Dilim 3 planı](dilimler/dilim-03-tekrarla.md) yazıldı ve beklenmeden kodlandı; sürüm 0.3.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
-| Tekrarlayan görev silinince ne olsun? | Seri durur, yeni sefer açılmaz; Geri al seriyi de döndürür. Belgeye eklendi | Belgede yazmıyordu; silmek “artık istemiyorum” demektir | “Yalnız bu sefer mi, hepsi mi?” diye sormak | Orta: yeni sayfa |
+| Tekrarlayan görev silinince ne olsun? | Seri durur, yeni sefer açılmaz; Geri al seriyi de döndürür. Belgeye eklendi. **Karar (25 Aralık 2026):** onaylandı, seri durur | Belgede yazmıyordu; silmek “artık istemiyorum” demektir | “Yalnız bu sefer mi, hepsi mi?” diye sormak | Orta: yeni sayfa |
 | Gece yarısından sonra bitirilen iş hangi günün? | 04:00’ten önce önceki günün | 23:50 işi 00:10’da bitince o akşamın seferi atlanmasın | Takvim günü | Küçük: tek işlev |
 | Dünkü iş bugün saatinden önce bitirilirse? | Sonraki sefer yarındır; 08:00’de bitirilen 09:00 işi bugün yeniden hatırlatmaz | Belgedeki “bugünden sonraki ilk zaman” kuralı | Bugünkü seferi de açmak | Küçük: tek işlev |
 | Zaman satırından değişiklik seriyi etkiler mi? | Saat değişince serinin saati de değişir. Gün değişince yalnız o sefer kayar; aralıklı tekrarda düzen yeni günden sayılır. Tarih kalkınca tekrar da kalkar | Erteleme için ayrı satırlar var; Zaman görevin kendisini düzenler | Her değişiklikte “bu sefer mi, hepsi mi?” sorusu | Orta |
@@ -50,14 +52,14 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Tekrarlayan iş Tamamlananlar’dan yeniden açılınca sıradaki sefer ne olsun? | Dokunulmadıysa kalkar, iş seriye döner. Ertelendiyse, düzenlendiyse veya açılan iş son sefer değilse iş seriden ayrılıp tek seferlik olur, seri sürer | Bir seride tek açık görev kuralı bozulmasın, elle yapılan değişiklik kaybolmasın | Yeniden açmayı yalnız son sefere izin vermek | Orta: bir işlev ve testleri |
 | Liste veya etiket silinince görevleri? | Görevler kalır, listesiz veya etiketsiz olur; onay sorulmaz, Geri al vardır | Belgede ikinci bir soru yok; silmek geri alınabilir | Görevleri de silmek | Orta |
 | Tamamlanmış görevin ekranı? | “Tamamlandı, Bugün 11:05” ve tek düğme “Yeniden aç”; ad, not, liste, öncelik ve etiket değişir, alt görevler yalnız okunur | Tuvalde bu hâl yok | Hiç açılmasın | Küçük |
-| Aramada “cop” yazınca “çöp” bulunsun mu? | Hayır. Büyük küçük harf fark etmez, ama ş ile s, ı ile i ayrı harftir | Türkçede ayrı sözcükler; çözücü de böyle | İşaretsiz yazılanı da bulmak | Küçük: tek işlev |
+| Aramada “cop” yazınca “çöp” bulunsun mu? | Hayır. Büyük küçük harf fark etmez, ama ş ile s, ı ile i ayrı harftir. **Karar (25 Aralık 2026):** bulsun; 0.7.1’de eklendi | Türkçede ayrı sözcükler; çözücü de böyle | İşaretsiz yazılanı da bulmak | Küçük: tek işlev |
 | Birden çok sözcük aranınca? | Hepsi geçmeli, sırası önemsiz; sözcükler ad, not ve alt görevlere dağılmış olabilir | “fatura öde” ile “Elektrik faturasını öde” bulunsun | Yazıldığı gibi aramak | Küçük |
 | Alt görev nasıl silinir ve taşınır? | Ada dokununca düzenlenir, sağda çarpı çıkar; adı boşaltmak da siler. Uzun basıp sürükleyince taşınır | Tuvalde yalnız ekleme var; kılavuz sıralanabilir liste diyor | Kaydırarak silmek | Küçük |
 | İşaretlenen alt görev aşağı insin mi? | Yerinde kalır | Tuvaldeki gibi; yanlış dokunuş kolay geri alınır | Bitenler alta | Küçük |
 | Yeni etiketin rengi? | Gri; etiketin ekranından değişir | Yazarken renk sorulmaz | Sırayla renk vermek | Küçük |
 | Yeni listenin rengi? | Kullanılmayan ilk renk seçili gelir | Listeler birbirinden ayrılsın | Hep aynı renk | Küçük |
 | Yazma alanında seçilen liste sonraki görevde dursun mu? | Bir listenin içinden yazılıyorsa durur, başka yerde durmaz | Fark edilmeden yanlış listeye yazılmasın | Son listeyi hatırlamak | Küçük |
-| Listelerin sırası? | Açıldıkları sıra; değiştirilemez | Tuvalde sıralama yok | Sürükleyerek sıralamak | Orta |
+| Listelerin sırası? | Açıldıkları sıra; değiştirilemez. **Karar (25 Aralık 2026):** sürükleyerek sıralansın; önce tasarımı hazırlanacak | Tuvalde sıralama yok | Sürükleyerek sıralamak | Orta |
 | “Yarına bak” ne zaman görünür? | Yarın iş varsa | Boş ekrana götürmesin | Hep | Küçük |
 | Çöp kutusu satırı ve Ayarlar düğmesi? | Dilimleri gelene kadar gizli | Çalışmayan düğme gösterilmez | Soluk göstermek | Yok |
 | Yazma alanındaki simgeler | 48 yerine tuvaldeki 44 genişlik, yükseklik 48 | Dört simge ve zaman çipi tek satıra sığsın | 48; bayrak simgesi alt satıra iner | Küçük: tek sayı |
@@ -69,11 +71,11 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | --- | --- | --- | --- | --- |
 | Plan onaysız uygulansın mı? | [Dilim 5 planı](dilimler/dilim-05-ritim.md) yazıldı ve beklenmeden kodlandı; sürüm 0.5.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
 | “Bugün 7 işin var” neyi sayar? | O gün yapılacakları ve gecikenleri; tekrarlayan iş bir kez sayılır | Bugün ekranında gördüğün sayıyla tutsun | Gecikenleri ayrı saymak | Küçük: tek işlev |
-| “Bildirimlerde adı gizle” nerede geçerli? | Bildirimin her yerinde; açık telefonda da, sabah özetinde de ad yazmaz | Kullanılan bildirim paketinde kilit ekranına ayrı metin verme yolu yok | Android’e özel kod yazmak; iPhone’da karşılığı ayrıca araştırılır | Orta |
+| “Bildirimlerde adı gizle” nerede geçerli? | Bildirimin her yerinde; açık telefonda da, sabah özetinde de ad yazmaz. **Karar (25 Aralık 2026):** böyle kalır; adı “Kilit ekranında adı gizle” idi, 0.7.1’de değişti | Kullanılan bildirim paketinde kilit ekranına ayrı metin verme yolu yok | Android’e özel kod yazmak; iPhone’da karşılığı ayrıca araştırılır | Orta |
 | Günlük bildirimler ne kadar dikkat çeksin? | Sesli gelir, ekranın üstüne açılmaz, Rahatsız Etmeyin’i delmez. Android ayarlarında ayrı durur | Acil değiller; hatırlatmalardan ayrı kapatılabilsin | Hatırlatmalar gibi | Küçük; kanal kurulduktan sonra adı değişmeli |
 | Telefon o saatte kapalıysa? | Sabah özeti aynı gün açılınca gelir. Kaçan akşam sorusu ertesi gün sorulmaz | Özet gün boyu işe yarar, dünkü soru yaramaz | İkisi de gelsin | Küçük |
 | Gece 06:00’dan önceye alınırsa? | “bu gece” takvimde ertesi gündür; 00:30 o gecenin sonudur | “cuma gece 12’de” ile aynı kural | Aynı takvim günü | Küçük: tek işlev |
-| Haftalık bakışta “Kalsın” ne yapar? | Satırı o bakışlık kaldırır, işi değiştirmez; haftaya yine sorar | Belgede ertelenen bir süre yok | Bir daha sormamak | Orta: yeni sütun ister |
+| Haftalık bakışta “Kalsın” ne yapar? | Satırı o bakışlık kaldırır, işi değiştirmez; haftaya yine sorar. **Karar (25 Aralık 2026):** onaylandı, her hafta sorar | Belgede ertelenen bir süre yok | Bir daha sormamak | Orta: yeni sütun ister |
 | Haftalık bakışta “Tarih ver” geri alınır mı? | Alınmaz; yalnız Sil’de Geri al var | Tarih görevden değiştirilebilir | Geri al eklemek | Küçük |
 | Kapalı bildirimin saat satırı? | Gizlenir | Etkisi olmayan ayar sorulmasın | Soluk göstermek | Küçük |
 | Haftanın günü nasıl seçilir? | “Gün ve saat” sayfası: yedi gün, saat ve Tamam | Tuvalde sayfası yok; var olan parçalarla yapıldı | Ayrı tasarım | Küçük |
@@ -103,7 +105,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | --- | --- | --- | --- | --- |
 | Plan onaysız uygulansın mı? | [Dilim 7 planı](dilimler/dilim-07-koru.md) yazıldı ve beklenmeden kodlandı; sürüm 0.7.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
 | Günlük yedek ne zaman alınır? | Mim açılınca veya öne gelince, o gün alınmadıysa | Her gün açılan uygulamada yeter; pil ve üretici kısıtına takılmaz | Arka planda alma; Mim hiç açılmasa da yedek olur | Orta: iki platformda arka plan işi |
-| Android’de klasör seçilmeden ne olur? | Yedek alınmaz, Ayarlar’da “Klasör seç” yazar | Sistem, seçmeden erişim vermez; geniş depolama izni istenmedi | İlk açılışta sormak veya Bugün’de hatırlatmak | Küçük |
+| Android’de klasör seçilmeden ne olur? | Yedek alınmaz, Ayarlar’da “Klasör seç” yazar. **Karar (25 Aralık 2026):** Mim bir kez hatırlatsın; 0.7.1’de Bugün’e kapatılabilir uyarı eklendi, üç açık görevde çıkar | Sistem, seçmeden erişim vermez; geniş depolama izni istenmedi | İlk açılışta sormak veya Bugün’de hatırlatmak | Küçük |
 | Yedeğe ne girmez? | Değişiklik kaydı, kurulu hatırlatmalar, yedek klasörü, günlük yedeğin açık olup olmadığı ve o telefonun izin adımları | Başka telefonda anlamları yok | Hepsini almak | Küçük |
 | Yükleme ayarları da değiştirsin mi? | Evet: tema, gün bölümleri, bildirim saatleri. Sayfa bunu söyler | Yedek, o günkü hâlin kendisidir | Yalnız görevler | Küçük |
 | Elle ve yüklemeden önce alınanlar silinsin mi? | Hayır, yalnız günlükler 14’te tutulur | Bilerek aldığın yedek kendiliğinden kaybolmasın | Onlara da sınır | Küçük |
@@ -117,13 +119,14 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 
 ## Senden cevap bekleyen
 
-- **iPhone widget’ının Apple kaydı:** App Group ve ikinci uygulama kimliği. Adımlar [kurulum belgesinde](kurulum.md#bir-kez-widget-kaydı). Hesabına dokunulmadı.
-  - `ios.yml` içinde değişiklik gerekmiyor görünüyor: imza otomatik, profilleri iş akışı kendisi alıyor. Apple’a karşı denenmedi.
-  - İş akışı 1 Ocak 2027’de ana daldan kendiliğinden çalışır. Bu dal o güne kadar birleşir ama kayıt yapılmamış olursa Arşiv adımı büyük olasılıkla düşer ve yeni yapı yüklenmez. Telefondaki uygulama çalışmaya devam eder; 24 Aralık’ta yüklenen yapı yaklaşık 24 Mart’a kadar açılır.
-  - Kaydı yapınca **ios** iş akışını elle çalıştır. Kayıttan önce birleştirmek istemezsen dal bekleyebilir.
+- **Yukarıdaki tablolar:** yanında **Karar** yazmayan satırlar.
+- **Liste sıralaması:** sürükleyerek sıralama istedin. Tasarımı hazırlanıp onayına sunulacak, sonra kodlanacak.
 
-- **“15 dakika sonra” tanınsın mı?** Bugün yalnız “2 saat sonra” kalıbı var; “15 dakika sonra fırını kapat” bütünüyle görev adında kalıyor ve hatırlatma kurulmuyor. Belgedeki örneklerde olmadığı için eklenmedi. Önerim: eklemek; küçük iş.
-- **iPhone yüklemesi:** ilk TestFlight yüklemesi Apple’daki kimliğe “zamana duyarlı bildirim” yetkisini de ister. Gece yükleme yapılmadı.
+## Kapananlar
+
+- **iPhone widget’ının Apple kaydı** yapıldı: App Group ve ikinci uygulama kimliği.
+- **iPhone yüklemesi:** 0.7.0 (3) 25 Aralık 2026’da TestFlight’a yüklendi.
+- **“15 dakika sonra” tanınsın mı?** Tanınsın dedin; 0.7.1’de eklendi. “15 dk sonra”, “yarım saat sonra”, “bir buçuk saat sonra” ve “1 saat 15 dakika sonra” da anlaşılır.
 
 ## iPhone’da denenecekler
 
@@ -131,7 +134,7 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 
 Dilim 2 iPhone simülatöründe denendi ([görülenler](dilimler/dilim-02-hatirlat.md#iphone-simülatöründe-görülen)), gerçek iPhone’da hiç denenmedi. Ayrıntılı liste [planın 8. görevinde](dilimler/dilim-02-hatirlat.md#iphoneda-denenecekler); kısası:
 
-1. TestFlight’a yükle, 0.1.0’ın üstüne kur; eski görevler dursun.
+1. TestFlight’tan 0.1.0’ın üstüne kur; eski görevler dursun.
 2. İlk saatli görevi yaz; Hatırlatma kontrolünde izni ver, ekran kilitliyken denemeyi bekle.
 3. Mim kapalıyken kilit ekranından Tamamla, 1 saat ve Yarın’a bas; sonra Mim’i açıp görevlere bak.
 4. Bir göreve dokunma; 10 dakika ve 1 saat sonra yine gelsin, tek grupta dursun.
@@ -178,7 +181,7 @@ iPhone’da Dilim 5’in de hiçbir denemesi yapılmadı. Ayrıntılı liste [pl
 
 iPhone’da Dilim 6’nın da hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 5. görevinde](dilimler/dilim-06-hizli-erisim.md#iphoneda-denenecekler); kısası:
 
-1. Önce [widget kaydını](kurulum.md#bir-kez-widget-kaydı) yap, **ios** iş akışını çalıştır, eskisinin üstüne kur; eski görevler dursun.
+1. TestFlight’tan eskisinin üstüne kur; eski görevler dursun. Widget kaydı yapıldı.
 2. Mim’i bir kez aç, orta boy widget’ı ekle; işler görünsün. Hep “Aklında ne var?” yazıyorsa kayıt eksiktir.
 3. Mim kapalıyken artıya bas; klavyesiyle yazma alanı gelsin, süreyi tut.
 4. Kilit ekranına yuvarlağı ve dikdörtgeni ekle; adı gizle’yi açıp bir daha bak.
