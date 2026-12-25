@@ -260,6 +260,16 @@ final class Bildirim {
 String bildirimImzasi(String? baslik, String? govde, String? veri) =>
     '$baslik\n$govde\n$veri';
 
+/// [bildirimImzasi]ndaki an; yinelenen veya tanınmayan bildirimde `null`.
+DateTime? bildirimAni(String? imza) {
+  try {
+    final veri = jsonDecode(imza!.split('\n').last) as Map<String, dynamic>;
+    return DateTime.fromMillisecondsSinceEpoch(veri['an'] as int);
+  } on Object {
+    return null;
+  }
+}
+
 /// Bildirimin verisinden yanıtı çözer. Tanınmayan veri `null` verir.
 BildirimYaniti? yanitCoz(String? veri, String? dugme) {
   if (veri == null) return null;

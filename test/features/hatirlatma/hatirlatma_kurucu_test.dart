@@ -26,9 +26,10 @@ void main() {
   late SahteTelefon telefon;
   late HatirlatmaKurucu kurucu;
 
-  setUp(() {
+  setUp(() async {
     an = DateTime(2026, 12, 24, 14);
     vt = Veritabani(NativeDatabase.memory());
+    await ritimKapat(vt);
     depo = testDeposu(vt, () => an);
     telefon = SahteTelefon();
     kurucu = HatirlatmaKurucu(vt, depo, telefon, simdi: () => an);

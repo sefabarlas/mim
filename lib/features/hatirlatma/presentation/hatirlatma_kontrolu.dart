@@ -9,7 +9,6 @@ import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
-import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/shared/bilesenler/ayar_satiri.dart';
@@ -60,24 +59,17 @@ class _KontrolDurumu extends ConsumerState<HatirlatmaKontrolu> {
       unawaited(yap().then((_) {}, onError: hatayiBildir));
 
   Future<void> _denemeKur() async {
-    final bildirimler = ref.read(bildirimlerSaglayici);
     final an = ref.read(saatSaglayici)().add(const Duration(minutes: 1));
     setState(() {
       _evre = _Evre.deneme;
       _denemeAni = an;
     });
-    await bildirimler.kur(
-      Bildirim.deneme(
-        an,
-        kesin: await bildirimler.kesinOlur(),
-        odakta: await ref.read(ayarDeposuSaglayici).acik(Ayar.odaktaGoster),
-      ),
-    );
+    await ref.read(hatirlatmaKurucuSaglayici).denemeKur(an);
   }
 
   void _denemeBitti(_Evre yeni) {
     setState(() => _evre = yeni);
-    _calistir(() => ref.read(bildirimlerSaglayici).kaldir(denemeBildirimi));
+    _calistir(() => ref.read(hatirlatmaKurucuSaglayici).denemeyiKaldir());
   }
 
   Future<void> _odakta({required bool acik}) async {

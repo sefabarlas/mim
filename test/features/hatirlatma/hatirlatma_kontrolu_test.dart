@@ -19,7 +19,10 @@ void main() {
   late Veritabani vt;
   late SahteTelefon telefon;
 
-  setUp(() => vt = bellekVeritabani());
+  setUp(() async {
+    vt = bellekVeritabani();
+    await ritimKapat(vt);
+  });
   tearDown(() => vt.close());
 
   Map<Izin, bool> kapali(Iterable<Izin> izinler) => {

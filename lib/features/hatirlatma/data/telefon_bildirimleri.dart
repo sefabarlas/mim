@@ -15,6 +15,14 @@ const hatirlatmaKanali = AndroidNotificationChannel(
   importance: Importance.max,
 );
 
+/// Android'de günlük bildirimlerin kanalı. Ayrıdır ki Rahatsız Etmeyin ayarı
+/// onlara geçmesin ve telefonun ayarlarında kendi başına kısılabilsin.
+const gunlukKanali = AndroidNotificationChannel(
+  'gunluk',
+  'Günlük bildirimler',
+  description: 'Sabah özeti, akşam sorusu ve haftalık bakış.',
+);
+
 /// `flutter_local_notifications` ile kurulan bildirimler.
 class TelefonBildirimleri implements Bildirimler {
   /// Paketin tek örneğini kullanır.
@@ -90,44 +98,55 @@ class TelefonBildirimleri implements Bildirimler {
   };
 
   @override
-  Future<void> kur(Bildirim b) => _paket.zonedSchedule(
-    id: b.no,
-    title: b.baslik,
-    body: b.govde,
-    payload: b.veri,
-    // An bellidir; saat dilimi değişince kurucu yeniden hesaplar.
-    scheduledDate: tz.TZDateTime.from(b.an, tz.UTC),
-    androidScheduleMode: b.kesin
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle,
-    notificationDetails: NotificationDetails(
-      android: AndroidNotificationDetails(
-        hatirlatmaKanali.id,
-        hatirlatmaKanali.name,
-        channelDescription: hatirlatmaKanali.description,
-        channelBypassDnd: b.odakta,
-        importance: hatirlatmaKanali.importance,
-        priority: Priority.max,
-        category: AndroidNotificationCategory.reminder,
-        color: MimRenkler.acik.marka,
-        when: b.an.millisecondsSinceEpoch,
-        timeoutAfter: b.omur?.inMilliseconds,
-        actions: [
-          if (b.tur == BildirimTuru.gorev)
-            for (final e in BildirimEylemi.values)
-              AndroidNotificationAction(e.name, e.metin),
-        ],
+  Future<void> kur(Bildirim b) {
+    final kanal = b.tur.gunluk ? gunlukKanali : hatirlatmaKanali;
+    return _paket.zonedSchedule(
+      id: b.no,
+      title: b.baslik,
+      body: b.govde,
+      payload: b.veri,
+      // An bellidir; saat dilimi değişince kurucu yeniden hesaplar.
+      scheduledDate: tz.TZDateTime.from(b.an, tz.UTC),
+      matchDateTimeComponents: switch (b.tekrar) {
+        BildirimTekrari.gunluk => DateTimeComponents.time,
+        BildirimTekrari.haftalik => DateTimeComponents.dayOfWeekAndTime,
+        null => null,
+      },
+      androidScheduleMode: b.kesin
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          kanal.id,
+          kanal.name,
+          channelDescription: kanal.description,
+          channelBypassDnd: b.odakta,
+          importance: kanal.importance,
+          priority: b.tur.gunluk ? Priority.defaultPriority : Priority.max,
+          styleInformation: b.tur.gunluk
+              ? BigTextStyleInformation(b.govde ?? '')
+              : null,
+          category: AndroidNotificationCategory.reminder,
+          color: MimRenkler.acik.marka,
+          when: b.an.millisecondsSinceEpoch,
+          timeoutAfter: b.omur?.inMilliseconds,
+          actions: [
+            if (b.tur == BildirimTuru.gorev)
+              for (final e in BildirimEylemi.values)
+                AndroidNotificationAction(e.name, e.metin),
+          ],
+        ),
+        iOS: DarwinNotificationDetails(
+          categoryIdentifier: b.tur.name,
+          // Aynı görevin hatırlatmaları kilit ekranında tek grupta durur.
+          threadIdentifier: b.gorev ?? b.tur.name,
+          interruptionLevel: b.odakta
+              ? InterruptionLevel.timeSensitive
+              : InterruptionLevel.active,
+        ),
       ),
-      iOS: DarwinNotificationDetails(
-        categoryIdentifier: b.tur.name,
-        // Aynı görevin hatırlatmaları kilit ekranında tek grupta durur.
-        threadIdentifier: b.gorev ?? b.tur.name,
-        interruptionLevel: b.odakta
-            ? InterruptionLevel.timeSensitive
-            : InterruptionLevel.active,
-      ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<void> kaldir(int no) => _paket.cancel(id: no);

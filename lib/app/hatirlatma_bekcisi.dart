@@ -13,8 +13,8 @@ import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 
 /// Uygulama açık kaldıkça hatırlatmaları görevlerle eşit tutar: açılınca, öne
-/// gelince, görev değişince ve bildirim düğmesi arka planda yazınca. Dokunulan
-/// bildirimin ekranını da açar.
+/// gelince, görev veya ayar değişince ve bildirim düğmesi arka planda yazınca.
+/// Dokunulan bildirimin ekranını da açar.
 final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   final vt = ref.watch(veritabaniSaglayici);
   final kurucu = ref.watch(hatirlatmaKurucuSaglayici);
@@ -45,14 +45,9 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
     await kurucu.kur(tazele: tazele);
   });
 
-  /// Mim açıldı: "Mim'i bir kez aç" bildiriminin işi bitti. Aynı numara
-  /// yeniden kurulabildiği için kurmadan önce biter.
   Future<void> acildi() async {
     await hazir;
-    final gorunen = await bildirimler.gorunenler();
-    if (gorunen.contains(uygulamayiAcBildirimi)) {
-      await bildirimler.kaldir(uygulamayiAcBildirimi);
-    }
+    await kurucu.acildi();
   }
 
   // Başka bağlantının yazdığını Drift kendiliğinden görmez.
@@ -60,7 +55,7 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
       vt.notifyUpdates({for (final t in vt.allTables) TableUpdate.onTable(t)});
 
   final degisen = vt
-      .tableUpdates(TableUpdateQuery.onTable(vt.gorevler))
+      .tableUpdates(TableUpdateQuery.onAllTables([vt.gorevler, vt.ayarlar]))
       .listen((_) => kur());
   final yasam = AppLifecycleListener(
     onResume: () => _calistir(() => acildi().whenComplete(disaridanDegisti)),

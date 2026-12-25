@@ -67,6 +67,7 @@ class _Ay {
   bool acIstedi = false;
 
   Future<void> basla() async {
+    await ritimKapat(vt);
     await depo.ekle(
       Cozum(
         ad: 'ilaç',

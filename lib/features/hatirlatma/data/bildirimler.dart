@@ -3,7 +3,9 @@ import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 /// Telefonun bildirimleri. Uygulama bildirim paketini yalnız buradan kullanır;
 /// testler sahtesini verir.
 abstract interface class Bildirimler {
-  /// Görev hatırlatmalarına ayrılan yer.
+  /// Görev hatırlatmalarına ayrılan yer. Bunun dışında en çok 10 bildirim
+  /// kurulur: 7 sabah özeti, akşam sorusu, haftalık bakış ve "Mim’i bir kez
+  /// aç".
   int get kapasite;
 
   /// Bildirimleri hazırlar; uygulama açıkken dokunulan bildirim [onDokun] ile

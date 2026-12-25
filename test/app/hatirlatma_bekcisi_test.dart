@@ -19,9 +19,10 @@ void main() {
   late GorevDeposu depo;
   late SahteTelefon telefon;
 
-  setUp(() {
+  setUp(() async {
     an = DateTime(2026, 12, 24, 14, 5);
     vt = bellekVeritabani();
+    await ritimKapat(vt);
     depo = testDeposu(vt, () => an);
     telefon = SahteTelefon();
   });

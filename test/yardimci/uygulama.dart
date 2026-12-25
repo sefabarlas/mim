@@ -104,6 +104,14 @@ Future<void> mimAc(
 Future<void> kontrolGorulsun(Veritabani vt) =>
     AyarDeposu(vt).yaz(Ayar.kontrolGoruldu, acik: true);
 
+/// Sabah özeti, akşam sorusu ve haftalık bakış kurulmaz; yalnız görevler.
+Future<void> ritimKapat(Veritabani vt) async {
+  final ayarlar = AyarDeposu(vt);
+  for (final a in [Ayar.sabahOzeti, Ayar.aksamSorusu, Ayar.haftalikBakis]) {
+    await ayarlar.yaz(a, acik: false);
+  }
+}
+
 /// Kimlikleri k1, k2… olan depo.
 GorevDeposu testDeposu(Veritabani vt, DateTime Function() simdi) {
   var no = 0;

@@ -73,12 +73,12 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 
 **Sonuç:** Telefonda kurulu olan her zaman plana eşittir, sınır aşılmaz.
 
-- [ ] Test yaz: günlük bildirimler kurulur; ikinci çalıştırma bir şey yapmaz; iş veya ayar değişince yalnız değişen yenilenir
-- [ ] Test yaz: dolu kapasitede toplam 400 ve 64; deneme beklerken de
-- [ ] Test yaz: “Kilit ekranında adı gizle” kurulu hatırlatmalara uygulanır, başlık “Bir hatırlatman var” olur
-- [ ] Test yaz: kaçan bu sabahın özeti durur, eskisi kalkar; tarihsiz iş kalmayınca ekrandaki haftalık bakış kalkar
-- [ ] Test yaz: günlük bildirimler Rahatsız Etmeyin’i delmez
-- [ ] Commit: `feat(hatirlatma): günlük bildirimleri kur ve yenile`
+- [x] Test yaz: günlük bildirimler kurulur; ikinci çalıştırma bir şey yapmaz; iş veya ayar değişince yalnız değişen yenilenir
+- [x] Test yaz: dolu kapasitede toplam 400 ve 64; deneme beklerken de
+- [x] Test yaz: “Kilit ekranında adı gizle” kurulu hatırlatmalara uygulanır, başlık “Bir hatırlatman var” olur
+- [x] Test yaz: kaçan bu sabahın özeti durur, eskisi kalkar; tarihsiz iş kalmayınca ekrandaki haftalık bakış kalkar
+- [x] Test yaz: günlük bildirimler Rahatsız Etmeyin’i delmez
+- [x] Commit: `feat(hatirlatma): günlük bildirimleri kur ve yenile`
 
 ## Görev 4: Dokununca
 
