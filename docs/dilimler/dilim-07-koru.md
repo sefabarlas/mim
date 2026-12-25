@@ -99,13 +99,13 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 **Sonuç:** Günde bir yedek, son 14’ü, yükleme öncesi yedek ve hata hâli.
 
-- [ ] Test yaz: gün içinde bir kez; ertesi gün yeniden; kapalıyken veya klasör yokken almaz
-- [ ] Test yaz: yazılan geri okunur; farklıysa yedek alınmamış sayılır
-- [ ] Test yaz: 15. günlük yedekte en eskisi silinir; elle alınan, yükleme öncesi alınan, başka uygulamanın ve adı benzeyen dosyalar durur
-- [ ] Test yaz: klasöre ulaşılamayınca hata yazılır, sonraki başarıda kalkar
-- [ ] Test yaz: yükleme öncesi yedek alınamazsa yükleme başlamaz
-- [ ] Test yaz: açılınca ve öne gelince günlük yedek ve süresi dolanlar; yüklemeden sonra hatırlatmalar ve widget yeni veriyle
-- [ ] Commit: `feat(yedek): günlük yedek, temizlik ve geri yükleme`
+- [x] Test yaz: gün içinde bir kez; ertesi gün yeniden; kapalıyken veya klasör yokken almaz
+- [x] Test yaz: yazılan geri okunur; farklıysa yedek alınmamış sayılır
+- [x] Test yaz: 15. günlük yedekte en eskisi silinir; elle alınan, yükleme öncesi alınan, başka uygulamanın ve adı benzeyen dosyalar durur
+- [x] Test yaz: klasöre ulaşılamayınca hata yazılır, sonraki başarıda kalkar
+- [x] Test yaz: yükleme öncesi yedek alınamazsa yükleme başlamaz
+- [x] Test yaz: açılınca ve öne gelince günlük yedek ve süresi dolanlar; yüklemeden sonra hatırlatmalar ve widget yeni veriyle
+- [x] Commit: `feat(yedek): günlük yedek, temizlik ve geri yükleme`
 
 ## Görev 4: Telefon tarafı
 

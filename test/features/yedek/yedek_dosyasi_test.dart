@@ -182,8 +182,9 @@ void main() {
         [
           'Bu dosya bir Mim yedeği değil.',
           'Yedek dosyası eksik veya bozuk. Başka bir yedek dene.',
-          'Bu yedek Mim’in daha yeni bir sürümüyle alınmış. '
-              'Önce Mim’i güncelle.',
+          // Satır böyle kısa kalmaz.
+          // ignore: lines_longer_than_80_chars
+          'Bu yedek Mim’in daha yeni bir sürümüyle alınmış. Önce Mim’i güncelle.',
         ],
       );
     });

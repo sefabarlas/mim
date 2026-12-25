@@ -174,6 +174,14 @@ void main() {
       expect(await vt.select(vt.hatirlatmalar).get(), isEmpty);
     });
 
+    test('duran görevin gelmiş hatırlatması unutulmaz', () async {
+      final vt = await ornek();
+      await telefonaOzelYaz(vt, gorev: 'g-plan');
+      final once = await vt.select(vt.hatirlatmalar).get();
+      await yedekVerisiYaz(vt, await yedekVerisiOku(vt), an: an);
+      expect(await vt.select(vt.hatirlatmalar).get(), once);
+    });
+
     test('boş yedek boş veri getirir', () async {
       final vt = await ornek();
       await yedekVerisiYaz(vt, dosyadan(await yedekVerisiOku(ac())), an: an);

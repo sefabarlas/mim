@@ -55,7 +55,8 @@ Future<void> yedekVerisiDenetle(YedekVerisi veri) async {
 
 /// Şimdiki verinin yerine [veri]yi koyar. Tek işlemdir: yarıda kalırsa veya
 /// yazılan, dosyadakiyle aynı çıkmazsa hiçbir satır değişmez. Telefona özel
-/// ayarlar durur; kurulu hatırlatmalar silinir, yeniden kurulmaları gerekir.
+/// ayarlar ve duran görevlerin hatırlatma kayıtları kalır; hatırlatmaların
+/// yeniden kurulması gerekir.
 Future<void> yedekVerisiYaz(
   Veritabani vt,
   YedekVerisi veri, {
@@ -64,6 +65,7 @@ Future<void> yedekVerisiYaz(
   try {
     await vt.transaction(() async {
       final eski = await yedekVerisiOku(vt);
+      final hatirlatmalar = await vt.select(vt.hatirlatmalar).get();
       await vt.delete(vt.hatirlatmalar).go();
       for (final t in yedeklenenTablolar(vt).reversed) {
         await (vt.delete(t)..where(
@@ -74,6 +76,13 @@ Future<void> yedekVerisiYaz(
             .go();
       }
       await _yaz(vt, veri);
+      final duran = {for (final g in veri['gorev']!) g['kimlik']};
+      await vt.batch(
+        (b) => b.insertAll(vt.hatirlatmalar, [
+          for (final h in hatirlatmalar)
+            if (duran.contains(h.gorev)) h,
+        ]),
+      );
       await _degisiklikleriYaz(vt, eski, await yedekVerisiOku(vt), an);
     });
   } on YedekHatasi {
