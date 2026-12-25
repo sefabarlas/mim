@@ -74,7 +74,7 @@ class HatirlatmaKurucu {
     final gelenler = _gecerliGelenler(isler, kayitlar.values, simdi);
 
     // Önce boşaltılır: iPhone 64'ten fazlasını tutmaz.
-    final bekleyen = await _bildirimler.bekleyenler();
+    final bekleyen = {...await _bildirimler.bekleyenler()};
     for (final no in bekleyen.keys) {
       final kalsin =
           istenen.containsKey(no) ||
@@ -85,6 +85,12 @@ class HatirlatmaKurucu {
     for (final no in await _bildirimler.gorunenler()) {
       if (no >= ayrilmisBildirim && !gelenler.contains(no)) {
         await _dene(() => _bildirimler.kaldir(no));
+      }
+      // Hatırlatmalar şimdi kuruluyor. Aynı numarayla kurulu olan da kalkar,
+      // aşağıda yeniden kurulur.
+      if (no == uygulamayiAcBildirimi) {
+        await _dene(() => _bildirimler.kaldir(no));
+        bekleyen.remove(no);
       }
     }
 
@@ -149,11 +155,23 @@ class HatirlatmaKurucu {
           ),
     ];
     if (silinecek.isEmpty && eklenecek.isEmpty) return;
-    await _vt.batch((b) {
-      for (final no in silinecek) {
-        b.deleteWhere(_vt.hatirlatmalar, (h) => h.bildirim.equals(no));
-      }
-      b.insertAllOnConflictUpdate(_vt.hatirlatmalar, eklenecek);
+    await _vt.transaction(() async {
+      // Kurulurken "Geri al" ile kaldırılan sefer yazılmaz; sıradaki tur
+      // bildirimini de kaldırır.
+      final gorevler = _vt.selectOnly(_vt.gorevler)
+        ..addColumns([_vt.gorevler.kimlik]);
+      final duran = {
+        for (final g in await gorevler.get()) g.read(_vt.gorevler.kimlik),
+      };
+      await _vt.batch((b) {
+        for (final no in silinecek) {
+          b.deleteWhere(_vt.hatirlatmalar, (h) => h.bildirim.equals(no));
+        }
+        b.insertAllOnConflictUpdate(_vt.hatirlatmalar, [
+          for (final k in eklenecek)
+            if (duran.contains(k.gorev)) k,
+        ]);
+      });
     });
   }
 

@@ -19,6 +19,7 @@ class GorevSatiri extends StatelessWidget {
     this.zaman,
     this.geciken = false,
     this.durum = HalkaDurumu.bos,
+    this.tekrar,
     this.oncelik = Oncelik.yok,
     this.etiketler = const [],
     this.onYarina,
@@ -36,6 +37,9 @@ class GorevSatiri extends StatelessWidget {
 
   /// Halkanın hâli.
   final HalkaDurumu durum;
+
+  /// Adın altında gösterilen tekrar: "Her pazartesi".
+  final String? tekrar;
 
   /// Adın altında gösterilen öncelik.
   final Oncelik oncelik;
@@ -85,12 +89,17 @@ class GorevSatiri extends StatelessWidget {
             fontVariations: tamam ? const [FontVariation('wght', 500)] : null,
           ),
         ),
-        if (oncelik != Oncelik.yok || etiketler.isNotEmpty)
+        if (tekrar != null || oncelik != Oncelik.yok || etiketler.isNotEmpty)
           Wrap(
             spacing: 10,
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (tekrar case final tekrar?)
+                Text(
+                  tekrar,
+                  style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+                ),
               if (oncelik != Oncelik.yok) OncelikIsareti(duzey: oncelik),
               for (final etiket in etiketler) EtiketYazisi(ad: etiket),
             ],

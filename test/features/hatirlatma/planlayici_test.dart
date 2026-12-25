@@ -173,4 +173,34 @@ void main() {
       expect(ilk([is_('a', dakika * 2)]), isNot(ilk([a])));
     });
   });
+
+  group('tekrarlayan görev', () {
+    const gun = Duration(days: 1);
+    const saat = Duration(hours: 1);
+
+    test('gelecekteki üç zamanı kurulur, dördüncüsü uygulamayı açtırır', () {
+      final p = plan([for (var i = 0; i < 5; i++) is_('a', gun * i + saat)]);
+      expect(p.kurulacak, hasLength(9));
+      expect({for (final h in p.kurulacak) h.gorevAni.day}, {24, 25, 26});
+      expect(p.uygulamayiAc, DateTime(2026, 12, 26, 12));
+    });
+
+    test('hatırlatmakta olan zamanı üçten sayılmaz', () {
+      final p = plan([
+        is_('a', dakika * -5),
+        for (var i = 1; i <= 3; i++) is_('a', gun * i),
+      ]);
+      expect(p.kurulacak, hasLength(2 + 9));
+      expect(p.uygulamayiAc, isNull);
+    });
+
+    test('son hatırlatması, sonraki zamanı gelince kalkar', () {
+      final p = plan([is_('a', saat), is_('b', saat * 2), is_('a', gun)]);
+      final son = p.kurulacak.where((h) => h.sira == 2).toList();
+      expect(
+        [for (final h in son) (h.kimlik, h.sonraki)],
+        [('a', simdi.add(gun)), ('b', null), ('a', null)],
+      );
+    });
+  });
 }

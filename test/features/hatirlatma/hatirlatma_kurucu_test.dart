@@ -3,12 +3,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/ayar_deposu.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -325,6 +328,201 @@ void main() {
         }
       }
       expect(await vt.select(vt.gorevler).get(), once);
+    });
+  });
+
+  group('tekrarlayan görev', () {
+    const dokuz = GunSaati(9, 0);
+
+    /// Günlük görevi 24 Aralık 08:00'de kurar.
+    Future<String> gunluk({Tekrar tekrar = const GunlukTekrar()}) async {
+      saat(8, 0);
+      final g = await depo.ekle(
+        Cozum(ad: 'ilaç', tarih: bugun, saat: dokuz, tekrar: tekrar),
+      );
+      await kur();
+      return g.kimlik;
+    }
+
+    /// Kurulu görev bildirimleri: "24 09:00".
+    List<String> kurulu() => ([
+      for (final b in telefon.kurulu.values)
+        if (b.tur == BildirimTuru.gorev) b.an,
+    ]..sort()).map((a) => a.toIso8601String().substring(8, 16)).toList();
+    List<String> uc(int gun, [String saat = '09']) => [
+      '${gun}T$saat:00',
+      '${gun}T$saat:10',
+      '${gun}T${saat == '09' ? '10' : '11'}:00',
+    ];
+
+    Future<GorevKaydi> acik() async => [
+      for (final g in await vt.select(vt.gorevler).get())
+        if (g.tamamlanma == null) g,
+    ].single;
+
+    Future<void> bas(BildirimEylemi e) async {
+      final k = (await acik()).kimlik;
+      await eylemiUygula(depo, (tur: BildirimTuru.gorev, gorev: k, eylem: e));
+      await kur();
+    }
+
+    test('sonraki üç zamanı üçer kez kurulur', () async {
+      await gunluk();
+      expect(kurulu(), [...uc(24), ...uc(25), ...uc(26)]);
+      expect(await kur(), isEmpty);
+    });
+
+    test('“bitince” seferi bitmeden yalnız kendisi', () async {
+      await gunluk(tekrar: const BitinceTekrar(TekrarBirimi.gun, 3));
+      expect(kurulu(), uc(24));
+      gelsin(9, 5);
+      await bas(BildirimEylemi.tamamla);
+      expect(kurulu(), uc(27));
+      expect(telefon.kurulu.containsKey(uygulamayiAcBildirimi), isFalse);
+    });
+
+    test('dördüncü zamandan önceki gün “Mim’i bir kez aç”', () async {
+      await gunluk();
+      expect(
+        telefon.kurulu[uygulamayiAcBildirimi]!.an,
+        DateTime(2026, 12, 26, 12),
+      );
+    });
+
+    test('hatırlatmalar yeniden kurulunca o uyarı kalkar', () async {
+      final k = await gunluk();
+      an = DateTime(2026, 12, 26, 13);
+      telefon.gelsin(an);
+      expect(telefon.ekranda, contains(uygulamayiAcBildirimi));
+      await kur();
+      expect(telefon.ekranda, isNot(contains(uygulamayiAcBildirimi)));
+      expect(telefon.kurulu[uygulamayiAcBildirimi], isNotNull);
+
+      // Eskisi ekrandayken yenisi de kuruluysa yalnız eskisi gider.
+      telefon.ekranda.add(uygulamayiAcBildirimi);
+      await kur();
+      expect(telefon.ekranda, isNot(contains(uygulamayiAcBildirimi)));
+      expect(telefon.kurulu[uygulamayiAcBildirimi], isNotNull);
+      await depo.sil(k);
+      await kur();
+      expect(telefon.kurulu, isEmpty);
+    });
+
+    test('Tamamla bitirir ve sonraki tekrarı kurar', () async {
+      final k = await gunluk();
+      gelsin(9, 0);
+      await bas(BildirimEylemi.tamamla);
+      expect((await acik()).kimlik, isNot(k));
+      expect(kurulu(), [...uc(25), ...uc(26), ...uc(27)]);
+      expect(telefon.ekranda, isEmpty);
+    });
+
+    test('1 saat yalnız o seferi kaydırır', () async {
+      await gunluk();
+      gelsin(9, 0);
+      await bas(BildirimEylemi.birSaat);
+      expect(kurulu(), [...uc(24, '10'), ...uc(25), ...uc(26)]);
+      gelsin(10, 0);
+      await bas(BildirimEylemi.tamamla);
+      expect(kurulu().take(3), uc(25));
+    });
+
+    test('Yarın, ertesi günün seferiyle çakışmaz', () async {
+      await gunluk();
+      gelsin(9, 0);
+      await bas(BildirimEylemi.yarin);
+      expect(kurulu(), [...uc(25), ...uc(26), ...uc(27)]);
+    });
+
+    test('dünkü bitmeden bugünkü hatırlatırsa görev onu bekler', () async {
+      final k = await gunluk();
+      an = DateTime(2026, 12, 25, 9, 5);
+      telefon.gelsin(an);
+
+      // Uygulama açılmadan önce kurulanlardan okunur.
+      final l = await depo.bugun(an).first;
+      expect((l.siradaki!.kimlik, l.neden), (k, SiradakiNeden.bekliyor));
+      final hal = hatirlatmaHali(l.siradaki!, an)!;
+      expect(hal.son, DateTime(2026, 12, 25, 9));
+      expect(hal.sonraki, DateTime(2026, 12, 25, 9, 10));
+
+      // Dünkü bildirim kalkar, bugünküler kurulu kalır.
+      await kur();
+      expect(telefon.ekranda, hasLength(1));
+      expect(kurulu(), [
+        '25T09:10',
+        '25T10:00',
+        ...uc(26),
+        ...uc(27),
+        ...uc(28),
+      ]);
+
+      an = DateTime(2026, 12, 25, 10);
+      final s = await depo.bugun(an).first;
+      expect(s.neden, SiradakiNeden.geciken);
+    });
+
+    test('serinin saati değişince eskisi sayılmaz', () async {
+      final k = await gunluk();
+      an = DateTime(2026, 12, 25, 9, 5);
+      telefon.gelsin(an);
+      await depo.guncelle(k, zaman: (bugun, const GunSaati(12, 0)));
+      expect((await depo.bugun(an).first).neden, SiradakiNeden.geciken);
+      await kur();
+      expect(telefon.ekranda, isEmpty);
+      expect(kurulu().take(3), ['25T12:00', '25T12:10', '25T13:00']);
+    });
+
+    test('geri alınınca yeni seferin bildirimi kalmaz', () async {
+      final k = await gunluk();
+      final geri = await depo.tamamla(k);
+      await kur();
+      await geri!();
+      await kur();
+      expect({for (final b in telefon.kurulu.values) ?b.gorev}, {k});
+      expect(kurulu(), [...uc(24), ...uc(25), ...uc(26)]);
+    });
+
+    test('kurulurken geri alınsa da yeni seferin bildirimi kalmaz', () async {
+      final k = await gunluk();
+      final geri = await depo.tamamla(k);
+      late Future<void> sonra;
+      telefon.kurulurken = () async {
+        await geri!();
+        // Görev değişince bekçi yeniden kurdurur.
+        sonra = kurucu.kur();
+      };
+      await kurucu.kur();
+      await sonra;
+      expect({for (final b in telefon.kurulu.values) ?b.gorev}, {k});
+      expect(kurulu(), [...uc(24), ...uc(25), ...uc(26)]);
+    });
+
+    test('silinince hiçbir zamanı kurulu kalmaz', () async {
+      final k = await gunluk();
+      await depo.sil(k);
+      await kur();
+      expect(telefon.kurulu, isEmpty);
+    });
+
+    test('iPhone’da 30 günlük görevle sınır aşılmaz', () async {
+      saat(8, 0);
+      telefon = SahteTelefon(kapasite: 54);
+      kurucu = HatirlatmaKurucu(vt, depo, telefon, simdi: () => an);
+      for (var i = 0; i < 30; i++) {
+        await depo.ekle(
+          Cozum(
+            ad: 'g$i',
+            tarih: bugun,
+            saat: GunSaati(9, i),
+            tekrar: const GunlukTekrar(),
+          ),
+        );
+      }
+      await kur();
+      expect(kurulu(), hasLength(54));
+      expect(kurulu().where((z) => z.startsWith('24T09')), hasLength(30));
+      expect(telefon.kurulu, hasLength(55));
     });
   });
 }

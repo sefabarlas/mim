@@ -12,11 +12,13 @@ import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart'
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
@@ -50,6 +52,12 @@ final _gorevler = [
     ad: 'Çiçekleri sula',
     tarih: _bugun,
     saat: GunSaati(20, 0),
+    seri: Seri(
+      kimlik: 's',
+      tekrar: BitinceTekrar(TekrarBirimi.gun, 3),
+      tarih: _bugun,
+      saat: GunSaati(20, 0),
+    ),
   ),
   const Gorev(
     kimlik: '5',
@@ -233,6 +241,21 @@ Future<void> main() async {
     'ekran_gorev_zamansiz',
     const Gorev(kimlik: '7', ad: 'Pasaportun süresine bak'),
   );
+
+  final tekrarli = Gorev(
+    kimlik: '12',
+    ad: 'Haftalık planı yap',
+    tarih: const Gun(2026, 12, 28),
+    saat: const GunSaati(9, 0),
+    seri: Seri(
+      kimlik: 's',
+      tekrar: HaftalikTekrar(const [1, 3, 5]),
+      tarih: const Gun(2026, 12, 28),
+      saat: const GunSaati(9, 0),
+    ),
+  );
+  await _gorevGolden('ekran_gorev_tekrar', tekrarli);
+  await _gorevGolden('ekran_gorev_tekrar_2x', tekrarli, yazi: 2);
 
   // 15:00'te hatırlattı, yanıt bekliyor.
   const bekleyen = Gorev(

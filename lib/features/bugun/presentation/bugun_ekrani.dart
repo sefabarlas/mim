@@ -19,6 +19,7 @@ import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
+import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -159,6 +160,15 @@ String _ust(Gorev g, SiradakiNeden neden, DateTime an) {
   return '${geldi ? 'Şimdi' : 'Sıradaki'}, ${saat.metin}';
 }
 
+/// Adın altındaki tekrar ve etiketler: "Her gün, sağlık".
+String? _alt(Gorev g) {
+  final bilgiler = [
+    if (g.tekrar case final t?) tekrarMetni(t),
+    for (final e in g.etiketler) e.ad,
+  ];
+  return bilgiler.isEmpty ? null : bilgiler.join(', ');
+}
+
 List<DiziSatiri> _satirlar(List<Gorev> kalan, DateTime an) {
   final bugun = Gun.an(an);
   final ilkSaatsiz = kalan.indexWhere(
@@ -239,9 +249,7 @@ class _BlokDurumu extends ConsumerState<_Blok> {
           ust: widget.ust,
           bekliyor: widget.bekliyor,
           ad: g.ad,
-          alt: g.etiketler.isEmpty
-              ? null
-              : [for (final e in g.etiketler) e.ad].join(', '),
+          alt: _alt(g),
           onTamamla: () => _uygula(g, GorevEylemi.tamamla),
           onBirSaat: () => ertele(GorevEylemi.birSaat),
           onYarin: () => ertele(GorevEylemi.yarin),

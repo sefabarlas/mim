@@ -21,6 +21,7 @@ void main() {
         c.saat?.metin ?? '',
         c.etiketler.join(' '),
         c.oncelik.name,
+        c.tekrar?.kod ?? '',
       ];
       if (cikan.join('|') != beklenen.join('|')) {
         hatalar.add('$yazilan ($an)\n  beklenen $beklenen\n  çıkan    $cikan');

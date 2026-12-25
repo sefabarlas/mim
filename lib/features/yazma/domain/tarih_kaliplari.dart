@@ -91,14 +91,14 @@ TarihEslesmesi? _ayVeGun(List<String> s, Gun bugun) {
     final gun = int.parse(sayi);
 
     if (s.length > 2 && _yil.hasMatch(s[2])) {
-      final tarih = _gercekGun(int.parse(s[2]), ay, gun);
+      final tarih = gercekGun(int.parse(s[2]), ay, gun);
       return tarih == null || tarih.compareTo(bugun) < 0
           ? null
           : (uzunluk: 3, gun: tarih);
     }
     // 29 Şubat en çok sekiz yılda bir gelir.
     for (var yil = bugun.yil; yil <= bugun.yil + 8; yil++) {
-      final tarih = _gercekGun(yil, ay, gun);
+      final tarih = gercekGun(yil, ay, gun);
       if (tarih != null && tarih.compareTo(bugun) >= 0) {
         return (uzunluk: 2, gun: tarih);
       }
@@ -115,7 +115,7 @@ TarihEslesmesi? _ayinGunundeki(List<String> s, Gun bugun) {
     final gun = int.parse(es[1]!);
     for (var i = 0; i <= 2; i++) {
       final ay = bugun.ay + i;
-      final tarih = _gercekGun(
+      final tarih = gercekGun(
         bugun.yil + (ay - 1) ~/ 12,
         (ay - 1) % 12 + 1,
         gun,
@@ -136,7 +136,7 @@ TarihEslesmesi? _ayinGunundeki(List<String> s, Gun bugun) {
 }
 
 /// Takvimde böyle bir gün varsa o gün.
-Gun? _gercekGun(int yil, int ay, int gun) {
+Gun? gercekGun(int yil, int ay, int gun) {
   final g = Gun(yil, ay, gun);
   return g.ekle(0) == g ? g : null;
 }

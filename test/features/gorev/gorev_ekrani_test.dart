@@ -5,6 +5,7 @@ import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('Bugün 18:30'), findsOneWidget);
     expect(find.text('Not ekle'), findsOneWidget);
     // Bunlar kendi dilimlerinde gelir.
-    for (final ad in ['Tekrar', 'Liste', 'Öncelik', 'Etiketler']) {
+    for (final ad in ['Liste', 'Öncelik', 'Etiketler']) {
       expect(find.text(ad), findsNothing);
     }
     await geri(tester);
@@ -77,7 +78,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('raf'));
     await tester.pumpAndSettle();
-    expect(find.text('Yok'), findsOneWidget);
+    // Zaman ve Tekrar.
+    expect(find.text('Yok'), findsNWidgets(2));
     await geri(tester);
     expect(find.text('Gelen kutusu'), findsOneWidget);
   });
@@ -172,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     g = await kayit();
     expect((g.tarih, g.saat), (null, null));
-    expect(find.text('Yok'), findsOneWidget);
+    expect(find.text('Yok'), findsNWidgets(2));
   });
 
   testWidgets('sil: önceki ekrana döner, geri al getirir', (tester) async {
@@ -293,5 +295,81 @@ void main() {
       expect(tester.getSize(alan).shortestSide, greaterThanOrEqualTo(48));
     }
     expect(tester.getSize(not()).height, greaterThanOrEqualTo(48));
+  });
+
+  group('Tekrar', () {
+    Future<void> sec(WidgetTester tester, String ad) async {
+      await tester.tap(find.text('Tekrar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(ad));
+      await tester.pump();
+      await tester.tap(find.text('Tamam'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('seçilir, satırda yazar, kaldırılır', (tester) async {
+      await ac(tester);
+      expect(find.text('Yok'), findsOneWidget);
+      await sec(tester, 'Her hafta');
+      expect(find.text('Her perşembe'), findsOneWidget);
+      expect((await kayit()).tekrar, HaftalikTekrar(const [4]));
+      await sec(tester, 'Tekrar yok');
+      expect(find.text('Yok'), findsOneWidget);
+      expect((await kayit()).tekrar, isNull);
+    });
+
+    testWidgets('gün uymuyorsa zaman ilk uyan güne geçer', (tester) async {
+      await ac(tester);
+      await sec(tester, 'Ayın son günü');
+      expect(find.text('Per, 31 Ara 18:30'), findsOneWidget);
+    });
+
+    testWidgets('ertelenen seferde açıklama serinin günündendir', (
+      tester,
+    ) async {
+      await ac(tester);
+      await sec(tester, 'Her hafta');
+      await depo.yarinaAl('k1');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tekrar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Perşembe'), findsOneWidget);
+    });
+
+    testWidgets('tarihi kaldırınca tekrar da kalkar', (tester) async {
+      await ac(tester);
+      await sec(tester, 'Her gün');
+      await tester.tap(find.text('Zaman'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tarihi kaldır'));
+      await tester.pumpAndSettle();
+      expect(find.text('Yok'), findsNWidgets(2));
+      expect((await kayit()).tekrar, isNull);
+    });
+
+    testWidgets('kaydedilemezse söylenir', (tester) async {
+      await ac(tester);
+      await vt.customStatement(
+        'CREATE TRIGGER bozuk BEFORE UPDATE ON gorev '
+        "BEGIN SELECT RAISE(ABORT, 'deneme'); END",
+      );
+      await sec(tester, 'Her gün');
+      expect(tester.takeException(), isA<KayitHatasi>());
+      expect(find.text('Kaydedilemedi. Yeniden dene.'), findsOneWidget);
+    });
+
+    testWidgets('uzun tekrar adı 320 genişlikte de sığar', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await ac(tester);
+      await depo.tekrarla('k1', HaftalikTekrar(const [1, 3, 5, 6]));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Her pazartesi, çarşamba, cuma ve cumartesi'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

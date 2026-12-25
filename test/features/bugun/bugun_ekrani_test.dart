@@ -7,6 +7,7 @@ import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
 import 'package:mim/shared/bilesenler/siradaki_is.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -35,6 +36,7 @@ void main() {
     GunSaati? saat,
     Oncelik oncelik = Oncelik.yok,
     List<String> etiketler = const [],
+    Tekrar? tekrar,
   }) => depo.ekle(
     Cozum(
       ad: ad,
@@ -42,6 +44,7 @@ void main() {
       saat: saat,
       oncelik: oncelik,
       etiketler: etiketler,
+      tekrar: tekrar,
     ),
   );
 
@@ -72,6 +75,33 @@ void main() {
   );
   Future<GorevKaydi> kayit(String ad) =>
       (vt.select(vt.gorevler)..where((g) => g.ad.equals(ad))).getSingle();
+
+  testWidgets('tekrar, blokta ve satırda etiketten önce yazar', (tester) async {
+    await ekle('ilaç', etiketler: ['sağlık'], tekrar: const GunlukTekrar());
+    await ekle('spor', tekrar: HaftalikTekrar(const [4]), etiketler: ['ev']);
+    await ac(tester);
+    expect(blok(tester).alt, 'Her gün, sağlık');
+    expect(satirlar(tester).single.tekrar, 'Her perşembe');
+    expect(
+      tester.getTopLeft(find.text('Her perşembe')).dx,
+      lessThan(tester.getTopLeft(find.text('ev')).dx),
+    );
+  });
+
+  testWidgets('tekrarlayan iş bitince yarına geçer, geri alınca döner', (
+    tester,
+  ) async {
+    await ekle('ilaç', tekrar: const GunlukTekrar());
+    await ac(tester);
+    await tester.tap(find.text('Tamamla'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SiradakiIs), findsNothing);
+    expect(find.text('Bugün 1 iş bitti. Yarın 1 iş var.'), findsOneWidget);
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(blok(tester).ad, 'ilaç');
+    expect(await vt.select(vt.gorevler).get(), hasLength(1));
+  });
 
   testWidgets('gece yarısı yeni güne geçer, dünkü iş dünden kalır', (
     tester,

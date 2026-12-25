@@ -46,6 +46,9 @@ final class Gun implements Comparable<Gun> {
     return Gun(d.year, d.month, d.day);
   }
 
+  /// [once] gününden bu yana geçen gün sayısı.
+  int farki(Gun once) => _utc.difference(once._utc).inDays;
+
   /// Bu günün [saat] anı, telefonun bulunduğu yerin saatiyle.
   DateTime saatte(GunSaati saat) =>
       DateTime(yil, ay, gun, saat.saat, saat.dakika);

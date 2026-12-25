@@ -10,6 +10,7 @@ import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
@@ -19,6 +20,7 @@ import 'package:mim/shared/bilesenler/eylem_cubugu.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
+import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -160,7 +162,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     setState(() => _isliyor = _tamam = false);
   }
 
-  Future<void> _zamanSor(Gorev g) async {
+  /// Yeni zamanı sorar. [erteleme], tekrarlayan görevin yalnız bu seferini
+  /// kaydırır.
+  Future<void> _zamanSor(Gorev g, {bool erteleme = false}) async {
     FocusScope.of(context).unfocus();
     final zaman = await zamanSor(
       context,
@@ -170,7 +174,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     );
     if (zaman == null) return;
     try {
-      await _depo.guncelle(widget.kimlik, zaman: zaman);
+      await _depo.guncelle(widget.kimlik, zaman: zaman, erteleme: erteleme);
     } on Object catch (hata, iz) {
       kaydedilemediGoster(_mesajlar);
       return hatayiBildir(hata, iz);
@@ -238,6 +242,33 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     );
   }
 
+  Future<void> _tekrarSor(Gorev g) async {
+    FocusScope.of(context).unfocus();
+    final secim = await tekrarSor(
+      context,
+      secili: g.tekrar,
+      gun: g.seri?.tarih ?? g.tarih ?? Gun.an(ref.read(saatSaglayici)()),
+    );
+    if (secim == null) return;
+    try {
+      await _depo.tekrarla(widget.kimlik, secim.tekrar);
+    } on Object catch (hata, iz) {
+      kaydedilemediGoster(_mesajlar);
+      hatayiBildir(hata, iz);
+    }
+  }
+
+  Widget _tekrar(Gorev g) => OzellikSatiri(
+    ikon: LucideIcons300.repeat,
+    ad: 'Tekrar',
+    deger: switch (g.tekrar) {
+      final t? => tekrarMetni(t),
+      null => null,
+    },
+    bosDeger: 'Yok',
+    onBas: () => unawaited(_tekrarSor(g)),
+  );
+
   /// Hatırlatan görevin yeni zamanı.
   List<Widget> _erteleme(Gorev g, DateTime an) => [
     OzellikSatiri(
@@ -249,13 +280,13 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     OzellikSatiri(
       ikon: LucideIcons300.sunrise,
       ad: 'Yarın',
-      deger: g.saat!.metin,
+      deger: g.yarinSaati(an)?.metin,
       onBas: () => unawaited(_uygula(GorevEylemi.yarin)),
     ),
     OzellikSatiri(
       ikon: LucideIcons300.calendar,
       ad: 'Başka zaman',
-      onBas: () => unawaited(_zamanSor(g)),
+      onBas: () => unawaited(_zamanSor(g, erteleme: true)),
     ),
   ];
 
@@ -337,26 +368,39 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                   final s? =>
                     'Bir şey seçmezsen ${saatinde(_saat(s))} yeniden '
                         'hatırlatır.',
+                  null when g.tekrar != null =>
+                    'Bu seferin son hatırlatmasıydı. Yeni bir zaman '
+                        'seçebilirsin.',
                   null => 'Bu son hatırlatmaydı. Yeni bir zaman seçebilirsin.',
                 },
               ),
             ),
+          if (hal != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                MimBosluk.b3,
+                0,
+                MimBosluk.b3,
+                MimBosluk.b3,
+              ),
+              child: AyarGrubu(satirlar: _erteleme(g, an)),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
             child: AyarGrubu(
-              satirlar: hal != null
-                  ? _erteleme(g, an)
-                  : [
-                      OzellikSatiri(
-                        ikon: LucideIcons300.bell,
-                        ad: 'Zaman',
-                        deger: tarih == null
-                            ? null
-                            : cipZamani(tarih, g.saat, bugun: bugun),
-                        bosDeger: 'Yok',
-                        onBas: () => unawaited(_zamanSor(g)),
-                      ),
-                    ],
+              satirlar: [
+                if (hal == null)
+                  OzellikSatiri(
+                    ikon: LucideIcons300.bell,
+                    ad: 'Zaman',
+                    deger: tarih == null
+                        ? null
+                        : cipZamani(tarih, g.saat, bugun: bugun),
+                    bosDeger: 'Yok',
+                    onBas: () => unawaited(_zamanSor(g)),
+                  ),
+                _tekrar(g),
+              ],
             ),
           ),
         ],

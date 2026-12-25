@@ -19,6 +19,29 @@ class IsaretliDenetleyici extends TextEditingController {
     (i) => i.son <= text.length && text.substring(i.bas, i.son) == i.metin,
   );
 
+  /// Birlikte çizilen ve dokununca birlikte kapanan işaretler. Yan yana duran
+  /// tekrar ve zaman bir gruptur: "her pazartesi 9’da".
+  List<List<Isaret>> get gruplar {
+    final sonuc = <List<Isaret>>[];
+    for (final i in gecerliIsaretler) {
+      final onceki = sonuc.lastOrNull?.last;
+      final yanyana =
+          onceki != null &&
+          _zamanla(onceki) &&
+          _zamanla(i) &&
+          text.substring(onceki.son, i.bas).trim().isEmpty;
+      if (yanyana) {
+        sonuc.last.add(i);
+      } else {
+        sonuc.add([i]);
+      }
+    }
+    return sonuc;
+  }
+
+  static bool _zamanla(Isaret i) =>
+      i.tur == IsaretTuru.zaman || i.tur == IsaretTuru.tekrar;
+
   @override
   TextSpan buildTextSpan({
     required BuildContext context,

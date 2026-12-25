@@ -1,4 +1,5 @@
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -6,6 +7,9 @@ import 'package:mim/shared/zaman/gun_saati.dart';
 enum IsaretTuru {
   /// Tarih veya saat.
   zaman,
+
+  /// Tekrar.
+  tekrar,
 
   /// Etiket.
   etiket,
@@ -24,6 +28,7 @@ final class Cozum {
     required this.ad,
     this.tarih,
     this.saat,
+    this.tekrar,
     this.etiketler = const [],
     this.oncelik = Oncelik.yok,
     this.isaretler = const [],
@@ -37,6 +42,9 @@ final class Cozum {
 
   /// Görevin saati.
   final GunSaati? saat;
+
+  /// Tekrar kuralı; varsa [tarih] serinin ilk günüdür.
+  final Tekrar? tekrar;
 
   /// Etiketler, yazıldığı sırayla.
   final List<String> etiketler;

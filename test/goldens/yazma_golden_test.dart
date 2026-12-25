@@ -6,15 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
 // 24 Aralık 2026 Perşembe, 15:05.
 final _simdi = DateTime(2026, 12, 24, 15, 5);
+const _bugun = Gun(2026, 12, 24);
 
 class _HazirTaslak extends TaslakDenetimi {
   new(this._metin);
@@ -30,6 +33,13 @@ Widget _yazma(String metin) => ProviderScope(
     taslakSaglayici.overrideWith(() => _HazirTaslak(metin)),
   ],
   child: const HizliEkleme(),
+);
+
+Widget _sayfa(Widget sayfa, {double yazi = 1}) => Builder(
+  builder: (context) => MediaQuery.withClampedTextScaling(
+    minScaleFactor: yazi,
+    child: Material(color: context.mimRenkler.zeminYukseltilmis, child: sayfa),
+  ),
 );
 
 Future<void> _golden(String dosya, List<Widget> parcalar) => goldenTest(
@@ -73,16 +83,26 @@ Future<void> main() async {
     _yazma('pazartesi sunumu hazırla #iş !yüksek'),
     _yazma('bisiklet kaskı al'),
   ]);
+  await _golden('hizli_ekleme_tekrar', [
+    _yazma('her pazartesi 9’da haftalık plan'),
+  ]);
   await _golden('zaman_sayfasi', [
-    Builder(
-      builder: (context) => Material(
-        color: context.mimRenkler.zeminYukseltilmis,
-        child: ZamanSayfasi(
-          tarih: const Gun(2026, 12, 24),
-          saat: const GunSaati(18, 30),
-          simdi: _simdi,
-        ),
+    _sayfa(
+      ZamanSayfasi(tarih: _bugun, saat: const GunSaati(18, 30), simdi: _simdi),
+    ),
+  ]);
+  await _golden('tekrar_sayfasi', [
+    _sayfa(const TekrarSayfasi(secili: null, gun: _bugun)),
+    _sayfa(
+      const OzelTekrarSayfasi(
+        tekrar: BitinceTekrar(TekrarBirimi.gun, 3),
+        gun: _bugun,
       ),
     ),
+  ]);
+  final gunlu = HaftalikTekrar(const [1, 3, 5], 2);
+  await _golden('tekrar_sayfasi_2x', [
+    _sayfa(TekrarSayfasi(secili: gunlu, gun: _bugun), yazi: 2),
+    _sayfa(OzelTekrarSayfasi(tekrar: gunlu, gun: _bugun), yazi: 2),
   ]);
 }

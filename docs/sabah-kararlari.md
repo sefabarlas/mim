@@ -21,12 +21,35 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Sürüm numarası | 0.2.0 yapıldı | Telefonda hangi sürümün kurulu olduğu bilinsin | 0.1.0’da kalmak | Küçük |
 | iPhone simülatöründe denensin mi? | Atlandı | Araç izin istiyor; gece onay beklenemezdi | Sabah izin verip denemek | Yok |
 
+## Dilim 3, Tekrarla
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Plan onaysız uygulansın mı? | [Dilim 3 planı](dilimler/dilim-03-tekrarla.md) yazıldı ve beklenmeden kodlandı; sürüm 0.3.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
+| Tekrarlayan görev silinince ne olsun? | Seri durur, yeni sefer açılmaz; Geri al seriyi de döndürür. Belgeye eklendi | Belgede yazmıyordu; silmek “artık istemiyorum” demektir | “Yalnız bu sefer mi, hepsi mi?” diye sormak | Orta: yeni sayfa |
+| Gece yarısından sonra bitirilen iş hangi günün? | 04:00’ten önce önceki günün | 23:50 işi 00:10’da bitince o akşamın seferi atlanmasın | Takvim günü | Küçük: tek işlev |
+| Dünkü iş bugün saatinden önce bitirilirse? | Sonraki sefer yarındır; 08:00’de bitirilen 09:00 işi bugün yeniden hatırlatmaz | Belgedeki “bugünden sonraki ilk zaman” kuralı | Bugünkü seferi de açmak | Küçük: tek işlev |
+| Zaman satırından değişiklik seriyi etkiler mi? | Saat değişince serinin saati de değişir. Gün değişince yalnız o sefer kayar; aralıklı tekrarda düzen yeni günden sayılır. Tarih kalkınca tekrar da kalkar | Erteleme için ayrı satırlar var; Zaman görevin kendisini düzenler | Her değişiklikte “bu sefer mi, hepsi mi?” sorusu | Orta |
+| Görevin günü seçilen tekrara uymuyorsa? | İlk uyan güne geçer; tarihi yoksa bugünden başlar. Sonradan elle seçilen gün yalnız ilk seferi kaydırır | Tekrar ile tarih birbirini tutsun | Eski günü korumak | Küçük |
+| “her hafta”, “her ay” günsüz yazılırsa? | Bugünün günü ve ayın bugünkü günü alınır | Tekrar sayfasındaki satırlarla aynı | Tanımamak | Küçük |
+| Yarım anlaşılan tekrar cümlesi? | Zaman da alınmaz, cümle bütünüyle adda kalır: “her saat”, “8 saatte bir”, “günde 2 kez”, “haftada 3 gün”, “her ayın ilk pazartesi”, “her ayın 1’i ve 15’i” | Çözücü tahmin etmez; yanlış kurulan tekrar hiç kurulmayandan kötüdür | Anlaşılan kısmı almak | Kalıp başına küçük |
+| “her gün sabah akşam ilaç” | Her gün, saatsiz; “sabah akşam” adda kalır | İki saatli görev yok | İki görev oluşturmak | Orta |
+| “her cuma gece 12’de” | Cumartesi 00:00 | Cuma gecesinin sonu o andır; tek seferlik cümleyle aynı | Cuma 00:00 | Küçük |
+| Haftanın birden çok günü nasıl seçilir? | Yalnız cümleyle (“her pazartesi ve perşembe”); sayfada “Özel” satırında adıyla görünür | Tuvaldeki Özel tekrar’da gün seçimi yok | Özel’e gün seçimi eklemek; önce tasarım ister | Orta |
+| Yazma alanında tekrar simgesi olsun mu? | Yok; tekrar yazılınca çipi çıkar, çipe dokununca sayfa açılır | Tuvaldeki yazma alanında simgesi yok | Simge eklemek | Küçük |
+| Günlerce dokunulmayan görev? | Sonraki üç zaman kurulur; ardından, dördüncü zamandan önceki gün 12:00’de “Mim’i bir kez aç” gelir. Gece saatli işte bir gün erken gelebilir | Belgedeki üç zaman kuralı; sessizce susmasın | Daha çok zaman kurmak | Küçük: tek sayı |
+| Tekrarlayan görevin son hatırlatması ne der? | “Bu seferin son hatırlatmasıydı. Yeni bir zaman seçebilirsin.” | “Bu son hatırlatmaydı” yanlış olurdu, yarın yine gelir | Aynı metin | Küçük: metin |
+| 29 Şubat’ta her yıl | Artık olmayan yılda 28 Şubat | Ay sonu kuralıyla aynı | 1 Mart | Küçük |
+| iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
+
 ## Senden cevap bekleyen
 
 - **“15 dakika sonra” tanınsın mı?** Bugün yalnız “2 saat sonra” kalıbı var; “15 dakika sonra fırını kapat” bütünüyle görev adında kalıyor ve hatırlatma kurulmuyor. Belgedeki örneklerde olmadığı için eklenmedi. Önerim: eklemek; küçük iş.
 - **iPhone yüklemesi:** ilk TestFlight yüklemesi Apple’daki kimliğe “zamana duyarlı bildirim” yetkisini de ister. Gece yükleme yapılmadı.
 
 ## iPhone’da denenecekler
+
+### Dilim 2
 
 iPhone’da Dilim 2’nin hiçbir denemesi yapılmadı, simülatörde de. Ayrıntılı liste [planın 8. görevinde](dilimler/dilim-02-hatirlat.md#iphoneda-denenecekler); kısası:
 
@@ -37,3 +60,14 @@ iPhone’da Dilim 2’nin hiçbir denemesi yapılmadı, simülatörde de. Ayrın
 5. Bildirimin kendisine dokun; görev açılsın.
 6. “Odak açıkken de göster” anahtarını Odak modunda açık ve kapalı dene.
 7. Uçak modu, yeniden başlatma, koyu tema ve en büyük yazı.
+
+### Dilim 3
+
+iPhone’da Dilim 3’ün de hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 8. görevinde](dilimler/dilim-03-tekrarla.md#iphoneda-denenecekler); kısası:
+
+1. Eskisinin üstüne kur; eski görevler dursun.
+2. “her gün …” ile birkaç dakika sonrasına görev yaz, Mim’i kapat, kilit ekranından Tamamla’ya bas; Mim’i açmadan ertesi gün yine gelsin.
+3. 1 saat ve Yarın yalnız o günü kaydırsın, sonraki hatırlatma eski saatinde gelsin.
+4. Tekrar ve Özel tekrar sayfalarına açık, koyu ve en büyük yazıda bak.
+5. Uygulamada tamamla ve Geri al; listede tek görev kalsın.
+6. Üç gün dokunma; ardından “Mim’i bir kez aç” gelsin.

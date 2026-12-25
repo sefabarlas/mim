@@ -7,6 +7,7 @@ import 'package:mim/features/yazma/domain/tarih_kaliplari.dart';
 import 'package:mim/features/yazma/domain/tekrar_kaliplari.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -15,14 +16,20 @@ import 'package:mim/shared/zaman/gun_saati.dart';
 ///
 /// Kurallarla çalışır, tahmin etmez: soldan sağa en uzun kalıbı eşler,
 /// anlamadığı sözcüğü adda bırakır. İlk tarih, ilk saat ve ilk öncelik alınır.
+/// Tekrar ifadesi yarım anlaşılırsa veya iki taneyse cümleden hiç zaman
+/// alınmaz.
 ///
 /// [yoksay], kullanıcının kapattığı işaretlerin metnidir. O sözcükler
 /// tanınmaz, adda kalır.
+///
+/// [tekrar], elle seçilen tekrardır; cümledeki tekrarın yerine geçer. Tarih
+/// ona uyan ilk güne kayar.
 Cozum coz(
   String metin, {
   required DateTime simdi,
   GunBolumleri bolumler = const GunBolumleri(),
   Set<String> yoksay = const {},
+  Tekrar? tekrar,
 }) {
   final sozcukler = _ayir(metin);
   final kapali = <int>{};
@@ -33,6 +40,7 @@ Cozum coz(
       kapali,
       simdi: simdi,
       bolumler: bolumler,
+      secilen: tekrar,
     ).coz();
     final kapanan = [
       for (final isaret in cozum.isaretler)
@@ -53,6 +61,7 @@ final class _Tarama {
     this.kapali, {
     required this.simdi,
     required this.bolumler,
+    this.secilen,
   });
 
   final String metin;
@@ -63,6 +72,9 @@ final class _Tarama {
   final DateTime simdi;
   final GunBolumleri bolumler;
 
+  /// Elle seçilen tekrar.
+  final Tekrar? secilen;
+
   late final Gun _bugun = Gun.an(simdi);
   final _isaretler = <Isaret>[];
   final _etiketler = <String>[];
@@ -70,40 +82,91 @@ final class _Tarama {
   Gun? _tarih;
   YazilanSaat? _yazilan;
 
+  /// Cümledeki tek tekrar ifadesinin yeri ve kendisi; alınınca [_tekrar] olur.
+  (int, TekrarEslesmesi)? _tekrarAdayi;
+  TekrarEslesmesi? _tekrar;
+
   /// "2 saat sonra" yazıldıysa o an; başka zaman aranmaz.
   DateTime? _sonra;
   int _i = 0;
 
   Cozum coz() {
-    final tekrarli = [
-      for (var i = 0; i < sozcukler.length; i++) tekrarMi(_obek(i)),
-    ].contains(true);
+    final zamanAlinir = _tekrariBul();
 
     while (_i < sozcukler.length) {
       final tanindi =
           !kapali.contains(_i) &&
-          (_etiketAl() || _oncelikAl() || !tekrarli && _zamanAl());
+          (_etiketAl() ||
+              _oncelikAl() ||
+              zamanAlinir && (_tekrarAl() || _zamanAl()));
       if (!tanindi) _i++;
     }
 
-    final (gun, saat) = switch ((_sonra, _yazilan)) {
-      (final an?, _) => (Gun.an(an), GunSaati(an.hour, an.minute)),
-      (_, final y?) => saatSec(
-        y,
-        tarih: _tarih,
+    final (tekrar, gun, saat) = switch ((_tekrar, _sonra, _yazilan)) {
+      (final t?, _, _) => tekrarSec(
+        switch (secilen) {
+          final s? => (_) => s,
+          null => t.kur,
+        },
+        baslangic: _tarih ?? _bugun,
+        yazilan: _yazilan,
         simdi: simdi,
         bolumler: bolumler,
       ),
-      _ => (_tarih, null),
+      (_, final an?, _) => (null, Gun.an(an), GunSaati(an.hour, an.minute)),
+      (_, _, final y?) => _tekrarsiz(
+        saatSec(y, tarih: _tarih, simdi: simdi, bolumler: bolumler),
+      ),
+      _ => (null, _tarih, null),
     };
     return Cozum(
       ad: _ad(metin, _isaretler),
-      tarih: gun,
+      tarih: tekrar == null ? secilen?.ilk(gun ?? _bugun) ?? gun : gun,
       saat: saat,
+      tekrar: tekrar ?? secilen,
       etiketler: List.unmodifiable(_etiketler),
       oncelik: _oncelik,
       isaretler: List.unmodifiable(_isaretler),
     );
+  }
+
+  static (Tekrar?, Gun?, GunSaati?) _tekrarsiz((Gun, GunSaati?) z) =>
+      (null, z.$1, z.$2);
+
+  /// Tekrar ifadesini arar. Tanınmayan bir tekrar veya ikinci bir ifade varsa
+  /// `false` döner; o cümleden zaman alınmaz.
+  bool _tekrariBul() {
+    for (var i = 0; i < sozcukler.length; i++) {
+      final obek = _tekrarObegi(i);
+      final e = tekrarEsle(obek);
+      if (e == null) {
+        if (tekrarMi(obek)) return false;
+        continue;
+      }
+      if (_tekrarAdayi != null) return false;
+      _tekrarAdayi = (i, e);
+      i += e.uzunluk - 1;
+    }
+    return true;
+  }
+
+  /// "Yarın her pazartesi toplantısını iptal et": gün başta yazıldıysa günü
+  /// belli tekrar adın parçasıdır.
+  bool _tekrarAl() {
+    final aday = _tekrarAdayi;
+    if (aday == null || aday.$1 != _i || _sonra != null) return false;
+    final e = aday.$2;
+    if (e.gunlu && _tarih != null) {
+      _i += e.uzunluk;
+      return true;
+    }
+    _tekrar = e;
+    if (e.bolum case final b? when _yazilan?.bolum == null) {
+      _yazilan = _yazilan?.bolumle(b) ?? YazilanSaat.yalniz(b);
+    }
+    _al(e.uzunluk, IsaretTuru.tekrar);
+    if (e.bolum == null && !sozcukler[_i - 1].kesik) _yanindakiBolumuAl();
+    return true;
   }
 
   bool _etiketAl() {
@@ -130,7 +193,9 @@ final class _Tarama {
   }
 
   bool _sonraAl() {
-    if (_tarih != null || _yazilan != null) return false;
+    if (_tarih != null || _yazilan != null || _tekrarAdayi != null) {
+      return false;
+    }
     final saat = saatSonraEsle(_obek(_i));
     if (saat == null) return false;
     _sonra = simdi.add(Duration(hours: saat));
@@ -139,7 +204,7 @@ final class _Tarama {
   }
 
   bool _tarihAl() {
-    if (_tarih != null) return false;
+    if (_tarih != null || (_tekrar?.gunlu ?? false)) return false;
     final e = tarihEsle(_obek(_i), _bugun);
     if (e == null) return false;
     _tarih = e.gun;
@@ -154,16 +219,26 @@ final class _Tarama {
     if (obek.isEmpty || saatEsle(obek) != null) return;
     final bolum = GunBolumu.bul(obek.first);
     if (bolum == null || _yazilan?.bolum != null) return;
+    // "Her gün sabah akşam" günde iki kezdir; ikisi de adda kalır.
+    if (_tekrar != null && obek.length > 1 && GunBolumu.bul(obek[1]) != null) {
+      return;
+    }
     _yazilan = _yazilan?.bolumle(bolum) ?? YazilanSaat.yalniz(bolum);
     _al(1, IsaretTuru.zaman);
   }
 
   bool _saatAl() {
-    if (_yazilan != null) return false;
+    // "Her akşam ilaç 9’da": bölüm tekrardan, saat sonradan gelir.
+    final bolum = _tekrar?.bolum;
+    if (_yazilan != null && (bolum == null || _yazilan!.saat != null)) {
+      return false;
+    }
     final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
     final e = saatEsle(_obek(_i), onceki: onceki);
     if (e == null) return false;
-    _yazilan = e.saat;
+    _yazilan = bolum == null || e.saat.bolum != null
+        ? e.saat
+        : e.saat.bolumle(bolum);
     _al(e.uzunluk, IsaretTuru.zaman);
     return true;
   }
@@ -175,6 +250,21 @@ final class _Tarama {
       if (kapali.contains(k)) break;
       obek.add(sozcukler[k].oz);
       if (sozcukler[k].kesik) break;
+    }
+    return obek;
+  }
+
+  /// [_obek] gibi, ama tekrar ifadesi kadar uzun ve virgülü aşar: "her
+  /// pazartesi, çarşamba ve cuma".
+  List<String> _tekrarObegi(int i) {
+    final obek = <String>[];
+    for (var k = i; k < sozcukler.length && k < i + _enUzunTekrar; k++) {
+      if (kapali.contains(k)) break;
+      final s = sozcukler[k];
+      obek.add(s.oz);
+      if (!s.kesik) continue;
+      if (metin[s.son] != virgul) break;
+      obek.add(virgul);
     }
     return obek;
   }
@@ -209,6 +299,9 @@ final _sozcuk = RegExp(r'''[("“‘«]*([^\s]*?)([.,;:!?)"”»…]*)(?=\s|$)''
 /// En uzun kalıplar dört sözcüktür: "gelecek hafta cuma günü",
 /// "akşam saat 9 buçukta".
 const _enUzunKalip = 4;
+
+/// "her" ve haftanın yedi günü, aralarında "ve" ile.
+const _enUzunTekrar = 15;
 
 List<_Sozcuk> _ayir(String metin) => [
   for (final parca in RegExp(r'\S+').allMatches(metin))
