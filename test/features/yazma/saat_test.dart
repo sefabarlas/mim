@@ -98,7 +98,9 @@ void main() {
       'akşam yemeği tarifi',
       'bu gecelik',
       '0 saat sonra çay',
-      'yarım saat sonra çay',
+      'yarım saat ders',
+      '15 dakikada pişen kek',
+      '15 dakika koş',
     ]) {
       bekle(metin, metin, null, null);
     }
@@ -161,6 +163,28 @@ void main() {
       '21:07',
       an: DateTime(2026, 12, 24, 20, 7, 42),
     );
+    bekle(
+      '15 dakika sonra fırını kapat',
+      'fırını kapat',
+      '2026-12-24',
+      '20:15',
+    );
+    bekle('yarım saat sonra çay', 'çay', '2026-12-24', '20:30');
+    bekle('bir buçuk saat sonra çay', 'çay', '2026-12-24', '21:30');
+    bekle(
+      '1 dakika sonra ara',
+      'ara',
+      '2026-12-24',
+      '20:08',
+      an: DateTime(2026, 12, 24, 20, 7, 42),
+    );
+    bekle(
+      '15 dk sonra ilaç',
+      'ilaç',
+      '2026-12-25',
+      '00:05',
+      an: DateTime(2026, 12, 24, 23, 50),
+    );
     // Gün zaten yazıldıysa ikinci zaman adda kalır.
     bekle('yarın 2 saat sonra', '2 saat sonra', '2026-12-25', null);
   });
@@ -212,6 +236,9 @@ void main() {
       expect(isaretler('yarın  akşam 8’de sinema'), ['yarın  akşam 8’de']);
       expect(isaretler('bu akşam ütü'), ['bu akşam']);
       expect(isaretler('2 saat sonra çay'), ['2 saat sonra']);
+      expect(isaretler('bir saat on beş dakika sonra çay'), [
+        'bir saat on beş dakika sonra',
+      ]);
     });
 
     test('ayrı duran gün ve saat iki işarettir', () {

@@ -86,7 +86,7 @@ final class _Tarama {
   (int, TekrarEslesmesi)? _tekrarAdayi;
   TekrarEslesmesi? _tekrar;
 
-  /// "2 saat sonra" yazıldıysa o an; başka zaman aranmaz.
+  /// "2 saat sonra", "15 dakika sonra" yazıldıysa o an; başka zaman aranmaz.
   DateTime? _sonra;
   int _i = 0;
 
@@ -196,10 +196,11 @@ final class _Tarama {
     if (_tarih != null || _yazilan != null || _tekrarAdayi != null) {
       return false;
     }
-    final saat = saatSonraEsle(_obek(_i));
-    if (saat == null) return false;
-    _sonra = simdi.add(Duration(hours: saat));
-    _al(3, IsaretTuru.zaman);
+    final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
+    final e = sonraEsle(_obek(_i), onceki: onceki);
+    if (e == null) return false;
+    _sonra = simdi.add(e.sure);
+    _al(e.uzunluk, IsaretTuru.zaman);
     return true;
   }
 
@@ -296,9 +297,8 @@ typedef _Sozcuk = ({int bas, int son, String oz, bool kesik});
 
 final _sozcuk = RegExp(r'''[("“‘«]*([^\s]*?)([.,;:!?)"”»…]*)(?=\s|$)''');
 
-/// En uzun kalıplar dört sözcüktür: "gelecek hafta cuma günü",
-/// "akşam saat 9 buçukta".
-const _enUzunKalip = 4;
+/// En uzun kalıp yedi sözcüktür: "on iki saat kırk beş dakika sonra".
+const _enUzunKalip = 7;
 
 /// "her" ve haftanın yedi günü, aralarında "ve" ile.
 const _enUzunTekrar = 15;

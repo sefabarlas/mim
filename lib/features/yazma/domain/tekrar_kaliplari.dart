@@ -31,9 +31,6 @@ final List<String> _gunler = [for (final ad in gunAdlari) kucult(ad)];
 final List<String> _aylar = [for (final ad in ayAdlari) kucult(ad)];
 
 final _rakam = RegExp(r'^\d{1,3}$');
-const _sayilar = [
-  'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', //
-];
 
 const Map<String, TekrarBirimi> _birimler = {
   'gün': TekrarBirimi.gun,
@@ -106,7 +103,7 @@ int? _sayi(String s) {
     final n = int.parse(s);
     return n > 0 ? n : null;
   }
-  final i = _sayilar.indexOf(s);
+  final i = sayiAdlari.indexOf(s);
   return i < 0 ? null : i + 1;
 }
 

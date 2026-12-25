@@ -16,6 +16,11 @@ String kucult(String s) {
   return sonuc.toString();
 }
 
+/// 1'den 10'a kadar sayıların adı, sırayla.
+const sayiAdlari = [
+  'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz', 'on', //
+];
+
 const _alfabe = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
 
 /// Türk alfabesine göre karşılaştırır; büyük küçük harfe bakmaz. Harf olmayan

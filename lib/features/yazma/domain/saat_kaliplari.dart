@@ -1,4 +1,5 @@
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
+import 'package:mim/features/yazma/domain/turkce.dart';
 
 /// Cümlede yazdığı hâliyle saat; hangi güne ve günün hangi yarısına düştüğü
 /// henüz belli değildir.
@@ -73,14 +74,84 @@ SaatEslesmesi? saatEsle(List<String> s, {String? onceki}) {
   }
 }
 
-/// "2 saat sonra" kalıbındaki saat sayısı; üç sözcük tutar.
-int? saatSonraEsle(List<String> s) {
-  if (s case [final sayi, 'saat', 'sonra', ...]
-      when _sayi.hasMatch(sayi) && sayi.length <= 3) {
-    final n = int.parse(sayi);
-    if (n > 0) return n;
+/// Eşleşen "… sonra" kalıbı: kaç sözcük tuttuğu ve ne kadar sonrası.
+typedef SonraEslesmesi = ({int uzunluk, Duration sure});
+
+/// Küçük harfli [s] sözcüklerinin başındaki süre: "2 saat sonra",
+/// "15 dakika sonra", "yarım saat sonra", "bir buçuk saat sonra",
+/// "1 saat 15 dakika sonra". [onceki], bir önceki sözcüktür; yarısı anlaşılan
+/// süre ("yüz beş dakika sonra", "1 saat 75 dakika sonra") eşleşmez.
+SonraEslesmesi? sonraEsle(List<String> s, {String? onceki}) {
+  if (s case ['yarım', 'saat', 'sonra', ...]) {
+    return (uzunluk: 3, sure: const Duration(minutes: 30));
+  }
+  if (onceki == 'yüz' && s.isNotEmpty && !_sayi.hasMatch(s.first)) return null;
+  if (_dakikaOku(s) case (:final n, :final uzunluk)?
+      when onceki != 'saat' && _sonraMi(s, uzunluk)) {
+    return (uzunluk: uzunluk + 1, sure: Duration(minutes: n));
+  }
+  final saat = _sayiOku(s);
+  if (saat == null) return null;
+  final kalan = s.sublist(saat.uzunluk);
+  switch (kalan) {
+    case ['saat', 'sonra', ...]:
+      return (uzunluk: saat.uzunluk + 2, sure: Duration(hours: saat.n));
+    case ['buçuk', 'saat', 'sonra', ...]:
+      return (
+        uzunluk: saat.uzunluk + 3,
+        sure: Duration(hours: saat.n, minutes: 30),
+      );
+    case ['saat', ...final kusur]:
+      final dakika = _dakikaOku(kusur);
+      if (dakika == null || dakika.n > 59 || !_sonraMi(kusur, dakika.uzunluk)) {
+        return null;
+      }
+      return (
+        uzunluk: saat.uzunluk + dakika.uzunluk + 2,
+        sure: Duration(hours: saat.n, minutes: dakika.n),
+      );
   }
   return null;
+}
+
+bool _sonraMi(List<String> s, int sira) =>
+    s.length > sira && s[sira] == 'sonra';
+
+final _bitisikDakika = RegExp(r'^(\d{1,3})dk$');
+
+/// "15 dakika", "on beş dk", "15dk".
+({int n, int uzunluk})? _dakikaOku(List<String> s) {
+  if (s.isEmpty) return null;
+  if (_bitisikDakika.firstMatch(s.first) case final es?) {
+    final n = int.parse(es[1]!);
+    return n > 0 ? (n: n, uzunluk: 1) : null;
+  }
+  final sayi = _sayiOku(s);
+  if (sayi == null || s.length <= sayi.uzunluk) return null;
+  return switch (s[sayi.uzunluk]) {
+    'dakika' || 'dk' => (n: sayi.n, uzunluk: sayi.uzunluk + 1),
+    _ => null,
+  };
+}
+
+final List<String> _birler = sayiAdlari.sublist(0, 9);
+const _onlar = [
+  'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', //
+  'doksan',
+];
+
+/// 1–999: "15"; yazıyla 1–99: "beş", "on beş".
+({int n, int uzunluk})? _sayiOku(List<String> s) {
+  if (s.isEmpty) return null;
+  if (_sayi.hasMatch(s.first)) {
+    final n = s.first.length > 3 ? 0 : int.parse(s.first);
+    return n > 0 ? (n: n, uzunluk: 1) : null;
+  }
+  final onlar = (_onlar.indexOf(s.first) + 1) * 10;
+  final kalan = onlar == 0 ? s : s.sublist(1);
+  final birler = kalan.isEmpty ? 0 : _birler.indexOf(kalan.first) + 1;
+  if (onlar + birler == 0) return null;
+  return (n: onlar + birler, uzunluk: onlar > 0 && birler > 0 ? 2 : 1);
 }
 
 /// Günde böyle bir saat varsa eşleşme.
