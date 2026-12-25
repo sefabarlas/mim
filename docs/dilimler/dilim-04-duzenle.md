@@ -130,7 +130,7 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 - [x] 0.3.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-04-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.4.0
-- [ ] Redmi Note 15: aşağıdaki listenin 1., 2. ve 4. adımları ile alt görev eklemek sorunsuz (25 Aralık 2026, 0.7.0); alt görev taşıma ve silme, 5–8 ve 0.7.1’deki liste sıralaması kaldı
+- [ ] Redmi Note 15: aşağıdaki listenin 1., 2. ve 4. adımları ile alt görev eklemek sorunsuz (25 Aralık 2026, 0.7.0); liste sıralaması ve işaretsiz arama sorunsuz (25 Aralık 2026, 0.7.1); alt görev taşıma ve silme ile 5–8 kaldı
 - [ ] iPhone: güncelleme ve sol kenardan dönme sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin kalanı ve 0.7.1’deki liste sıralaması duruyor
 - [ ] Sana göster; onayınla dilim kapanır
 
