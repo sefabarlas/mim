@@ -101,9 +101,71 @@ görev, ayar veya bildirim düğmesi
 
 ## Görev 5: Deneme ve kapanış
 
-- [ ] Android emülatörü: bütün yollar soğuk ve sıcak, süreleri; gün dönümü, yeniden başlatma, bildirimden tamamlama; 0.5.0 üstüne kurulum, uçak modu, koyu tema, 2 kat yazı, geri tuşu
-- [ ] Tuvalle karşılaştır, farkları `dilim-06-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.6.0
-- [ ] Redmi Note 15 (sen)
-- [ ] iPhone (sen)
+- [x] Android emülatörü: bütün yollar soğuk ve sıcak, süreleri; gün dönümü, yeniden başlatma, bildirimden tamamlama; 0.5.0 üstüne kurulum, uçak modu, koyu tema, 2 kat yazı, geri tuşu
+- [x] Tuvalle karşılaştır, farkları `dilim-06-tasarim-karsilastirma.md` içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.6.0
+- [ ] Redmi Note 15: aşağıdaki liste (sen)
+- [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+Pixel 9 Pro emülatörü, Android 16, sürüm derlemesi. Ekran klavyesi bu kez alta yapışıktı.
+
+Dokunuştan klavyenin görünmesine kadar geçen süre. Soğuk, Mim’in süreci kapalıyken demektir:
+
+| Yol | Soğuk | Sıcak |
+| --- | --- | --- |
+| Widget’taki artı | 0,83-0,94 sn (4 ölçüm) | 0,37-0,53 sn (3 ölçüm) |
+| Hızlı Ayarlar kutucuğu | 1,27 sn (1 ölçüm) | 0,79-0,83 sn (2 ölçüm) |
+| Simge kısayolu | 0,77 sn (1 ölçüm) | 0,31 sn (1 ölçüm) |
+
+Beş saniyenin en az üç buçuğu yazmaya kalıyor. Emülatör bilgisayarın hızındadır; Redmi’de yeniden ölçülmeli.
+
+- 0.5.0’daki görev güncellemeden sonra durdu. Mim hiç açılmadan konan widget onu gösterdi.
+- Yarım kalan yazı, widget’tan yeniden gelince durdu ve kaydedildi.
+- Satıra dokununca görev, başlığa dokununca Bugün açıldı. Son uygulamalardan dönünce yazma alanı kendiliğinden açılmadı.
+- Mim kapalıyken bildirimden Tamamla’ya basınca iş widget’tan kalktı.
+- Mim kapalıyken 18:30 işi 19:30’da “geciken” oldu, gece yarısı “Dün” yazdı. Yeniden başlatınca widget doğru kaldı.
+- Orta ve küçük boy, koyu tema, 2 kat yazı, uçak modu ve geri tuşu sorunsuz. Günlükte görev adı geçmedi.
+
+Denemede bulunan ve düzeltilen: 2 kat yazıda adlar alt alta başlamıyordu ve yazı boyutu değişince widget yeniden çizilmiyordu (`widget_is.xml`, `MimUygulamasi.kt`). iPhone widget’ı Mac’te çizilince orta boyda üçüncü işin sığmadığı görüldü (`Gorunumler.swift`). Üçünün de testi yok, yalnız gözle bakıldı.
+
+Denenmeyen: kilit ekranı widget’ı ve orada ad gizleme (emülatörde yok), kilitli ekranda kutucuk (emülatörde kilit açık değildi), tam alarm izni kapalıyken yenilenme, Android 16’dan eski sürümler.
+
+### Redmi Note 15’te denenecekler
+
+1. 0.6.0’ı eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
+2. Ana ekrana uzun bas, Widget’lar’dan Mim’i ekle. Bugünün işleri Bugün ekranındaki sırayla görünmeli.
+3. Mim’i son uygulamalardan kaydırıp kapat. Artıya bas, “yarın 9 ekmek al” yaz, Kaydet’e bas; süreyi tut. Beş saniyeyi geçmemeli, klavye kendiliğinden gelmeli.
+4. Aynısını Hızlı Ayarlar kutucuğuyla dene: perdeyi indir, kalemle düzenle, “Görev ekle”yi ekle. Bir de ekran kilitliyken bas; kilit açılınca yazma alanı gelmeli.
+5. Mim simgesine uzun bas, “Görev ekle”ye bas.
+6. Birkaç dakika sonrasına görev yaz, Mim’i kapat, bildirimden Tamamla’ya bas. İş widget’tan kalkmalı.
+7. Ertesi sabah Mim’i açmadan widget’a bak. Dün kalan “Dün” yazmalı, bugünün işleri gelmeli. Gelmediyse Hatırlatma kontrolü’ndeki otomatik başlatma ve pil adımlarına bak.
+8. Telefonu yeniden başlat; widget dolu gelmeli.
+9. Telefon kilit ekranında widget’a izin veriyorsa ekle; Ayarlar’dan “Kilit ekranında adı gizle”yi aç. Orada “Görev adları gizli” yazmalı.
+10. Widget’ı küçült, telefonu koyu temaya al, yazıyı büyüt.
+
+### iPhone’da denenecekler
+
+Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac’te test ediliyor. Hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [kurulum belgesindeki](../kurulum.md#bir-kez-widget-kaydı) widget kaydını yap ve önceki dilimlerin listelerini bitir.
+
+1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
+2. Mim’i bir kez aç, sonra ana ekrana orta boy widget’ı ekle. İşler görünmeli; hep “Aklında ne var?” yazıyorsa App Group kaydı eksiktir.
+3. Mim’i kapat, artıya bas; yazma alanı klavyesiyle gelmeli. Süreyi tut.
+4. Bir işe dokun; görevi açılmalı. Başlığa dokun; Bugün açılmalı.
+5. Küçük boyu ekle. Neresine dokunursan dokun yazma alanı açılır.
+6. Kilit ekranına yuvarlağı ve dikdörtgeni ekle. Yuvarlak yazma alanını, dikdörtgen sıradaki işi açmalı.
+7. “Kilit ekranında adı gizle”yi aç. Dikdörtgende ad yerine “Bugün” ve iş sayısı yazmalı.
+8. Simgeye uzun bas, “Görev ekle”ye bas; Mim kapalıyken ve açıkken.
+9. “Hey Siri, Mim’de görev ekle” de. Kısayollar uygulamasında da “Görev ekle” görünmeli.
+10. Mim kapalıyken kilit ekranından Tamamla’ya bas; iş widget’tan kalkmalı.
+11. Ertesi sabah Mim’i açmadan widget’a bak; dün kalan “Dün” yazmalı.
+12. Koyu tema, renkli (tinted) ana ekran ve en büyük yazıda bak.
+
+## Bu dilimde olmayan
+
+- Widget’tan veya Siri’yle konuşarak görev kaydetmek. Siri yalnız yazma alanını açar.
+- iPhone Denetim Merkezi düğmesi; tuvalde ve belgede yok.
+- iPhone’da ana ekran widget’ı, kilitli telefonda sola kaydırınca açılan sayfada da görünür. “Kilit ekranında adı gizle” orayı kapsamaz; iPhone bunu Ayarlar › Face ID ve Parola’dan kapatır.
+- iPhone’da Mim kapalıyken saat dilimi değişirse widget, Mim açılana kadar eski dilime göre kalır.

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -35,7 +36,8 @@ class TelefonHizliErisimi implements HizliErisim {
     // çalışır. Dosyayı `MimUygulamasi.kt` izler ve widget'ı yeniler.
     final kok = await getApplicationSupportDirectory();
     final klasor = await Directory('${kok.path}/widget').create();
-    final gecici = File('${klasor.path}/ozet.yeni');
+    // Uygulama ile düğmenin motoru aynı anda yazarsa birbirini bozmasın.
+    final gecici = File('${klasor.path}/${Isolate.current.hashCode}.yeni');
     await gecici.writeAsString(ozet, flush: true);
     await gecici.rename('${klasor.path}/ozet.json');
   }

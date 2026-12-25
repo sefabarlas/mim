@@ -81,7 +81,28 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Yedek ve Çöp kutusu satırları? | Dilim 7’ye kadar gizli | Çalışmayan satır gösterilmez | Soluk göstermek | Yok |
 | iPhone’da denensin mi? | Yalnız testler ve derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
 
+## Dilim 6, Hızlı erişim
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Plan onaysız uygulansın mı? | [Dilim 6 planı](dilimler/dilim-06-hizli-erisim.md) yazıldı ve beklenmeden kodlandı; sürüm 0.6.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
+| Mim hiç açılmazsa widget ne kadar doğru kalır? | 14 gün; sonra “Aklında ne var?” ve artı kalır | Eski işleri yeniymiş gibi göstermesin | Daha uzun süre | Küçük: tek sayı |
+| Hazır `home_widget` paketi kullanılsın mı? | Hayır, Kotlin ve Swift ile yazıldı | Paket bize gerekmeyen parçalar da getiriyor; gereken bir dosya ve bir çağrı | Pakete geçmek | Orta |
+| iPhone’da küçük widget’a dokununca? | Neresine dokunulsa yazma alanı açılır | iPhone küçük boyda tek dokunma yeri verir; dilimin amacı hızlı yazmak | Bugün’ü açmak | Küçük: tek satır |
+| iPhone kilit ekranındaki dikdörtgene dokununca? | Sıradaki iş açılır | Ekran listesindeki “göreve dokununca görev açılır” kuralı; tuvalde Bugün’e bağlı | Bugün’ü açmak | Küçük: tek satır |
+| “Kilit ekranında adı gizle” açıkken kilit ekranı widget’ı? | Ad yazmaz, yalnız iş sayısı görünür. Ana ekran widget’ı adları gösterir | Ayarın adı kilit ekranını söylüyor | Ana ekranda da gizlemek | Küçük |
+| Widget hangi temada? | Telefonunkinde; Ayarlar’daki Tema’ya uymaz | Ana ekranla uyumlu dursun | Uygulamanın temasında | Orta |
+| Android widget’ında yazı tipi? | Telefonunki | Android, widget’a uygulamanın yazı tipini yükletmez | Yazıyı resim olarak çizmek; büyük yazı ve ekran okuyucu bozulur | Orta |
+| Widget gece yarısı telefonu uyandırsın mı? | Hayır; ekran açılınca yetişir | Pil; kapalı ekranda widget’a bakılmaz | Uyandırmak | Küçük |
+| Siri ne yapsın? | Yalnız yazma alanını açar | Hiçbir yol arka planda kaydetmez kuralı | “Ne ekleyeyim?” diye sorup kaydetmek | Orta |
+| iPhone’da denensin mi? | Testler, imzasız derleme ve çizimin Mac’te resme çevrilmesi | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
+
 ## Senden cevap bekleyen
+
+- **iPhone widget’ının Apple kaydı:** App Group ve ikinci uygulama kimliği. Adımlar [kurulum belgesinde](kurulum.md#bir-kez-widget-kaydı). Hesabına dokunulmadı.
+  - `ios.yml` içinde değişiklik gerekmiyor görünüyor: imza otomatik, profilleri iş akışı kendisi alıyor. Apple’a karşı denenmedi.
+  - İş akışı 1 Ocak 2027’de ana daldan kendiliğinden çalışır. Bu dal o güne kadar birleşir ama kayıt yapılmamış olursa Arşiv adımı büyük olasılıkla düşer ve yeni yapı yüklenmez. Telefondaki uygulama çalışmaya devam eder; 24 Aralık’ta yüklenen yapı yaklaşık 24 Mart’a kadar açılır.
+  - Kaydı yapınca **ios** iş akışını elle çalıştır. Kayıttan önce birleştirmek istemezsen dal bekleyebilir.
 
 - **“15 dakika sonra” tanınsın mı?** Bugün yalnız “2 saat sonra” kalıbı var; “15 dakika sonra fırını kapat” bütünüyle görev adında kalıyor ve hatırlatma kurulmuyor. Belgedeki örneklerde olmadığı için eklenmedi. Önerim: eklemek; küçük iş.
 - **iPhone yüklemesi:** ilk TestFlight yüklemesi Apple’daki kimliğe “zamana duyarlı bildirim” yetkisini de ister. Gece yükleme yapılmadı.
@@ -134,3 +155,15 @@ iPhone’da Dilim 5’in de hiçbir denemesi yapılmadı. Ayrıntılı liste [pl
 5. Akşam bölümünü değiştir, “yarın akşam …” yaz; çipte yeni saat görünsün.
 6. Kilit ekranında adı gizle; “Bir hatırlatman var” yazsın, düğmeler çalışsın.
 7. Tema’yı değiştir; Mim’i kapatıp aç. Yeni ekranlara açık, koyu ve en büyük yazıda bak.
+
+### Dilim 6
+
+iPhone’da Dilim 6’nın da hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 5. görevinde](dilimler/dilim-06-hizli-erisim.md#iphoneda-denenecekler); kısası:
+
+1. Önce [widget kaydını](kurulum.md#bir-kez-widget-kaydı) yap, **ios** iş akışını çalıştır, eskisinin üstüne kur; eski görevler dursun.
+2. Mim’i bir kez aç, orta boy widget’ı ekle; işler görünsün. Hep “Aklında ne var?” yazıyorsa kayıt eksiktir.
+3. Mim kapalıyken artıya bas; klavyesiyle yazma alanı gelsin, süreyi tut.
+4. Kilit ekranına yuvarlağı ve dikdörtgeni ekle; adı gizle’yi açıp bir daha bak.
+5. Simgeye uzun basıp “Görev ekle”yi ve “Hey Siri, Mim’de görev ekle”yi dene.
+6. Mim kapalıyken bildirimden Tamamla’ya bas; iş widget’tan kalksın. Ertesi sabah Mim’i açmadan widget’a bak.
+7. Koyu, renkli ana ekran ve en büyük yazıda bak.
