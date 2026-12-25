@@ -236,7 +236,7 @@ abstract interface class Bildirimler {
 
 ### iPhone’da denenecekler
 
-Aşağıdakilerin çoğu simülatörde görüldü, ama gerçek telefonda hiçbiri denenmedi. Simülatör imzayı, pil davranışını ve Odak’ı göstermez.
+Aşağıdakilerin çoğu önce simülatörde görüldü; telefonda denenen ve kalan adımlar yukarıdaki “iPhone” satırındadır. Simülatör imzayı, pil davranışını ve Odak’ı göstermez.
 
 1. Actions › ios ile TestFlight’a yükle. İmza adımı düşerse önce “zamana duyarlı bildirim” yetkisine bak: `com.sefabarlas.mim` kimliğinde Time Sensitive Notifications açık olmalı.
 2. 0.1.0’ın üstüne kur. Eski görevler durmalı.

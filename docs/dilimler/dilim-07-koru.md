@@ -171,7 +171,7 @@ Denenmeyen: Google Drive gibi bulut klasörü, SD kart, dolu depolama, yükleme 
 
 ### iPhone’da denenecekler
 
-Kod imzasız derleniyor; klasör işlemleri Mac’te gerçek dosyalarla test ediliyor. Hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Yeni bir Apple yetkisi gerekmez.
+Kod imzasız derleniyor; klasör işlemleri Mac’te gerçek dosyalarla test ediliyor. Telefonda denenen ve kalan adımlar yukarıdaki “iPhone” satırındadır. Yeni bir Apple yetkisi gerekmez.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
 2. Mim’i aç, Ayarlar › Yedek’e gir. Klasör satırı olmamalı, bugünün yedeği listede durmalı.

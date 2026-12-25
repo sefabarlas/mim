@@ -169,7 +169,7 @@ Kod yazılırken bulunan ve testiyle düzeltilen:
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler) ve [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) listelerini bitir.
+Kod derleniyor ve ortak kurallar testlerden geçiyor; telefonda denenen ve kalan adımlar da yukarıdaki “iPhone” satırındadır. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler) ve [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) listelerini bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
 2. Yukarıdaki Redmi listesinin 2-8. adımlarını yap.

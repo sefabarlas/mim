@@ -179,7 +179,7 @@ Emülatörün saati ileri alınarak birkaç güne yayılan akışlar denendi; 39
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2 listesini](dilim-02-hatirlat.md#iphoneda-denenecekler) bitir.
+Kod derleniyor ve ortak kurallar testlerden geçiyor; telefonda denenen ve kalan adımlar da yukarıdaki “iPhone” satırındadır. Önce [Dilim 2 listesini](dilim-02-hatirlat.md#iphoneda-denenecekler) bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler ve saatleri durmalı.
 2. Birkaç dakika sonrası için “her gün …” ile başlayan bir görev yaz, Mim’i yukarı kaydırıp kapat, ekranı kilitle.

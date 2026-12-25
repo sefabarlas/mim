@@ -148,7 +148,7 @@ Denenmeyen: kilit ekranı widget’ı ve orada ad gizleme (emülatörde yok), ki
 
 ### iPhone’da denenecekler
 
-Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac’te test ediliyor. Hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [kurulum belgesindeki](../kurulum.md#bir-kez-widget-kaydı) widget kaydını yap ve önceki dilimlerin listelerini bitir.
+Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac’te test ediliyor. Telefonda denenen ve kalan adımlar yukarıdaki “iPhone” satırındadır. Önce [kurulum belgesindeki](../kurulum.md#bir-kez-widget-kaydı) widget kaydını yap ve önceki dilimlerin listelerini bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
 2. Mim’i bir kez aç, sonra ana ekrana orta boy widget’ı ekle. İşler görünmeli; hep “Aklında ne var?” yazıyorsa App Group kaydı eksiktir.
