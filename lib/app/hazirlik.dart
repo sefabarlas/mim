@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 
 /// Uygulamanın sürümü; `pubspec.yaml` ile aynıdır.
-const surum = '0.6.0';
+const surum = '0.7.0';
 
 /// Tercihler okunana kadar bekler ki ilk kare seçilen temada çizilsin. Uzun
 /// sürerse veya okunamazsa uygulama varsayılanlarla açılır.

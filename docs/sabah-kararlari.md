@@ -97,6 +97,24 @@ Gece, sorulmadan seçilen yollar. Her satır geri alınabilir; istemediğini sö
 | Siri ne yapsın? | Yalnız yazma alanını açar | Hiçbir yol arka planda kaydetmez kuralı | “Ne ekleyeyim?” diye sorup kaydetmek | Orta |
 | iPhone’da denensin mi? | Testler, imzasız derleme ve çizimin Mac’te resme çevrilmesi | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
 
+## Dilim 7, Koru
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Plan onaysız uygulansın mı? | [Dilim 7 planı](dilimler/dilim-07-koru.md) yazıldı ve beklenmeden kodlandı; sürüm 0.7.0 oldu | Gece durulmaması istendi | Önce onay | Yok; plan ve kod birlikte incelenir |
+| Günlük yedek ne zaman alınır? | Mim açılınca veya öne gelince, o gün alınmadıysa | Her gün açılan uygulamada yeter; pil ve üretici kısıtına takılmaz | Arka planda alma; Mim hiç açılmasa da yedek olur | Orta: iki platformda arka plan işi |
+| Android’de klasör seçilmeden ne olur? | Yedek alınmaz, Ayarlar’da “Klasör seç” yazar | Sistem, seçmeden erişim vermez; geniş depolama izni istenmedi | İlk açılışta sormak veya Bugün’de hatırlatmak | Küçük |
+| Yedeğe ne girmez? | Değişiklik kaydı, kurulu hatırlatmalar, yedek klasörü, günlük yedeğin açık olup olmadığı ve o telefonun izin adımları | Başka telefonda anlamları yok | Hepsini almak | Küçük |
+| Yükleme ayarları da değiştirsin mi? | Evet: tema, gün bölümleri, bildirim saatleri. Sayfa bunu söyler | Yedek, o günkü hâlin kendisidir | Yalnız görevler | Küçük |
+| Elle ve yüklemeden önce alınanlar silinsin mi? | Hayır, yalnız günlükler 14’te tutulur | Bilerek aldığın yedek kendiliğinden kaybolmasın | Onlara da sınır | Küçük |
+| “Şimdi yedekle” klasör yokken? | Önce klasörü seçtirir; o ilk seferde bir günlük, bir de elle alınan yedek oluşur | Elle alınan 14 gün sonra silinmez | Tek dosya | Küçük |
+| Temizlik bir dosyanın Mim’in olduğunu nasıl anlar? | Adı tam uymalı ve ilk satırı Mim’in günlük yedeği olmalı | Klasördeki başka dosyaya dokunmamak | Yalnız ada bakmak | Yok |
+| Çöpteki 30 gün nasıl sayılır? | Silindiği andan 30 tam gün; kalan gün yukarı yuvarlanır | “1 gün kaldı” yazan görev o an silinmesin | Takvim günü | Küçük |
+| Geri gelen tekrarlı işin yerinde yenisi varsa? | Geri gelen iş tek seferlik olur | Aynı seride iki açık iş olmasın | Yenisini silmek | Orta |
+| Klasöre ulaşılamayınca eski yedekler görünsün mü? | Görünmez; tuvalde bir satır var | Okunamayan yedek yüklenemez de | Son bilinen listeyi soluk göstermek | Küçük |
+| Klasörün adı? | Telefondaki adıyla, “Documents/Mim” | Dosyalar uygulamasında aynı adı bulasın | “Belgeler/Mim” diye çevirmek | Küçük |
+| iPhone’da denensin mi? | Yalnız testler ve imzasız derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
+
 ## Senden cevap bekleyen
 
 - **iPhone widget’ının Apple kaydı:** App Group ve ikinci uygulama kimliği. Adımlar [kurulum belgesinde](kurulum.md#bir-kez-widget-kaydı). Hesabına dokunulmadı.
@@ -167,3 +185,15 @@ iPhone’da Dilim 6’nın da hiçbir denemesi yapılmadı. Ayrıntılı liste [
 5. Simgeye uzun basıp “Görev ekle”yi ve “Hey Siri, Mim’de görev ekle”yi dene.
 6. Mim kapalıyken bildirimden Tamamla’ya bas; iş widget’tan kalksın. Ertesi sabah Mim’i açmadan widget’a bak.
 7. Koyu, renkli ana ekran ve en büyük yazıda bak.
+
+### Dilim 7
+
+iPhone’da Dilim 7’nin de hiçbir denemesi yapılmadı. Ayrıntılı liste [planın 6. görevinde](dilimler/dilim-07-koru.md#iphoneda-denenecekler); kısası:
+
+1. Eskisinin üstüne kur; eski görevler dursun.
+2. Ayarlar › Yedek’te bugünün yedeği görünsün.
+3. Dosyalar › iPhone’umda › Mim içinde yalnız yedek dosyaları olsun.
+4. Bir görev sil, yedeği yükle; görev ve hatırlatması dönsün.
+5. Redmi’de alınan yedeği iPhone’da, iPhone’unkini Redmi’de yükle; hepsi aynen gelsin.
+6. Çöp kutusu’nda geri getir ve boşalt.
+7. İki ekrana açık, koyu, en büyük yazıda ve VoiceOver ile bak.

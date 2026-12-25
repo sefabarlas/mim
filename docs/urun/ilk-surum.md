@@ -169,6 +169,8 @@ Veri yalnız telefonda durur; tek istisna, telefonun kendi bulut yedeğidir (And
 - Tarih ve saat ayrı ve yerel saklanır; tamamlanma gibi olmuş anlar UTC’dir.
 - Silinen görev 30 gün çöp kutusunda kalır, sonra yalnız silindi bilgisi tutulur.
 - Günde bir otomatik JSON yedek alınır, son 14 yedek saklanır. Android’de senin seçtiğin klasöre, iPhone’da Dosyalar uygulamasına yazılır. Yedek dosyası iki platformda aynıdır; birinden alınan diğerine yüklenir. Elle dışa aktarma ve geri yükleme vardır.
+- Günlük yedek Mim açılınca veya öne gelince alınır; Mim hiç açılmayan günün yedeği olmaz. Android’de klasör seçilene kadar yedek alınmaz. Elle alınan ve yüklemeden önce alınan yedekler kendiliğinden silinmez.
+- Yedeğe girmeyenler: değişiklik kaydı, kurulu hatırlatmalar, yedek klasörü ve o telefonun izin adımları. Yüklemeden sonra hatırlatmalar yeniden kurulur.
 - Geri yüklemeden önce o anki verinin yedeği alınır.
 - Görev metni günlüğe veya hata raporuna yazılmaz. İlk sürümde analitik yoktur.
 

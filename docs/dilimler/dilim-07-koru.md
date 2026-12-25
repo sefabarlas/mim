@@ -129,10 +129,75 @@ Adı `mim-gunluk-2026-12-24-031005.json`. Elle alınan `mim-elle-…`, yüklemed
 
 ## Görev 6: Deneme ve kapanış
 
-- [ ] Android emülatörü: çöp, klasör seçme, günlük yedek, yükleme, klasörün silinmesi, bozuk dosya; 0.6.0 üstüne kurulum, uçak modu, koyu tema, 2 kat yazı, geri tuşu
-- [ ] Tuvalle karşılaştır, farkları `dilim-07-tasarim-karsilastirma.md` içine yaz
-- [ ] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.7.0
-- [ ] İlk sürümün kabul ölçütlerini tek tek gez, aşağıya yaz
+- [x] Android emülatörü: çöp, klasör seçme, günlük yedek, yükleme, klasörün silinmesi, bozuk dosya; 0.6.0 üstüne kurulum, uçak modu, koyu tema, 2 kat yazı, geri tuşu
+- [x] Tuvalle karşılaştır, farkları `dilim-07-tasarim-karsilastirma.md` içine yaz
+- [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.7.0
+- [x] İlk sürümün kabul ölçütlerini tek tek gez, aşağıya yaz
 - [ ] Redmi Note 15: aşağıdaki liste (sen)
 - [ ] iPhone: aşağıdaki liste (sen)
 - [ ] Sana göster; onayınla dilim kapanır
+
+### Android emülatöründe görülen
+
+Pixel 9 Pro emülatörü, Android 16, sürüm derlemesi. Gün geçişleri saat ileri alınarak denendi.
+
+- 0.6.0’daki görevler, listesi, etiketleri, tekrarı, alt görevi ve koyu tema güncellemeden sonra durdu. 0.6.0’da silinen iki görev Çöp kutusu’nda “30 gün kaldı” ile çıktı.
+- Çöpten geri getirme, Geri al ve boşaltma çalıştı; alt görevli iş alt göreviyle döndü. Silinmesinden 28 gün sonra “2 gün kaldı” yazan görev, 30 günü dolunca Mim öne gelince kalktı.
+- Sistemin klasör seçicisinde yeni klasör açıldı, seçildi, ilk yedek hemen alındı. Vazgeçince bir şey değişmedi. Klasör değiştirilince eskisinin erişim izni bırakıldı.
+- Ertesi gün öne gelince günlük yedek alındı ve 18 günlük yedekten en eski dördü silindi. Klasördeki `fatura.pdf`, yedek adıyla kaydedilmiş bir not ve adı benzeyen kopya yerinde kaldı; yükleme öncesi yedekler de durdu.
+- Yüklemede silinen görev, tema ve hatırlatmaları geri geldi; “yükleme öncesi” yedek oluştu. Depodaki biçim 1 örnek dosyası da dosyadan açıldı.
+- Yarım dosya, daha yeni biçim ve başka uygulamanın dosyası ayrı ayrı nedeniyle reddedildi.
+- Klasör yerinden kaldırılınca “Yedek alınamadı” göründü ve yükleme başlamadı. Klasör yerine konup telefon yeniden başlatılınca izin sürdü ve yedek alındı.
+- 3000 görevli yedek birkaç saniyede yüklendi; sonrasında Mim’in açılışı 0,3 saniyeydi.
+- Yukarıdakiler uçak modunda denendi. Koyu tema, 2 kat yazı ve geri tuşu sorunsuz; dolu Çöp kutusu’nun 2 kat yazılı hâli yalnız test görüntüsünde görüldü. Uygulamanın depolama ve internet izni yok; günlükte görev adı geçmedi.
+- Silinip yedekten dönen görevin hatırlatması, Mim’in süreci kapalıyken dakikasında geldi. Klasörsüz “Şimdi yedekle” önce klasörü seçtirdi, sonra yedek aldı.
+
+Denemede bulunan ve düzeltilen: reddedilen dosyanın nedeni 4 saniyede kayboluyordu; artık 8 saniye durur, testi var.
+
+Denenmeyen: Google Drive gibi bulut klasörü, SD kart, dolu depolama, yükleme sürerken telefonun kapanması, Android 16’dan eski sürümler, TalkBack.
+
+### Redmi Note 15’te denenecekler
+
+1. 0.7.0’ı eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
+2. Bir görev sil. Listeler › Çöp kutusu’ndan geri getir; saati ve alt görevleriyle dönmeli.
+3. Ayarlar › Yedek › Klasör’e bas, Belgeler içinde “Mim” diye klasör aç ve seç. Hemen bir yedek görünmeli.
+4. Ertesi gün Mim’i aç. İkinci günün yedeği de listede olmalı.
+5. Birkaç görevi değiştir ve sil, dünkü yedeği yükle. Dünkü hâl gelmeli; listede “yükleme öncesi” yazan bir yedek olmalı. Onu yükleyip bugüne dön.
+6. Birkaç dakika sonrasına görev yaz, yedekle, görevi sil, yedeği yükle. Hatırlatma saatinde gelmeli.
+7. Dosyalar uygulamasında Mim klasörünün adını değiştir. Yedek ekranı ulaşamadığını söylemeli; klasörü yeniden seçince düzelmeli.
+8. Telefonu yeniden başlat; Yedek ekranı klasörü hâlâ tanımalı.
+9. Dosyadan yükle’de bir fotoğraf veya PDF seçmeyi dene; seçilemezse de, seçilip reddedilirse de olur.
+10. Koyu temada ve en büyük yazıda Çöp kutusu ile Yedek ekranına bak.
+
+### iPhone’da denenecekler
+
+Kod imzasız derleniyor; klasör işlemleri Mac’te gerçek dosyalarla test ediliyor. Hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Yeni bir Apple yetkisi gerekmez.
+
+1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
+2. Mim’i aç, Ayarlar › Yedek’e gir. Klasör satırı olmamalı, bugünün yedeği listede durmalı.
+3. Dosyalar uygulaması › iPhone’umda › Mim. İçinde yalnız `mim-….json` dosyaları olmalı; başka bir şey (özellikle `.sqlite`) görürsen söyle.
+4. Bir görev sil, listedeki yedeği yükle; görev ve hatırlatması dönmeli.
+5. Redmi’de alınan bir yedeği kendine gönder, iPhone’da Dosyalar’a kaydet, “Dosyadan yükle” ile seç. Görevler, alt görevler, listeler, etiketler ve tekrarlar aynı gelmeli.
+6. Tersini yap: iPhone’un dosyasını Redmi’de yükle.
+7. Dosyayı iCloud Drive’dan da seçmeyi dene; henüz inmemiş dosya da açılmalı.
+8. Dosya seçiciden vazgeç; bir şey değişmemeli.
+9. Çöp kutusu’nda geri getir ve boşalt.
+10. İki ekrana açık, koyu, en büyük yazıda ve VoiceOver ile bak.
+
+## İlk sürümün kabul ölçütleri
+
+[Ölçütler](../urun/ilk-surum.md#kabul-ölçütleri) gerçek bir Android telefon ve gerçek bir iPhone ister. Hiçbiri henüz iki telefonda doğrulanmadı, o yüzden belgede hiçbir kutu işaretlenmedi. 25 Aralık 2026’daki durum:
+
+| Ölçüt | Testle | Android emülatöründe | Telefonda bekleyen |
+| --- | --- | --- | --- |
+| Widget’tan Kaydet’e 5 saniye | Ölçülemez; yazma alanının klavyesiyle açıldığı testte | Dokunuştan klavyeye en çok 0,94 sn (Dilim 6) | İkisinde de süre tutulacak |
+| 200 örnek cümle, dokuz örnek içinde | Geçiyor: `ornekler.csv`, 200’den çok cümle | Birkaç cümle yazıldı | Kısa bir deneme yeter |
+| Uçak modunda her özellik | Uygulamanın internet izni olmadığı testte | Her dilim uçak modunda denendi | İkisinde de |
+| 200 saatli görevde kapasite | Geçiyor: Android 200, iPhone 54, 18 görevde üçer | 200 görevde 390 hatırlatma kuruldu (Dilim 2) | iPhone’da gerçek sınır |
+| Gece boyu Redmi’de en çok 1 dakika sapma | Testle görülemez | Görülemez | Redmi’de; en önemli açık ölçüt |
+| Yeni seferin alt görevleri işaretsiz | Geçiyor | Görüldü (Dilim 4) | İkisinde de |
+| Uygulama kapalıyken bildirimden Tamamla | Geçiyor | Görüldü (Dilim 3 ve 4) | İkisinde de |
+| Yeniden başlayınca hatırlatmalar | Sistemin işi, testle görülemez | Görüldü (Dilim 2, 3 ve 5) | İkisinde de |
+| Bir ay ertelenen, kaçan, biten günlük görev | Geçiyor: `bir_ay_test.dart` | Birkaç günlük kısmı (Dilim 3) | Kullandıkça görülecek |
+| Android yedeği iPhone’da aynen açılır | Gidiş dönüş her tablonun her sütunuyla geçiyor; dosyada platforma bağlı alan yok | Android’de alınıp Android’de yüklendi | Redmi’den iPhone’a gerçek dosyayla |
+| Büyük yazı, ekran okuyucu, koyu tema | 2 kat yazı, iki tema ve düğme adları testte | Büyük yazı ve koyu tema görüldü; TalkBack denenmedi | İkisinde de; ekran okuyucu hiç denenmedi |
