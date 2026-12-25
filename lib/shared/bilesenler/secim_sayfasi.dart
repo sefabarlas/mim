@@ -127,26 +127,41 @@ class SecimSatiri extends StatelessWidget {
               children: [
                 ?sol,
                 Expanded(
-                  child: Text(
-                    ad,
-                    style: MimYazi.gorevAdi.copyWith(
-                      color: r.metin,
-                      letterSpacing: 0,
-                      fontWeight: kalin ? FontWeight.w600 : FontWeight.w400,
-                      fontVariations: [
-                        FontVariation('wght', kalin ? 650 : 400),
+                  // Yan yana sığmayan açıklama alta iner.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: MimBosluk.b1),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: MimBosluk.b3,
+                      children: [
+                        Text(
+                          ad,
+                          style: MimYazi.gorevAdi.copyWith(
+                            color: r.metin,
+                            letterSpacing: 0,
+                            fontWeight: kalin
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            fontVariations: [
+                              FontVariation('wght', kalin ? 650 : 400),
+                            ],
+                          ),
+                        ),
+                        if (aciklama case final aciklama?)
+                          Text(
+                            aciklama,
+                            style: MimYazi.ikincil.copyWith(
+                              color: r.metinIkincil,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                       ],
                     ),
                   ),
                 ),
-                if (aciklama case final aciklama?)
-                  Text(
-                    aciklama,
-                    style: MimYazi.ikincil.copyWith(
-                      color: r.metinIkincil,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
                 if (secili)
                   Icon(LucideIcons300.check, size: 22, color: r.metin)
                 else if (ileri)

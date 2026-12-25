@@ -89,6 +89,7 @@ const _satirlar = [
     ad: 'Market alışverişi',
     zaman: '18:30',
     durum: HalkaDurumu.bekliyor,
+    tekrar: 'Her perşembe',
     oncelik: Oncelik.dusuk,
     etiketler: ['alışveriş', 'ev'],
     onHalka: _hicbirSey,

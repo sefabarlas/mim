@@ -11,6 +11,7 @@ import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
+import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Listedeki bir görev. `zaman` boşsa sütun boş kalır, `null` ise açılmaz.
@@ -158,6 +159,10 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
                 : bekliyor
                 ? HalkaDurumu.bekliyor
                 : HalkaDurumu.bos,
+            tekrar: switch (gorev.tekrar) {
+              final t? => tekrarMetni(t),
+              null => null,
+            },
             oncelik: gorev.oncelik,
             etiketler: [for (final e in gorev.etiketler) e.ad],
             onHalka: () => _halka(gorev),

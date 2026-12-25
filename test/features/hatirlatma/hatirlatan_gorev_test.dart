@@ -217,6 +217,11 @@ void main() {
       expect(find.text('Başka zaman'), findsOneWidget);
       expect(find.text('Yarına al'), findsNothing);
       expect(find.text('Tamamla'), findsOneWidget);
+      // Tekrar, erteleme satırlarının altındadır.
+      expect(
+        tester.getTopLeft(find.text('Tekrar')).dy,
+        greaterThan(tester.getBottomLeft(find.text('Başka zaman')).dy),
+      );
     });
 
     testWidgets('1 saat sonra', (tester) async {

@@ -125,12 +125,12 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 
 **Dosyalar:** `tekrar_sayfasi.dart`, `gorev_ekrani.dart`, `secim_sayfasi.dart`, `gorev_satiri.dart`, `gorev_dizisi.dart`, `bugun_ekrani.dart`, `gelen_kutusu_ekrani.dart`
 
-- [ ] Test yaz: seçenekler görevin gününe göre açıklanır (“Perşembe”, “Ayın 24’ü”); seçilen Tamam deyince geçerlidir
-- [ ] Test yaz: Özel tekrar 1’den aşağı inmez, birim ve “Neye göre?” seçilir, sıradaki üç gün yazar; geri tuşu Tekrar’a döner
-- [ ] Test yaz: çok günlü tekrar açılıp Tamam denince bozulmaz
-- [ ] Test yaz: görev ekranında Tekrar satırı; satırlarda ve blokta tekrarın adı
-- [ ] Golden: iki sayfa, görev ve Bugün, açık ve koyu; 2 kat yazıda taşma yok
-- [ ] Commit: `feat(gorev): Tekrar ve Özel tekrar`
+- [x] Test yaz: seçenekler görevin gününe göre açıklanır (“Perşembe”, “Ayın 24’ü”); seçilen Tamam deyince geçerlidir
+- [x] Test yaz: Özel tekrar 1’den aşağı inmez, birim ve “Neye göre?” seçilir, sıradaki üç gün yazar; geri tuşu Tekrar’a döner
+- [x] Test yaz: çok günlü tekrar açılıp Tamam denince bozulmaz
+- [x] Test yaz: görev ekranında Tekrar satırı; satırlarda ve blokta tekrarın adı
+- [x] Golden: iki sayfa, görev ve Bugün, açık ve koyu; 2 kat yazıda taşma yok
+- [x] Commit: `feat(gorev): Tekrar ve Özel tekrar`
 
 ## Görev 7: Yazma alanı
 

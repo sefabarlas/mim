@@ -85,17 +85,20 @@ class OzellikSatiri extends StatelessWidget {
           enAz: 56,
           children: [
             Icon(ikon, size: 22, color: r.metinIkincil),
-            if (context.yaziBuyuk)
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [adYazisi, ?degerYazisi],
-                ),
-              )
-            else ...[
-              Expanded(child: adYazisi),
-              ?degerYazisi,
-            ],
+            Expanded(
+              child: context.yaziBuyuk
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [adYazisi, ?degerYazisi],
+                    )
+                  // Yan yana sığmayan değer alta iner.
+                  : Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: MimBosluk.b3,
+                      children: [adYazisi, ?degerYazisi],
+                    ),
+            ),
             Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
           ],
         ),
