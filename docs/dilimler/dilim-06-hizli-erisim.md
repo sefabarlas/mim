@@ -104,8 +104,8 @@ görev, ayar veya bildirim düğmesi
 - [x] Android emülatörü: bütün yollar soğuk ve sıcak, süreleri; gün dönümü, yeniden başlatma, bildirimden tamamlama; 0.5.0 üstüne kurulum, uçak modu, koyu tema, 2 kat yazı, geri tuşu
 - [x] Tuvalle karşılaştır, farkları `dilim-06-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.6.0
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: aşağıdaki listenin 1–4. adımları sorunsuz, widget’tan yazmak 5 saniyeyi geçmedi (25 Aralık 2026, 0.7.0); 5., 6. ve 8–10. adımlar sorunsuz (25 Aralık 2026, 0.7.1); ertesi sabah (7) kaldı
+- [ ] iPhone: ana ekran widget’ı, artıyla 5 saniyede yazma, simge kısayolu, Siri, kilit ekranı widget’ları ve orada ad gizleme sorunsuz (25 Aralık 2026, 0.7.0); küçük boy (5), tamamlanan işin widget’tan kalkması (10), ertesi sabah (11) ve renkli ana ekran (12) kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
@@ -148,7 +148,7 @@ Denenmeyen: kilit ekranı widget’ı ve orada ad gizleme (emülatörde yok), ki
 
 ### iPhone’da denenecekler
 
-Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac’te test ediliyor. Hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [kurulum belgesindeki](../kurulum.md#bir-kez-widget-kaydı) widget kaydını yap ve önceki dilimlerin listelerini bitir.
+Kod imzasız derleniyor; özetin çözümü, zaman çizelgesi ve ad gizleme Mac’te test ediliyor. Telefonda denenen ve kalan adımlar yukarıdaki “iPhone” satırındadır. Önce [kurulum belgesindeki](../kurulum.md#bir-kez-widget-kaydı) widget kaydını yap ve önceki dilimlerin listelerini bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
 2. Mim’i bir kez aç, sonra ana ekrana orta boy widget’ı ekle. İşler görünmeli; hep “Aklında ne var?” yazıyorsa App Group kaydı eksiktir.

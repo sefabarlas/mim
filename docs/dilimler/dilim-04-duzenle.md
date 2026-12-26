@@ -130,8 +130,8 @@ Bu dilimin sonunda dört sekme de açılır. İşini listeye koyar, alt görevle
 - [x] 0.3.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-04-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.4.0
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [x] Redmi Note 15: aşağıdaki listenin tamamı, liste sıralaması ve işaretsiz arama sorunsuz (25 Aralık 2026, 0.7.0 ve 0.7.1)
+- [ ] iPhone: aşağıdaki listenin 1. ve 3–6. adımları, liste silip geri almak sorunsuz (25 Aralık 2026, 0.7.0); Redmi listesinin 2., 5., 6. ve 7. adımları, seçim sayfalarının görünümü ve 0.7.1’deki liste sıralaması kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
@@ -169,7 +169,7 @@ Kod yazılırken bulunan ve testiyle düzeltilen:
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler) ve [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) listelerini bitir.
+Kod derleniyor ve ortak kurallar testlerden geçiyor; telefonda denenen ve kalan adımlar da yukarıdaki “iPhone” satırındadır. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler) ve [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) listelerini bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler, saatleri ve tekrarları durmalı.
 2. Yukarıdaki Redmi listesinin 2-8. adımlarını yap.

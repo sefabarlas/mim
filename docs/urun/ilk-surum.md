@@ -231,14 +231,14 @@ Ekranlar: [Mim Uygulama Tasarımları](https://claude.ai/artifact/RG7vxychtxiSbp
 
 Her ölçüt gerçek bir Android telefonda ve gerçek bir iPhone’da sağlanır.
 
-- [ ] Widget’a dokunmaktan göreve “Kaydet” demeye kadar 5 saniye yeter
+- [x] Widget’a dokunmaktan göreve “Kaydet” demeye kadar 5 saniye yeter
 - [ ] Türkçe çözücü en az 200 örnek cümlelik testten geçer; yukarıdaki örnekler içindedir
 - [ ] Uçak modunda her özellik çalışır
 - [ ] 200 saatli görev varken sonraki 48 saatteki görevlerin hepsi en az bir kez hatırlatır (iPhone’da 54’e kadar); 18 veya daha azsa üçer kez
-- [ ] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar
-- [ ] Alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir
+- [x] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar
+- [x] Alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir
 - [ ] Uygulama kapalıyken bildirimden “Tamamla” görevi bitirir ve sonraki tekrarı kurar
-- [ ] Telefon yeniden başlayınca hatırlatmalar gelmeye devam eder
+- [x] Telefon yeniden başlayınca hatırlatmalar gelmeye devam eder
 - [ ] Bir ay boyunca ertelenen, kaçan ve tamamlanan günlük görevde seri kopmaz
-- [ ] Android’de alınan yedek iPhone’a yüklenince görevler, alt görevler, listeler, etiketler ve tekrarlar aynen gelir
+- [x] Android’de alınan yedek iPhone’a yüklenince görevler, alt görevler, listeler, etiketler ve tekrarlar aynen gelir
 - [ ] Büyük yazı, ekran okuyucu ve koyu temada bütün ekranlar kullanılabilir
