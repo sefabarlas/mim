@@ -25,6 +25,7 @@ import flutter_local_notifications
     let haberci = engineBridge.applicationRegistrar.messenger()
     HizliErisim.ortak.bagla(haberci)
     YedekDosyasi.ortak.bagla(haberci)
+    SesKanali.ortak.bagla(haberci)
   }
 
   override func userNotificationCenter(

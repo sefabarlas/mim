@@ -36,6 +36,10 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Görevi söyleyerek eklemen için. Ses telefonundan çıkmaz.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Söylediğini telefonunda yazıya çevirmek için.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

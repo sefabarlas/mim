@@ -150,16 +150,16 @@ abstract interface class SesDinleyici {
 final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 ```
 
-- [ ] Test yaz (Dart, sahte kanal): olayların çözülmesi, bilinmeyen olay yok sayılır, `SesBitti` akışı kapatır, kanal hatası `SesSonu.hata` olur
-- [ ] Test yaz: bildirim dosyasında `RECORD_AUDIO` var, `INTERNET` yok; `Info.plist` içinde mikrofon ve konuşma tanıma açıklamaları var
-- [ ] Test yaz (Kotlin): tanıma hata kodunun `SesSonu` karşılığı; 7 (eşleşme yok) ve 6 (söz yok) `duyulmadi`, 9 `izinYok`, 13 `paketYok`, kalanı `hata`
-- [ ] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
-- [ ] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. Bitirince son sonuç yarım saniyede gelmezse son ara metin sonuç sayılır. `supportsOnDeviceRecognition` yanlışsa `yok`
-- [ ] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; başta ve sonda titreşim
-- [ ] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
+- [x] Test yaz (Dart, sahte kanal): olayların çözülmesi, bilinmeyen olay yok sayılır, `SesBitti` akışı kapatır, kanal hatası `SesSonu.hata` olur
+- [x] Test yaz: bildirim dosyasında `RECORD_AUDIO` var, `INTERNET` yok; `Info.plist` içinde mikrofon ve konuşma tanıma açıklamaları var
+- [x] Test yaz (Kotlin): tanıma hata kodunun `SesSonu` karşılığı; 7 (eşleşme yok) ve 6 (söz yok) `duyulmadi`, 9 `izinYok`, 13 `paketYok`, kalanı `hata`
+- [x] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
+- [x] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. Bitirince son sonuç yarım saniyede gelmezse son ara metin sonuç sayılır. `supportsOnDeviceRecognition` yanlışsa `yok`
+- [x] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; titreşimi Dart verir (Görev 4)
+- [x] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
 - [ ] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır
-- [ ] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
-- [ ] Commit: `feat(ses): cihaz içi Türkçe tanıma`
+- [x] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
+- [x] Commit: `feat(ses): cihaz içi Türkçe tanıma`
 
 İzin açıklamaları (iPhone): mikrofon “Görevi söyleyerek eklemen için. Ses telefonundan çıkmaz.”, konuşma tanıma “Söylediğini telefonunda yazıya çevirmek için.”
 
