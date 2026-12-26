@@ -235,7 +235,7 @@ Her ölçüt gerçek bir Android telefonda ve gerçek bir iPhone’da sağlanır
 - [ ] Türkçe çözücü en az 200 örnek cümlelik testten geçer; yukarıdaki örnekler içindedir
 - [ ] Uçak modunda her özellik çalışır
 - [ ] 200 saatli görev varken sonraki 48 saatteki görevlerin hepsi en az bir kez hatırlatır (iPhone’da 54’e kadar); 18 veya daha azsa üçer kez
-- [ ] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar
+- [x] Gece boyu ekranı kapalı kalan Redmi Note 15’te hatırlatma en çok 1 dakika sapar
 - [x] Alt görevli tekrarlayan görev tamamlanınca yeni seferin alt görevleri işaretsiz gelir
 - [ ] Uygulama kapalıyken bildirimden “Tamamla” görevi bitirir ve sonraki tekrarı kurar
 - [x] Telefon yeniden başlayınca hatırlatmalar gelmeye devam eder

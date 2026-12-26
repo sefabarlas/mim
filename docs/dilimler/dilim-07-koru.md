@@ -194,7 +194,7 @@ Kod imzasız derleniyor; klasör işlemleri Mac’te gerçek dosyalarla test edi
 | 200 örnek cümle, dokuz örnek içinde | Geçiyor: `ornekler.csv`, 200’den çok cümle | Birkaç cümle yazıldı | Kısa bir deneme yeter |
 | Uçak modunda her özellik | Uygulamanın internet izni olmadığı testte | Her dilim uçak modunda denendi | İkisinde de |
 | 200 saatli görevde kapasite | Geçiyor: Android 200, iPhone 54, 18 görevde üçer | 200 görevde 390 hatırlatma kuruldu (Dilim 2) | iPhone’da gerçek sınır |
-| Gece boyu Redmi’de en çok 1 dakika sapma | Testle görülemez | Görülemez | Redmi’de; en önemli açık ölçüt |
+| Gece boyu Redmi’de en çok 1 dakika sapma | Testle görülemez | Görülemez | Tamam: sekiz saat kapalı ekranda en çok 2 saniye (26 Aralık 2026) |
 | Yeni seferin alt görevleri işaretsiz | Geçiyor | Görüldü (Dilim 4) | Tamam: ikisinde de işaretsiz geldi |
 | Uygulama kapalıyken bildirimden Tamamla | Geçiyor | Görüldü (Dilim 3 ve 4) | İkisinde de bitirdi ve yarına geçti; yarınkinin gelmesi görülecek |
 | Yeniden başlayınca hatırlatmalar | Sistemin işi, testle görülemez | Görüldü (Dilim 2, 3 ve 5) | Tamam: ikisinde de Mim açılmadan geldi |
