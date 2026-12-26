@@ -223,6 +223,7 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Redmi'de ikinci tur (26 Aralık 2026): “dokuza çeyrek kala” 08:45'e kuruldu. “Her salı sabahı” ve “her cuma akşamı” derken “sabahı” ve “akşamı” adda kaldı; kural eklendi
 - [x] Redmi'de üçüncü tur (26 Aralık 2026): “her cuma akşamı” 19:00, “her salı sabahı onda” 10:00, “cumartesi gecesi on birde” 23:00; üçünün de adı düzgün
 - [x] Redmi'de dört kısa deneme (26 Aralık 2026, ürün sahibi): hiç konuşmamak, titreşimi beklemeden konuşmak, dinlerken arama, simgeden “Sesle ekle” ile 8 saniye; hepsi yolunda
+- [x] iPhone 16 Plus, 0.8.0 (26 Aralık 2026, ürün sahibi): akşam sekiz, çeyrek kala, cuma akşamı, on dört kırk beş, uçak modu, cümle ortasında duraklama, hiç konuşmamak, Siri ile “Sesle ekle”, dikte kapalı; hepsi yolunda
 - [ ] Redmi'de uçak modunda birkaç cümle
 - [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
 - [ ] Sana göster; onayınla dilim kapanır
