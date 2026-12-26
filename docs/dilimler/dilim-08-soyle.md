@@ -54,15 +54,15 @@ mikrofon → SesDinleyici (Kotlin / Swift, cihaz içi) → metin
 **Sonuç:** Redmi Note 15’te ve iPhone’da cihaz içi Türkçe tanımanın çalışıp çalışmadığı bilinir. Uygulama atılır, depoya girmez.
 
 - [x] Yalnız dinleyip sonucu ve süreleri gösteren küçük uygulama
-- [ ] İki telefonda, uçak modu açık ve kapalı: aşağıdaki on cümle (sen)
-- [ ] Sonucu bu belgeye yaz: destek, paket veya dikte dosyası, sayıların yazılışı, susunca bitme süresi, sondaki nokta
-- [ ] **Biri çalışmazsa dur ve sor.** Görev 2 ve 6 yine yapılır
+- [x] İki telefonda aşağıdaki on cümle (sen). Redmi uçak modunda da denendi; iPhone’un uçak modu kabul denemesinde kesinleşir
+- [x] Sonucu bu belgeye yaz: destek, paket veya dikte dosyası, sayıların yazılışı, susunca bitme süresi, sondaki nokta
+- [x] **Biri çalışmazsa dur ve sor.** İkisi de çalıştı, dilim sürüyor
 
 Cümleler: yarın akşam sekizde annemi ara · yarın üçte Ayşe’yi ara · yarın dokuz buçukta dişçi · yarın on dört otuzda toplantı · yarın dokuza çeyrek kala çıkış · on beş dakika sonra fırını kapat · her pazartesi dokuzda haftalık plan · ayın beşinde aidat · beşte bir indirim · iki ekmek al
 
 ### Redmi Note 15 sonucu (26 Aralık 2026)
 
-Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de çalıştı. iPhone denenmedi. Tablo uçak modu kapalıyken yapılan ilk turdur. Son sütun, bugünkü çözücünün telefonun yazdığından çıkardığıdır (24 Aralık 2026, 20:00).
+Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de çalıştı. Tablo uçak modu kapalıyken yapılan ilk turdur. Son sütun, bugünkü çözücünün telefonun yazdığından çıkardığıdır (24 Aralık 2026, 20:00).
 
 | Söylenen | Telefonun yazdığı | Bugünkü sonuç |
 | --- | --- | --- |
@@ -85,6 +85,27 @@ Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de
 - Cümle ortasında kısa duraksama dinlemeyi kesmedi: “yarın akşam 8.00'de annemi ara”.
 - “Beşte bir indirim” ikinci turda “1/5 indirim” geldi; adda kalıyor, doğru.
 - “Yarın akşam sekizde annemi ara” ikinci turda bütünüyle “y****” geldi: telefon yanlış duyduğu sözcüğü küfür sayıp yıldızlamış. Yıldızlı sonuç alana yazılmamalı; öteki seçenekler yıldızsızsa ilki alınır, yoksa “Bir şey duyulmadı” denir.
+
+### iPhone 16 Plus sonucu (26 Aralık 2026)
+
+iOS 27.2.1. Yalnız cihaz içi tanıma istendi ve çalıştı. Dikte kapalıyken ne olduğu denenmedi.
+
+| Söylenen | Telefonun yazdığı | Bugünkü sonuç |
+| --- | --- | --- |
+| yarın akşam sekizde annemi ara | Yarın akşam sekizde annemi ara | **yanlış**: 19:00, “sekizde” adda |
+| yarın üçte Ayşe’yi ara | Yarın üçte Ayşe'yi ara | **yanlış**: saat yok |
+| yarın dokuz buçukta dişçi | Yarın 9:30'da dişçi | doğru |
+| yarın on dört otuzda toplantı | Yarın 14:30'da toplantı | doğru |
+| yarın dokuza çeyrek kala çıkış | Yarın 8:45 çıkış | doğru |
+| on beş dakika sonra fırını kapat | 15 dakika sonra fırını kapat | doğru |
+| her pazartesi dokuzda haftalık plan | Her pazartesi dokuzda plan | **yanlış**: saat yok; “haftalık” da gelmedi |
+| ayın beşinde aidat | Ayın 5'inde aidat | doğru |
+| beşte bir indirim | Beşte bir indirim | doğru |
+| iki ekmek al | İki ekmek al | doğru |
+
+- Üç yanlış da yazıyla gelen saattendir; Görev 2’nin kuralları bunun içindir.
+- Dinleme bitirildikten sonra son sonuç iki saniyeye kadar gecikti; ara sonuç o sırada hep aynıydı. Ekran son sonucu beklemeden ara metinle devam eder.
+- Sonda nokta gelmedi, cümle büyük harfle başladı.
 
 ## Görev 2: Söylenen sayılar
 
@@ -133,7 +154,7 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [ ] Test yaz: bildirim dosyasında `RECORD_AUDIO` var, `INTERNET` yok; `Info.plist` içinde mikrofon ve konuşma tanıma açıklamaları var
 - [ ] Test yaz (Kotlin): tanıma hata kodunun `SesSonu` karşılığı; 7 (eşleşme yok) ve 6 (söz yok) `duyulmadi`, 9 `izinYok`, 13 `paketYok`, kalanı `hata`
 - [ ] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
-- [ ] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. `supportsOnDeviceRecognition` yanlışsa `yok`
+- [ ] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. Bitirince son sonuç yarım saniyede gelmezse son ara metin sonuç sayılır. `supportsOnDeviceRecognition` yanlışsa `yok`
 - [ ] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; başta ve sonda titreşim
 - [ ] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
 - [ ] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır
