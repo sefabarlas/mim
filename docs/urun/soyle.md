@@ -138,7 +138,7 @@ Yol ürün sahibine sunuldu ve 26 Aralık 2026’da onaylandı.
 - [ ] Redmi’de ve iPhone’da, uçak modunda, sesle görev eklenir
 - [ ] Simgeden “Sesle ekle” ile Kaydet’e kadar 8 saniye yeter
 - [ ] Ürün sahibinin söylediği 20 cümlenin en az 18’inde ad düzeltmesiz, saatlilerin hepsinde saat doğru
-- [ ] Tablodaki söylenen sayılar ve eski bütün örnek cümleler testten geçer
+- [x] Tablodaki söylenen sayılar ve eski bütün örnek cümleler testten geçer
 - [ ] İzin kapalıyken, paket yokken ve hiç konuşulmadığında yazma alanı yazarak çalışır
 - [ ] Mim’in internet izni yine yoktur, günlükte söylenen metin geçmez
 - [ ] Yeni ekranlar koyu temada, 2 kat yazıda ve ekran okuyucuyla kullanılabilir

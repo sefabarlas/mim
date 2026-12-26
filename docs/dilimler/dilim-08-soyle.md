@@ -156,10 +156,10 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
 - [x] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. Bitirince son sonuç yarım saniyede gelmezse son ara metin sonuç sayılır. `supportsOnDeviceRecognition` yanlışsa `yok`
 - [x] iPhone: arama veya başka uygulama sesi alınca dinleme biter
-- [ ] Android: ses odağı izlenmiyor; dinlerken arama gelince ne olduğu Redmi’de denenir (Görev 7)
+- [x] Android: ses odağı izlenmiyor; dinlerken arama gelmesi Redmi’de denendi, sorun çıkmadı (26 Aralık 2026)
 - [x] Mikrofon açılınca telefon `hazir` bildirir; titreşimi ve 60 saniyeyi Dart onunla başlatır (Görev 4)
 - [x] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
-- [ ] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır
+- [x] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır. Karar: ara sonuçlara ayrıca bakılmadı; “9.45” gelirse iş saatsiz kalır, “9'a çeyrek/çrek kala” gelirse 08:45 olur
 - [x] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
 - [x] Commit: `feat(ses): cihaz içi Türkçe tanıma`
 
@@ -222,5 +222,7 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Redmi Note 15, 0.8.0, ilk on cümle (26 Aralık 2026): saatli yedi cümlenin yedisinde saat doğru, tarihler doğru. İki adda kusur: “çamaşır as” (söylenen “çamaşırı as”) ve “9'a çrek kala çıkış”; ikincisi için kural eklendi, telefonda yinelenecek
 - [x] Redmi'de ikinci tur (26 Aralık 2026): “dokuza çeyrek kala” 08:45'e kuruldu. “Her salı sabahı” ve “her cuma akşamı” derken “sabahı” ve “akşamı” adda kaldı; kural eklendi
 - [x] Redmi'de üçüncü tur (26 Aralık 2026): “her cuma akşamı” 19:00, “her salı sabahı onda” 10:00, “cumartesi gecesi on birde” 23:00; üçünün de adı düzgün
+- [x] Redmi'de dört kısa deneme (26 Aralık 2026, ürün sahibi): hiç konuşmamak, titreşimi beklemeden konuşmak, dinlerken arama, simgeden “Sesle ekle” ile 8 saniye; hepsi yolunda
+- [ ] Redmi'de uçak modunda birkaç cümle
 - [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
 - [ ] Sana göster; onayınla dilim kapanır
