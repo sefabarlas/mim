@@ -3,26 +3,37 @@ import 'package:mim/shared/zaman/gun_saati.dart';
 /// Günün bölümü.
 enum GunBolumu {
   /// "sabah"
-  sabah('sabah'),
+  sabah('sabah', 'sabahı'),
 
   /// "öğlen"
-  oglen('öğlen'),
+  oglen('öğlen', 'öğleni'),
 
   /// "akşam"
-  aksam('akşam'),
+  aksam('akşam', 'akşamı'),
 
   /// "gece"
-  gece('gece');
+  gece('gece', 'gecesi');
 
-  new(this.ad);
+  new(this.ad, this.iyelikli);
 
   /// Cümlede geçen küçük harfli adı.
   final String ad;
+
+  /// Günün adından sonraki hâli: "cuma akşamı".
+  final String iyelikli;
 
   /// [sozcuk] bir gün bölümüyse o bölüm.
   static GunBolumu? bul(String sozcuk) {
     for (final b in values) {
       if (b.ad == sozcuk) return b;
+    }
+    return null;
+  }
+
+  /// [sozcuk] "akşamı", "gecesi" gibi bir günün bölümüyse o bölüm.
+  static GunBolumu? iyelikliBul(String sozcuk) {
+    for (final b in values) {
+      if (b.iyelikli == sozcuk) return b;
     }
     return null;
   }

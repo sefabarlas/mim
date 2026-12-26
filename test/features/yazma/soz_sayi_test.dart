@@ -220,6 +220,28 @@ void main() {
       });
     });
 
+    test('günün adından sonra “akşamı”, “sabahı” gün bölümüdür', () {
+      const ortak = {
+        // Redmi'de 26 Aralık 2026'da söylenenler; "10'da"yı telefon yazdı.
+        "her salı sabahı 10'da ekip toplantısı":
+            '2026-12-29 10:00 hafta/1/2 ekip toplantısı',
+        'her cuma akşamı ekip kapanış toplantısı':
+            '2026-12-25 19:00 hafta/1/5 ekip kapanış toplantısı',
+        'cuma akşamı sinema': '2026-12-25 19:00 - sinema',
+        "cumartesi gecesi 11'de film": '2026-12-26 23:00 - film',
+        'pazar günü sabahı koşu': '2026-12-27 09:00 - koşu',
+        '5 ocak akşamı yemek': '2027-01-05 19:00 - yemek',
+        // Gün adı yoksa adın parçasıdır.
+        'yarın akşamı planla': '2026-12-25 - - akşamı planla',
+        'akşamı planla': '- - - akşamı planla',
+        'cuma, akşamı planla': '2026-12-25 - - akşamı planla',
+        'cuma akşamını planla': '2026-12-25 - - akşamını planla',
+        'ocak akşamı planla': '- - - ocak akşamı planla',
+      };
+      ayni(sesli: true, ortak);
+      ayni(ortak);
+    });
+
     test('harfi düşen “çeyrek” yalnız kala ve geçe önünde tanınır', () {
       ayni(sesli: true, {
         // Redmi'nin 26 Aralık 2026'da yazdığı.

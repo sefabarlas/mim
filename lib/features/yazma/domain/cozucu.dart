@@ -11,6 +11,7 @@ import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:mim/shared/zaman/zaman_metni.dart';
 
 /// Yazılan cümleden görevin adını, zamanını, etiketlerini ve önceliğini
 /// çıkarır.
@@ -37,7 +38,7 @@ Cozum coz(
   Tekrar? tekrar,
   bool sesli = false,
 }) {
-  final sozcukler = sozSayilari(_ayir(metin), sesli: sesli);
+  final sozcukler = _gununBolumleri(sozSayilari(_ayir(metin), sesli: sesli));
   final kapali = <int>{};
   while (true) {
     final cozum = _Tarama(
@@ -355,6 +356,31 @@ List<Sozcuk> _ayir(String metin) => [
         zayif: false,
       ),
 ];
+
+/// "Cuma akşamı", "5 ocak sabahı": günün adından sonraki "akşamı", "akşam"
+/// diye okunur. Başka yerde ("akşamı planla") adın parçasıdır.
+List<Sozcuk> _gununBolumleri(List<Sozcuk> s) => [
+  for (final (i, k) in s.indexed)
+    if (GunBolumu.iyelikliBul(k.oz) case final b? when _gunAdiBiter(s, i))
+      (bas: k.bas, son: k.son, oz: b.ad, kesik: k.kesik, zayif: k.zayif)
+    else
+      k,
+];
+
+/// [i] sırasından hemen önce "cuma", "cuma günü" veya "5 ocak" mı var.
+bool _gunAdiBiter(List<Sozcuk> s, int i) {
+  if (i == 0 || s[i - 1].kesik) return false;
+  final son = s[i - 1].oz;
+  if (_gunler.contains(son)) return true;
+  if (i == 1 || s[i - 2].kesik) return false;
+  final onceki = s[i - 2].oz;
+  return son == 'günü' && _gunler.contains(onceki) ||
+      _aylar.contains(son) && _ayGunu.hasMatch(onceki);
+}
+
+final Set<String> _gunler = {for (final ad in gunAdlari) kucult(ad)};
+final Set<String> _aylar = {for (final ad in ayAdlari) kucult(ad)};
+final _ayGunu = RegExp(r'^\d{1,2}$');
 
 /// İşaretler çıkınca kalan metin; ortada kalan noktalama ve boşluk da gider.
 String _ad(String metin, List<Isaret> isaretler) {

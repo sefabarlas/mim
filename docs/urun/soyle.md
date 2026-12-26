@@ -90,6 +90,7 @@ Bugün “yarın akşam sekizde annemi ara” 20:00 yerine 19:00’a kurulur, �
 - **Çeyrek, kala ve geçe** yenidir; rakamla yazılanı da anlaşılır (“9’a çeyrek kala”, “8’i 20 geçe”). Sabah mı öğleden sonra mı olduğuna söylenen saat karar verir: yediye çeyrek kala 06:45, üçe çeyrek kala 14:45.
 - **Saat ve dakika** art arda söylenebilir: “sekiz otuzda”, “saat sekiz otuz”, “saat 8 30”, “on dört sıfır beşte”. Dakika 10’dan küçükse “sıfır” ister; “dokuz beşte” saat sayılmaz. Ardından sayılan bir şey veya ay adı gelirse sayı dakika değildir: “saat 9 20 kişi” 09:00, “saat 10 15 ocak” 15 Ocak 10:00.
 - **“Bir”**, yalnız saat olduğu belliyse sayıdır: “saat bir”, “bir buçukta”.
+- **Günün adından sonra “akşamı” da “akşam”dır:** “cuma akşamı”, “her salı sabahı 10'da”, “5 ocak akşamı”; yazınca da geçerlidir. Gün adı yoksa (“akşamı planla”) adda kalır.
 - **Saat gün bölümünden sonra da gelebilir:** “yarın akşam annemi sekizde ara” 20:00 olur.
 - Telefon sayıyı kendisi rakama çevirirse (“10’da”) rakamın bugünkü kuralı geçer; “anahtar 10’da kaldı” o zaman saat sanılır. Sesle gelen “5’te 1” ise kesirdir.
 - **Redmi “kala”yı yanlış yazıyor** (“dokuza çeyrek kala” → “9.45”, 26 Aralık 2026 denemesi). Sesle gelen noktalı ve eksiz saat, günün yanında ve dakikası 30’a kadarsa alınır (“yarın 8.15 servis”). Yarımdan sonrası saat sayılmaz, adda kalır: yanlış saate kurmaktansa saatsiz kalır. Bazen “9'a çrek kala” yazıyor; “kala” ve “geçe” önünde harfi düşmüş “çeyrek” de tanınır (08:45).

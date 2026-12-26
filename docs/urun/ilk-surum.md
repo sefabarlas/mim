@@ -85,7 +85,7 @@ Hepsi yazma alanını klavye açık olarak getirir. Kısayol görevi arka planda
 - **Geçmişte kalan saat:** “8’de” sabah 8 demektir; geçtiyse aynı günün 20:00’si, o da geçtiyse ertesi gün 08:00 seçilir.
 - **Gün adı** bir sonraki o gündür. Bugün cumaysa “cuma” gelecek haftayı, “haftaya cuma” da gelecek takvim haftasının cumasını gösterir.
 - **Şu andan sonrası:** “2 saat sonra”, “15 dakika sonra”, “15 dk sonra”, “yarım saat sonra”, “bir buçuk saat sonra” ve “1 saat 15 dakika sonra” o ana kurulur; gece yarısını aşarsa ertesi güne düşer. “Sonra” yazmıyorsa süre adda kalır. “Yemekten 15 dakika sonra” ve “ameliyattan 3 gün sonra” gibi başka bir şeye bağlı süre de adda kalır; o şeyin ne zaman olduğu bilinmez.
-- **Gün bölümleri:** sabah 09:00, öğlen 12:30, akşam 19:00, gece 22:00. Ayarlardan değişir.
+- **Gün bölümleri:** sabah 09:00, öğlen 12:30, akşam 19:00, gece 22:00. Ayarlardan değişir. “Cuma akşamı” da “cuma akşam” gibi anlaşılır.
 - **Etiket ve öncelik:** “#iş” etiket ekler; “!düşük”, “!orta” ve “!yüksek” öncelik verir. Yeni etiket, görev kaydedilirken oluşur.
 - **Anlaşılmayan ifade** olduğu gibi görev adında kalır; uygulama tahmin etmez.
 
