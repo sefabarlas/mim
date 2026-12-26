@@ -53,12 +53,34 @@ mikrofon → SesDinleyici (Kotlin / Swift, cihaz içi) → metin
 
 **Sonuç:** Redmi Note 15’te ve iPhone’da cihaz içi Türkçe tanımanın çalışıp çalışmadığı bilinir. Uygulama atılır, depoya girmez.
 
-- [ ] Yalnız dinleyip sonucu ve süreleri gösteren küçük uygulama
+- [x] Yalnız dinleyip sonucu ve süreleri gösteren küçük uygulama
 - [ ] İki telefonda, uçak modu açık ve kapalı: aşağıdaki on cümle (sen)
 - [ ] Sonucu bu belgeye yaz: destek, paket veya dikte dosyası, sayıların yazılışı, susunca bitme süresi, sondaki nokta
 - [ ] **Biri çalışmazsa dur ve sor.** Görev 2 ve 6 yine yapılır
 
 Cümleler: yarın akşam sekizde annemi ara · yarın üçte Ayşe’yi ara · yarın dokuz buçukta dişçi · yarın on dört otuzda toplantı · yarın dokuza çeyrek kala çıkış · on beş dakika sonra fırını kapat · her pazartesi dokuzda haftalık plan · ayın beşinde aidat · beşte bir indirim · iki ekmek al
+
+### Redmi Note 15 sonucu (26 Aralık 2026, uçak modu kapalı)
+
+Android 16. Türkçe paket kuruluydu, cihaz içi tanıma çalıştı. Uçak modu ve iPhone denenmedi. Son sütun, bugünkü çözücünün telefonun yazdığından çıkardığıdır (24 Aralık 2026, 20:00).
+
+| Söylenen | Telefonun yazdığı | Bugünkü sonuç |
+| --- | --- | --- |
+| yarın akşam sekizde annemi ara | yarın akşam 8.00'de annemi ara | doğru |
+| yarın üçte Ayşe’yi ara | yarın 3.00'te ayşe'yi ara | doğru |
+| yarın dokuz buçukta dişçi | yarın 9.30'da dişçi | doğru |
+| yarın on dört otuzda toplantı | yarın 14.30'da toplantı | doğru |
+| yarın dokuza çeyrek kala çıkış | yarın 9.45 çıkış | **yanlış**: saat yok; telefonun yazdığı saat de yanlış |
+| on beş dakika sonra fırını kapat | 15 dakika sonra fırını kapat | doğru |
+| her pazartesi dokuzda haftalık plan | her pazartesi 9.00'da haftalık plan | doğru |
+| ayın beşinde aidat | ayın 5'inde aidat | doğru |
+| beşte bir indirim | 5'te 1 indirim | **yanlış**: 17:00 oluyor |
+| iki ekmek al | iki ekmek al | doğru |
+
+- Dinleme, son sözden sonra en çok 0,7 saniyede bitti; cümle arasında durana kısa gelebilir.
+- Sonda nokta gelmedi. Özel adlar küçük harfle geldi.
+- Bilgisayar sesiyle dinletilen kayıtlarda (yalnız ara sonuç alınabildi) başka yazışlar görüldü: “9'a 10 kala”, “8.20 geçe” (sekizi yirmi geçe), “saat 8.30”, “üçe çeyrek kala”.
+- “Çeyrek kala” ara sonuçta duruyor, son sonuçta “9.45” geldi. Telefonun mu çevirdiği, yanlış mı duyduğu bilinmiyor; yeniden denenecek.
 
 ## Görev 2: Söylenen sayılar
 
