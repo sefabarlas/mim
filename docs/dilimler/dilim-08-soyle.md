@@ -60,9 +60,9 @@ mikrofon → SesDinleyici (Kotlin / Swift, cihaz içi) → metin
 
 Cümleler: yarın akşam sekizde annemi ara · yarın üçte Ayşe’yi ara · yarın dokuz buçukta dişçi · yarın on dört otuzda toplantı · yarın dokuza çeyrek kala çıkış · on beş dakika sonra fırını kapat · her pazartesi dokuzda haftalık plan · ayın beşinde aidat · beşte bir indirim · iki ekmek al
 
-### Redmi Note 15 sonucu (26 Aralık 2026, uçak modu kapalı)
+### Redmi Note 15 sonucu (26 Aralık 2026)
 
-Android 16. Türkçe paket kuruluydu, cihaz içi tanıma çalıştı. Uçak modu ve iPhone denenmedi. Son sütun, bugünkü çözücünün telefonun yazdığından çıkardığıdır (24 Aralık 2026, 20:00).
+Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de çalıştı. iPhone denenmedi. Tablo uçak modu kapalıyken yapılan ilk turdur. Son sütun, bugünkü çözücünün telefonun yazdığından çıkardığıdır (24 Aralık 2026, 20:00).
 
 | Söylenen | Telefonun yazdığı | Bugünkü sonuç |
 | --- | --- | --- |
@@ -80,7 +80,10 @@ Android 16. Türkçe paket kuruluydu, cihaz içi tanıma çalıştı. Uçak modu
 - Dinleme, son sözden sonra en çok 0,7 saniyede bitti; cümle arasında durana kısa gelebilir.
 - Sonda nokta gelmedi. Özel adlar küçük harfle geldi.
 - Bilgisayar sesiyle dinletilen kayıtlarda (yalnız ara sonuç alınabildi) başka yazışlar görüldü: “9'a 10 kala”, “8.20 geçe” (sekizi yirmi geçe), “saat 8.30”, “üçe çeyrek kala”.
-- “Çeyrek kala” ara sonuçta duruyor, son sonuçta “9.45” geldi. Telefonun mu çevirdiği, yanlış mı duyduğu bilinmiyor; yeniden denenecek.
+- Uçak modu turunda on cümlenin yedisi aynı yazıldı; “yarın 3.00'de” yine doğru çözülüyor.
+- **“Dokuza çeyrek kala” iki turda da “9.45” geldi**, doğrusu 8.45. Bilgisayar sesinde ara sonuçta “çeyrek kala” duruyordu. Canlı sesin ara sonucu henüz görülmedi; orada da duruyorsa “kala” veya “geçe” son sonuçta kaybolunca ara sonuç kullanılır.
+- “Beşte bir indirim” ikinci turda “1/5 indirim” geldi; adda kalıyor, doğru.
+- “Yarın akşam sekizde annemi ara” ikinci turda bütünüyle “y****” geldi: telefon yanlış duyduğu sözcüğü küfür sayıp yıldızlamış. Yıldızlı sonuç alana yazılmamalı; öteki seçenekler yıldızsızsa ilki alınır, yoksa “Bir şey duyulmadı” denir.
 
 ## Görev 2: Söylenen sayılar
 
