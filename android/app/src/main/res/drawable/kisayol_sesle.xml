@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simgeye uzun basınca "Sesle ekle". -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/zeminSecili" />
+    <foreground android:drawable="@drawable/kisayol_mikrofon" />
+</adaptive-icon>

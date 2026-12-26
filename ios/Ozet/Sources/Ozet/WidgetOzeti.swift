@@ -22,6 +22,8 @@ struct WidgetKaresi: Codable, Equatable {
 struct WidgetOzeti: Codable, Equatable {
   let surum: Int
   let gizli: Bool
+  /// "Sesle ekle" görünsün; eski sürümün özetinde yoktur.
+  let ses: Bool?
   let bitis: Double
   let kareler: [WidgetKaresi]
 
@@ -46,17 +48,18 @@ struct WidgetGirisi: Equatable {
   let date: Date
   let kare: WidgetKaresi?
   let gizli: Bool
+  var ses = false
 }
 
 /// Bütün kareler ve özet eskiyince gösterilecek boş hâl.
 func zamanCizelgesi(_ ozet: WidgetOzeti?, simdi: Date) -> [WidgetGirisi] {
-  guard let ozet, simdi < ozet.bitisTarihi else {
-    return [WidgetGirisi(date: simdi, kare: nil, gizli: ozet?.gizli ?? false)]
+  func giris(_ an: Date, _ kare: WidgetKaresi?) -> WidgetGirisi {
+    WidgetGirisi(date: an, kare: kare, gizli: ozet?.gizli ?? false, ses: ozet?.ses ?? false)
   }
-  let sonraki = ozet.kareler.filter { $0.tarih > simdi }
-  return [WidgetGirisi(date: simdi, kare: ozet.kare(simdi), gizli: ozet.gizli)]
-    + sonraki.map { WidgetGirisi(date: $0.tarih, kare: $0, gizli: ozet.gizli) }
-    + [WidgetGirisi(date: ozet.bitisTarihi, kare: nil, gizli: ozet.gizli)]
+  guard let ozet, simdi < ozet.bitisTarihi else { return [giris(simdi, nil)] }
+  return [giris(simdi, ozet.kare(simdi))]
+    + ozet.kareler.filter { $0.tarih > simdi }.map { giris($0.tarih, $0) }
+    + [giris(ozet.bitisTarihi, nil)]
 }
 
 /// Kilit ekranındaki dikdörtgenin iki satırı ve dokununca açılacak yer.
@@ -82,6 +85,7 @@ func kilitYazisi(_ kare: WidgetKaresi?, gizli: Bool) -> KilitYazisi {
 enum Metin {
   static let bugun = "Bugün"
   static let gorevEkle = "Görev ekle"
+  static let sesleEkle = "Sesle ekle"
   static let aciklama = "Bugünün ilk işleri ve görev ekleme düğmesi"
   static let isYok = "Bugün için iş yok"
   static let ozetYok = "Aklında ne var?"

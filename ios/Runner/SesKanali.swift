@@ -25,15 +25,18 @@ final class SesKanali {
   private var no = 0
   private var bitiyor = false
 
-  /// Türkçe cihazda tanınabiliyor mu; simge menüsü de buna bakar.
-  var hazir: Bool { tanici?.supportsOnDeviceRecognition ?? false }
+  /// Türkçe cihazda tanınabiliyor mu.
+  private var hazir: Bool { tanici?.supportsOnDeviceRecognition ?? false }
 
   func bagla(_ haberci: FlutterBinaryMessenger) {
     let kanal = FlutterMethodChannel(name: "mim/ses", binaryMessenger: haberci)
     kanal.setMethodCallHandler { [weak self] cagri, sonuc in
       guard let self else { return sonuc(nil) }
       switch cagri.method {
-      case "durum": sonuc(self.hazir ? "hazir" : "yok")
+      case "durum":
+        // Mim her açılışta ve öne gelişte sorar; simge menüsü de o zaman yetişir.
+        HizliErisim.kisayolKur(ses: self.hazir)
+        sonuc(self.hazir ? "hazir" : "yok")
       case "dinle":
         self.dinle(cagri.arguments as? Int ?? 0)
         sonuc(nil)

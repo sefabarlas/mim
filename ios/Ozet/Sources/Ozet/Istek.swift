@@ -3,6 +3,7 @@ import Foundation
 /// Ekran dışından gelen istek; Dart tarafı `hizli_erisim.dart`.
 enum Istek {
   static let yaz = "yaz"
+  static let sesle = "sesle"
   static let bugun = "bugun"
   static func gorev(_ kimlik: String) -> String { "gorev/\(kimlik)" }
 

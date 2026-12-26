@@ -6,10 +6,14 @@ import 'package:drift/drift.dart' show TableUpdate, TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/disaridan_ac.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
+import 'package:mim/features/ses/data/ses_dinleyici.dart';
+import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/shared/telefon_hatasi.dart';
 
 /// Uygulama açık kaldıkça hatırlatmaları ve widget'ı görevlerle eşit tutar:
@@ -60,8 +64,23 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
       .tableUpdates(TableUpdateQuery.onAllTables([vt.gorevler, vt.ayarlar]))
       .listen((_) => kur());
   final yasam = AppLifecycleListener(
-    onResume: () => _calistir(() => acildi().whenComplete(disaridanDegisti)),
+    onResume: () {
+      // Türkçe paketi bu arada inmiş veya silinmiş olabilir.
+      ref.invalidate(sesDurumuSaglayici);
+      _calistir(() => acildi().whenComplete(disaridanDegisti));
+    },
   );
+  // Widget'ın mikrofonu; yalnız değişince yazılır, yazılan özeti yeniletir.
+  final ayarlar = ref.watch(ayarDeposuSaglayici);
+  ref.listen(sesDurumuSaglayici, (_, durum) {
+    if (durum.isLoading || !durum.hasValue) return;
+    final var_ = durum.requireValue != SesDurumu.yok;
+    _calistir(() async {
+      if (await ayarlar.acik(Ayar.mikrofonVar) != var_) {
+        await ayarlar.yaz(Ayar.mikrofonVar, acik: var_);
+      }
+    });
+  }, fireImmediately: true);
   final kapi = ReceivePort()..listen((_) => disaridanDegisti());
   IsolateNameServer.removePortNameMapping(degisiklikKapisi);
   IsolateNameServer.registerPortWithName(kapi.sendPort, degisiklikKapisi);

@@ -15,7 +15,7 @@ abstract interface class HizliErisim {
   /// Uygulama açıkken yeni istek gelince [geldi] çalışır.
   void dinle(VoidCallback geldi);
 
-  /// Bekleyen isteği alır: "yaz", "bugun" veya `gorev/<kimlik>`. Yoksa `null`.
+  /// Bekleyen isteği alır: "yaz", "sesle", "bugun" veya `gorev/<kimlik>`. Yoksa `null`.
   Future<String?> istekAl();
 }
 

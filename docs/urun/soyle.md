@@ -126,7 +126,7 @@ Yol ürün sahibine sunuldu ve 26 Aralık 2026’da onaylandı.
 - **İlk iş telefon denemesi:** Redmi Note 15’te ve iPhone’da cihaz içi Türkçe tanıma küçük, atılacak bir uygulamayla denenir: çalışıyor mu, sayıları nasıl yazıyor, uçak modunda çalışıyor mu, ne kadar susunca bitiyor. **İkisinden birinde çalışmazsa durulur ve ürün sahibine sorulur;** söylenen sayılar ve ilk ekran yine yapılır.
 - **iPhone’da Türkçe dikte dosyası:** yokken tanıma “desteklenmiyor” görünebilir. Denemede böyle çıkarsa mikrofon gizlenmez, dosyanın nasıl indirileceği söylenir; metni onaya gelir.
 - **Android:** `SpeechRecognizer.createOnDeviceSpeechRecognizer`, Türkçe paketinin denetimi ve indirilmesi `checkRecognitionSupport` ve `triggerModelDownload` ile. İkincisi Android 13 ister, bu yüzden Android 10, 11 ve 12’de mikrofon görünmez. `RECORD_AUDIO` izni eklenir, `INTERNET` eklenmez.
-- **iPhone:** `SFSpeechRecognizer(tr-TR)`, `requiresOnDeviceRecognition = true`. `supportsOnDeviceRecognition` yanlışsa mikrofon görünmez. Susma süresi Swift’te ölçülür. Simge menüsü `Info.plist` yerine çalışırken kurulur ki “Sesle ekle” gerektiğinde gizlenebilsin.
+- **iPhone:** `SFSpeechRecognizer(tr-TR)`, `requiresOnDeviceRecognition = true`. `supportsOnDeviceRecognition` yanlışsa mikrofon görünmez. Susma süresi Swift’te ölçülür. Simge menüsünde “Görev ekle” `Info.plist`’ten gelir, “Sesle ekle” çalışırken eklenir ki gerektiğinde gizlenebilsin.
 - **Paket yerine kendi kodumuz:** hızlı erişimdeki gibi küçük bir Kotlin ve Swift parçası. İnternetli tanımaya hiç geçmemesi ve paketin indirilmesi bizim elimizde olmalı.
 - **Çözücü ortak kalır:** ses yalnız metin üretir; ayrı bir çözme yolu yoktur.
 

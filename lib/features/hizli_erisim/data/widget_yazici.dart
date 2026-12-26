@@ -48,8 +48,9 @@ class WidgetYazici {
       once: Gun.an(simdi).ekle(ozetSuresi),
     );
     final adiGizle = await _ayarlar.acik(Ayar.adiGizle);
+    final ses = await _ayarlar.acik(Ayar.mikrofonVar);
     final ozet = jsonEncode(
-      widgetOzeti(gorevler, simdi, adiGizle: adiGizle).json,
+      widgetOzeti(gorevler, simdi, adiGizle: adiGizle, ses: ses).json,
     );
     if (ozet == _son) return;
     await _telefon.ozetYaz(ozet);

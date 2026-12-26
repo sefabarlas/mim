@@ -187,12 +187,12 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 
 **Kullandığı:** `yazmaAlaniAc(sesle: true)`. **Verdiği:** yeni dış istek `"sesle"`; widget özetinde `ses` alanı (`true` ise mikrofon çizilir).
 
-- [ ] Test yaz: `"sesle"` isteği kapalıyken ve açıkken dinleyerek açar, bir kez karşılanır; taslak varsa dinlemez; `SesDurumu.yok` iken klavyeyle açar
-- [ ] Test yaz: özette `ses`; alanı olmayan eski özet mikrofonsuz çizilir (Dart, Kotlin, Swift)
-- [ ] Android: ikinci kısayol, orta boyda mikrofon. `kisayolKur` bugün kısayol varsa hiçbir şey yapmıyor; 0.7’den gelen telefonda da ikincisi eklenir
-- [ ] iPhone: simge menüsü `Info.plist`’ten koda taşınır, orta boyda mikrofon, `SesleEkle` niyeti: “Mim’de sesle ekle”
-- [ ] `fvm flutter test test/features/hizli_erisim`, `cd android && ./gradlew :app:testDebugUnitTest`, `swift test --package-path ios/Ozet`
-- [ ] Commit: `feat(hizli-erisim): sesle ekle`
+- [x] Test yaz: `"sesle"` isteği kapalıyken ve açıkken dinleyerek açar, bir kez karşılanır; taslak varsa dinlemez; `SesDurumu.yok` iken klavyeyle açar
+- [x] Test yaz: özette `ses`; alanı olmayan eski özet mikrofonsuz çizilir (Dart, Kotlin, Swift)
+- [x] Android: ikinci kısayol, orta boyda mikrofon. `kisayolKur` bugün kısayol varsa hiçbir şey yapmıyor; 0.7’den gelen telefonda da ikincisi eklenir
+- [x] iPhone: simge menüsünde “Görev ekle” `Info.plist`’te kalır, “Sesle ekle” çalışırken eklenir; orta boyda mikrofon, `SesleEkle` niyeti: “Mim’de sesle ekle”
+- [x] `fvm flutter test test/features/hizli_erisim`, `cd android && ./gradlew :app:testDebugUnitTest`, `swift test --package-path ios/Ozet`
+- [x] Commit: `feat(hizli-erisim): sesle ekle`
 
 ## Görev 6: İlk ekran ve widget ipucu
 

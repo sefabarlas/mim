@@ -68,7 +68,8 @@ class MimWidget : AppWidgetProvider() {
             alarmKur(context, ozet?.sonrakiAn(simdi))
         }
 
-        private fun oku(context: Context): WidgetOzeti? = WidgetOzeti.coz(
+        /** Dart'ın son yazdığı özet; okunamıyorsa `null`. */
+        fun oku(context: Context): WidgetOzeti? = WidgetOzeti.coz(
             try {
                 ozetDosyasi(context).readText()
             } catch (_: Exception) {
@@ -165,6 +166,11 @@ class MimWidget : AppWidgetProvider() {
             gorunum.setOnClickPendingIntent(
                 R.id.widget_ekle,
                 HizliErisim.bekleyenNiyet(context, HizliErisim.YAZ),
+            )
+            gorunum.goster(R.id.widget_ses, ozet?.ses == true && !kucuk && !kilitte)
+            gorunum.setOnClickPendingIntent(
+                R.id.widget_ses,
+                HizliErisim.bekleyenNiyet(context, HizliErisim.SESLE),
             )
             return gorunum
         }

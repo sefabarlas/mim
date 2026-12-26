@@ -15,6 +15,7 @@ import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
+import 'package:mim/features/ses/data/ses_dinleyici.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
@@ -82,6 +83,19 @@ void main() {
       );
     });
 
+    testWidgets('mikrofon, telefon Türkçe tanıyorsa görünür', (tester) async {
+      await ac(tester);
+      expect(telefon.hizli.ozetler.last, contains('"ses":false'));
+
+      telefon.ses.hal = SesDurumu.paketYok;
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await tester.pumpAndSettle();
+      expect(telefon.hizli.ozetler.last, contains('"ses":true'));
+    });
+
     testWidgets('içerik aynıysa yeniden yazılmaz', (tester) async {
       await ac(tester);
       final sayi = telefon.hizli.ozetler.length;
@@ -111,6 +125,8 @@ void main() {
     test('uygulama kapalıyken bildirimin düğmesi de yazar', () async {
       final k = await ekle('ara');
       await ekle('yaz');
+      // Düğmenin motoru sesi bilemez; son bilinen kalır.
+      await AyarDeposu(vt).yaz(Ayar.mikrofonVar, acik: true);
       final kap = ProviderContainer(
         overrides: [
           saatSaglayici.overrideWithValue(() => an),
@@ -125,6 +141,7 @@ void main() {
         eylem: BildirimEylemi.tamamla,
       ));
       expect(telefon.hizli.adlar, ['yaz']);
+      expect(telefon.hizli.ozetler.last, contains('"ses":true'));
       expect(telefon.kurulu, hasLength(3));
     });
   });
@@ -165,6 +182,70 @@ void main() {
         expect(find.text('yarım kalan'), findsOneWidget);
       },
     );
+
+    group('“sesle”', () {
+      setUp(() => telefon.ses.hal = SesDurumu.hazir);
+
+      testWidgets('uygulama kapalıyken dinleyerek açar, bir kez karşılanır', (
+        tester,
+      ) async {
+        telefon.hizli.bekleyen = 'sesle';
+        await ac(tester);
+        expect(find.text('Dinliyorum'), findsOneWidget);
+        expect(tester.testTextInput.isVisible, isFalse);
+        expect(telefon.ses.baslayan, 1);
+        expect(telefon.hizli.bekleyen, isNull);
+
+        telefon.ses.bit(SesSonu.duyulmadi);
+        await tester.pumpAndSettle();
+        await tester.tapAt(const Offset(200, 5));
+        await tester.pumpAndSettle();
+        // Sonraki + klavyeyle açılır.
+        await tester.tap(find.byType(EkleDugmesi));
+        await tester.pumpAndSettle();
+        expect(tester.testTextInput.isVisible, isTrue);
+        expect(telefon.ses.baslayan, 1);
+      });
+
+      testWidgets('açık uygulamada ekranların üstünde dinler', (tester) async {
+        final k = await ekle('ara');
+        await ac(tester);
+        telefon.hizli.iste('gorev/$k');
+        await tester.pumpAndSettle();
+        telefon.hizli.iste('sesle');
+        await tester.pumpAndSettle();
+        expect(find.byType(GorevEkrani), findsNothing);
+        expect(find.text('Dinliyorum'), findsOneWidget);
+
+        // Dinlerken yeniden istenirse baştan, tek dinleme olur.
+        telefon.hizli.iste('sesle');
+        await tester.pumpAndSettle();
+        expect(find.text('Dinliyorum'), findsOneWidget);
+        expect(telefon.ses.dinliyor, isTrue);
+        telefon.ses.bit(SesSonu.duyulmadi);
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('yarım kalan yazının üstüne dinlemez', (tester) async {
+        await ac(tester);
+        telefon.hizli.iste('yaz');
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'yarım kalan');
+        telefon.hizli.iste('sesle');
+        await tester.pumpAndSettle();
+        expect(find.text('yarım kalan'), findsOneWidget);
+        expect(find.text('Yarım kalan görevin duruyor.'), findsOneWidget);
+        expect(telefon.ses.baslayan, 0);
+      });
+
+      testWidgets('telefon Türkçe tanımıyorsa klavyeyle açar', (tester) async {
+        telefon.ses.hal = SesDurumu.yok;
+        telefon.hizli.bekleyen = 'sesle';
+        await ac(tester);
+        expect(yazma, findsOneWidget);
+        expect(tester.testTextInput.isVisible, isTrue);
+      });
+    });
 
     testWidgets('“görev” bildirimden açılmış gibi davranmaz', (tester) async {
       telefon.hizli.bekleyen = 'gorev/${await ekle('ara')}';

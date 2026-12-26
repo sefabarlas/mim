@@ -130,6 +130,7 @@ void main() {
       final renkler = oku('$res/$klasor/colors.xml');
       for (final ad in [
         'zeminYukseltilmis',
+        'zeminIkincil',
         'zeminSecili',
         'metin',
         'metinIkincil',
@@ -262,6 +263,17 @@ void main() {
         expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NAME)</string>'));
         expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NUMBER)</string>'));
       }
+    });
+
+    test('Sesle ekle Siri’de ve simge menüsünde', () {
+      final erisim = oku('ios/Runner/HizliErisim.swift');
+      expect(erisim, contains('struct SesleEkle: AppIntent'));
+      expect(erisim, contains(r'"\(.applicationName)’de sesle ekle"'));
+      expect(erisim, contains('UIApplicationShortcutItem('));
+      expect(
+        oku('ios/Runner/SesKanali.swift'),
+        contains('HizliErisim.kisayolKur(ses: '),
+      );
     });
 
     test('simge kısayolu yazma alanını ister, adresi Flutter açmaz', () {

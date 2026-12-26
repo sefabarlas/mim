@@ -25,6 +25,10 @@ enum Ayar {
   /// Bugün'deki yedek klasörü uyarısı kapatıldı.
   yedekUyarisiKapandi,
 
+  /// Telefon Türkçeyi cihaz içinde tanıyor. Bildirim düğmesinin motoru bunu
+  /// soramaz; widget'ın mikrofonu son bilinene göre çizilir.
+  mikrofonVar,
+
   /// Bildirimde ve kilit ekranı widget'ında görevin adı yazmasın.
   adiGizle(yedeklenir: true),
 

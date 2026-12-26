@@ -35,6 +35,7 @@ final class WidgetOzeti {
     required this.kareler,
     required this.bitis,
     required this.adiGizle,
+    required this.ses,
   });
 
   /// Anı artan kareler; ilki şimdikidir.
@@ -46,10 +47,14 @@ final class WidgetOzeti {
   /// Kilit ekranında görev adı görünmesin.
   final bool adiGizle;
 
+  /// "Sesle ekle" düğmesi görünsün.
+  final bool ses;
+
   /// Yerel tarafın okuduğu biçim: `WidgetOzeti.kt`, `WidgetOzeti.swift`.
   Map<String, Object> get json => {
     'surum': 1,
     'gizli': adiGizle,
+    'ses': ses,
     'bitis': bitis.millisecondsSinceEpoch,
     'kareler': [
       for (final k in kareler)
@@ -78,6 +83,7 @@ WidgetOzeti widgetOzeti(
   List<Gorev> gorevler,
   DateTime simdi, {
   required bool adiGizle,
+  required bool ses,
 }) {
   final bas = _basi(Gun.an(simdi));
   final son = _basi(Gun.an(simdi).ekle(ozetSuresi));
@@ -93,7 +99,12 @@ WidgetOzeti widgetOzeti(
     }
     kareler.add(kare);
   }
-  return WidgetOzeti(kareler: kareler, bitis: bitis, adiGizle: adiGizle);
+  return WidgetOzeti(
+    kareler: kareler,
+    bitis: bitis,
+    adiGizle: adiGizle,
+    ses: ses,
+  );
 }
 
 /// Listenin değişebileceği anlar: gün başları ve saatli işlerin hatırlatma

@@ -41,6 +41,18 @@ class WidgetOzetiTest {
     }
 
     @Test
+    fun `mikrofon yalnız özet varsa derse çizilir`() {
+        assertEquals(false, WidgetOzeti.coz(metin)!!.ses)
+        assertEquals(true, WidgetOzeti.coz(metin.replace("\"gizli\"", "\"ses\":true,\"gizli\""))!!.ses)
+    }
+
+    @Test
+    fun `simge menüsü`() {
+        assertEquals(listOf("yaz"), HizliErisim.kisayollar(ses = false))
+        assertEquals(listOf("yaz", "sesle"), HizliErisim.kisayollar(ses = true))
+    }
+
+    @Test
     fun `okunamayan özet yok sayılır`() {
         for (bozuk in listOf(null, "", "{", "[]", "{\"surum\":1}", metin.replace("\"surum\":1", "\"surum\":2"))) {
             assertNull(WidgetOzeti.coz(bozuk))
