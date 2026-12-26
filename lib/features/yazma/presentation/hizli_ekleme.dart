@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/isaretli_denetleyici.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
@@ -31,19 +33,27 @@ import 'package:mim/shared/zaman/zaman_metni.dart';
 /// taslağıyla geri gelir.
 ///
 /// [liste] verilirse yazılan görevler o listeye gider; alan boş kapanınca liste
-/// taslakta kalmaz.
+/// taslakta kalmaz. [sesle] ise klavye yerine mikrofonla açılır.
 Future<void> yazmaAlaniAc(
   BuildContext context,
   WidgetRef ref, {
   String? liste,
+  bool sesle = false,
 }) async {
-  if (liste == null) return await _ac(context, ref, null);
+  if (liste == null) return await _ac(context, ref, null, sesle: sesle);
   final denetim = ref.read(taslakSaglayici.notifier)..listeSec(liste);
-  await _ac(context, ref, liste);
+  await _ac(context, ref, liste, sesle: sesle);
   denetim.bosKapandi();
 }
 
-Future<void> _ac(BuildContext context, WidgetRef ref, String? liste) async {
+Future<void> _ac(
+  BuildContext context,
+  WidgetRef ref,
+  String? liste, {
+  required bool sesle,
+}) async {
+  final dinleme = ref.read(dinlemeSaglayici.notifier);
+  var dinleyerek = sesle;
   while (true) {
     if (!context.mounted) return;
     final zemin = context.mimRenkler.zemin;
@@ -58,9 +68,12 @@ Future<void> _ac(BuildContext context, WidgetRef ref, String? liste) async {
       backgroundColor: zemin.withValues(alpha: 0),
       // Arkadaki ekran solar, kararmaz.
       barrierColor: zemin.withValues(alpha: 0.78),
-      builder: (_) => HizliEkleme(liste: liste),
+      builder: (_) => HizliEkleme(liste: liste, sesle: dinleyerek),
     );
-    if (secim == null || !context.mounted) return;
+    if (secim == null) return dinleme.kapandi();
+    dinleyerek = false;
+    dinleme.birak();
+    if (!context.mounted) return;
     await _elleSec(context, ref, secim);
   }
 }
@@ -112,10 +125,13 @@ Future<void> _elleSec(
 /// Klavyenin üstünde yüzen yazma kartı. Elle seçim istenince türüyle kapanır.
 class HizliEkleme extends ConsumerStatefulWidget {
   /// Kartı kurar.
-  const new({this.liste, super.key});
+  const new({this.liste, this.sesle = false, super.key});
 
   /// Ekranı açık olan liste; her yeni görev ona yazılır.
   final String? liste;
+
+  /// Açılınca dinlemeye başlasın mı.
+  final bool sesle;
 
   @override
   ConsumerState<HizliEkleme> createState() => _HizliEklemeDurumu();
@@ -124,19 +140,64 @@ class HizliEkleme extends ConsumerStatefulWidget {
 class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   final GlobalKey _alanKutusu = GlobalKey();
   final _kaydirma = ScrollController();
+  final _odak = FocusNode();
+  late final AppLifecycleListener _yasam;
   late final IsaretliDenetleyici _metin = IsaretliDenetleyici(
     text: ref.read(taslakSaglayici).metin,
   );
   Offset _dokunulan = Offset.zero;
 
   @override
+  void initState() {
+    super.initState();
+    // İzin sorusu da öne gelir ama Mim'i gizlemez; dinleme sürer.
+    _yasam = AppLifecycleListener(onHide: _dinleme.birak);
+    if (widget.sesle) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(_sesleBasla()),
+      );
+    }
+  }
+
+  @override
   void dispose() {
+    _yasam.dispose();
+    _odak.dispose();
     _metin.dispose();
     _kaydirma.dispose();
     super.dispose();
   }
 
   TaslakDenetimi get _denetim => ref.read(taslakSaglayici.notifier);
+  DinlemeDenetimi get _dinleme => ref.read(dinlemeSaglayici.notifier);
+
+  Future<void> _sesleBasla() async {
+    if (!mounted) return;
+    if (!await _dinleme.sesleAc() && mounted) _odak.requestFocus();
+  }
+
+  /// Dinlerken klavye kapalıdır; dinlenemiyorsa yazılsın diye açılır.
+  void _halDegisti(DinlemeHali? onceki, DinlemeHali hal) {
+    switch (hal) {
+      case DinlemeHali.dinliyor:
+        _odak.unfocus();
+      case DinlemeHali.izinYok ||
+          DinlemeHali.paketYok ||
+          DinlemeHali.hata ||
+          DinlemeHali.taslakVar:
+        _odak.requestFocus();
+      case _:
+    }
+  }
+
+  /// Söylenen, taslaktan alana gelir; yazılan zaten alandadır.
+  void _metinGeldi(String metin) {
+    if (metin == _metin.text) return;
+    _metin.value = TextEditingValue(
+      text: metin,
+      selection: TextSelection.collapsed(offset: metin.length),
+    );
+  }
 
   /// Taslak hemen boşalır: ikinci dokunuş aynı görevi bir daha eklemez ve
   /// beklemeden yenisi yazılabilir.
@@ -149,6 +210,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     final depo = ref.read(gorevDeposuSaglayici);
     final eski = denetim.bosalt(liste: widget.liste);
     _metin.clear();
+    _dinleme.elleYazildi();
     try {
       await depo.ekle(cozum);
     } on Object catch (e, iz) {
@@ -210,6 +272,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
 
   /// Dokunulan yer bir işaretse kapatır: bilgi kalkar, sözcük adda kalır.
   void _isareteDokun() {
+    _dinleme.birak();
     for (final grup in _metin.gruplar) {
       if (_kutular(grup).any((k) => k.contains(_dokunulan))) {
         _denetim.isaretleriKapat(grup);
@@ -223,6 +286,14 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     final r = context.mimRenkler;
     final simdi = ref.watch(saatSaglayici)();
     final taslak = ref.watch(taslakSaglayici);
+    final hal = ref.watch(dinlemeSaglayici);
+    final mesaj = _mesaj(hal);
+    ref
+      ..listen(dinlemeSaglayici, _halDegisti)
+      ..listen(taslakSaglayici.select((t) => t.metin), (_, m) {
+        _metinGeldi(m);
+      });
+    final dinliyor = hal == DinlemeHali.dinliyor;
     final cozum = taslak.cozumle(simdi, ref.watch(gunBolumleriSaglayici));
     // Silinmiş liste çip olmaz; görev de listesiz kaydedilir.
     final liste = ref
@@ -260,10 +331,27 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 20, right: 8),
-                  child: _yazmaAlani(r),
-                ),
+                child: hal == DinlemeHali.bitti
+                    ? Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 20, right: 48),
+                            child: _yazmaAlani(r, dinliyor: dinliyor),
+                          ),
+                          Positioned(
+                            top: MimBosluk.b3 - MimBosluk.b5,
+                            right: 0,
+                            child: _YenidenDugmesi(
+                              onBas: () => unawaited(_dinleme.yeniden()),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.only(left: 20, right: 8),
+                        child: _yazmaAlani(r, dinliyor: dinliyor),
+                      ),
               ),
               if (taslak.kaydedilemedi)
                 Padding(
@@ -275,8 +363,16 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                       style: MimYazi.ikincil.copyWith(color: r.hata),
                     ),
                   ),
+                )
+              else if (mesaj != null)
+                _Mesaj(
+                  metin: mesaj.metin,
+                  dugme: mesaj.dugme,
+                  onBas: mesaj.is_,
                 ),
-              const SizedBox(height: 14),
+              // Mesajın düğmesi boşluğu kendi dokunma alanıyla verir.
+              if (taslak.kaydedilemedi || mesaj?.dugme == null)
+                const SizedBox(height: 14),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -291,14 +387,38 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                         child: Wrap(
                           runSpacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          children: _bilgiler(cozum, liste, Gun.an(simdi)),
+                          children: [
+                            ..._bilgiler(cozum, liste, Gun.an(simdi)),
+                            if (dinliyor)
+                              _SesDuzeyi(_dinleme.duzey)
+                            else
+                              ..._secenekler(cozum, liste),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  _KaydetDugmesi(
-                    onBas: cozum.ad.isEmpty ? null : () => unawaited(_kaydet()),
-                  ),
+                  if (dinliyor)
+                    _GonderDugmesi(
+                      ikon: LucideIcons300.square,
+                      ad: 'Dinlemeyi bitir',
+                      onBas: () => unawaited(_dinleme.bitir()),
+                    )
+                  else if (taslak.metin.trim().isEmpty &&
+                      ref.watch(mikrofonVarSaglayici))
+                    _GonderDugmesi(
+                      ikon: LucideIcons300.mic,
+                      ad: 'Sesle ekle',
+                      onBas: () => unawaited(_dinleme.basla()),
+                    )
+                  else
+                    _GonderDugmesi(
+                      ikon: LucideIcons300.arrowUp,
+                      ad: 'Kaydet',
+                      onBas: cozum.ad.isEmpty
+                          ? null
+                          : () => unawaited(_kaydet()),
+                    ),
                 ],
               ),
             ],
@@ -308,7 +428,50 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     );
   }
 
-  Widget _yazmaAlani(MimRenkler r) => Listener(
+  /// Alanın altındaki tek cümle ve en çok bir iş.
+  ({String metin, String? dugme, VoidCallback? is_})? _mesaj(DinlemeHali hal) =>
+      switch (hal) {
+        DinlemeHali.bos || DinlemeHali.dinliyor || DinlemeHali.bitti => null,
+        DinlemeHali.duyulmadi => (
+          metin: 'Bir şey duyulmadı. Yeniden söyle ya da yaz.',
+          dugme: null,
+          is_: null,
+        ),
+        DinlemeHali.izinYok => (
+          metin: 'Sesle eklemek için mikrofon izni gerekir.',
+          dugme: 'Ayarları aç',
+          is_: _dinleme.ayarlariAc,
+        ),
+        DinlemeHali.paketYok => (
+          metin:
+              'Telefonunda Türkçe ses paketi yok. Bir kez indirince '
+              'internetsiz çalışır.',
+          dugme: 'Paketi indir',
+          is_: () => unawaited(_dinleme.paketIndir()),
+        ),
+        DinlemeHali.paketIniyor => (
+          metin: 'Türkçe ses paketi iniyor. Bu sırada yazarak ekleyebilirsin.',
+          dugme: null,
+          is_: null,
+        ),
+        DinlemeHali.paketInmedi => (
+          metin: 'Paket inmedi.',
+          dugme: 'Yeniden dene',
+          is_: () => unawaited(_dinleme.paketIndir()),
+        ),
+        DinlemeHali.hata => (
+          metin: 'Şu an dinlenemiyor. Yazarak ekleyebilirsin.',
+          dugme: null,
+          is_: null,
+        ),
+        DinlemeHali.taslakVar => (
+          metin: 'Yarım kalan görevin duruyor.',
+          dugme: null,
+          is_: null,
+        ),
+      };
+
+  Widget _yazmaAlani(MimRenkler r, {required bool dinliyor}) => Listener(
     onPointerDown: (e) {
       final kok = _alanKutusu.currentContext!.findRenderObject()! as RenderBox;
       _dokunulan = kok.globalToLocal(e.position);
@@ -326,7 +489,12 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         child: TextField(
           controller: _metin,
           scrollController: _kaydirma,
-          autofocus: true,
+          focusNode: _odak,
+          // Söylenen metin okunurken klavye önünü kapatmasın.
+          autofocus:
+              !widget.sesle &&
+              !dinliyor &&
+              ref.read(dinlemeSaglayici) != DinlemeHali.bitti,
           minLines: 2,
           maxLines: null,
           keyboardType: TextInputType.text,
@@ -348,19 +516,29 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
-            hintText: 'Aklında ne var?',
-            hintStyle: MimYazi.yazma.copyWith(
-              color: r.metinIkincil,
-              fontWeight: FontWeight.w500,
-              fontVariations: const [FontVariation('wght', 500)],
-            ),
+            // Ekran okuyucu dinlerken konuşursa telefon onu yazar.
+            hint: dinliyor
+                ? ExcludeSemantics(child: _ipucu(r, 'Dinliyorum'))
+                : _ipucu(r, 'Aklında ne var?'),
           ),
-          onChanged: _denetim.metinYaz,
+          onChanged: (metin) {
+            _denetim.metinYaz(metin);
+            _dinleme.elleYazildi();
+          },
           onTap: _isareteDokun,
           // Kendi işimizi veriyoruz ki klavye açık kalsın.
           onEditingComplete: () => unawaited(_kaydet()),
         ),
       ),
+    ),
+  );
+
+  Widget _ipucu(MimRenkler r, String metin) => Text(
+    metin,
+    style: MimYazi.yazma.copyWith(
+      color: r.metinIkincil,
+      fontWeight: FontWeight.w500,
+      fontVariations: const [FontVariation('wght', 500)],
     ),
   );
 
@@ -381,7 +559,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     ),
   );
 
-  /// Verilen bilgiler çiptir ve öndedir; verilmeyenler arkada simge olur.
+  /// Verilen bilgiler çiptir ve öndedir.
   List<Widget> _bilgiler(Cozum c, String? liste, Gun bugun) => [
     if (c.tarih case final tarih?)
       _cip(
@@ -424,6 +602,10 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.oncelik,
         onKaldir: () => _denetim.oncelikSec(Oncelik.yok),
       ),
+  ];
+
+  /// Verilmeyenler arkada simge olur.
+  List<Widget> _secenekler(Cozum c, String? liste) => [
     for (final (verilmedi, ikon, ad, tur) in [
       (c.tarih == null, LucideIcons300.calendar, 'Zaman seç', IsaretTuru.zaman),
       (liste == null, LucideIcons300.list, 'Liste seç', IsaretTuru.liste),
@@ -475,16 +657,135 @@ class _SecenekDugmesi extends StatelessWidget {
   );
 }
 
-class _KaydetDugmesi extends StatelessWidget {
+/// Alanın altındaki açıklama; bakılması gereken hâl değişince okunur.
+class _Mesaj extends StatelessWidget {
+  const new({required this.metin, required this.dugme, required this.onBas});
+
+  final String metin;
+  final String? dugme;
+  final VoidCallback? onBas;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = context.mimRenkler;
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 20,
+        right: MimBosluk.b2,
+        top: MimBosluk.b2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              metin,
+              style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+            ),
+          ),
+          if (dugme case final dugme?)
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: r.metinMarka,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, MimBoyut.dokunmaMin),
+                textStyle: MimYazi.ikincil.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontVariations: const [FontVariation('wght', 650)],
+                  decoration: TextDecoration.underline,
+                ),
+              ),
+              onPressed: onBas,
+              child: Text(dugme),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dinlerken simgelerin yerinde duran beş çizgi. Hareketi azalt açıksa durur.
+class _SesDuzeyi extends StatelessWidget {
+  const new(this.duzey);
+
+  final ValueListenable<double> duzey;
+
+  static const _boylar = [8.0, 18.0, 28.0, 14.0, 8.0];
+  static const _enAz = 6.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final sabit = MediaQuery.disableAnimationsOf(context);
+    final renk = context.mimRenkler.metinMarka;
+    return SizedBox(
+      height: MimBoyut.dokunmaMin,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: MimBosluk.b3),
+        child: ValueListenableBuilder(
+          valueListenable: duzey,
+          builder: (context, d, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              for (final boy in _boylar)
+                AnimatedContainer(
+                  duration: sabit
+                      ? Duration.zero
+                      : const Duration(milliseconds: 120),
+                  width: 4,
+                  height: sabit ? boy : _enAz + (boy - _enAz) * d,
+                  decoration: BoxDecoration(
+                    color: renk,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _YenidenDugmesi extends StatelessWidget {
   const new({required this.onBas});
 
+  final VoidCallback onBas;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Yeniden söyle',
+    excludeFromSemantics: true,
+    child: IconButton(
+      constraints: const BoxConstraints.tightFor(
+        width: MimBoyut.dokunmaMin,
+        height: MimBoyut.dokunmaMin,
+      ),
+      onPressed: onBas,
+      icon: Icon(
+        LucideIcons300.mic,
+        size: 22,
+        color: context.mimRenkler.metinIkincil,
+        semanticLabel: 'Yeniden söyle',
+      ),
+    ),
+  );
+}
+
+/// Kartın tek dolu düğmesi: Sesle ekle, Dinlemeyi bitir veya Kaydet.
+class _GonderDugmesi extends StatelessWidget {
+  const new({required this.ikon, required this.ad, required this.onBas});
+
+  final IconData ikon;
+  final String ad;
   final VoidCallback? onBas;
 
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
     return Tooltip(
-      message: 'Kaydet',
+      message: ad,
       excludeFromSemantics: true,
       child: IconButton(
         onPressed: onBas,
@@ -495,11 +796,7 @@ class _KaydetDugmesi extends StatelessWidget {
           disabledBackgroundColor: r.zeminIkincil,
           disabledForegroundColor: r.metinDevreDisi,
         ),
-        icon: const Icon(
-          LucideIcons300.arrowUp,
-          size: 24,
-          semanticLabel: 'Kaydet',
-        ),
+        icon: Icon(ikon, size: 24, semanticLabel: ad),
       ),
     );
   }

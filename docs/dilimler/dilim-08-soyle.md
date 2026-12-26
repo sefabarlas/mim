@@ -169,17 +169,17 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 
 **Kullandığı:** Görev 3’ün `SesDinleyici`’si. **Verdiği:** `yazmaAlaniAc(context, ref, {liste, bool sesle = false})` ve `Notifier` olan `dinlemeSaglayici` (`basla()`, `bitir()`, `yeniden()`, `birak()`).
 
-- [ ] Test yaz: boş alanda “Sesle ekle”, ilk harfte “Kaydet”; `SesDurumu.yok` iken kapalı Kaydet
-- [ ] Test yaz: basınca klavye kapanır, “Dinliyorum” görünür; sözler alana, “Yarın 20:00” çipi yerine gelir; bitince Kaydet ve “Yeniden söyle”
-- [ ] Test yaz: hiçbir yol kendiliğinden kaydetmez; Kaydet’ten sonra alan boş, klavye kapalı, mikrofon geri gelir
-- [ ] Test yaz: “Yeniden söyle” metni siler, elle seçilen liste, zaman, etiket ve öncelik kalır; metin elle değişince düğme kalkar
-- [ ] Test yaz: sesle gelen metnin sonundaki nokta atılır, yazılanınki kalır
-- [ ] Test yaz: yarım kalan metin varken `sesle: true` dinlemez, “Yarım kalan görevin duruyor.” yazar
-- [ ] Test yaz: duyulmadı, izin kapalı, paket yok, iniyor, inmedi ve hata metinleri; klavyenin açıldığı ve kapalı kaldığı hâller tasarımdaki gibi
-- [ ] Test yaz: “Özellikle denenecek durumlar”ın beşi
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/yazma test/features/ses`
-- [ ] Golden: yedi ekran, açık ve koyu; dinleme ve mesaj 2 kat yazıda. Hareketi azalt açıksa ses çizgileri durur
-- [ ] Commit: `feat(yazma): sesle ekleme`
+- [x] Test yaz: boş alanda “Sesle ekle”, ilk harfte “Kaydet”; `SesDurumu.yok` iken kapalı Kaydet
+- [x] Test yaz: basınca klavye kapanır, “Dinliyorum” görünür; sözler alana, “Yarın 20:00” çipi yerine gelir; bitince Kaydet ve “Yeniden söyle”
+- [x] Test yaz: hiçbir yol kendiliğinden kaydetmez; Kaydet’ten sonra alan boş, klavye kapalı, mikrofon geri gelir
+- [x] Test yaz: “Yeniden söyle” metni siler, elle seçilen liste, zaman, etiket ve öncelik kalır; metin elle değişince düğme kalkar
+- [x] Test yaz: sesle gelen metnin sonundaki nokta atılır, yazılanınki kalır
+- [x] Test yaz: yarım kalan metin varken `sesle: true` dinlemez, “Yarım kalan görevin duruyor.” yazar
+- [x] Test yaz: duyulmadı, izin kapalı, paket yok, iniyor, inmedi ve hata metinleri; klavyenin açıldığı ve kapalı kaldığı hâller tasarımdaki gibi
+- [x] Test yaz: “Özellikle denenecek durumlar”ın beşi
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/yazma test/features/ses`
+- [x] Golden: yedi ekran, açık ve koyu; dinleme ve mesaj 2 kat yazıda. Hareketi azalt açıksa ses çizgileri durur
+- [x] Commit: `feat(yazma): sesle ekleme`
 
 ## Görev 5: Hızlı yollar
 

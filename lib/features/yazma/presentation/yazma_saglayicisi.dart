@@ -22,6 +22,7 @@ final class Taslak {
     this.etiketler = const [],
     this.oncelik,
     this.liste,
+    this.sesli = false,
     this.kaydedilemedi = false,
   });
 
@@ -46,6 +47,10 @@ final class Taslak {
   /// Elle seçilen listenin kimliği.
   final String? liste;
 
+  /// Metin söylenerek geldi. Elle düzeltilse de sürer ki telefonun yazdığı
+  /// saat ("8.15") kaybolmasın; metin silinince biter.
+  final bool sesli;
+
   /// Son kaydetme denemesi başarısız oldu.
   final bool kaydedilemedi;
 
@@ -57,6 +62,7 @@ final class Taslak {
       bolumler: bolumler,
       yoksay: kapali,
       tekrar: tekrar,
+      sesli: sesli,
     );
     final (tarih, saat) = zaman ?? (c.tarih, c.saat);
     return Cozum(
@@ -83,6 +89,7 @@ final class Taslak {
     List<String>? etiketler,
     Oncelik? Function()? oncelik,
     String? Function()? liste,
+    bool? sesli,
     bool? kaydedilemedi,
   }) => Taslak(
     metin: metin ?? this.metin,
@@ -92,6 +99,7 @@ final class Taslak {
     etiketler: etiketler ?? this.etiketler,
     oncelik: oncelik == null ? this.oncelik : oncelik(),
     liste: liste == null ? this.liste : liste(),
+    sesli: sesli ?? this.sesli,
     kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
   );
 }
@@ -108,10 +116,19 @@ class TaslakDenetimi extends Notifier<Taslak> {
 
   /// Metni değiştirir. Metinden silinen kapalı sözcük unutulur; yeniden
   /// yazılırsa tanınır.
-  void metinYaz(String metin) {
+  void metinYaz(String metin) =>
+      _yaz(metin, sesli: state.sesli && metin.trim().isNotEmpty);
+
+  /// Telefonun o ana kadar duyduğunun tamamını yazar. Telefon cümleyi
+  /// noktayla bitirebilir; görev adında durmaz.
+  void sozYaz(String metin) =>
+      _yaz(metin.trim().replaceFirst(RegExp(r'\.$'), ''), sesli: true);
+
+  void _yaz(String metin, {required bool sesli}) {
     if (metin == state.metin) return;
     state = state._kopya(
       metin: metin,
+      sesli: sesli,
       kapali: {
         for (final k in state.kapali)
           if (metin.contains(k)) k,

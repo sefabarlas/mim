@@ -5,7 +5,9 @@ import 'package:mim/features/hatirlatma/data/telefon_izinleri.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
+import 'package:mim/features/ses/data/ses_dinleyici.dart';
 
+import 'sahte_ses.dart';
 import 'sahte_yedek.dart';
 
 /// Bellekteki telefon: kurulan bildirimler ve izinler.
@@ -25,6 +27,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   /// Yedek klasörü ve seçiciler.
   final SahteYedekKlasoru yedek;
+
+  /// Mikrofon; istenmedikçe telefonda Türkçe tanıma yoktur.
+  final ses = SahteSes(SesDurumu.yok);
 
   /// Kurulu bildirimler.
   final kurulu = <int, Bildirim>{};

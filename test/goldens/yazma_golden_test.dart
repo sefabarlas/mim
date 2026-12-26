@@ -19,6 +19,7 @@ import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/zaman_sayfasi.dart';
+import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
@@ -35,12 +36,25 @@ final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
 class _HazirTaslak extends TaslakDenetimi {
-  new(this._metin, this._liste);
+  new(this._metin, this._liste, {required this._sesli});
   final String _metin;
   final String? _liste;
+  final bool _sesli;
 
   @override
-  Taslak build() => Taslak(metin: _metin, liste: _liste);
+  Taslak build() => Taslak(metin: _metin, liste: _liste, sesli: _sesli);
+}
+
+class _HazirDinleme extends DinlemeDenetimi {
+  new(this._hal);
+  final DinlemeHali _hal;
+
+  @override
+  DinlemeHali build() {
+    super.build();
+    duzey.value = 1;
+    return _hal;
+  }
 }
 
 const _ev = Liste(kimlik: 'l1', ad: 'Ev', renk: Renk.cam);
@@ -63,11 +77,19 @@ final List<Override> _kayitlar = [
   ),
 ];
 
-Widget _yazma(String metin, {String? liste}) => ProviderScope(
+Widget _yazma(
+  String metin, {
+  String? liste,
+  DinlemeHali ses = DinlemeHali.bos,
+}) => ProviderScope(
   overrides: [
     saatSaglayici.overrideWithValue(() => _simdi),
     gunBolumleriSaglayici.overrideWithValue(const GunBolumleri()),
-    taslakSaglayici.overrideWith(() => _HazirTaslak(metin, liste)),
+    mikrofonVarSaglayici.overrideWithValue(true),
+    dinlemeSaglayici.overrideWith(() => _HazirDinleme(ses)),
+    taslakSaglayici.overrideWith(
+      () => _HazirTaslak(metin, liste, sesli: ses != DinlemeHali.bos),
+    ),
     ..._kayitlar,
   ],
   child: const HizliEkleme(),
@@ -121,6 +143,26 @@ Future<void> main() async {
     _yazma('pazartesi sunumu hazırla #iş !yüksek'),
     _yazma('bisiklet kaskı al'),
     _yazma('yarın ampulü değiştir', liste: _ev.kimlik),
+  ]);
+  const soz = 'yarın akşam sekizde annemi ara';
+  await _golden('hizli_ekleme_ses', [
+    _yazma('', ses: DinlemeHali.dinliyor),
+    _yazma(soz, ses: DinlemeHali.dinliyor),
+    _yazma(soz, ses: DinlemeHali.bitti),
+  ]);
+  await _golden('hizli_ekleme_ses_mesaj', [
+    for (final hal in [
+      DinlemeHali.duyulmadi,
+      DinlemeHali.izinYok,
+      DinlemeHali.paketYok,
+      DinlemeHali.paketIniyor,
+    ])
+      _yazma('', ses: hal),
+  ]);
+  await _golden('hizli_ekleme_ses_2x', [
+    for (final hal in [DinlemeHali.dinliyor, DinlemeHali.paketYok])
+      _sayfa(_yazma('', ses: hal), yazi: 2),
+    _sayfa(_yazma(soz, ses: DinlemeHali.bitti), yazi: 2),
   ]);
   await _golden('hizli_ekleme_tekrar', [
     _yazma('her pazartesi 9’da haftalık plan'),
