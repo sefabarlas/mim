@@ -202,7 +202,7 @@ abstract interface class Bildirimler {
 - [x] Tuvalle karşılaştır, farkları [dilim-02-tasarim-karsilastirma.md](dilim-02-tasarim-karsilastirma.md) içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
 - [x] Redmi Note 15: aşağıdaki listenin tamamı sorunsuz (25 Aralık 2026, 0.7.0; gece denemesi 26 Aralık 2026, 0.7.1). Ekran 01:44’ten 09:48’e kadar kapalıyken 07:00–08:30 arasındaki dokuz hatırlatmanın hepsi, telefonun kendi kaydına göre saatinden 1–2 saniye sonra geldi
-- [ ] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri, Odak modu, üç hatırlatmanın tek grupta durması, uçak modu ve yeniden başlatma sorunsuz (25 Aralık 2026, 0.7.0); gece denemesi kaldı
+- [x] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri, Odak modu, üç hatırlatmanın tek grupta durması, uçak modu ve yeniden başlatma sorunsuz (25 Aralık 2026, 0.7.0); gece kurulan hatırlatmalar sabah zamanında geldi (26 Aralık 2026)
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
