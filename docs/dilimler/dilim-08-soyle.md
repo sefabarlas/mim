@@ -81,7 +81,8 @@ Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de
 - Sonda nokta gelmedi. Özel adlar küçük harfle geldi.
 - Bilgisayar sesiyle dinletilen kayıtlarda (yalnız ara sonuç alınabildi) başka yazışlar görüldü: “9'a 10 kala”, “8.20 geçe” (sekizi yirmi geçe), “saat 8.30”, “üçe çeyrek kala”.
 - Uçak modu turunda on cümlenin yedisi aynı yazıldı; “yarın 3.00'de” yine doğru çözülüyor.
-- **“Dokuza çeyrek kala” iki turda da “9.45” geldi**, doğrusu 8.45. Bilgisayar sesinde ara sonuçta “çeyrek kala” duruyordu. Canlı sesin ara sonucu henüz görülmedi; orada da duruyorsa “kala” veya “geçe” son sonuçta kaybolunca ara sonuç kullanılır.
+- **Telefon “kala”yı yanlış çeviriyor:** “dokuza çeyrek kala” üç turda da “9.45”, “yediye on kala” “7.50” geldi; doğruları 8.45 ve 6.50. Son ara sonuç ve öteki seçenekler de aynı yanlışı taşıyor. “Sekizi çeyrek geçe” doğru: “8.15”.
+- Cümle ortasında kısa duraksama dinlemeyi kesmedi: “yarın akşam 8.00'de annemi ara”.
 - “Beşte bir indirim” ikinci turda “1/5 indirim” geldi; adda kalıyor, doğru.
 - “Yarın akşam sekizde annemi ara” ikinci turda bütünüyle “y****” geldi: telefon yanlış duyduğu sözcüğü küfür sayıp yıldızlamış. Yıldızlı sonuç alana yazılmamalı; öteki seçenekler yıldızsızsa ilki alınır, yoksa “Bir şey duyulmadı” denir.
 
@@ -95,6 +96,7 @@ Android 16. Türkçe paket kuruluydu, cihaz içi tanıma uçak modu açıkken de
 - [ ] Test yaz: çift eşitliği; “sekizde/8’de”, “on beşte/15’te”, “dokuz buçukta/9 buçukta”, “on beş ocak/15 ocak”, “üç gün sonra/3 gün sonra”, “ayın beşinde/ayın 5’inde”, “her ayın birinde/her ayın 1’inde” aynı `Cozum`’u verir
 - [ ] Test yaz: “yüz beş dakika sonra”, “haftada bir”, “3 günde bir”, “iki ekmek al”, “onu ara”, “ona sor” değişmez; “ameliyattan üç gün sonra kontrol” adda kalır
 - [ ] Test yaz: “saat 8 30 ilaç” 08:30; “yarın 9’a çeyrek kala” 08:45; “yarın 8’i 20 geçe” 08:20; “yarın üçe çeyrek kala” 14:45; “yarın yediye çeyrek kala” 06:45
+- [ ] Test yaz: sesle gelen, günün yanındaki eksiz saat. Dakikası 30’a kadarsa saattir (“yarın 8.15 servis” 08:15). 30’dan büyükse “kala” yanlış çevrilmiş olabilir, saat alınmaz (“yarın 9.45 çıkış” adda kalır). Ekli veya “saat” ile gelen (“9.45'te”, “saat 9.45”) her zaman saattir. Klavyeyle yazılanda kural değişmez
 - [ ] Test yaz: işarete dokununca “on beşte” bütünüyle adda kalır
 - [ ] Düştüğünü gör: `fvm flutter test test/features/yazma`
 - [ ] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Yalın “bir” ve önünde “yüz” olan sayı çevrilmez. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
@@ -133,6 +135,8 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [ ] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
 - [ ] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. `supportsOnDeviceRecognition` yanlışsa `yok`
 - [ ] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; başta ve sonda titreşim
+- [ ] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
+- [ ] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır
 - [ ] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
 - [ ] Commit: `feat(ses): cihaz içi Türkçe tanıma`
 
