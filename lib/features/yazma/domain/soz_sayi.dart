@@ -90,6 +90,12 @@ const _aylar = {
 bool sayilanMi(String? oz) =>
     oz != null && (_aylar.contains(oz) || _sayilan.hasMatch(oz));
 
+final _ceyrek = RegExp(r'^çe?y?rek$');
+
+/// [oz] "çeyrek" mi. Redmi'nin harf düşürdüğü yazış ("9’a çrek kala") da
+/// sayılır; yalnız "kala" ve "geçe" önünde sorulur, orada başka sözcük olmaz.
+bool ceyrekMi(String oz) => _ceyrek.hasMatch(oz);
+
 final _yalinRakam = RegExp(r'^\d{1,2}$');
 final _ekliRakam = RegExp(r"^\d{1,2}['’‘]?[dt][ea]$");
 
@@ -192,7 +198,7 @@ bool _yuzluMu(List<Sozcuk> s, int i) =>
 bool _dakikali(List<Sozcuk> s, String son) {
   if (s.isEmpty) return false;
   final uzunluk = switch (s.first.oz) {
-    'çeyrek' => 1,
+    final oz when ceyrekMi(oz) => 1,
     final oz when _yalinRakam.hasMatch(oz) => 1,
     _ => switch (_oku(s, 0)) {
       (ek: _Ek.yalin, :final uzunluk, n: _) => uzunluk,

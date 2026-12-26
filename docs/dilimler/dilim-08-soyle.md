@@ -219,5 +219,6 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Tuvalle karşılaştır, farkları `dilim-08-tasarim-karsilastirma.md` içine yaz
 - [x] claude.ai’deki uygulama tasarımları ve Mobil Sistem depodakiyle eşitlenir
 - [x] `AGENTS.md`, `README.md`, ekran listesi; sürüm 0.8.0
+- [x] Redmi Note 15, 0.8.0, ilk on cümle (26 Aralık 2026): saatli yedi cümlenin yedisinde saat doğru, tarihler doğru. İki adda kusur: “çamaşır as” (söylenen “çamaşırı as”) ve “9'a çrek kala çıkış”; ikincisi için kural eklendi, telefonda yinelenecek
 - [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
 - [ ] Sana göster; onayınla dilim kapanır

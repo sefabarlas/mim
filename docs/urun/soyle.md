@@ -92,7 +92,7 @@ Bugün “yarın akşam sekizde annemi ara” 20:00 yerine 19:00’a kurulur, �
 - **“Bir”**, yalnız saat olduğu belliyse sayıdır: “saat bir”, “bir buçukta”.
 - **Saat gün bölümünden sonra da gelebilir:** “yarın akşam annemi sekizde ara” 20:00 olur.
 - Telefon sayıyı kendisi rakama çevirirse (“10’da”) rakamın bugünkü kuralı geçer; “anahtar 10’da kaldı” o zaman saat sanılır. Sesle gelen “5’te 1” ise kesirdir.
-- **Redmi “kala”yı yanlış yazıyor** (“dokuza çeyrek kala” → “9.45”, 26 Aralık 2026 denemesi). Sesle gelen noktalı ve eksiz saat, günün yanında ve dakikası 30’a kadarsa alınır (“yarın 8.15 servis”). Yarımdan sonrası saat sayılmaz, adda kalır: yanlış saate kurmaktansa saatsiz kalır.
+- **Redmi “kala”yı yanlış yazıyor** (“dokuza çeyrek kala” → “9.45”, 26 Aralık 2026 denemesi). Sesle gelen noktalı ve eksiz saat, günün yanında ve dakikası 30’a kadarsa alınır (“yarın 8.15 servis”). Yarımdan sonrası saat sayılmaz, adda kalır: yanlış saate kurmaktansa saatsiz kalır. Bazen “9'a çrek kala” yazıyor; “kala” ve “geçe” önünde harfi düşmüş “çeyrek” de tanınır (08:45).
 - Cümle sesle geldiyse sondaki nokta atılır. Yazılanda olduğu gibi kalır.
 - Mevcut bütün örnek cümleler aynı sonucu vermeyi sürdürür.
 

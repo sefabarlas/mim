@@ -160,7 +160,7 @@ SaatEslesmesi? _kalaGece(List<String> s, GunBolumu? bolum) {
 /// [s], "çeyrek [son]" veya "20 [son]" ise dakikası.
 int? _dakikaVe(List<String> s, String son) {
   if (s.length < 2 || s[1] != son) return null;
-  final n = s.first == 'çeyrek'
+  final n = ceyrekMi(s.first)
       ? 15
       : _dakika.hasMatch(s.first)
       ? int.parse(s.first)

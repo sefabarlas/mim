@@ -220,6 +220,18 @@ void main() {
       });
     });
 
+    test('harfi düşen “çeyrek” yalnız kala ve geçe önünde tanınır', () {
+      ayni(sesli: true, {
+        // Redmi'nin 26 Aralık 2026'da yazdığı.
+        "yarın 9'a çrek kala çıkış": '2026-12-25 08:45 - çıkış',
+        "yarın 8'i çerek geçe çıkış": '2026-12-25 08:15 - çıkış',
+        'yarın dokuza çrek kala çıkış': '2026-12-25 08:45 - çıkış',
+        "yarın 9'da çrek kala çıkış": "2026-12-25 - - 9'da çrek kala çıkış",
+        "yarın 9'a çörek kala çıkış": "2026-12-25 - - 9'a çörek kala çıkış",
+        "yarın 9'a çrek var": "2026-12-25 - - 9'a çrek var",
+      });
+    });
+
     test('yazılanda bu kurallar geçmez', () {
       ayni({
         'yarın 8.15 servis': '2026-12-25 - - 8.15 servis',
