@@ -116,8 +116,8 @@ Bu dilimin sonunda Mim güne ritim verir: sabah o günün işlerini söyler, ak�
 - [x] 0.4.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-05-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.5.0
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: güncelleme ve koyu tema sorunsuz (25 Aralık 2026, 0.7.0); aşağıdaki listenin 2–6. adımları sorunsuz (25 Aralık 2026, 0.7.1); telefon 08:30’da kapalıyken özetin sonradan gelmesi (8) kaldı
+- [ ] iPhone: güncelleme, koyu tema, üç günlük bildirimin gelmesi, akşam sorusunun klavyeyi açması ve adı gizleme sorunsuz (25 Aralık 2026, 0.7.0); haftalık bakışın düğmeleri, gün bölümleri, kapalı telefon ve aşağıdaki 3–7. adımlar kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
@@ -151,7 +151,7 @@ Emülatörde denenmeyen, yalnız testlerde geçen: telefonun 08:30’da kapalı 
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler), [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) ve [Dilim 4](dilim-04-duzenle.md#iphoneda-denenecekler) listelerini bitir.
+Kod derleniyor ve ortak kurallar testlerden geçiyor; telefonda denenen ve kalan adımlar da yukarıdaki “iPhone” satırındadır. Önce [Dilim 2](dilim-02-hatirlat.md#iphoneda-denenecekler), [Dilim 3](dilim-03-tekrarla.md#iphoneda-denenecekler) ve [Dilim 4](dilim-04-duzenle.md#iphoneda-denenecekler) listelerini bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler durmalı.
 2. Yukarıdaki Redmi listesinin 2-8. adımlarını yap.

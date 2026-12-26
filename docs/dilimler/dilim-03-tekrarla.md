@@ -150,8 +150,8 @@ String tekrarMetni(Tekrar t);                 // 'Her pazartesi', 'Her 3 ay', 'B
 - [x] 0.2.0 üstüne kurulumda görevler durur
 - [x] Tuvalle karşılaştır, farkları `dilim-03-tasarim-karsilastirma.md` içine yaz
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle; sürüm 0.3.0
-- [ ] Redmi Note 15: aşağıdaki liste (sen)
-- [ ] iPhone: aşağıdaki liste (sen)
+- [ ] Redmi Note 15: aşağıdaki listenin 1. ve 2. adımları, 3. adımda bildirimden Tamamla ve yarına geçmesi sorunsuz (25 Aralık 2026, 0.7.0); 5. ve 6. adımlar sorunsuz (25 Aralık 2026, 0.7.1); ertesi gün gelmesi, 4 ve 7 kaldı
+- [ ] iPhone: aşağıdaki listenin 1., 2., 3. ve 7. adımları sorunsuz (25 Aralık 2026, 0.7.0); tekrar sayfalarının görünümü (6) ve günlere yayılan 4, 5 ve 8 kaldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
@@ -179,7 +179,7 @@ Emülatörün saati ileri alınarak birkaç güne yayılan akışlar denendi; 39
 
 ### iPhone’da denenecekler
 
-Kod derleniyor ve ortak kurallar testlerden geçiyor, ama bu dilimin hiçbir parçası iPhone’da veya simülatörde çalışırken görülmedi. Önce [Dilim 2 listesini](dilim-02-hatirlat.md#iphoneda-denenecekler) bitir.
+Kod derleniyor ve ortak kurallar testlerden geçiyor; telefonda denenen ve kalan adımlar da yukarıdaki “iPhone” satırındadır. Önce [Dilim 2 listesini](dilim-02-hatirlat.md#iphoneda-denenecekler) bitir.
 
 1. TestFlight’tan eskisinin üstüne kur. Eski görevler ve saatleri durmalı.
 2. Birkaç dakika sonrası için “her gün …” ile başlayan bir görev yaz, Mim’i yukarı kaydırıp kapat, ekranı kilitle.
