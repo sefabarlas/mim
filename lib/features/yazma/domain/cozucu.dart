@@ -252,11 +252,10 @@ final class _Tarama {
   }
 
   bool _saatAl() {
-    // "Her akşam ilaç 9’da": bölüm tekrardan, saat sonradan gelir.
-    final bolum = _tekrar?.bolum;
-    if (_yazilan != null && (bolum == null || _yazilan!.saat != null)) {
-      return false;
-    }
+    // "Her akşam ilaç 9’da", "yarın akşam annemi 8’de ara": saat sonradan
+    // gelir.
+    if (_yazilan?.saat != null) return false;
+    final bolum = _yazilan?.bolum;
     final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
     if (sozcukler[_i].zayif && !_zamanYaninda) return false;
     final e = saatEsle(
@@ -266,6 +265,11 @@ final class _Tarama {
       zamanYaninda: _zamanYaninda,
     );
     if (e == null) return false;
+    // "Yarın akşam sor, sabah 8’de gelecek mi": ikinci bölüm başka bir şeydir.
+    if (_tekrar == null && bolum != null && e.saat.bolum != null) {
+      _i += e.uzunluk;
+      return true;
+    }
     _yazilan = bolum == null || e.saat.bolum != null
         ? e.saat
         : e.saat.bolumle(bolum);

@@ -13,6 +13,9 @@ enum SesDurumu {
 
   /// Çevirir, ama Türkçe paketi daha inmemiş.
   paketYok,
+
+  /// Telefon şu an söyleyemedi; son bilinen geçerlidir.
+  bilinmiyor,
 }
 
 /// Dinlemenin nasıl bittiği.
@@ -35,6 +38,12 @@ enum SesSonu {
 
 /// Dinlerken telefondan gelen haber.
 sealed class SesOlayi {
+  const new();
+}
+
+/// Mikrofon açıldı; izin sorulduysa verildi.
+final class SesHazir extends SesOlayi {
+  /// Haberi kurar.
   const new();
 }
 
@@ -92,15 +101,20 @@ class TelefonSesDinleyicisi implements SesDinleyici {
 
   static const _kanal = MethodChannel('mim/ses');
 
+  /// Durum bundan geç gelirse beklenmez; kullanıcı mikrofona basmıştır.
+  static const _enGec = Duration(seconds: 2);
+
   int _no = 0;
 
   @override
   Future<SesDurumu> durum() async {
     try {
-      final ad = await _kanal.invokeMethod<String>('durum');
+      final ad = await _kanal.invokeMethod<String>('durum').timeout(_enGec);
       return SesDurumu.values.asNameMap()[ad] ?? SesDurumu.yok;
     } on PlatformException {
-      return SesDurumu.yok;
+      return SesDurumu.bilinmiyor;
+    } on TimeoutException {
+      return SesDurumu.bilinmiyor;
     } on MissingPluginException {
       return SesDurumu.yok;
     }
@@ -122,6 +136,8 @@ class TelefonSesDinleyicisi implements SesDinleyici {
       // Bırakılmış dinlemenin son sözü geç gelebilir.
       if (veri is! Map || veri['no'] != no || akis.isClosed) return;
       switch (c.method) {
+        case 'hazir':
+          akis.add(const SesHazir());
         case 'metin':
           akis.add(SesMetni(veri['metin'] as String? ?? ''));
         case 'duzey':

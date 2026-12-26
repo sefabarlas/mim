@@ -102,6 +102,31 @@ void main() {
     expect(find.text('Yarım kalan görevin duruyor.'), findsNothing);
   });
 
+  testWidgets('dokunulmamış örnek sesle eklemeyi durdurmaz', (tester) async {
+    telefon.ses.hal = SesDurumu.hazir;
+    await ac(tester);
+    await dokun(tester, ayse);
+    await kapat(tester);
+    telefon.hizli.iste('sesle');
+    await tester.pumpAndSettle();
+    expect(find.text('Dinliyorum'), findsOneWidget);
+    expect(metin(tester), isEmpty);
+    telefon.ses.bit(SesSonu.duyulmadi);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('değiştirilen örnek yarım kalan yazıdır', (tester) async {
+    telefon.ses.hal = SesDurumu.hazir;
+    await ac(tester);
+    await dokun(tester, ayse);
+    await tester.enterText(alan, '$ayse ve Ali’yi');
+    await kapat(tester);
+    telefon.hizli.iste('sesle');
+    await tester.pumpAndSettle();
+    expect(metin(tester), '$ayse ve Ali’yi');
+    expect(telefon.ses.baslayan, 0);
+  });
+
   testWidgets('mikrofon varsa söylemeyi de önerir', (tester) async {
     const yazarak = 'Zamanını da yazarsan vakti gelince üç kez hatırlatır.';
     const sesle =

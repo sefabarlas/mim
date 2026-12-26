@@ -110,6 +110,60 @@ void main() {
     });
   });
 
+  test('“saat”in ardından sayılan bir şey gelirse sayı dakika değildir', () {
+    ayni({
+      'yarın saat 9 20 kişi gelecek': '2026-12-25 09:00 - 20 kişi gelecek',
+      'yarın saat 9 12 kişilik masa': '2026-12-25 09:00 - 12 kişilik masa',
+      'yarın saat 8 10 dakikalık yürüyüş':
+          '2026-12-25 08:00 - 10 dakikalık yürüyüş',
+      'yarın saat 10 50 lira yatır': '2026-12-25 10:00 - 50 lira yatır',
+      'yarın saat 7 30 sayfa oku': '2026-12-25 07:00 - 30 sayfa oku',
+      'yarın saat 9 20 bin yatır': '2026-12-25 09:00 - 20 bin yatır',
+      'saat 10 15 ocak dişçi': '2027-01-15 10:00 - dişçi',
+      // Benzeyen adlar sayılan şey değildir.
+      'yarın saat 8 30 Yaşar ile': '2026-12-25 08:30 - Yaşar ile',
+      'yarın saat 8 30 Ayşe ile': '2026-12-25 08:30 - Ayşe ile',
+      'yarın saat 8 30 güneş kremi': '2026-12-25 08:30 - güneş kremi',
+    });
+  });
+
+  test('“bir”, saat olduğu belliyse sayıdır', () {
+    ayni({
+      'yarın bir buçukta dişçi': '2026-12-25 13:30 - dişçi',
+      'yarın gece bir buçukta uçak': '2026-12-25 01:30 - uçak',
+      'yarın saat bir toplantı': '2026-12-25 13:00 - toplantı',
+      'yarın saat bir buçuk toplantı': '2026-12-25 13:30 - toplantı',
+      'yarın saat bir otuz toplantı': '2026-12-25 13:30 - toplantı',
+      'bir buçuk saat sonra çay': '2026-12-24 21:30 - çay',
+      'yarın bir buçuk metre kumaş': '2026-12-25 - - bir buçuk metre kumaş',
+      'her saat bir bardak su': '- - - her saat bir bardak su',
+      'yeni saat bir tane al': '- - - yeni saat bir tane al',
+    });
+  });
+
+  test('“sıfır beş” dakikadır', () {
+    ayni({
+      'yarın on dört sıfır beşte tren': '2026-12-25 14:05 - tren',
+      'yarın sekiz sıfır beşte tren': '2026-12-25 08:05 - tren',
+      'yarın saat on dört sıfır beş tren': '2026-12-25 14:05 - tren',
+      // Hangi saat olduğu belli değil.
+      'yarın dokuz beşte tren': '2026-12-25 - - dokuz beşte tren',
+    });
+  });
+
+  test('gün bölümünden sonra gelen saat o bölümdedir', () {
+    ayni({
+      'yarın akşam annemi sekizde ara': '2026-12-25 20:00 - annemi ara',
+      'yarın akşam annemi 8’de ara': '2026-12-25 20:00 - annemi ara',
+      'yarın sabah ilacı dokuz buçukta al': '2026-12-25 09:30 - ilacı al',
+      'yarın sabah raporu 15’te ver': '2026-12-25 15:00 - raporu ver',
+      'yarın akşam annemi ara': '2026-12-25 19:00 - annemi ara',
+      // İki bölüm çelişiyor; ilki geçerli.
+      'yarın akşam sor, sabah 8’de gelecek mi':
+          '2026-12-25 19:00 - sor, sabah 8’de gelecek mi',
+    });
+  });
+
   test('işarete dokununca söylenen sayı bütünüyle adda kalır', () {
     const metin = 'yarın kargo on beşte gelir';
     expect(c(metin).isaretler.map((i) => i.metin), ['yarın', 'on beşte']);
@@ -152,6 +206,17 @@ void main() {
         '1/5 indirim': '- - - 1/5 indirim',
         'yarın 5.00’te 1 arkadaşımla buluş':
             '2026-12-25 17:00 - 1 arkadaşımla buluş',
+      });
+    });
+
+    test('dakikası yazan saat, ardından sayı gelse de saattir', () {
+      ayni(sesli: true, {
+        'yarın 9:30’da 3 kişiyle görüşme':
+            '2026-12-25 09:30 - 3 kişiyle görüşme',
+        "9:30'da 3 kişiyle görüşme": '2026-12-24 21:30 - 3 kişiyle görüşme',
+        "8.30'da 2 ekmek al": '2026-12-24 20:30 - 2 ekmek al',
+        "9.00'da 2 kişilik masa ayırt":
+            '2026-12-24 21:00 - 2 kişilik masa ayırt',
       });
     });
 

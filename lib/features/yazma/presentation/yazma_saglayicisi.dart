@@ -23,6 +23,7 @@ final class Taslak {
     this.oncelik,
     this.liste,
     this.sesli = false,
+    this.ornek = false,
     this.kaydedilemedi = false,
   });
 
@@ -50,6 +51,10 @@ final class Taslak {
   /// Metin söylenerek geldi. Elle düzeltilse de sürer ki telefonun yazdığı
   /// saat ("8.15") kaybolmasın; metin silinince biter.
   final bool sesli;
+
+  /// Metin ilk ekranın dokunulmamış örneğidir; yarım kalan yazı sayılmaz.
+  /// Herhangi bir değişiklikle biter.
+  final bool ornek;
 
   /// Son kaydetme denemesi başarısız oldu.
   final bool kaydedilemedi;
@@ -90,6 +95,7 @@ final class Taslak {
     Oncelik? Function()? oncelik,
     String? Function()? liste,
     bool? sesli,
+    bool ornek = false,
     bool? kaydedilemedi,
   }) => Taslak(
     metin: metin ?? this.metin,
@@ -100,6 +106,7 @@ final class Taslak {
     oncelik: oncelik == null ? this.oncelik : oncelik(),
     liste: liste == null ? this.liste : liste(),
     sesli: sesli ?? this.sesli,
+    ornek: ornek,
     kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
   );
 }
@@ -118,6 +125,19 @@ class TaslakDenetimi extends Notifier<Taslak> {
   /// yazılırsa tanınır.
   void metinYaz(String metin) =>
       _yaz(metin, sesli: state.sesli && metin.trim().isNotEmpty);
+
+  /// İlk ekranın örneğini yazar. Yarım kalan yazı varsa dokunmaz ve `false`
+  /// döner.
+  bool ornekYaz(String cumle) {
+    if (state.metin.trim().isNotEmpty && !state.ornek) return false;
+    state = state._kopya(
+      metin: cumle,
+      kapali: const {},
+      sesli: false,
+      ornek: true,
+    );
+    return true;
+  }
 
   /// Telefonun o ana kadar duyduğunun tamamını yazar. Telefon cümleyi
   /// noktayla bitirebilir; görev adında durmaz.

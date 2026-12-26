@@ -74,6 +74,7 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   final ayarlar = ref.watch(ayarDeposuSaglayici);
   ref.listen(sesDurumuSaglayici, (_, durum) {
     if (durum.isLoading || !durum.hasValue) return;
+    if (durum.requireValue == SesDurumu.bilinmiyor) return;
     final var_ = durum.requireValue != SesDurumu.yok;
     _calistir(() async {
       if (await ayarlar.acik(Ayar.mikrofonVar) != var_) {

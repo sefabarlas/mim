@@ -147,11 +147,23 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   );
   Offset _dokunulan = Offset.zero;
 
+  /// Söylenen metin okunurken klavye önünü kapatmasın. Açılışta bir kez karar
+  /// verilir; sonradan değişse alan kendiliğinden odaklanırdı.
+  late final bool _klavyeyle;
+
   @override
   void initState() {
     super.initState();
+    final hal = ref.read(dinlemeSaglayici);
+    _klavyeyle =
+        !widget.sesle &&
+        hal != DinlemeHali.dinliyor &&
+        hal != DinlemeHali.bitti;
     // İzin sorusu da öne gelir ama Mim'i gizlemez; dinleme sürer.
-    _yasam = AppLifecycleListener(onHide: _dinleme.birak);
+    _yasam = AppLifecycleListener(
+      onHide: _dinleme.birak,
+      onShow: _dinleme.oneGelindi,
+    );
     if (widget.sesle) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => unawaited(_sesleBasla()),
@@ -490,11 +502,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
           controller: _metin,
           scrollController: _kaydirma,
           focusNode: _odak,
-          // Söylenen metin okunurken klavye önünü kapatmasın.
-          autofocus:
-              !widget.sesle &&
-              !dinliyor &&
-              ref.read(dinlemeSaglayici) != DinlemeHali.bitti,
+          autofocus: _klavyeyle,
           minLines: 2,
           maxLines: null,
           keyboardType: TextInputType.text,

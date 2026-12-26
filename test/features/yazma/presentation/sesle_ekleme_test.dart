@@ -192,6 +192,19 @@ void main() {
     expect(metin(tester), 'iki ekmek al');
   });
 
+  testWidgets('bitir denince hiç söz yoksa duyulmadı denir', (tester) async {
+    await kur(tester);
+    await dinlet(tester);
+    await tester.tap(bitir());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Bir şey duyulmadı. Yeniden söyle ya da yaz.'),
+      findsOneWidget,
+    );
+    expect(ses.birakilan, 1);
+  });
+
   testWidgets('bitir denen telefon susarsa alan takılı kalmaz', (tester) async {
     await kur(tester);
     await dinlet(tester);
@@ -211,6 +224,27 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(ses.bitirildi, isTrue);
     await bit(tester, SesSonu.tamam, metin: 'su');
+  });
+
+  testWidgets('izin penceresi açıkken süre işlemez, telefon titremez', (
+    tester,
+  ) async {
+    ses.izinSoruluyor = true;
+    await kur(tester);
+    await dinlet(tester);
+    expect(titresimler, isEmpty);
+    await tester.pump(const Duration(seconds: 90));
+    expect(ses.bitirildi, isFalse);
+    expect(ses.dinliyor, isTrue);
+
+    ses.hazirOl();
+    await tester.pumpAndSettle();
+    expect(titresimler, hasLength(1));
+    await soyle(tester, 'su al');
+    expect(titresimler, hasLength(1));
+    await tester.pump(const Duration(seconds: 60));
+    expect(ses.bitirildi, isTrue);
+    await bit(tester, SesSonu.tamam);
   });
 
   testWidgets(
@@ -285,6 +319,11 @@ void main() {
       await tester.tap(find.text('Yüksek'));
       await tester.pumpAndSettle();
       expect(yeniden(), findsOneWidget);
+      expect(klavye(tester), isFalse);
+
+      await tester.tap(kaydet());
+      await tester.pumpAndSettle();
+      expect(await gorevler(), hasLength(1));
       expect(klavye(tester), isFalse);
     });
   });
@@ -377,6 +416,41 @@ void main() {
       await dinlet(tester);
       expect(ses.baslayan, 3);
       await bit(tester, SesSonu.duyulmadi);
+    });
+
+    testWidgets('ayarlardan dönünce izin yazısı kalkar', (tester) async {
+      await kur(tester);
+      await dinlet(tester);
+      await bit(tester, SesSonu.izinYok);
+      for (final hal in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(hal);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Sesle eklemek için mikrofon izni gerekir.'),
+        findsNothing,
+      );
+      expect(mikrofon(), findsOneWidget);
+    });
+
+    testWidgets('telefon durumu söyleyemezse yine de dinlemeyi dener', (
+      tester,
+    ) async {
+      ses.hal = SesDurumu.bilinmiyor;
+      await kur(tester);
+      await dinlet(tester);
+      expect(ses.baslayan, 1);
+      await bit(tester, SesSonu.hata);
+      expect(
+        find.text('Şu an dinlenemiyor. Yazarak ekleyebilirsin.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('hata olursa yazarak eklenir', (tester) async {

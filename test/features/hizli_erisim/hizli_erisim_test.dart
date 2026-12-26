@@ -16,6 +16,7 @@ import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
+import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
@@ -94,6 +95,19 @@ void main() {
       ].forEach(tester.binding.handleAppLifecycleStateChanged);
       await tester.pumpAndSettle();
       expect(telefon.hizli.ozetler.last, contains('"ses":true'));
+
+      // Bir kez yanıt alınamadı diye mikrofon kaybolmaz.
+      telefon.ses.hal = SesDurumu.bilinmiyor;
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await tester.pumpAndSettle();
+      expect(telefon.hizli.ozetler.last, contains('"ses":true'));
+      final kap = ProviderScope.containerOf(
+        tester.element(find.byType(Navigator).first),
+      );
+      expect(kap.read(sesDurumuSaglayici).value, SesDurumu.paketYok);
     });
 
     testWidgets('içerik aynıysa yeniden yazılmaz', (tester) async {

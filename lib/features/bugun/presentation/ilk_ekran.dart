@@ -35,11 +35,7 @@ BosDurum ilkEkran(BuildContext context, WidgetRef ref, DateTime an) {
           ? cipZamani(c.tarih!, c.saat, bugun: Gun.an(an))
           : '${tekrarMetni(tekrar)} $saat',
       onBas: () {
-        final metin = ref.read(taslakSaglayici).metin.trim();
-        // Yarım kalan yazının üstüne yazılmaz; dokunulmamış örnek sayılmaz.
-        if (metin.isEmpty || _ornekler.contains(metin)) {
-          ref.read(taslakSaglayici.notifier).metinYaz(cumle);
-        } else {
+        if (!ref.read(taslakSaglayici.notifier).ornekYaz(cumle)) {
           ref.read(dinlemeSaglayici.notifier).taslakDuruyor();
         }
         yaz();

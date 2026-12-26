@@ -22,6 +22,9 @@ class SahteSes implements SesDinleyici {
   /// Ayarlar açıldı mı.
   bool ayarlarAcildi = false;
 
+  /// İzin penceresi açık mı; dinleme [hazirOl] denene kadar başlamaz.
+  bool izinSoruluyor = false;
+
   /// Süren indirme.
   Completer<bool>? inen;
 
@@ -29,6 +32,9 @@ class SahteSes implements SesDinleyici {
 
   /// Şu an dinliyor mu.
   bool get dinliyor => _akis != null;
+
+  /// Mikrofon açılır.
+  void hazirOl() => _akis?.add(const SesHazir());
 
   /// O ana kadar duyulan.
   void soyle(String metin) => _akis?.add(SesMetni(metin));
@@ -54,6 +60,7 @@ class SahteSes implements SesDinleyici {
         birakilan++;
       }
     };
+    if (!izinSoruluyor) scheduleMicrotask(hazirOl);
     return (_akis = akis).stream;
   }
 

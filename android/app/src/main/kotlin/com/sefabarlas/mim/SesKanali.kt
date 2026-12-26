@@ -129,7 +129,10 @@ class SesKanali(private val ekran: Activity) : MethodChannel.MethodCallHandler {
                 if (bu == no) gonder("duzey", "duzey" to SesSonucu.duzey(db))
             }
 
-            override fun onReadyForSpeech(bilgi: Bundle?) = Unit
+            override fun onReadyForSpeech(bilgi: Bundle?) {
+                if (bu == no) gonder("hazir")
+            }
+
             override fun onBeginningOfSpeech() = Unit
             override fun onBufferReceived(ses: ByteArray?) = Unit
             override fun onEndOfSpeech() = Unit
@@ -215,7 +218,7 @@ class SesKanali(private val ekran: Activity) : MethodChannel.MethodCallHandler {
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SUSMA)
 
-        /** "hazir", "paketYok" veya "yok"; [yanit] ana iş parçacığında bir kez çalışır. */
+        /** "hazir", "paketYok", "yok" veya hata olunca "bilinmiyor"; [yanit] ana iş parçacığında bir kez çalışır. */
         fun durumSor(context: Context, yanit: (String) -> Unit) {
             // Paket denetimi Android 13 ister.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -241,7 +244,7 @@ class SesKanali(private val ekran: Activity) : MethodChannel.MethodCallHandler {
 
                     override fun onError(hata: Int) {
                         soran.destroy()
-                        yanit("yok")
+                        yanit("bilinmiyor")
                     }
                 },
             )

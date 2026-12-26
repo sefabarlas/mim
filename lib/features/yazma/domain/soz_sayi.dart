@@ -12,7 +12,8 @@ typedef Sozcuk = ({int bas, int son, String oz, bool kesik, bool zayif});
 /// değişmez. Zaman anlatmayan ek ("onu ara", "ona sor") ve yüzlü sayı olduğu
 /// gibi kalır.
 ///
-/// [sesli] ise telefonun rakama çevirdiği kesir de ("5’te 1") zayıftır.
+/// [sesli] ise telefonun rakama çevirdiği kesir de ("5’te 1") zayıftır;
+/// dakikası yazan ("9:30’da 3 kişi") kesir olamaz.
 List<Sozcuk> sozSayilari(List<Sozcuk> sozcukler, {bool sesli = false}) {
   final sonuc = <Sozcuk>[];
   for (var i = 0; i < sozcukler.length;) {
@@ -70,8 +71,27 @@ final Map<_Ek, Map<String, int>> _sozluk = {
 /// Önünde veya ardında bunlardan biri olan sayı parçadır: "yüz beş".
 const _buyukler = {'yüz', 'bin', 'milyon', 'milyar'};
 
+/// "bir" ile sayılan şey: "saat bir tane", "saat bir şey".
+final _birSey = RegExp('^(?:şey|daha|iki|kaç|de|da)');
+
+final _sayilan = RegExp(
+  '^(?:kişi|tane|adet|lira|tl|euro|dolar|sayfa|soru|gram|kilo|kg|litre|bardak|'
+  'şişe|kutu|paket|koli|metre|km|kilometre|dk|dakika|saat|gün|hafta|ay|yıl|'
+  r'yaş|yüz|bin|milyon|milyar|kez|defa|kere|derece)(?:l[iıuü]k?|ında)?$',
+);
+
+const _aylar = {
+  'ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', //
+  'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık',
+};
+
+/// Sayıdan sonra gelen [oz], onu saatin dakikası olmaktan çıkarır mı:
+/// "saat 9 20 kişi", "saat 10 15 ocak".
+bool sayilanMi(String? oz) =>
+    oz != null && (_aylar.contains(oz) || _sayilan.hasMatch(oz));
+
 final _yalinRakam = RegExp(r'^\d{1,2}$');
-final _ekliRakam = RegExp(r"^\d{1,2}(?:[.:]\d{2})?['’‘]?[dt][ea]$");
+final _ekliRakam = RegExp(r"^\d{1,2}['’‘]?[dt][ea]$");
 
 /// [i] sırasından başlayan sayı. "on beşte" iki sözcüktür; ek sondadır.
 _Sayi? _oku(List<Sozcuk> s, int i) {
@@ -119,11 +139,19 @@ _Cevrilen? _cevir(List<Sozcuk> s, int i, _Sayi sayi) {
           when n >= 10 && n < 60 && sayi.n < 24) {
         return kur('${sayi.n}:$n’da', fazla: uzunluk);
       }
+      if (_sifirli(s, i, sonrakiler) case final dakika? when sayi.n < 24) {
+        return kur('${sayi.n}:0$dakika’da', fazla: 2);
+      }
       // Yalın "bir" çoğu zaman sayı değildir: "bir ocak al".
-      return n == 1 ? null : kur('$n');
+      return n == 1 && !_saatBir(s, i, sonraki) ? null : kur('$n');
     case _Ek.de:
       final kesir = _oku(sonrakiler, 0)?.ek == _Ek.yalin;
-      return kur('$n’da', zayif: n == 1 || n == 10 || kesir);
+      // "Dokuz beşte": dokuzu beş geçe mi, dokuza beş kala mı belli değil.
+      final yarim =
+          i > 0 &&
+          !s[i - 1].kesik &&
+          (s[i - 1].oz == 'sıfır' || _oku(s, i - 1)?.ek == _Ek.yalin);
+      return kur('$n’da', zayif: n == 1 || n == 10 || kesir || yarim);
     case _Ek.inde:
       return kur('$n’inde');
     case _Ek.e:
@@ -132,6 +160,28 @@ _Cevrilen? _cevir(List<Sozcuk> s, int i, _Sayi sayi) {
       final ayin = s.take(i).any((x) => x.oz == 'ayın');
       return ayin || _dakikali(sonrakiler, 'geçe') ? kur('$n’i') : null;
   }
+}
+
+/// "On dört sıfır beşte" ve "saat on dört sıfır beş" içindeki 5.
+int? _sifirli(List<Sozcuk> s, int i, List<Sozcuk> sonra) {
+  if (sonra.length < 2 || sonra[0].oz != 'sıfır' || sonra[0].kesik) return null;
+  final dakika = _tek(sonra[1].oz);
+  if (dakika == null || dakika.n > 9) return null;
+  final saatli = i > 0 && !s[i - 1].kesik && s[i - 1].oz == 'saat';
+  final tamam =
+      dakika.ek == _Ek.de ||
+      saatli &&
+          dakika.ek == _Ek.yalin &&
+          (sonra[1].kesik || !sayilanMi(sonra.elementAtOrNull(2)?.oz));
+  return tamam ? dakika.n : null;
+}
+
+/// "Bir buçukta" ve "saat bir"; "her saat bir bardak" değil.
+bool _saatBir(List<Sozcuk> s, int i, String? sonraki) {
+  if (sonraki == 'buçukta') return true;
+  if (i == 0 || s[i - 1].kesik || s[i - 1].oz != 'saat') return false;
+  if (i > 1 && s[i - 2].oz == 'her') return false;
+  return !sayilanMi(sonraki) && !_birSey.hasMatch(sonraki ?? '');
 }
 
 /// "Yüz elli beş": sayının önündeki sayılar geçilince yüz görünüyor mu.

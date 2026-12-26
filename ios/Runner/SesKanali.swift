@@ -109,6 +109,7 @@ final class SesKanali {
     }
     motor.prepare()
     try motor.start()
+    gonder("hazir", [:])
     kur(Self.sozsuz) { self.bitir() }
 
     gorev = tanici.recognitionTask(with: istek) { [weak self] sonuc, hata in

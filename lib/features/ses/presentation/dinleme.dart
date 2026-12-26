@@ -40,11 +40,25 @@ enum DinlemeHali {
 }
 
 /// Telefonun Türkçe tanıması var mı; mikrofon ve metinler buna göre görünür.
-final sesDurumuSaglayici = FutureProvider<SesDurumu>(
-  (ref) => ref.watch(sesDinleyiciSaglayici).durum(),
+/// Telefon bir kez yanıt vermedi diye bilinen durum değişmez.
+final sesDurumuSaglayici = AsyncNotifierProvider<SesDurumuTutan, SesDurumu>(
+  SesDurumuTutan.new,
 );
 
-/// Mikrofon görünsün mü. Paketi inmemiş telefonda da görünür.
+/// Telefonun son bilinen durumunu tutar.
+class SesDurumuTutan extends AsyncNotifier<SesDurumu> {
+  SesDurumu? _bilinen;
+
+  @override
+  Future<SesDurumu> build() async {
+    final durum = await ref.watch(sesDinleyiciSaglayici).durum();
+    if (durum == SesDurumu.bilinmiyor) return _bilinen ?? durum;
+    return _bilinen = durum;
+  }
+}
+
+/// Mikrofon görünsün mü. Paketi inmemiş ve durumunu söyleyememiş telefonda da
+/// görünür; basınca ne olduğu anlaşılır.
 final mikrofonVarSaglayici = Provider<bool>(
   (ref) =>
       (ref.watch(sesDurumuSaglayici).value ?? SesDurumu.yok) != SesDurumu.yok,
@@ -69,6 +83,9 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
   Timer? _sayac;
   bool _iniyor = false;
 
+  /// Süren dinlemede mikrofon açıldı mı.
+  bool _acildi = false;
+
   /// Her başlatmada artar; beklerken bırakılan başlatma sürmez.
   int _sira = 0;
 
@@ -90,6 +107,7 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
   /// Yazma alanı dinleyerek açıldı. Yarım kalan metin varsa dinlemez. Telefon
   /// Türkçe tanımıyorsa `false` döner; alan klavyeyle açılmalıdır.
   Future<bool> sesleAc() async {
+    if (ref.read(taslakSaglayici).ornek) _taslak.metinYaz('');
     if (_metinVar) {
       taslakDuruyor();
       return true;
@@ -118,10 +136,9 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
       case SesDurumu.paketYok:
         state = _iniyor ? DinlemeHali.paketIniyor : DinlemeHali.paketYok;
         return true;
-      case SesDurumu.hazir:
+      case SesDurumu.hazir || SesDurumu.bilinmiyor:
     }
-    unawaited(HapticFeedback.mediumImpact());
-    _sayac = Timer(_enUzun, () => unawaited(bitir()));
+    _acildi = false;
     _abonelik = _telefon.dinle().listen(
       _geldi,
       onError: (Object _) => _bitti(SesSonu.hata),
@@ -140,7 +157,10 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
   Future<void> bitir() async {
     if (_abonelik == null) return birak();
     _sayac?.cancel();
-    _sayac = Timer(_sonSonuc, birak);
+    _sayac = Timer(
+      _sonSonuc,
+      () => _metinVar ? birak() : _bitti(SesSonu.duyulmadi),
+    );
     await _telefon.bitir();
   }
 
@@ -149,6 +169,11 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
     if (state != DinlemeHali.dinliyor) return;
     _birak();
     state = _metinVar ? DinlemeHali.bitti : _bosHal;
+  }
+
+  /// Mim yeniden öne geldi; izin bu arada açılmış olabilir.
+  void oneGelindi() {
+    if (state == DinlemeHali.izinYok) state = _bosHal;
   }
 
   /// Yazma alanı kapandı.
@@ -180,13 +205,24 @@ class DinlemeDenetimi extends Notifier<DinlemeHali> {
 
   void _geldi(SesOlayi olay) {
     switch (olay) {
+      case SesHazir():
+        _mikrofonAcildi();
       case SesMetni(:final metin):
+        _mikrofonAcildi();
         _taslak.sozYaz(metin);
       case SesDuzeyi(duzey: final d):
         duzey.value = d;
       case SesBitti(:final sonu):
         _bitti(sonu);
     }
+  }
+
+  /// İzin sorulurken geçen süre sayılmaz, titreşim de konuşulabilince gelir.
+  void _mikrofonAcildi() {
+    if (_acildi) return;
+    _acildi = true;
+    unawaited(HapticFeedback.mediumImpact());
+    _sayac ??= Timer(_enUzun, () => unawaited(bitir()));
   }
 
   void _bitti(SesSonu sonu) {

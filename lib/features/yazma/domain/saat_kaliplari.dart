@@ -1,4 +1,5 @@
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
+import 'package:mim/features/yazma/domain/soz_sayi.dart';
 
 /// Cümlede yazdığı hâliyle saat; hangi güne ve günün hangi yarısına düştüğü
 /// henüz belli değildir.
@@ -167,12 +168,13 @@ int? _dakikaVe(List<String> s, String son) {
   return n > 0 && n < 60 ? n : null;
 }
 
-/// "saat 8 30" içindeki 30; "saat 8 15 dakika yürü" içindeki 15 değil.
+/// "saat 8 30" içindeki 30; "saat 8 15 dakika yürü" ve "saat 9 20 kişi"
+/// içindeki sayılar değil.
 bool _dakikaMi(String sozcuk, List<String> ardi) =>
     _dakika.hasMatch(sozcuk) &&
     int.parse(sozcuk) >= 10 &&
     int.parse(sozcuk) < 60 &&
-    !const {'dakika', 'dk'}.contains(ardi.firstOrNull);
+    !sayilanMi(ardi.firstOrNull);
 
 /// Eşleşen "… sonra" kalıbı: kaç sözcük tuttuğu ve ne kadar sonrası.
 typedef SonraEslesmesi = ({int uzunluk, Duration sure});

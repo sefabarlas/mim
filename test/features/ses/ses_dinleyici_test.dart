@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
@@ -28,12 +30,13 @@ void main() {
         (_) {},
       );
 
-  test('durum telefondan okunur; bilinmeyen ve hata yoktur', () async {
+  test('durum telefondan okunur; hata “yok” değildir', () async {
     final d = TelefonSesDinleyicisi();
     for (final (gelen, beklenen) in [
       ('hazir', SesDurumu.hazir),
       ('paketYok', SesDurumu.paketYok),
       ('yok', SesDurumu.yok),
+      ('bilinmiyor', SesDurumu.bilinmiyor),
       ('baska', SesDurumu.yok),
       (null, SesDurumu.yok),
     ]) {
@@ -41,9 +44,19 @@ void main() {
       expect(await d.durum(), beklenen, reason: '$gelen');
     }
     yanit = (_) => throw PlatformException(code: 'x');
-    expect(await d.durum(), SesDurumu.yok);
+    expect(await d.durum(), SesDurumu.bilinmiyor);
     baglayici.defaultBinaryMessenger.setMockMethodCallHandler(kanal, null);
     expect(await d.durum(), SesDurumu.yok);
+  });
+
+  testWidgets('yanıt gelmezse iki saniyede bilinmiyor denir', (tester) async {
+    yanit = (_) => Completer<Object?>().future;
+    SesDurumu? durum;
+    unawaited(TelefonSesDinleyicisi().durum().then((d) => durum = d));
+    await tester.pump(const Duration(milliseconds: 1900));
+    expect(durum, isNull);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(durum, SesDurumu.bilinmiyor);
   });
 
   test('olaylar sırayla gelir, bitince akış kapanır', () async {
@@ -57,6 +70,7 @@ void main() {
     final no = cagrilar.single.arguments;
     expect(cagrilar.single.method, 'dinle');
 
+    await telefondan('hazir', {'no': no});
     await telefondan('metin', {'no': no, 'metin': 'yarın'});
     await telefondan('duzey', {'no': no, 'duzey': 0.5});
     await telefondan('baska', {'no': no});
@@ -65,6 +79,7 @@ void main() {
     await pumpEventQueue();
 
     expect(olaylar, [
+      isA<SesHazir>(),
       isA<SesMetni>().having((o) => o.metin, 'metin', 'yarın'),
       isA<SesDuzeyi>().having((o) => o.duzey, 'düzey', 0.5),
       isA<SesMetni>().having((o) => o.metin, 'metin', 'yarın sekizde'),
