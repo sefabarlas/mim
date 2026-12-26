@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 8, Söyle
 
-26 Ara 2026 · @Sefa Barlas · Tasarım onaylandı, plan onay bekliyor
+26 Ara 2026 · @Sefa Barlas · Onaylandı (26 Aralık 2026), yapılıyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 
@@ -111,19 +111,19 @@ iOS 27.2.1. Yalnız cihaz içi tanıma istendi ve çalıştı. Dikte kapalıyken
 
 **Sonuç:** [Tasarımdaki tablo](../urun/soyle.md#söylenen-sayılar) testten geçer, eski örneklerin hiçbiri değişmez. Görev 1’in sonucu gelmeden başlamaz: telefonun yazışı kalıpları değiştirebilir.
 
-**Verdiği:** `List<Sozcuk> sozSayilari(List<Sozcuk> sozcukler)`. Sözcük tipi `cozucu.dart` içindeki `_Sozcuk`’tur, herkese açılır. Birden çok sözcük tek sözcük olur: `bas` ilkinin, `son` sonuncunun yeri, `oz` rakamlı hâli (“on beşte” → “15’te”).
+**Verdiği:** `List<Sozcuk> sozSayilari(List<Sozcuk> sozcukler, {bool sesli})`, `coz(…, {bool sesli})`. Sözcük tipi `cozucu.dart` içindeki `_Sozcuk`’tur, herkese açılır. Birden çok sözcük tek sözcük olur: `bas` ilkinin, `son` sonuncunun yeri, `oz` rakamlı hâli (“on beşte” → “15’te”).
 
-- [ ] Test yaz: tasarım tablosunun bütün satırları `ornekler.csv` sonuna, tablodaki an ve sonuçlarla
-- [ ] Test yaz: çift eşitliği; “sekizde/8’de”, “on beşte/15’te”, “dokuz buçukta/9 buçukta”, “on beş ocak/15 ocak”, “üç gün sonra/3 gün sonra”, “ayın beşinde/ayın 5’inde”, “her ayın birinde/her ayın 1’inde” aynı `Cozum`’u verir
-- [ ] Test yaz: “yüz beş dakika sonra”, “haftada bir”, “3 günde bir”, “iki ekmek al”, “onu ara”, “ona sor” değişmez; “ameliyattan üç gün sonra kontrol” adda kalır
-- [ ] Test yaz: “saat 8 30 ilaç” 08:30; “yarın 9’a çeyrek kala” 08:45; “yarın 8’i 20 geçe” 08:20; “yarın üçe çeyrek kala” 14:45; “yarın yediye çeyrek kala” 06:45
-- [ ] Test yaz: sesle gelen, günün yanındaki eksiz saat. Dakikası 30’a kadarsa saattir (“yarın 8.15 servis” 08:15). 30’dan büyükse “kala” yanlış çevrilmiş olabilir, saat alınmaz (“yarın 9.45 çıkış” adda kalır). Ekli veya “saat” ile gelen (“9.45'te”, “saat 9.45”) her zaman saattir. Klavyeyle yazılanda kural değişmez
-- [ ] Test yaz: işarete dokununca “on beşte” bütünüyle adda kalır
-- [ ] Düştüğünü gör: `fvm flutter test test/features/yazma`
-- [ ] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Yalın “bir” ve önünde “yüz” olan sayı çevrilmez. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
-- [ ] `saat_kaliplari.dart`: saat ve ardından 10–59 dakika; çeyrek, kala, geçe. Öğleden sonra kararı söylenen saate göre, çıkarma ondan sonra
-- [ ] Geçtiğini gör: `fvm flutter test test/features/yazma`
-- [ ] Commit: `feat(yazma): yazıyla söylenen saat ve sayı anlaşılır`
+- [x] Test yaz: tasarım tablosunun bütün satırları `ornekler.csv` sonuna, tablodaki an ve sonuçlarla
+- [x] Test yaz: çift eşitliği; “sekizde/8’de”, “on beşte/15’te”, “dokuz buçukta/9 buçukta”, “on beş ocak/15 ocak”, “üç gün sonra/3 gün sonra”, “ayın beşinde/ayın 5’inde”, “her ayın birinde/her ayın 1’inde” aynı `Cozum`’u verir
+- [x] Test yaz: “yüz beş dakika sonra”, “haftada bir”, “3 günde bir”, “iki ekmek al”, “onu ara”, “ona sor” değişmez; “ameliyattan üç gün sonra kontrol” adda kalır
+- [x] Test yaz: “saat 8 30 ilaç” 08:30; “yarın 9’a çeyrek kala” 08:45; “yarın 8’i 20 geçe” 08:20; “yarın üçe çeyrek kala” 14:45; “yarın yediye çeyrek kala” 06:45
+- [x] Test yaz: sesle gelen, günün yanındaki eksiz saat. Dakikası 30’a kadarsa saattir (“yarın 8.15 servis” 08:15). 30’dan büyükse “kala” yanlış çevrilmiş olabilir, saat alınmaz (“yarın 9.45 çıkış” adda kalır). Ekli gelen (“9.45'te”) her zaman saattir; “saat 9.45” ise “saat dokuza çeyrek kala” da olabilir, alınmaz. Klavyeyle yazılanda kural değişmez
+- [x] Test yaz: işarete dokununca “on beşte” bütünüyle adda kalır
+- [x] Düştüğünü gör: `fvm flutter test test/features/yazma`
+- [x] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Yalın “bir” ve önünde “yüz” olan sayı çevrilmez. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
+- [x] `saat_kaliplari.dart`: saat ve ardından 10–59 dakika; çeyrek, kala, geçe. Öğleden sonra kararı söylenen saate göre, çıkarma ondan sonra
+- [x] Geçtiğini gör: `fvm flutter test test/features/yazma`
+- [x] Commit: `feat(yazma): yazıyla söylenen saat ve sayı anlaşılır`
 
 ## Görev 3: Telefonun dinleyicisi
 

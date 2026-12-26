@@ -3,6 +3,7 @@ import 'package:mim/features/yazma/domain/ek_kaliplari.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
 import 'package:mim/features/yazma/domain/saat_kaliplari.dart';
 import 'package:mim/features/yazma/domain/saat_secimi.dart';
+import 'package:mim/features/yazma/domain/soz_sayi.dart';
 import 'package:mim/features/yazma/domain/tarih_kaliplari.dart';
 import 'package:mim/features/yazma/domain/tekrar_kaliplari.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
@@ -24,14 +25,19 @@ import 'package:mim/shared/zaman/gun_saati.dart';
 ///
 /// [tekrar], elle seçilen tekrardır; cümledeki tekrarın yerine geçer. Tarih
 /// ona uyan ilk güne kayar.
+///
+/// [sesli], metni telefonun söylenenden yazdığını bildirir. Telefon saati
+/// noktayla ve eksiz yazabilir ("yarın 8.15 servis"); klavyede bu saat
+/// sayılmaz.
 Cozum coz(
   String metin, {
   required DateTime simdi,
   GunBolumleri bolumler = const GunBolumleri(),
   Set<String> yoksay = const {},
   Tekrar? tekrar,
+  bool sesli = false,
 }) {
-  final sozcukler = _ayir(metin);
+  final sozcukler = sozSayilari(_ayir(metin), sesli: sesli);
   final kapali = <int>{};
   while (true) {
     final cozum = _Tarama(
@@ -41,6 +47,7 @@ Cozum coz(
       simdi: simdi,
       bolumler: bolumler,
       secilen: tekrar,
+      sesli: sesli,
     ).coz();
     final kapanan = [
       for (final isaret in cozum.isaretler)
@@ -61,16 +68,20 @@ final class _Tarama {
     this.kapali, {
     required this.simdi,
     required this.bolumler,
+    required this.sesli,
     this.secilen,
   });
 
   final String metin;
-  final List<_Sozcuk> sozcukler;
+  final List<Sozcuk> sozcukler;
 
   /// Tanınmayacak sözcüklerin sırası.
   final Set<int> kapali;
   final DateTime simdi;
   final GunBolumleri bolumler;
+
+  /// Metin söylenerek mi geldi.
+  final bool sesli;
 
   /// Elle seçilen tekrar.
   final Tekrar? secilen;
@@ -161,7 +172,9 @@ final class _Tarama {
       return true;
     }
     _tekrar = e;
-    if (e.bolum case final b? when _yazilan?.bolum == null) {
+    // "Her akşam 9.45 ilaç": saat belli değilken akşam da saat olmaz.
+    final belirsiz = belirsizSaat(_obek(_i + e.uzunluk), sesli: sesli);
+    if (e.bolum case final b? when _yazilan?.bolum == null && !belirsiz) {
       _yazilan = _yazilan?.bolumle(b) ?? YazilanSaat.yalniz(b);
     }
     _al(e.uzunluk, IsaretTuru.tekrar);
@@ -226,9 +239,10 @@ final class _Tarama {
   /// Gün bölümü tek başına yalnız günün hemen yanında saattir: "yarın akşam".
   void _yanindakiBolumuAl() {
     final obek = _obek(_i);
-    if (obek.isEmpty || saatEsle(obek) != null) return;
+    if (obek.isEmpty || saatEsle(obek, sesli: sesli) != null) return;
     final bolum = GunBolumu.bul(obek.first);
     if (bolum == null || _yazilan?.bolum != null) return;
+    if (belirsizSaat(obek.sublist(1), sesli: sesli)) return;
     // "Her gün sabah akşam" günde iki kezdir; ikisi de adda kalır.
     if (_tekrar != null && obek.length > 1 && GunBolumu.bul(obek[1]) != null) {
       return;
@@ -244,13 +258,30 @@ final class _Tarama {
       return false;
     }
     final onceki = _i == 0 ? null : sozcukler[_i - 1].oz;
-    final e = saatEsle(_obek(_i), onceki: onceki);
+    if (sozcukler[_i].zayif && !_zamanYaninda) return false;
+    final e = saatEsle(
+      _obek(_i),
+      onceki: onceki,
+      sesli: sesli,
+      zamanYaninda: _zamanYaninda,
+    );
     if (e == null) return false;
     _yazilan = bolum == null || e.saat.bolum != null
         ? e.saat
         : e.saat.bolumle(bolum);
     _al(e.uzunluk, IsaretTuru.zaman);
     return true;
+  }
+
+  /// Hemen önceki sözcük gün, gün bölümü veya tekrar olarak alındı mı.
+  bool get _zamanYaninda {
+    if (_i == 0 || sozcukler[_i - 1].kesik) return false;
+    final son = sozcukler[_i - 1].son;
+    return _isaretler.any(
+      (i) =>
+          i.son == son &&
+          (i.tur == IsaretTuru.zaman || i.tur == IsaretTuru.tekrar),
+    );
   }
 
   /// [i] sırasından başlayan, duraklamayı ve kapalı sözcüğü aşmayan sözcükler.
@@ -300,10 +331,6 @@ final class _Tarama {
   }
 }
 
-/// Çevresindeki noktalama çıkmış, küçük harfli sözcük ve metindeki yeri.
-/// `kesik`, sözcükten sonra virgül gibi bir duraklama olduğunu söyler.
-typedef _Sozcuk = ({int bas, int son, String oz, bool kesik});
-
 final _sozcuk = RegExp(r'''[("“‘«]*([^\s]*?)([.,;:!?)"”»…]*)(?=\s|$)''');
 
 /// En uzun kalıp yedi sözcüktür: "on iki saat kırk beş dakika sonra".
@@ -312,7 +339,7 @@ const _enUzunKalip = 7;
 /// "her" ve haftanın yedi günü, aralarında "ve" ile.
 const _enUzunTekrar = 15;
 
-List<_Sozcuk> _ayir(String metin) => [
+List<Sozcuk> _ayir(String metin) => [
   for (final parca in RegExp(r'\S+').allMatches(metin))
     if (_sozcuk.matchAsPrefix(parca[0]!) case final es? when es[1] != '')
       (
@@ -321,6 +348,7 @@ List<_Sozcuk> _ayir(String metin) => [
         oz: kucult(es[1]!),
         // "5. ocak" bir bütündür.
         kesik: es[2] != '' && es[2] != '.',
+        zayif: false,
       ),
 ];
 

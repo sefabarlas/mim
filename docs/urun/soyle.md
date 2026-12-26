@@ -89,7 +89,8 @@ Bugün “yarın akşam sekizde annemi ara” 20:00 yerine 19:00’a kurulur, �
 - **“Onda” ve “birde”** başka anlama da gelir. Yalnız hemen önünde “saat”, gün veya gün bölümü varsa saat sayılır: “yarın onda dişçi” 10:00 olur.
 - **Çeyrek, kala ve geçe** yenidir; rakamla yazılanı da anlaşılır (“9’a çeyrek kala”, “8’i 20 geçe”). Sabah mı öğleden sonra mı olduğuna söylenen saat karar verir: yediye çeyrek kala 06:45, üçe çeyrek kala 14:45.
 - **Saat ve dakika** art arda söylenebilir: “sekiz otuzda”, “saat sekiz otuz”, “saat 8 30”. Dakika 10 ile 59 arasındadır.
-- Telefon sayıyı kendisi rakama çevirirse (“10’da”) rakamın bugünkü kuralı geçer; “anahtar 10’da kaldı” o zaman saat sanılır. Bu kurallar, denemede telefonların sayıları nasıl yazdığı görüldükten sonra kodlanır.
+- Telefon sayıyı kendisi rakama çevirirse (“10’da”) rakamın bugünkü kuralı geçer; “anahtar 10’da kaldı” o zaman saat sanılır. Sesle gelen “5’te 1” ise kesirdir.
+- **Redmi “kala”yı yanlış yazıyor** (“dokuza çeyrek kala” → “9.45”, 26 Aralık 2026 denemesi). Sesle gelen noktalı ve eksiz saat, günün yanında ve dakikası 30’a kadarsa alınır (“yarın 8.15 servis”). Yarımdan sonrası saat sayılmaz, adda kalır: yanlış saate kurmaktansa saatsiz kalır.
 - Cümle sesle geldiyse sondaki nokta atılır. Yazılanda olduğu gibi kalır.
 - Mevcut bütün örnek cümleler aynı sonucu vermeyi sürdürür.
 
