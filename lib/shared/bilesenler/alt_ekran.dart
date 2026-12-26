@@ -57,16 +57,11 @@ class AltEkran extends StatelessWidget {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
                   if (bos case final bos?)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          bottom:
-                              MediaQuery.viewInsetsOf(context).bottom +
-                              MimBoyut.ustBar,
-                        ),
-                        child: Center(child: bos),
-                      ),
+                    OrtadaBos(
+                      bos,
+                      altBosluk:
+                          MediaQuery.viewInsetsOf(context).bottom +
+                          MimBoyut.ustBar,
                     )
                   else ...[
                     ...icerik,

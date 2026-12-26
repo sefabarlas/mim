@@ -57,6 +57,14 @@ final class HizliErisim {
         } catch {
           sonuc(FlutterError(code: "ozet", message: nil, details: nil))
         }
+      case "widgetVar":
+        WidgetCenter.shared.getCurrentConfigurations { yanit in
+          // Bilinemiyorsa önerilmez. Kilit ekranındakiler sayılmaz.
+          let var_ = (try? yanit.get())?.contains {
+            [.systemSmall, .systemMedium].contains($0.family)
+          }
+          DispatchQueue.main.async { sonuc(var_ ?? true) }
+        }
       default:
         sonuc(FlutterMethodNotImplemented)
       }

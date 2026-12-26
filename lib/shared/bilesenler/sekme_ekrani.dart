@@ -71,13 +71,7 @@ class SekmeEkrani extends StatelessWidget {
               sliver: SliverToBoxAdapter(child: uyari),
             ),
           if (bos case final bos?)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: cubuk),
-                child: Center(child: bos),
-              ),
-            )
+            OrtadaBos(bos, altBosluk: cubuk)
           else ...[
             ...icerik,
             // Son görev, geri al çubuğu açıkken de altında kalmaz.

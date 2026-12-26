@@ -200,14 +200,14 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 
 **Verdiği:** `BosDurum(ornekler, dip)`, `IpucuKutusu(baslik, metin, dugme, onBas, onKapat)`, `GorevDeposu.yazilanSayisi()` (silinen ve biten dahil, seri bir sayılır), `HizliErisim.widgetVar()`, `HizliErisim.widgetEkle()`, `Ayar.widgetIpucuKapandi`.
 
-- [ ] Test yaz: üç örnek ve o ana göre altlarındaki zaman; “2 saat sonra çamaşırı as” 23:00’te “Yarın 01:00” der
-- [ ] Test yaz: örneğe dokununca cümle işaretli gelir, görev eklenmez; taslak varken üstüne yazılmaz; ilk görevden sonra örnek yok
-- [ ] Test yaz: mikrofon yokken metin “Zamanını da yazarsan vakti gelince üç kez hatırlatır.”
-- [ ] Test yaz: ipucu 4 görevde yok, 5’te var; widget varken, Bugün boşken ve hatırlatma veya yedek uyarısı varken yok; çarpıdan sonra gelmez; yedeğe girmez
-- [ ] Test yaz: “Widget ekle” Android’de `widgetEkle()` çağırır; eklenmediyse ve iPhone’da yol metni görünür
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/bugun test/features/yedek`
-- [ ] Golden: BugunIlk (2 kat yazıda da) ve BugunIpucu, açık ve koyu
-- [ ] Commit: `feat(bugun): örnek cümleler ve widget ipucu`
+- [x] Test yaz: üç örnek ve o ana göre altlarındaki zaman; “2 saat sonra çamaşırı as” 23:00’te “Yarın 01:00” der
+- [x] Test yaz: örneğe dokununca cümle işaretli gelir, görev eklenmez; taslak varken üstüne yazılmaz; ilk görevden sonra örnek yok
+- [x] Test yaz: mikrofon yokken metin “Zamanını da yazarsan vakti gelince üç kez hatırlatır.”
+- [x] Test yaz: ipucu 4 görevde yok, 5’te var; widget varken, Bugün boşken ve hatırlatma veya yedek uyarısı varken yok; çarpıdan sonra gelmez; yedeğe girmez
+- [x] Test yaz: “Widget ekle” Android’de `widgetEkle()` çağırır; eklenmediyse ve iPhone’da yol metni görünür
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/bugun test/features/yedek`
+- [x] Golden: BugunIlk (2 kat yazıda da) ve BugunIpucu, açık ve koyu
+- [x] Commit: `feat(bugun): örnek cümleler ve widget ipucu`
 
 ## Görev 7: Deneme ve kapanış
 

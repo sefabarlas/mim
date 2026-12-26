@@ -170,6 +170,15 @@ class SahteHizliErisim implements HizliErisim {
   /// Özet yazılamasın.
   bool bozuk = false;
 
+  /// Ana ekranda Mim widget'ı var mı.
+  bool widget = false;
+
+  /// Telefon widget ekleme penceresini açabiliyor mu.
+  bool eklenir = true;
+
+  /// Pencere kaç kez istendi.
+  int eklemeIstegi = 0;
+
   /// Uygulama açılırken bekleyen istek.
   String? bekleyen;
 
@@ -199,6 +208,15 @@ class SahteHizliErisim implements HizliErisim {
 
   @override
   void dinle(void Function() geldi) => _geldi = geldi;
+
+  @override
+  Future<bool> widgetVar() async => widget;
+
+  @override
+  Future<bool> widgetEkle() async {
+    eklemeIstegi++;
+    return eklenir;
+  }
 
   @override
   Future<String?> istekAl() async {

@@ -38,11 +38,14 @@ class MainActivity : FlutterActivity() {
         ses = SesKanali(this).apply { bagla(flutterEngine) }
         hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
             setMethodCallHandler { cagri, sonuc ->
-                if (cagri.method == "istekAl") {
-                    sonuc.success(istek)
-                    istek = null
-                } else {
-                    sonuc.notImplemented()
+                when (cagri.method) {
+                    "istekAl" -> {
+                        sonuc.success(istek)
+                        istek = null
+                    }
+                    "widgetVar" -> sonuc.success(MimWidget.anaEkranda(this@MainActivity))
+                    "widgetEkle" -> sonuc.success(MimWidget.ekle(this@MainActivity))
+                    else -> sonuc.notImplemented()
                 }
             }
         }

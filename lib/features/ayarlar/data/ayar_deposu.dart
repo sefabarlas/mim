@@ -25,6 +25,9 @@ enum Ayar {
   /// Bugün'deki yedek klasörü uyarısı kapatıldı.
   yedekUyarisiKapandi,
 
+  /// Bugün'deki widget ipucu kapatıldı veya widget eklendi.
+  widgetIpucuKapandi,
+
   /// Telefon Türkçeyi cihaz içinde tanıyor. Bildirim düğmesinin motoru bunu
   /// soramaz; widget'ın mikrofonu son bilinene göre çizilir.
   mikrofonVar,
