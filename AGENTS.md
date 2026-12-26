@@ -5,7 +5,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Başlarken
 
 1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı. Dilim 8’in ekledikleri [docs/urun/soyle.md](docs/urun/soyle.md) içindedir.
-2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); sıradaki [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); son yazılan [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
 3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
 4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
 
@@ -13,7 +13,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 
 ## Durum
 
-- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2 (Hatırlat), gece denemesinden sonra 26 Aralık 2026'da kapandı. Dilim 3'ün (Tekrarla), Dilim 4'ün (Düzenle), Dilim 5'in (Ritim), Dilim 6'nın (Hızlı erişim) ve Dilim 7'nin (Koru) kodu tamam; gündüz denemeleri iki telefonda 25 Aralık 2026'da sorunsuz geçti, bu dilimler kapanmadı: kalan denemeler planların son görevinde. Sorulmadan seçilen ve sonra kabul edilen yollar [docs/sabah-kararlari.md](docs/sabah-kararlari.md) içindedir. İlk sürümün kabul ölçütlerinin durumu Dilim 7 planının sonundadır.
+- Tasarım ve Dilim 1 planı 24 Aralık 2026'da onaylandı. Dilim 1 iki telefonda denendi ve 25 Aralık 2026'da kapandı. Dilim 2 (Hatırlat), gece denemesinden sonra 26 Aralık 2026'da kapandı. Dilim 3'ün (Tekrarla), Dilim 4'ün (Düzenle), Dilim 5'in (Ritim), Dilim 6'nın (Hızlı erişim) ve Dilim 7'nin (Koru) kodu tamam; gündüz denemeleri iki telefonda 25 Aralık 2026'da sorunsuz geçti, bu dilimler kapanmadı: kalan denemeler planların son görevinde. Dilim 8'in (Söyle) kodu tamam, iki telefonda denenmesi bekliyor. Sorulmadan seçilen ve sonra kabul edilen yollar [docs/sabah-kararlari.md](docs/sabah-kararlari.md) içindedir. İlk sürümün kabul ölçütlerinin durumu Dilim 7 planının sonundadır.
 - Telefona kurulum ve yayın: [docs/kurulum.md](docs/kurulum.md).
 - Tema elle düzenlenmez. Değişiklik `design/kaynak/tema.py` veya `tema-kuyruk.dart.txt` içinde yapılır, tema yeniden üretilir ve `design/sistem/mobil/flutter/mim_theme.dart.txt` olduğu gibi `lib/shared/tema/mim_theme.dart` üstüne kopyalanır; test ikisinin aynı olduğunu denetler.
 

@@ -120,7 +120,7 @@ iOS 27.2.1. Yalnız cihaz içi tanıma istendi ve çalıştı. Dikte kapalıyken
 - [x] Test yaz: sesle gelen, günün yanındaki eksiz saat. Dakikası 30’a kadarsa saattir (“yarın 8.15 servis” 08:15). 30’dan büyükse “kala” yanlış çevrilmiş olabilir, saat alınmaz (“yarın 9.45 çıkış” adda kalır). Ekli gelen (“9.45'te”) her zaman saattir; “saat 9.45” ise “saat dokuza çeyrek kala” da olabilir, alınmaz. Klavyeyle yazılanda kural değişmez
 - [x] Test yaz: işarete dokununca “on beşte” bütünüyle adda kalır
 - [x] Düştüğünü gör: `fvm flutter test test/features/yazma`
-- [x] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Yalın “bir” ve önünde “yüz” olan sayı çevrilmez. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
+- [x] `soz_sayi.dart`: 1–59 arası sayı ve şu ekler: bulunma (sekizde), ayın gününde (beşinde), `kala` önünde yönelme (dokuza), `geçe` önünde belirtme (sekizi). Önünde “yüz” olan sayı çevrilmez; “bir” yalnız “saat bir” ve “bir buçukta” içinde çevrilir. “Onda” ve “birde” yalnız önlerinde “saat”, gün veya gün bölümü varken; kesir kuralı tasarımdaki gibi
 - [x] `saat_kaliplari.dart`: saat ve ardından 10–59 dakika; çeyrek, kala, geçe. Öğleden sonra kararı söylenen saate göre, çıkarma ondan sonra
 - [x] Geçtiğini gör: `fvm flutter test test/features/yazma`
 - [x] Commit: `feat(yazma): yazıyla söylenen saat ve sayı anlaşılır`
@@ -155,7 +155,9 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Test yaz (Kotlin): tanıma hata kodunun `SesSonu` karşılığı; 7 (eşleşme yok) ve 6 (söz yok) `duyulmadi`, 9 `izinYok`, 13 `paketYok`, kalanı `hata`
 - [x] Android: `createOnDeviceSpeechRecognizer`, `tr-TR`, ara sonuçlar açık; paket `checkRecognitionSupport` ve `triggerModelDownload` ile. API 33’ten eskide `yok`
 - [x] iPhone: `requiresOnDeviceRecognition = true`; son sözden 2, hiç söz yoksa 8, toplam 60 saniye. Bitirince son sonuç yarım saniyede gelmezse son ara metin sonuç sayılır. `supportsOnDeviceRecognition` yanlışsa `yok`
-- [x] İki tarafta: arama veya başka uygulama sesi alınca dinleme biter; titreşimi Dart verir (Görev 4)
+- [x] iPhone: arama veya başka uygulama sesi alınca dinleme biter
+- [ ] Android: ses odağı izlenmiyor; dinlerken arama gelince ne olduğu Redmi’de denenir (Görev 7)
+- [x] Mikrofon açılınca telefon `hazir` bildirir; titreşimi ve 60 saniyeyi Dart onunla başlatır (Görev 4)
 - [x] Test yaz: yıldızlı sonuç atlanır, ilk yıldızsız seçenek alınır; hiç yoksa `duyulmadi`
 - [ ] Redmi’de bütün ara sonuçlara bak: “kala” bir an görünüyorsa saat bir eksiltilir, görünmüyorsa Görev 2’nin kuralı kalır
 - [x] Kotlin testleri ve iki derleme geçer; `fvm flutter test test/features/ses`
@@ -211,11 +213,11 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 
 ## Görev 7: Deneme ve kapanış
 
-- [ ] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, Kotlin ve Swift testleri
-- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
-- [ ] Android emülatörü ve iPhone simülatörü: 0.7’nin üstüne kurulum, dinleme dışındaki her yol
-- [ ] Tuvalle karşılaştır, farkları `dilim-08-tasarim-karsilastirma.md` içine yaz
-- [ ] claude.ai’deki uygulama tasarımları ve Mobil Sistem depodakiyle eşitlenir
-- [ ] `AGENTS.md`, `README.md`, ekran listesi; sürüm 0.8.0
+- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, Kotlin ve Swift testleri
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [x] Android emülatörü ve iPhone simülatörü: 0.7’nin üstüne kurulum, dinleme dışındaki her yol
+- [x] Tuvalle karşılaştır, farkları `dilim-08-tasarim-karsilastirma.md` içine yaz
+- [x] claude.ai’deki uygulama tasarımları ve Mobil Sistem depodakiyle eşitlenir
+- [x] `AGENTS.md`, `README.md`, ekran listesi; sürüm 0.8.0
 - [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
 - [ ] Sana göster; onayınla dilim kapanır

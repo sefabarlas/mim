@@ -20,7 +20,7 @@ Yanında ilk ekran da düzelir: Mim’i ilk kez açan kişi (ilk olarak ürün s
 
 Ekranlar: [design/ekranlar](../../design/ekranlar/README.md#sesle-ekleme).
 
-1. **Başlar:** yazma alanı boşken Kaydet’in yerinde mikrofon durur. Basınca klavye kapanır, telefon kısaca titrer ve alanda “Dinliyorum” yazar. İlk harf yazılınca mikrofon Kaydet olur; yazarak ekleme değişmez.
+1. **Başlar:** yazma alanı boşken Kaydet’in yerinde mikrofon durur. Basınca klavye kapanır ve alanda “Dinliyorum” yazar; mikrofon açılınca telefon kısaca titrer. 60 saniye de o an başlar, izin sorulurken işlemez. İlk harf yazılınca mikrofon Kaydet olur; yazarak ekleme değişmez.
 2. **Dinler:** sözler geldikçe alana yazılır. Yazarken olduğu gibi tarih ve saat işaretlenir, çipi çıkar.
 3. **Biter:** konuştuktan sonra 2 saniye susunca, Dinlemeyi bitir’e basınca veya 60 saniye dolunca. Telefon yine titrer. Hiç söz gelmezse 8 saniyede biter. Bu süreler iPhone içindir; Android’de telefonun kendi süresi geçerlidir, denemede ölçülür.
 4. **Kaydedersin:** hiçbir şey kendiliğinden kaydedilmez. Klavye kapalı kalır, Kaydet’e basınca alan boşalır ve mikrofon geri gelir; sıradaki iş için yeniden basarsın.
@@ -36,7 +36,7 @@ Dinlerken arama gelir, Mim arka plana gider veya alan aşağı kaydırılırsa d
 | Durum | Ne olur |
 | --- | --- |
 | Söz gelmedi veya anlaşılmadı | “Bir şey duyulmadı. Yeniden söyle ya da yaz.” |
-| Mikrofona ilk basış | Telefon izin sorar. Android bir, iPhone iki izin ister (mikrofon ve konuşma tanıma) |
+| Mikrofona ilk basış | Telefon izin sorar. Android bir, iPhone iki izin ister (mikrofon ve konuşma tanıma). iPhone’un penceresinde Apple’ın değiştirilemeyen “konuşma verileri Apple’a gönderilir” cümlesi de yazar; Mim yalnız cihazda tanıtır, ses gönderilmez |
 | İzin kapalı | “Sesle eklemek için mikrofon izni gerekir.” ve **Ayarları aç**; klavye açılır |
 | Android’de Türkçe paketi inmemiş | “Telefonunda Türkçe ses paketi yok. Bir kez indirince internetsiz çalışır.” ve **Paketi indir**; klavye açılır. İndirmeyi telefon yapar, Mim internete bağlanmaz |
 | Paket iniyor | Aynı yerde “Türkçe ses paketi iniyor. Bu sırada yazarak ekleyebilirsin.” Bitince yazı kalkar. Bunu bildirmeyen telefonda (Android 13) mikrofona her basışta yeniden bakılır |
@@ -88,7 +88,9 @@ Bugün “yarın akşam sekizde annemi ara” 20:00 yerine 19:00’a kurulur, �
 - Önünde gün, gün bölümü veya “saat” yoksa ve ardından bir sayı sözcüğü geliyorsa kesirdir, saat sayılmaz: “beşte bir indirim”. “Yarın beşte bir arkadaşımla” saattir.
 - **“Onda” ve “birde”** başka anlama da gelir. Yalnız hemen önünde “saat”, gün veya gün bölümü varsa saat sayılır: “yarın onda dişçi” 10:00 olur.
 - **Çeyrek, kala ve geçe** yenidir; rakamla yazılanı da anlaşılır (“9’a çeyrek kala”, “8’i 20 geçe”). Sabah mı öğleden sonra mı olduğuna söylenen saat karar verir: yediye çeyrek kala 06:45, üçe çeyrek kala 14:45.
-- **Saat ve dakika** art arda söylenebilir: “sekiz otuzda”, “saat sekiz otuz”, “saat 8 30”. Dakika 10 ile 59 arasındadır.
+- **Saat ve dakika** art arda söylenebilir: “sekiz otuzda”, “saat sekiz otuz”, “saat 8 30”, “on dört sıfır beşte”. Dakika 10’dan küçükse “sıfır” ister; “dokuz beşte” saat sayılmaz. Ardından sayılan bir şey veya ay adı gelirse sayı dakika değildir: “saat 9 20 kişi” 09:00, “saat 10 15 ocak” 15 Ocak 10:00.
+- **“Bir”**, yalnız saat olduğu belliyse sayıdır: “saat bir”, “bir buçukta”.
+- **Saat gün bölümünden sonra da gelebilir:** “yarın akşam annemi sekizde ara” 20:00 olur.
 - Telefon sayıyı kendisi rakama çevirirse (“10’da”) rakamın bugünkü kuralı geçer; “anahtar 10’da kaldı” o zaman saat sanılır. Sesle gelen “5’te 1” ise kesirdir.
 - **Redmi “kala”yı yanlış yazıyor** (“dokuza çeyrek kala” → “9.45”, 26 Aralık 2026 denemesi). Sesle gelen noktalı ve eksiz saat, günün yanında ve dakikası 30’a kadarsa alınır (“yarın 8.15 servis”). Yarımdan sonrası saat sayılmaz, adda kalır: yanlış saate kurmaktansa saatsiz kalır.
 - Cümle sesle geldiyse sondaki nokta atılır. Yazılanda olduğu gibi kalır.

@@ -2,14 +2,14 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle: kod tamam, telefon denemesi bekliyor.
 
 | Yer | Ne |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Kod yazan ajanın kuralları; Claude Code kendiliğinden okur |
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
 | [docs/urun/soyle.md](docs/urun/soyle.md) | Dilim 8’in tasarımı: sesle ekleme ve ilk ekran |
-| [docs/dilimler/dilim-08-soyle.md](docs/dilimler/dilim-08-soyle.md) | Sekizinci dilimin planı |
+| [docs/dilimler/dilim-08-soyle.md](docs/dilimler/dilim-08-soyle.md) | Sekizinci dilimin planı ve kalan telefon denemeleri |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/dilimler/dilim-02-hatirlat.md](docs/dilimler/dilim-02-hatirlat.md) | Biten ikinci dilimin planı |
 | [docs/dilimler/dilim-03-tekrarla.md](docs/dilimler/dilim-03-tekrarla.md) | Üçüncü dilimin planı ve kalan telefon denemeleri |
