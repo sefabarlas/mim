@@ -70,6 +70,7 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
     final aranan = _aranan;
+    final aranir = isaretsiz(aranan);
     final hepsi = _hepsi(ref.watch(etiketlerSaglayici).value ?? const []);
     return SecimSayfasi(
       ad: 'Etiketler',
@@ -83,7 +84,7 @@ class _EtiketSayfasiDurumu extends ConsumerState<EtiketSayfasi> {
         ),
         const SizedBox(height: MimBosluk.b2),
         for (final (:ad, :renk) in hepsi)
-          if (kucult(ad).contains(kucult(aranan)))
+          if (isaretsiz(ad).contains(aranir))
             SecimSatiri(
               ad: ad,
               sol: RenkNoktasi(renk: renk),

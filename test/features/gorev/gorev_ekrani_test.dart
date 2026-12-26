@@ -485,6 +485,22 @@ void main() {
       );
     });
 
+    testWidgets('etiket ararken Türkçe işaretsiz yazılan da bulur', (
+      tester,
+    ) async {
+      await depo.ekle(const Cozum(ad: 'x', etiketler: ['çöp', 'iş']));
+      await depo.ekle(const Cozum(ad: 'market', tarih: bugun));
+      await mimAc(tester, vt: vt, simdi: () => simdi);
+      await bas(tester, find.text('market'));
+      await bas(tester, find.text('Etiketler'));
+      await tester.enterText(find.byType(TextField).last, 'cop');
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(SecimSatiri, 'çöp'), findsOneWidget);
+      expect(find.widgetWithText(SecimSatiri, 'iş'), findsNothing);
+      // "cop" ayrı bir etiket olarak yine yazılabilir.
+      expect(find.text('“cop” ekle'), findsOneWidget);
+    });
+
     testWidgets('kaydedilemezse söylenir', (tester) async {
       await ac(tester);
       await vt.customStatement(
