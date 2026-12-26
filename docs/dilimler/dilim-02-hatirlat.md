@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 2, Hatırlat
 
-25 Ara 2026 · @Sefa Barlas · Onay sabaha kaldı; seçilen yollar [sabah kararları](../sabah-kararlari.md) içinde
+25 Ara 2026 · @Sefa Barlas · **Kapandı: 26 Ara 2026** · Seçilen yollar [sabah kararları](../sabah-kararlari.md) içinde
 
 Bu dilimin sonunda saatli görev, sen ilgilenene kadar üç kez hatırlatır. Bildirimden tamamlar veya ertelersin, uygulama kapalı olsa da çalışır. Bundan sonra Mim’i Android telefonunda her gün kullanabilirsin.
 
@@ -203,7 +203,7 @@ abstract interface class Bildirimler {
 - [x] `AGENTS.md`, `README.md` ve ekran listesini güncelle
 - [x] Redmi Note 15: aşağıdaki listenin tamamı sorunsuz (25 Aralık 2026, 0.7.0; gece denemesi 26 Aralık 2026, 0.7.1). Ekran 01:44’ten 09:48’e kadar kapalıyken 07:00–08:30 arasındaki dokuz hatırlatmanın hepsi, telefonun kendi kaydına göre saatinden 1–2 saniye sonra geldi
 - [x] iPhone: güncelleme, izin, kilitliyken deneme, bildirim düğmeleri, Odak modu, üç hatırlatmanın tek grupta durması, uçak modu ve yeniden başlatma sorunsuz (25 Aralık 2026, 0.7.0); gece kurulan hatırlatmalar sabah zamanında geldi (26 Aralık 2026)
-- [ ] Sana göster; onayınla dilim kapanır
+- [x] Sana göster; onayınla dilim kapanır
 
 ### Android emülatöründe görülen
 
