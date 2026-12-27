@@ -26,6 +26,7 @@ public sealed partial class SilmeSayfasiTestleri(VeritabaniKabi kap) : SunucuTes
         var csp = Assert.Single(yanit.Headers.GetValues("Content-Security-Policy"));
         Assert.StartsWith("default-src 'none'; ", csp, StringComparison.Ordinal);
         Assert.DoesNotContain("unsafe", csp, StringComparison.Ordinal);
+        Assert.Contains("img-src data:;", csp, StringComparison.Ordinal);
         Assert.All(Regex.Matches(csp, "https://[^ ;]+"), m => Assert.StartsWith("https://accounts.google.com/gsi/", m.Value, StringComparison.Ordinal));
 
         var ikinci = await Ortam.CreateClient().GetStringAsync("/hesap-silme", Iptal);

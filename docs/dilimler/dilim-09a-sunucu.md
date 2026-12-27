@@ -288,13 +288,13 @@ Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silin
 
 ## Görev 9: İmaj ve kapanış
 
-- [ ] `Dockerfile`: iki aşama, kök olmayan kullanıcı, `/saglik` denetimi; taban imajlar özetle sabit
-- [ ] `compose.yml`: yalnız bu bilgisayar için; `mim-api` ve `mim-db` 384 MB, veritabanı dışarı kapalı, örnek ortam dosyasında değerler boş
-- [ ] 384 MB sınırıyla çalışırken 10.000 değer gönder ve al; süreç ayakta kalır. En yüksek bellek ve süreyi bu belgeye yaz
-- [ ] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. GitHub denetimi ödeme uyarısı yüzünden çalışmıyorsa bunu yaz, geçti sayma
-- [ ] `sunucu/README.md`: çalıştırma, ortam değişkenleri, `nesil-yenile`
-- [ ] `AGENTS.md` ve `README.md`: `sunucu/` klasörü, komutları ve kuralları
+- [x] `Dockerfile`: iki aşama, kök olmayan kullanıcı, `/saglik` denetimi; taban imajlar özetle sabit
+- [x] `compose.yml`: yalnız bu bilgisayar için; `mim-api` ve `mim-db` 384 MB, veritabanı dışarı kapalı, örnek ortam dosyasında değerler boş
+- [x] 384 MB sınırıyla çalışırken 10.000 değer gönder ve al; süreç ayakta kalır. En yüksek bellek ve süreyi bu belgeye yaz: yazma 0,3 saniye, okuma 0,1 saniye; dört telefon birden 41 MB’lık alanı okurken sunucu en çok 100 MB, veritabanı 194 MB (27 Aralık 2026, bu bilgisayarda)
+- [x] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. GitHub denetimi ödeme uyarısı yüzünden çalışmıyorsa bunu yaz, geçti sayma. 27 Aralık 2026: iş yazıldı, GitHub’da hiç çalışmadı
+- [x] `sunucu/README.md`: çalıştırma, ortam değişkenleri, `nesil-yenile`
+- [x] `AGENTS.md` ve `README.md`: `sunucu/` klasörü, komutları ve kuralları
 - [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
-- [ ] Bütün testler: `dotnet test` ve `fvm flutter test`
-- [ ] Commit: `chore(sunucu): imaj, denetim ve belgeler`
+- [x] Bütün testler: `dotnet test` ve `fvm flutter test`
+- [x] Commit: `chore(sunucu): imaj, denetim ve belgeler`
 - [ ] Sana göster. Sunucuya kurulum ayrı plandır ve ayrıca onay ister

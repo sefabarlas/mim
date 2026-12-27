@@ -27,7 +27,7 @@ internal static class SilmeSayfasi
                 "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " + (istemci is null
                     ? $"style-src 'nonce-{csp}'"
                     : $"style-src 'nonce-{csp}' https://accounts.google.com/gsi/style; script-src 'nonce-{csp}' https://accounts.google.com/gsi/client; "
-                        + "frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/");
+                        + "img-src data:; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/");
             var govde = istemci is null
                 ? ""
                 : google.Replace("{{istemci}}", WebUtility.HtmlEncode(istemci), StringComparison.Ordinal)

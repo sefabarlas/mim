@@ -22,7 +22,7 @@ namespace Mim.Sunucu.Testleri;
 /// <summary>Bütün testlerin paylaştığı PostgreSQL; şeması kurulu <c>sablon</c> veritabanını taşır.</summary>
 public sealed class VeritabaniKabi : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _kap = new PostgreSqlBuilder("postgres:17")
+    private readonly PostgreSqlContainer _kap = new PostgreSqlBuilder("postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c")
         .WithCommand("-c", "fsync=off", "-c", "full_page_writes=off", "-c", "max_connections=300")
         .Build();
 
