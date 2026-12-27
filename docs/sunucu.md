@@ -58,7 +58,7 @@ Giriş Google veya Apple iledir; Mim parola tutmaz, e-posta göndermez. Nasıl g
 3. Kişiyi belgedeki değişmeyen numaradan ([`sub`](https://developers.google.com/identity/openid-connect/openid-connect)) bulur, yoksa açar ve cihaza kendi jetonunu verir. Bundan sonra Google ve Apple’a gerek kalmaz.
 
 - **Kişi:** rastgele bir kimlik ve bir veya iki giriş yolu. Giriş yolunun yalnız anahtarlı özeti saklanır; belgede e-posta gelse de kaydedilmez. Kişinin adı şifreli durur, sunucu bilmez.
-- **Cihaz:** kişinin bir telefonu. Girişte sunucudan aldığı 256 bitlik jetonla konuşur; sunucuda jetonun yalnız özeti durur, telefonda Keychain veya Keystore’da. Başka telefondan **Hesap** içinde iptal edilebilir. Her cihaz bir de açık anahtar bırakır; ortak listenin anahtarı ona bununla sarılıp verilir.
+- **Cihaz:** kişinin bir telefonu. Girişte sunucudan aldığı 256 bitlik jetonla konuşur; sunucuda jetonun yalnız özeti durur, telefonda Keychain veya Keystore’da. Başka telefondan **Hesap** içinde iptal edilebilir.
 - **Alan:** aynı anahtarla şifrelenen veri kümesi. İki türü vardır: **kişisel** (tek üye, bütün telefonları) ve **ortak** (iki üye). Eşitleme ikisinde de aynı koddur; sunucu yalnız üye sayısını denetler.
 
 Görev kişisel listeden ortak listeye taşınınca bir alandan silinip öbürüne aynı kimlikle yazılır. Ortak işe konan etiket kişisel alanda durur.
@@ -74,14 +74,18 @@ Her alanın AES-256 anahtarını onu açan telefon üretir. Kişisel alanınki g
 3. Ayşe’nin telefonu gizlinin özetiyle katılır, sarılı anahtarı alır ve kendisi açar.
 4. Davet bir kez kullanılır, 24 saatte biter; kullanılınca sarılı anahtar silinir. Sonradan sızan bağlantı işe yaramaz.
 
-**Yeni telefon:** giriş, cihazı kişiye bağlar ama anahtarı vermez. Alanın anahtarını taşıyan bir telefon onaylayınca anahtarı yeni cihazın açık anahtarıyla sarar, sunucu yalnız taşır. Ortak alan için bu ikinizden birinin telefonu, kişisel alan için yalnız kendi telefonundur. Onaysız cihaz şifreli veriyi bile alamaz. İki ekranda aynı altı rakam görünür; rakamlar açık anahtardan hesaplanır, araya giren sahte bir cihazı ele verir.
+**Yeni telefon:** kişisel anahtar kişinin kendi hesabında durur, sunucudan hiç geçmez:
 
-Ortak alanların anahtarı kişisel alanda da durur; kişisel anahtarı açılan telefon ortak listeleri de açar.
+| Giriş | Yeri | Neden |
+| --- | --- | --- |
+| Google (Android ve iPhone) | Drive’ın [gizli uygulama alanı](https://developers.google.com/workspace/drive/api/guides/appdata) | Yalnız Mim görür, kullanıcının dosyalarına erişim vermez, Google hassas izin saymaz |
+| Apple (iPhone) | iCloud’da Mim’in kişiye özel veritabanı (CloudKit) | iPhone’dan iPhone’a kendiliğinden gelir |
 
-**Kurtarma:** kendi telefonun kalmadıysa kişisel anahtar iki yoldan açılır. İkisinde de anahtar rastgele bir gizle sarılır ve sarılı hâli sunucuda durur:
-
-- **Kurtarma kodu:** gizli, telefonda bir kez gösterilen koddur; sunucuya gitmez. 128 bitlik rastgele sayıdır, kişi seçmez, bu yüzden denenerek bulunamaz. Yeni kod alınca eskisi geçersiz olur.
-- **Ayşe’nin onayı:** gizli Ayşe’nin telefonunda durur, sarılı anahtar sunucudadır ve yalnız Sefa’nın girilmiş cihazına verilir. Ayşe onaylayınca gizli yeni cihaza sarılıp gider. Tek başına ne Ayşe ne sunucu açabilir; ikisi birleşirse açabilir. İzin kapatılınca veya ayrılınca sarılı anahtar silinir.
+- Ortak alanların anahtarı kişisel alanın içinde şifreli durur. Kişisel anahtarı alan telefon ortak listeleri de açar.
+- Hesapta veri var ama anahtar bulunamıyorsa yeni anahtar **üretilmez**; üretilirse eski görevler bir daha açılamaz. Mim bekler ve durumu söyler.
+- Her telefon açılışta anahtarın yerinde olduğuna bakar, yoksa kendindekini koyar. İkinci giriş eklenince anahtar oraya da yazılır.
+- Hesap silinince anahtar da o yerlerden silinir.
+- Drive izninin ilk girişte ayrı bir pencere açıp açmadığı telefonda denenecek.
 
 Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anahtardır; eski anahtarla yeni veri okunamaz.
 
@@ -91,11 +95,10 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | --- | --- |
 | `kisi` | kimlik, oluşma anı |
 | `giris` | kişi, sağlayıcı (Google, Apple), numaranın anahtarlı özeti |
-| `cihaz` | kimlik, kişi, jeton özeti, açık anahtar, platform, uygulama sürümü, bildirim adresi, son görülme günü |
+| `cihaz` | kimlik, kişi, jeton özeti, platform, uygulama sürümü, bildirim adresi, son görülme günü |
 | `alan` | kimlik, tür (kişisel, ortak), oluşma anı, son sıra numarası |
 | `uyelik` | alan, kişi |
-| `erisim` | alan, cihaz, sarılı anahtar, onay anı, cihazın aldığı son sıra |
-| `kurtarma` | kişi, yol (kod, eş), sarılı anahtar |
+| `ulasti` | alan, cihaz, cihazın aldığı son sıra |
 | `davet` | numara, alan, gizlinin özeti, sarılı anahtar, bitiş anı |
 | `deger` | alan, kayıt kimliği, alan etiketi, değişiklik zamanı, **şifreli değer**, sıra |
 | `bildirim` | hedef cihaz, şifreli içerik, denenme sayısı, sıradaki deneme anı |
@@ -110,13 +113,11 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | İstek | Ne yapar |
 | --- | --- |
 | `POST /v1/giris/basla`, `POST /v1/giris` | Tek kullanımlık sayıyı verir; belgeyi denetler, jeton verir |
-| `POST /v1/ben/giris` | İkinci giriş yolunu ekler |
+| `POST /v1/ben/giris` | İkinci giriş yolunu ekler; başka bir Mim hesabında kullanılan giriş eklenemez |
 | `GET /v1/ben/cihaz`, `DELETE /v1/ben/cihaz/{c}` | Telefonlarını listeler; çıkış yapar veya birini iptal eder |
 | `PUT /v1/cihaz/bildirim` | Bildirim adresini yeniler |
 | `POST /v1/alan`, `POST /v1/alan/{a}/davet` | Alan ve davet açar |
 | `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı verir |
-| `POST /v1/alan/{a}/onay/{c}` | Yeni telefona sarılı anahtarı bırakır |
-| `PUT`, `GET`, `DELETE /v1/ben/kurtarma/{yol}` | Kurtarma için sarılı anahtarı koyar, verir, siler |
 | `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler |
 | `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; istenirse karşı cihaza bildirim kuyruğa girer |
 | `PUT /v1/alan/{a}/ulasti` | “N’ye kadar aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
@@ -139,7 +140,7 @@ Kapalı Mim’in bu bildirimle hatırlatma kurabilmesi denenmeden bilinmiyor; [i
 
 ## Güvenlik
 
-- Her istek jetonun kişisini bulur ve alanın üyesi ve cihaz onaylı mı diye bakar; değilse alan yokmuş gibi yanıtlar.
+- Her istek jetonun kişisini bulur ve alanın üyesi mi diye bakar; değilse alan yokmuş gibi yanıtlar.
 - IP ve cihaz başına hız sınırı, istek başına en çok 256 KB, alan başına en çok 50 MB.
 - **Yeni kayıt kapatılabilir.** İkiniz bağlandıktan sonra kapatılır; adresi bulan biri sunucuyu kullanamaz.
 - Günlüğe istek gövdesi, jeton, bildirim adresi ve IP yazılmaz; yalnız hangi istek, kaç milisaniye, sonuç kodu.
@@ -156,7 +157,7 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 
 ## Testler
 
-- **Sunucu:** gerçek PostgreSQL’e karşı (Testcontainers); sahte, süresi geçmiş veya başka uygulamaya verilmiş giriş belgesi; üye olmayanın ve onaysız cihazın erişememesi, davetin iki kez kullanılamaması, aynı isteğin yinelenmesi, silmenin gerçekten silmesi.
+- **Sunucu:** gerçek PostgreSQL’e karşı (Testcontainers); sahte, süresi geçmiş veya başka uygulamaya verilmiş giriş belgesi; üye olmayanın erişememesi, davetin iki kez kullanılamaması, aynı isteğin yinelenmesi, silmenin gerçekten silmesi.
 - **Telefonlar:** aynı test içinde üç Mim veritabanı (Sefa’nın iki telefonu, Ayşe’ninki) ve gerçek sunucu. Rastgele sırayla yazılan, kopan ve yinelenen değişikliklerden sonra Sefa’nın ikisi aynı olmalı, Ayşe’ninki yalnız ortak listelerde aynı olmalı.
 - **Kayıpsızlık:** eşitlemeden önceki ve sonraki görevler tek tek karşılaştırılır; bir tane bile eksilirse test düşer.
 - **Okunamazlık:** bilinen bir görev adı yazılır, veritabanının tam dökümünde aranır ve bulunmamalıdır.
@@ -172,7 +173,8 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 | --- | --- |
 | Omvila’nın API’sine modül olarak eklemek | Mim’in hatası salonları durdurur; Omvila’nın herkese açık deposuna Mim girer; kiracı yapısı Mim’e uymaz |
 | Omvila’nın veritabanı sunucusunda ayrı veritabanı | Yedekler karışır: canlıdaki yedek kilitlidir, “sil” denen Mim verisi orada yaklaşık 16 gün daha kalır |
-| Görevleri okuyabilen klasik arka uç | Yeni telefonda onay gerekmez, giriş yeter; karşılığında görevler sunucuda açık durur, KVKK yükü büyür. Bütün görevler eşitleneceği için açık duracak şey de artar. Asıl kazancı web sürümüydü, o da olmayacak |
+| Yeni telefonda eski telefondan onay, eşin onayı veya kurtarma kodu | Hesabı ele geçiren birini de durdurur, ama kişiye iş çıkarır; kodu kaybeden görevlerini kaybeder. Ürün sahibi 27 Aralık 2026’da istemedi |
+| Görevleri veya anahtarını sunucuda tutan klasik arka uç | Yapması en kolayı, Apple’dan Android’e geçiş de sorunsuz olur; karşılığında görevler sunucuda açık durur, KVKK yükü büyür. Bütün görevler eşitleneceği için açık duracak şey de artar. Asıl kazancı web sürümüydü, o da olmayacak |
 | E-posta ve kod veya parola ile giriş | E-posta gönderimi, parola yenileme ve kötüye kullanım işi çıkar; tek dokunuştan yavaştır |
 | Telefon numarası ve SMS | Her giriş para; numara toplamak gizlilik yükü |
 | Girişsiz, yalnız davetle | Daha yalındı; ürün sahibi 27 Aralık 2026’da girişi istedi. Yeni telefon ve hesap silme girişle daha anlaşılır |

@@ -29,7 +29,7 @@ Mim girişsiz de bugünkü gibi çalışır; ilk açılışta giriş ekranı ç�
 - **Android’de Google, iPhone’da Apple veya Google** ile tek dokunuş. Mim parola istemez, e-posta doğrulatmaz.
 - Giriş ekranı ne olacağını söyler: “Girince bütün görevlerin şifreli olarak hesabınla eşitlenir. Başka telefonda girince hepsi gelir. Onları yalnız sen görürsün.”
 - **Bu telefonda görev varsa silinmez,** hesaptakilerle birleşir. Mim önce sayıyı söyler: “Bu telefondaki 23 görev hesabındakilerle birleşecek.”
-- **Hesap** ekranında: neyle girildiği, son eşitleme zamanı, telefonların, **Başka giriş ekle**, **Kurtarma kodu**, **Çıkış yap**, **Hesabı sil**. iPhone’dan Android’e geçecek kişi önce Google’ı da ekler.
+- **Hesap** ekranında: neyle girildiği, son eşitleme zamanı, telefonların, **Başka giriş ekle**, **Çıkış yap**, **Hesabı sil**.
 - **Çıkış:** Mim sorar: görevler bu telefonda kalsın mı, silinsin mi. Henüz gönderilmemiş değişiklik varsa önce onu söyler. Kalırsa eşitlenmez; yeniden girince birleşir.
 - **Hesabı silme:** sunucudaki her şey silinir, görevler telefonlarda kalır.
 
@@ -41,17 +41,13 @@ Girince listeler, Gelen kutusu, etiketler, alt görevler, tekrarlar, tamamlananl
 
 ### Yeni telefon
 
-Aynı hesapla girersin. Görevlerini açan anahtar sunucuda olmadığı için üç yoldan biri gerekir:
+Aynı hesapla girersin, bütün görevlerin gelir. Kod, onay veya eski telefon gerekmez.
 
-1. **Eski telefonun duruyorsa:** onda “Yeni bir telefondan girildi” çıkar, iki ekrandaki altı rakam aynıysa **Onayla** dersin.
-2. **Eski telefon yoksa Ayşe onaylar:** birlikte kullanıyorsanız ve önceden izin verdiysen. Ayşe onaylar ama kişisel görevlerini göremez.
-3. **Kurtarma kodu:** Hesap’tan alıp sakladığın kod. İkisi de yoksa bu yazılır.
+Görevleri açan anahtar ilk girişte senin Google veya iCloud hesabına, yalnız Mim’in görebildiği gizli bir yere konur; yeni telefonda oradan kendiliğinden alınır. Sen anahtar diye bir şey görmezsin.
 
-Birlikte kullanmaya başlayınca bir kez sorulur: “Telefonun kaybolursa Ayşe onaylayıp görevlerini geri getirebilsin mi?” İzin sonradan kapatılabilir. Ne izin ne kod varsa ve tek telefonun varsa Hesap’ta “Telefonun kaybolursa görevlerin açılamaz” yazar ve kodu almanı önerir; bildirim göndermez.
-
-Hiçbiri yoksa **Sıfırdan başla** kalır: sunucudaki açılamayan kopya silinir, varsa yedek dosyası yüklenir. Mim bunu iki kez sorar.
-
-Onay, hesabını ele geçiren birinin görevlerini okumasını da önler.
+- **Google’da bir kez izin sorulur:** “Mim kendi uygulama verisini Drive’ında saklasın mı?” Mim Drive’daki dosyalarını göremez. İzin verilmezse eşitleme başlamaz ve Mim nedenini söyler; yarım bir hâl bırakılmaz.
+- **Yalnız Apple ile giren kişi Android’e geçemez,** çünkü iCloud orada açılmaz. Bu yüzden Apple ile girince Hesap’ta **Google’ı da ekle** önerilir; ekleyince anahtar iki yerde durur. iPhone’da baştan Google seçen için bu sorun yoktur.
+- **Anahtar oradan silinirse** (hesap ayarlarından elle silinebilir) duran telefon bir sonraki açılışta yeniden koyar. Hiç telefon kalmadıysa sunucudaki kopya açılamaz; **Sıfırdan başla** ve yedek dosyası kalır.
 
 ### Bağlanma
 
@@ -95,7 +91,7 @@ Bugün 18:00 · Ayşe aldı                 Aldım dedi
 
 ### Haber veren bildirimler
 
-Yalnız beş durumda, yalnız ilgili kişiye:
+Yalnız dört durumda, yalnız ilgili kişiye:
 
 | Ne oldu | Kime | Bildirim |
 | --- | --- | --- |
@@ -103,7 +99,6 @@ Yalnız beş durumda, yalnız ilgili kişiye:
 | Sende olan işin günü veya saati değişti | Sana | “Sefa saati değiştirdi”, işin adı ve yeni zamanı |
 | Verdiğin iş alındı | Verene | “Ayşe aldı” ve işin adı, sessiz |
 | Verdiğin iş bitti | Verene | “Ayşe bitirdi” ve işin adı, sessiz |
-| Sen veya karşındaki yeni telefondan girdi | Anahtarı verebilecek telefona | “Sefa yeni bir telefondan girdi”; dokununca onay sorulur |
 
 Başka hiçbir değişiklik (ad, not, alt görev, yeni eklenen “belli değil” işler) bildirim göndermez. Geciken iş için karşı tarafa haber gitmez; Mim kimseyi şikâyet etmez. “Bildirimlerde adı gizle” açıksa işin adı burada da yazmaz. Alındı ve bitti haberleri Ayarlar’dan kapanır. İş verme ve saat değişikliği kapanmaz: iPhone’da kapalı Mim’e iş ancak görünen bir bildirimle ulaşır.
 
@@ -143,18 +138,16 @@ Hiçbir yere gitmeyen: aramalar, izin adımları, yedek klasörü, kurulu hatır
 Mim bu dilimde ilk kez internete bağlanır. Sınırı şudur:
 
 - **Giriş yapılmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama tek istek gitmez.
-- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, iki ayrı anahtar vardır: kişisel görevlerininki yalnız senin telefonlarında, ortak listelerinki ikinizinkinde. Ayşe’nin telefonu senin kişisel görevlerini hiç almaz. Giriş yapmak tek başına anahtar vermez.
+- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, iki ayrı anahtar vardır: kişisel görevlerininki yalnız sende, ortak listelerinki ikinizde. Ayşe’nin telefonu senin kişisel görevlerini hiç almaz. Anahtar Mim’in sunucusuna gitmez; senin Google veya iCloud hesabında, Mim’e ayrılmış gizli yerde durur. Şifreli görevler bir yerde, anahtarı başka yerdedir.
 - **Sunucuda yalnız şifreli kopya durur.** Ayrılınca ortak listelerinki, hesap silinince hepsi silinir; gecelik yedeklerden de 14 günde çıkar. Görevlerin asıl yeri yine telefondur.
 - **Hesap en az bilgiyle tutulur:** Google veya Apple’ın verdiği numaranın geri çevrilemeyen özeti. E-posta ve ad sunucuya kaydedilmez.
 - **Sunucunun görebildiği:** kimin kiminle ortak liste kullandığı (rastgele kimliklerle), telefonların bildirim adresi, bağlandığı IP ve ne zaman ne büyüklükte bir şey gittiği. Bildirimi taşıyan Google ve Apple da işin adını göremez.
 - **Davet bağlantısı anahtardır:** onu ilk açan katılır. Sen “Ayşe katıldı” yazısını görürsün; beklediğin kişi değilse bırakırsın.
 - Görev metni günlüğe ve hata raporuna yine yazılmaz. Analitik yoktur.
 
-- **Kurtarma izninin sınırı:** Ayşe tek başına, sunucu tek başına senin görevlerini açamaz; ikisi birleşirse açabilir. Sunucuyu yöneten ve ortak liste kullanan kişi aynıysa (bugün Sefa) bu teknik olarak elindedir. Bu yüzden izin sorulur, kapalı gelir; vermeyen kurtarma kodunu kullanır.
+Bedeli: Google veya iCloud hesabını ele geçiren biri görevlerini de okuyabilir. Koruma, o hesabın kendi korumasıdır (iki adımlı giriş açık olmalı). Araya bir onay daha koymak yeni telefonu zorlaştırdığı için seçilmedi (ürün sahibi, 27 Aralık 2026).
 
-Bedeli: bütün telefonların kaybolmuş, kurtarma izni verilmemiş ve kod da yoksa sunucudaki kopyayı kimse açamaz; yedek dosyası gerekir.
-
-**Yedek dosyası** bugünkü gibi alınmaya devam eder; eşitleme yedeğin yerine geçmez, çünkü yanlışlıkla silinen bir şey bütün telefonlarda silinir. Ortak listeler ve kim yapacağı dosyaya girer, anahtar ve kurtarma kodu girmez. Girilmiş telefonda yedek yüklemek:
+**Yedek dosyası** bugünkü gibi alınmaya devam eder; eşitleme yedeğin yerine geçmez, çünkü yanlışlıkla silinen bir şey bütün telefonlarda silinir. Ortak listeler ve kim yapacağı dosyaya girer, anahtar girmez. Girilmiş telefonda yedek yüklemek:
 
 - kişisel görevleri **bütün telefonlarında** o günkü hâle getirir; Mim bunu yüklemeden önce söyler ve şimdiki hâlin yedeğini alır,
 - bağlı olduğun ortak listelere dokunmaz.
@@ -198,21 +191,21 @@ Diğerleri:
 
 İlk sürümden bu yana en büyük iş bu. İki dilimdir; Dilim 9 da kendi içinde iki PR’a bölünür ve her adım tek başına işe yarar:
 
-1. **Telefon denemesi:** yukarıdaki soru, iki telefonda. Sonucu sana gelir.
-2. **Dilim 9a, Hesap ve eşitleme:** [sunucu](../sunucu.md#yapım-adımları), giriş, bütün görevlerin eşitlenmesi, yeni telefon, kurtarma kodu, yedek. Önce bu yapılır, çünkü ortak liste de aynı eşitlemenin üstüne kurulur ve yanlış bir şey olursa yalnız senin telefonunda görülür.
-3. **Dilim 9b, Ortak liste:** davet, paylaşma, iki kişinin çakışmaları, Ayşe’nin onayıyla kurtarma, ayrılma. “Kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
-4. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma. Dilim 9’da değişiklikler ve yeni telefon onayı Mim açılınca gelir; kapalıyken gelmesi bu dilimdedir.
+1. **Telefon denemesi:** yukarıdaki soru ve anahtarın yeni telefona Google’dan ve iCloud’dan kendiliğinden gelmesi, iki telefonda. Sonucu sana gelir.
+2. **Dilim 9a, Hesap ve eşitleme:** [sunucu](../sunucu.md#yapım-adımları), giriş, bütün görevlerin eşitlenmesi, yeni telefon, yedek. Önce bu yapılır, çünkü ortak liste de aynı eşitlemenin üstüne kurulur ve yanlış bir şey olursa yalnız senin telefonunda görülür.
+3. **Dilim 9b, Ortak liste:** davet, paylaşma, iki kişinin çakışmaları, ayrılma. “Kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
+4. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma. Dilim 9’da değişiklikler Mim açılınca gelir; kapalıyken gelmesi bu dilimdedir.
 
 Dilim 9a gerçek görevlerine dokunduğu için telefonuna kurulmadan önce yedeğin alınır ve ilk deneme boş bir hesapla yapılır.
 
-Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, eşitleme durumu, hesap ve telefonlarım, yeni telefon onayı, kurtarma kodu, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
+Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, eşitleme durumu, hesap ve telefonlarım, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
 
 ## Senden gerekecekler
 
 Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
-- Mim için ayrı bir Firebase projesi; bildirimi taşır ve Google girişinin kaydı da ondadır, ücretsiz katmanı yeter.
-- Apple geliştirici hesabında Mim’e bildirim ve Apple ile giriş yetkisi, eklenti kaydı.
+- Mim için ayrı bir Firebase projesi; bildirimi taşır, Google girişinin ve anahtar yerinin kaydı da ondadır, ücretsiz katmanı yeter.
+- Apple geliştirici hesabında Mim’e bildirim, Apple ile giriş ve iCloud yetkisi, eklenti kaydı.
 - Mim’in alt alan adı için DNS kaydı.
 - Omvila’daki küçük Caddy PR’ına ve sunucudaki her adıma onay.
 - GitHub ödeme uyarısının giderilmesi: iPhone’a TestFlight sürümü ve sunucu imajı oradan çıkıyor.
@@ -223,7 +216,8 @@ Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
 - [ ] Giriş yapmayan Mim hiçbir ağ isteği yapmaz ve hiçbir yerde giriş istemez
 - [ ] Yeni telefonda girince görevler, listeler, etiketler, alt görevler, tekrarlar, tamamlananlar ve çöp eskisiyle aynı gelir; hatırlatmaları kurulur
-- [ ] Üç yol da denenir: eski telefondan onay, Ayşe’nin onayı, kurtarma kodu. Onaysız ve kodsuz hiçbir görev okunamaz
+- [ ] Yeni telefonda girişten başka hiçbir şey sorulmaz; eski telefon kapalıyken de. Redmi ile iPhone arasında Google ile, iPhone’dan iPhone’a Apple ile denenir
+- [ ] Anahtar sunucunun veritabanında, günlüğünde ve isteklerinde geçmez
 - [ ] İçinde görev olan telefonda girince hiçbir görev kaybolmaz, aynı adlı liste iki tane olmaz
 - [ ] 1.000 görev ilk eşitlemede eksiksiz gider; ortada bağlantı kesilince kaldığı yerden sürer
 
