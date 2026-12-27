@@ -21,6 +21,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 
 - Uygulama kimliği `com.sefabarlas.mim`. Android 10 ve üstü, iOS 17 ve üstü; her özellik iki platformda birlikte çıkar.
 - İlk sürümde hesap, sunucu, analitik ve internet gerektiren özellik yoktur.
+- Depo herkese açıktır: anahtar, parola, sunucu adresi ve kişisel bilgi hiçbir dosyaya, commit’e veya PR’a yazılmaz.
 - Görev metni günlüğe veya hata raporuna yazılmaz.
 - Görev yazarken yalnız ad gerekir. Hiçbir özellik tek satırlık yazmayı uzatmaz.
 - Türkçe çözücü kurallarla çalışır, tahmin etmez; anlamadığı sözcük görev adında kalır.

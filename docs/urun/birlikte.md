@@ -210,7 +210,6 @@ Adımları [hesaplar.md](../hesaplar.md) içindedir:
 - Apple geliştirici hesabında Mim’e bildirim, Apple ile giriş ve iCloud yetkisi, eklenti kaydı.
 - Mim’in alt alan adı için DNS kaydı.
 - Omvila’daki küçük Caddy PR’ına ve sunucudaki her adıma onay.
-- GitHub ödeme uyarısının giderilmesi: iPhone’a TestFlight sürümü ve sunucu imajı oradan çıkıyor.
 
 ## Kabul ölçütleri
 

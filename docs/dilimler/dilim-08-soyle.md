@@ -233,4 +233,4 @@ Kapanırken denenmemiş olanlar. Dilimi bekletmez, günlük kullanımda bakılı
 - [ ] İki telefonda mikrofon izni kapalıyken; Android'de Türkçe paketi yokken indirme
 - [ ] Gerçek telefonda TalkBack ve VoiceOver, koyu tema, 2 kat yazı
 - [ ] 20 cümlenin sayımı: ilk 10 cümlenin saatleri doğru, ikisinin adı kusurluydu; kalanı sayılmadı
-- [ ] GitHub denetimi: hesabın ödeme uyarısı yüzünden hiç başlamadı; testler yalnız bilgisayarda geçti
+- [x] GitHub denetimi: gizli depoların aylık hakkı bittiği için başlamamıştı; depo açılınca 27 Aralık 2026’da ana dalda geçti
