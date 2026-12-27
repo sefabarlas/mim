@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9a, sunucu
 
-27 Ara 2026 · @Sefa Barlas · **Onay bekliyor**
+27 Ara 2026 · @Sefa Barlas · **27 Aralık 2026’da onaylandı, yapılıyor**
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 
@@ -41,16 +41,18 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 
 **Kalıcı silme:** `{"kayit","zaman","silindi":true}`; `etiket` ve `veri` yoktur.
 
+**Canlandı** (yalnız sunucudan gelir): `{"kayit","zaman","canlandi":true}`. Telefon o kaydın elindeki bütün alanlarını bırakır, arkasından gelenleri yazar; yoksa geri gelen işte silinmeden önceki bir alan kalabilir.
+
 | İstek | Gövde → yanıt |
 | --- | --- |
 | `POST /v1/giris/basla` | → `{"sayi"}`; 10 dakika geçerli, bir kez kullanılır |
 | `POST /v1/giris` | `{"saglayici":"google"\|"apple","belge","sayi","platform":"android"\|"ios"}` → `{"jeton","cihaz","yeni","alan"}` |
-| `GET /v1/ben` | → `{"girisler":["google"],"cihazlar":[{"cihaz","platform","sonEsitleme","bu"}],"alan"}` |
+| `GET /v1/ben` | → `{"girisler":["google"],"cihazlar":[{"cihaz","platform","sonEsitleme","bu"}],"alan"}`; `sonEsitleme` UTC milisaniye veya boş |
 | `POST /v1/ben/giris` | `{"saglayici","belge","sayi"}` → 204 |
 | `DELETE /v1/ben/cihaz/{c}` | → 204; kendi cihazıysa çıkıştır |
 | `DELETE /v1/ben` | → 204 |
 | `GET /v1/alan/{a}/degisiklik?nesil=…&sonra=N` | → `{"degerler":[değer + "sira"],"son","kalan"}`; en çok 500 satır ve 1 MB, sıraya göre |
-| `POST /v1/alan/{a}/degisiklik` | `{"nesil","iz","canlandir":[{"kayit","zaman"}],"degerler":[…]}` → `{"onceki","son","gecersiz":[…]}` |
+| `POST /v1/alan/{a}/degisiklik` | `{"nesil","iz","sonra","canlandir":[{"kayit","zaman"}],"degerler":[…]}` → `{"onceki","son","gecersiz":[…]}`; `canlandir` ve `degerler` birlikte en çok 500 |
 | `POST /v1/alan/{a}/sifirla` | `{"nesil"}` → `alan` |
 | `GET /saglik` | → 200 veya 503 |
 | `GET /hesap-silme`, `POST /hesap-silme` | Sayfa; `{"belge","sayi"}` → 204 |
@@ -67,8 +69,10 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | 403 | `kayit_kapali` | “Mim şu an yeni hesap açmıyor” |
 | 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
 | 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
-| 409 | `bastan` | Yanıttaki `alan`’ı alır, sırasını sıfırlar, her şeyi yeniden gönderip alır |
+| 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, her şeyi yeniden gönderip alır |
+| 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur. Daha önce eşitlenmiş olup sunucuda bulunmayan kayıt silinmiştir; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
 | 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
+| 503 | `ulasilamadi` | Google veya Apple yanıt vermiyor; biraz sonra yeniden dener |
 | 413 | `cok_buyuk`, `alan_dolu` | İsteği böler; alan dolduysa söyler |
 | 426 | `guncelle` | “Mim’i güncelle” |
 | 429 | `yavasla` | `Retry-After` kadar bekler |
@@ -77,23 +81,24 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 
 1. `zaman`, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlası `şimdi + 5 dk`’ya çekilir.
 2. Aynı `kayit` ve `etiket` için büyük `zaman` kazanır. Eşitse `veri` baytlarının sırası büyük olan kazanır; böylece istek hangi sırayla ve kaç kez gelirse gelsin sonuç aynıdır.
-3. Kazanan yeni bir sıra numarası alır. Birebir aynı değer yeniden gelirse sıra değişmez.
+3. Kazanan yeni bir sıra numarası alır. Aynı `veri` yeniden gelirse sıra değişmez, büyük olan `zaman` kalır.
 4. **Silme her düzenlemeye üstün gelir:** kaydın bütün değerleri silinir, yerine silindi bilgisi kalır. Sonradan gelen düzenleme, zamanı daha yeni olsa bile yazılmaz.
-5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisi kalkar. Kaydın bütün değerleri aynı istekte gelir.
-6. Kaybeden her değer için kazanan `gecersiz` içinde döner, telefon onu yazar.
-7. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
+5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisinin yerini “canlandı” bilgisi alır; ondan eski bir silme artık geçmez. Böylece yanıtı kaybolup yinelenen silme, geri getirilen işi yeniden silmez. Kaydın bütün değerleri aynı istekte gelir. Silinmemiş kayıtta canlandırma bir şey değiştirmez.
+6. Sunucuda kalan, gönderilenden farklıysa (kaybetti, zamanı çekildi, silinmiş) `gecersiz` içinde döner, telefon onu yazar. Geçmeyen silmede kaydın bütün değerleri döner.
+7. Telefon yeni değişikliğe en az, o alan için bildiği `zaman` + 1 verir.
+8. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
 
 ### Nesil ve iz
 
 - **`iz`** kişisel anahtarın parmak izidir (32 bayt, telefon hesaplar; anahtar bulunamaz). İlk yazan telefon koyar. İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisi `anahtar_farkli` alır; iki anahtarla karışık veri hiç oluşmaz.
-- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Şu üç durumda telefon `bastan` alır: nesil tutmuyor; `sonra` alanın son sırasından büyük; `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eski.
+- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Okurken de yazarken de nesil tutmuyorsa veya `sonra` alanın son sırasından büyükse telefon `bastan` alır. `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eskiyse `geride` alır ve hiçbir şey yazılmaz: yoksa 90 günden önce silinmiş bir işe yaptığı değişiklik onu yarım geri getirir.
 - **Yedekten dönen sunucuda bütün nesiller yenilenir** (`mim nesil-yenile`). Yapılmazsa, eski yedekteki sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
 
 ## Özellikle denenecek durumlar
 
 1. **İki telefon aynı anda yazar, üçüncüsü o sırada okur:** okuyan hiçbir sırayı atlamaz (Görev 4).
 2. **Yanıt yolda kaybolur, telefon aynı isteği yineler:** sonuç ve sıralar değişmez (Görev 4).
-3. **Aylarca kapalı telefon:** silinmiş işi geri getirmez, kendi yazdığı kaybolmaz (Görev 5).
+3. **Aylarca kapalı telefon:** silinmiş işi geri getirmez, yeni yazdığı iş kaybolmaz (Görev 5).
 4. **Google’ın anahtar adresine ulaşılamaz:** giriş “belge geçersiz” demez, 503 döner; girilmiş telefonlar etkilenmez (Görev 2).
 5. **Hesap silinirken öbür telefon yazar:** yarım veri kalmaz; yazan o an 404 alabilir, sonraki isteğinde 401 alır (Görev 3).
 
@@ -124,7 +129,7 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 
 **Sonuç:** `dotnet test` gerçek bir PostgreSQL açar, şemayı kurar ve `/saglik` 200 döner.
 
-**Verdiği:** `SunucuOrtami` (test sınıfı başına şablondan kopyalanan ayrı veritabanı, `FakeTimeProvider Saat`, `HttpClient Istemci()`), `Hata.Yanit(int durum, string kod, object? ek = null)`, `Goc.UygulaAsync(NpgsqlDataSource, CancellationToken)`.
+**Verdiği:** `SunucuOrtami` (test başına şablondan kopyalanan ayrı veritabanı, `FakeTimeProvider Saat`, `HttpClient Istemci()`), `Hata.Yanit(int durum, string kod, object? ek = null)`, `Goc.UygulaAsync(NpgsqlDataSource, CancellationToken)`.
 
 Şema, `0001_ilk.sql`:
 
@@ -155,17 +160,19 @@ create table deger (
   etiket bytea not null, zaman bigint not null, veri bytea,
   silindi_ani timestamptz, sira bigint not null,
   primary key (alan, kayit, etiket), unique (alan, sira),
-  check ((silindi_ani is null and octet_length(etiket) = 16 and veri is not null)
-      or (silindi_ani is not null and octet_length(etiket) = 0 and veri is null)));
+  check ((octet_length(etiket) = 16 and veri is not null and silindi_ani is null)
+      or (octet_length(etiket) = 0 and veri is null)));
 ```
 
-- [ ] Test yaz: `SaglikIyiyken200`, `VeritabaniKapaliyken503`; gövdede hata ayrıntısı yok
-- [ ] Test yaz: `GocIkiKezCalisincaDegismez`, `IkiSurecAyniAndaAcilinca_GocBirKezUygulanir` (`pg_advisory_lock`; uygulananlar `goc` tablosunda)
-- [ ] Test yaz: `EksikAyarlaAcilmaz`: `MIM_OZET_ANAHTARI` yoksa veya 32 bayt değilse süreç değişkenin adını söyleyip düşer, değerini yazmaz
-- [ ] Düştüğünü gör: `dotnet test`
-- [ ] İskeleti, geçişi ve `/saglik`’ı yaz
-- [ ] Geçtiğini gör; `dotnet list package --vulnerable --include-transitive` temiz
-- [ ] Commit: `feat(sunucu): iskelet, şema ve sağlık`
+Etiketi boş satır kaydın işaretidir: `silindi_ani` doluysa silindi, boşsa canlandı. `alan.bayt`, verilerin toplamı ve satır başına 100 bayttır.
+
+- [x] Test yaz: `SaglikIyiyken200`, `VeritabaniKapaliyken503`; gövdede hata ayrıntısı yok
+- [x] Test yaz: `GocIkiKezCalisincaDegismez`, `IkiSurecAyniAndaAcilinca_GocBirKezUygulanir` (`pg_advisory_lock`; uygulananlar `goc` tablosunda)
+- [x] Test yaz: `EksikAyarlaAcilmaz`: `MIM_OZET_ANAHTARI` yoksa veya 32 bayt değilse süreç değişkenin adını söyleyip düşer, değerini yazmaz
+- [x] Düştüğünü gör: `dotnet test`
+- [x] İskeleti, geçişi ve `/saglik`’ı yaz
+- [x] Geçtiğini gör; `dotnet list package --vulnerable --include-transitive` temiz
+- [x] Commit: `feat(sunucu): iskelet, şema ve sağlık`
 
 ## Görev 2: Giriş
 
@@ -203,7 +210,7 @@ Sahte sağlayıcı kendi RSA anahtarıyla belge imzalar; adresleri `BelgeDenetim
 
 ## Görev 4: Değişiklik gönderme
 
-**Sonuç:** [Değerin geçerliliği](#değerin-geçerliliği) kurallarının yedisi de testten geçer.
+**Sonuç:** [Değerin geçerliliği](#değerin-geçerliliği) kuralları testten geçer.
 
 **Verdiği:** `Task<YazmaSonucu> Yazma.YazAsync(Guid alan, YazmaIstegi istek, CancellationToken)`.
 
@@ -214,6 +221,7 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 - [ ] Test yaz: `AyniIstekIkiKez_SiraDegismez`
 - [ ] Test yaz: `IleriSaatCekilir`: 2 saat ileri `zaman`, `şimdi + 5 dk` olur; 5 dakika sonra başka telefonun yazdığı kazanır
 - [ ] Test yaz: `SilmeDahaYeniDuzenlemeyiYener`, `SilinenKaydinVerisiVeritabanindaKalmaz`
+- [ ] Test yaz: `YinelenenEskiSilme_CanlananiSilmez`, `GecmeyenSilmedeKaydinDegerleriDoner`
 - [ ] Test yaz: `CanlandirmaGeriGetirir`; silmeden eski canlandırma getirmez; silinmemiş kayıtta bir şey değiştirmez
 - [ ] Test yaz: `IlkYazanIziKoyar`, `BaskaIz409_IziSoyler_HicbirSeyYazmaz`
 - [ ] Test yaz: `YanlisNesil409Bastan`, `UyeOlmayan404`, `OlmayanAlan404` (iki 404 birebir aynı gövde)
@@ -232,10 +240,10 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 - [ ] Test yaz: `BinKayitParcaParcaGelir`: 10.000 değer, `kalan` her parçada azalır ve 0’da biter; eksik ve yinelenen yok
 - [ ] Test yaz: `BuyukVerilerdeYanit1MByiGecmez`; tek değer sığmasa bile en az bir satır gelir
 - [ ] Test yaz: `SilindiBilgisiDeGelir`: `silindi` doğru, `veri` yok
-- [ ] Test yaz: `UcDurumdaBastan`: nesil tutmuyor; `sonra` son sıradan büyük; `sonra` temizlenenden eski. `sonra=0` hiçbir zaman `bastan` almaz
+- [ ] Test yaz: `BastanVeGeride`: nesil tutmuyor ve `sonra` son sıradan büyük `bastan`; `sonra` temizlenenden eski `geride`. Yazarken de aynı, hiçbir şey yazılmaz. `sonra=0` ve doğru nesil hep geçer
 - [ ] Test yaz: `Sifirla_DegerleriVeIziSiler_NesliYeniler`; eski nesille ikinci sıfırlama 409, yeni yazılanları silmez
 - [ ] Test yaz: `DoksanGunSonraSilindiBilgisiTemizlenir`; 89. günde durur; `temizlenen_sira` ilerler
-- [ ] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra önce kendi değişikliğini gönderir, `bastan` alır, sıfırdan okuyunca yazdığı orada, silinmiş kayıt yok
+- [ ] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra silinmiş işe yaptığı değişiklik `geride` alır, sıfırdan okur, yeni işini gönderir; yeni iş orada, silinmiş kayıt yok
 - [ ] Test yaz: `NesilYenileKomutu`: yedekten dönen alanda eski sırayla okuyan `bastan` alır
 - [ ] Test yaz: okuma ve yazma `son_esitleme`’yi en çok dakikada bir günceller
 - [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*OkumaTestleri" --filter-class "*BakimTestleri"`

@@ -106,7 +106,7 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 
 - `deger` her görevin her alanı için yalnız son değeri tutar. Böylece sen saati, Ayşe adı değiştirince ikisi de kalır ve tablo büyümez.
 - Alan etiketi (“ad”, “saat”) de anahtarla karıştırılmıştır; sunucu neyin değiştiğini göremez.
-- Kalıcı silinen görevin silindi bilgisi 90 gün durur, sonra kalkar. Daha uzun süre bağlanmamış telefon önce kendi yazdıklarını gönderir, sonra listeyi baştan alır.
+- Kalıcı silinen görevin silindi bilgisi 90 gün durur, sonra kalkar. Daha uzun süre bağlanmamış telefon önce listeyi baştan alır, sonra yeni işlerini ve duran işlerdeki değişikliklerini gönderir; silinmiş iş geri gelmez.
 - **İki telefon aynı anda ilk kez girerse** ayrı anahtar üretebilir. İlk yazanın anahtarının parmak izi alana konur; öbürü yazamaz, doğru anahtarı arar. Karışık veri oluşmaz.
 - **Nesil**, alanın baştan başladığını telefonlara söyler: sıfırlanınca ve sunucu yedekten dönünce yenilenir. Yenilenmezse eski sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
 - Silinen iş, sonradan gelen bir düzenlemeyle yarım geri gelmez. Yedek yükleme veya işi geri taşıma onu bilerek canlandırır.
