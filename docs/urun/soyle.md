@@ -151,4 +151,4 @@ Ses düzeyi çizgilerinin hareketi (hareketi azalt açıksa durur), titreşimin 
 
 ## Sonrası
 
-Dilim 9, Birlikte: nişanlıyla ortak liste, kimin yapacağı ve “Aldım” yanıtı. Uygulama içi sohbet yoktur. Ayrı bir belgeyle onaya gelir.
+Dilim 9, Birlikte: nişanlıyla ortak liste, kimin yapacağı ve “Aldım” yanıtı. Uygulama içi sohbet yoktur. Tasarımı: [birlikte.md](birlikte.md).
