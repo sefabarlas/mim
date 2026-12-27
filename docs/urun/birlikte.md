@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **taslak, onay bekliyor**. Ekranlar ve yapım planı onaydan sonra gelir.
+27 Ara 2026 · Durum: **taslak, onay bekliyor**. Ekranlar ve yapım planı onaydan sonra gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 
@@ -77,7 +77,7 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 ### Ayrılma
 
-**Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucuda bekleyen her şey silinir. Tek bir listeyi paylaşmaktan çıkarmak da böyledir.
+**Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucudaki şifreli kopya silinir. Tek bir listeyi paylaşmaktan çıkarmak da böyledir.
 
 ## Neler paylaşılır
 
@@ -106,12 +106,12 @@ Mim bu dilimde ilk kez internete bağlanır. Sınırı şudur:
 
 - **Birlikte kullanmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama davet açılana veya kabul edilene kadar tek istek gitmez.
 - **Sunucu okuyamaz.** Görevler telefonda şifrelenir, anahtar yalnız iki telefonda durur. Anahtar davet bağlantısının sunucuya gitmeyen kısmındadır.
-- **Sunucu saklamaz, taşır.** Değişiklik öbür telefona ulaşınca silinir; ulaşmazsa 60 gün sonra silinir. Görevlerin asıl yeri yine iki telefondur.
+- **Sunucuda yalnız şifreli kopya durur,** o da yalnız ortak listelerin. Ayrılınca silinir, gecelik yedeklerden de 14 günde çıkar. Görevlerin asıl yeri yine iki telefondur.
 - **Sunucunun görebildiği:** iki telefonun rastgele kimliği, bildirim adresi, bağlandığı IP ve ne zaman ne büyüklükte bir şey gittiği. Bildirimi taşıyan Google ve Apple da işin adını göremez.
 - **Davet bağlantısı anahtardır:** onu ilk açan katılır. Sen “Ayşe katıldı” yazısını görürsün; beklediğin kişi değilse bırakırsın.
 - Görev metni günlüğe ve hata raporuna yine yazılmaz. Analitik yoktur.
 
-Bedeli: iki telefon birden kaybolursa ortak listeyi sunucudan kimse geri getiremez, yedek dosyası gerekir. Biri telefon değiştirirse öbürü yeniden davet eder ve liste ondan gelir.
+Bedeli: iki telefon birden kaybolursa anahtar da kaybolur; ortak listeyi sunucudan kimse geri getiremez, yedek dosyası gerekir. Biri telefon değiştirirse öbürü yeniden davet eder ve liste ondan gelir.
 
 **Yedek:** ortak listeler ve kim yapacağı yedeğe girer, anahtar girmez. Yedek yüklenince o telefon ortak listeden ayrılmış olur ve Mim bunu yüklemeden önce söyler; öbür kişinin listesi değişmez. Yeniden bağlanınca aynı görevler çoğalmaz, birleşir; yedeğin eski hâli öbür kişinin yeni değişikliklerinin üstüne yazmaz.
 
@@ -120,12 +120,12 @@ Bedeli: iki telefon birden kaybolursa ortak listeyi sunucudan kimse geri getirem
 | Yol | Artısı | Eksisi |
 | --- | --- | --- |
 | Sunucusuz: görevi mesajla bağlantı olarak göndermek | Hesap, masraf ve sunucu yok | Tek yönlü; “aldı”, “bitti” ve ortak liste olmaz |
-| **Kendi küçük postacımız, Cloudflare üstünde (önerim)** | Okuyamaz ve saklamaz; bakım istemez; iki kişi için ücretsiz sınırın çok altında ([günde 100.000 istek](https://developers.cloudflare.com/workers/platform/pricing/)) | Şifreleme ve eşitleme bizim işimiz; Cloudflare hesabı gerekir |
+| **Kendi sunucumuz: .NET ve PostgreSQL, Omvila’nın makinesinde ayrı yığın** | [Analizdeki](analiz.md#teknoloji) uzun vadeli yapı; ek masraf yok; bilinen araçlar | Bakımı, yedeği ve güncellemesi bizde |
+| Cloudflare’de küçük taşıyıcı | Bakım istemez, [ücretsiz sınırı](https://developers.cloudflare.com/workers/platform/pricing/) yeter | Yeni hesap; ileride yine kendi sunucumuza geçilir |
 | Hazır eşitleme: Firebase Firestore | Eşitlemenin çoğu hazır | Görevler Google’da durur; telefonda ikinci bir veritabanı olur, bugünkü düzenle çakışır |
 | Hazır eşitleme: Supabase | Tanıdık PostgreSQL | Ücretsiz proje [bir hafta az kullanılınca durur](https://supabase.com/docs/guides/platform/free-project-pausing), sürekli açık kalanı [ayda 25 dolardan](https://supabase.com/pricing) başlar |
-| .NET ve PostgreSQL ile kendi sunucumuz | [Analizdeki](analiz.md#teknoloji) uzun vadeli yapı | Aylık sunucu masrafı ve bakım; iki kişi için fazla. Omvila’nın canlı sunucusuna konmaz |
 
-Mim herkese açılırsa son yola geçilebilir: telefonlar yalnız “gönder” ve “al” bilir, arkasında ne olduğunu bilmez.
+Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 2026’da istedi. Hangi makine olduğu ve içi [sunucu.md](../sunucu.md) içinde; orada onay bekleyen seçim test sunucusudur.
 
 ## Teknik kararlar
 
@@ -133,7 +133,7 @@ Mim herkese açılırsa son yola geçilebilir: telefonlar yalnız “gönder” 
 
 - **iPhone:** görünen bildirim geldiğinde Mim’in küçük bir eklentisi en çok [30 saniye](https://developer.apple.com/documentation/usernotifications/unnotificationserviceextension/didreceive(_:withcontenthandler:)) çalışabilir; şifreyi o çözer. Aynı sürede saatli hatırlatmayı da kurabildiği kesin değil, denenecek.
 - **Android:** öncelikli bildirim telefon uykudayken de [hemen iletilmeye çalışılır](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-priority). Redmi’nin pil kısıtlamasıyla denenecek; “Durmaya zorla” ile kapatılan Mim’e, yeniden açılana kadar ulaşmaz.
-- **Cloudflare’den Apple’a doğrudan bildirim** gidip gitmediği de denenecek. Gitmezse iPhone bildirimi de Google’ın hizmetinden geçer.
+- İkisi de Firebase üzerinden gönderilir. Deneme için sunucu gerekmez.
 
 **Kurulamazsa B planı:** saati gelen işi sunucu bir kez daha haber verir. Bunun için sunucu işin adını değil ama saatini bilir; gizlilik değiştiği için **önce ürün sahibine sorulur.**
 
@@ -141,7 +141,7 @@ Diğerleri:
 
 - **Temel hazır:** kalıcı kimlik, silindi bilgisi ve alan başına değişiklik zamanı ilk günden yazılıyor. Eklenecek olan, değişikliği gönderip alan parça.
 - **Sonraki seferin kimliği** bugün rastgele üretiliyor. Serinin kimliğinden ve gününden hesaplanır olmalı; yoksa iki telefon iki sefer açar. Alt görevleri için de böyle.
-- **Saat farkı:** telefonun saati yanlışsa “son değiştiren” şaşar. Sıralama yalnız telefonun saatine bırakılmaz; önce görülen değişikliğin üstüne yazılan her zaman sonradır.
+- **Saat farkı:** telefonun saati yanlışsa “son değiştiren” şaşar. Sıralama yalnız telefonun saatine bırakılmaz: görülen değişikliğin üstüne yazılan her zaman sonradır, ileri giden saati sunucu düzeltir.
 - **Şifreleme** bilinen bir yöntemle (AES-256-GCM) ve platformların kendi kitaplıklarıyla yapılır; anahtar Keychain ve Keystore’da durur. Kendi yöntemimiz yazılmaz.
 - **Şema 5, yedek biçimi 2.** Eski yedekler yüklenmeye devam eder.
 - **İki telefonda uyumlu sürüm gerekir.** Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
@@ -151,19 +151,21 @@ Diğerleri:
 
 İlk sürümden bu yana en büyük dilim bu. İki parça hâlinde, her parça tek başına işe yarayarak çıkar:
 
-1. **Telefon denemesi:** yukarıdaki üç soru. Sonucu sana gelir.
-2. **Dilim 9, Ortak liste:** davet, paylaşma, eşitleme, çakışmalar, ayrılma, yedek. Bildirim yoktur; değişiklikler Mim açılınca gelir. Bu yüzden “kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
+1. **Telefon denemesi:** yukarıdaki soru, iki telefonda. Sonucu sana gelir.
+2. **Dilim 9, Ortak liste:** [sunucu](../sunucu.md#yapım-adımları), davet, paylaşma, eşitleme, çakışmalar, ayrılma, yedek. Bildirim yoktur; değişiklikler Mim açılınca gelir. Bu yüzden “kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
 3. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma.
 
 Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
 
 ## Senden gerekecekler
 
-Hesapları ben açamam. Denemeye başlarken adımlarını sırayla yazarım:
+Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
-- Cloudflare ve Firebase hesabı. Firebase yalnız bildirim taşımak için; ikisinin de ücretsiz katmanı yeter, kart gerekirse durup sorarım.
-- Apple geliştirici hesabında bildirim anahtarı ve eklenti kaydı.
-- GitHub ödeme uyarısının giderilmesi: iPhone’a TestFlight sürümü oradan çıkıyor.
+- Mim için ayrı bir Firebase projesi; yalnız bildirim taşır, ücretsiz katmanı yeter.
+- Apple geliştirici hesabında Mim’e bildirim yetkisi ve eklenti kaydı.
+- Mim’in alt alan adı için DNS kaydı.
+- Omvila’daki küçük Caddy PR’ına ve sunucudaki her adıma onay.
+- GitHub ödeme uyarısının giderilmesi: iPhone’a TestFlight sürümü ve sunucu imajı oradan çıkıyor.
 
 ## Kabul ölçütleri
 
@@ -171,7 +173,8 @@ Hesapları ben açamam. Denemeye başlarken adımlarını sırayla yazarım:
 
 - [ ] Davetten iki telefonda ortak listeye bir dakikada ulaşılır; hesap açılmaz
 - [ ] Birlikte kullanmayan Mim hiçbir ağ isteği yapmaz
-- [ ] Sunucudaki kayıtlarda görev adı, not, liste adı ve kişi adı okunamaz; ulaşan değişiklik silinir
+- [ ] Sunucudaki kayıtlarda görev adı, not, liste adı ve kişi adı okunamaz; ayrılınca kayıtlar silinir
+- [ ] Sunucu kapalıyken Mim’de yazma, bitirme ve hatırlatma eskisi gibi çalışır
 - [ ] Ortak olmayan hiçbir liste, görev veya etiket öbür telefona gitmez
 - [ ] İki telefon internetsizken yapılan değişiklikler sonra birleşir, iki telefon aynı hâle gelir; tekrarlayan iş iki kez açılmaz
 - [ ] Ayrılınca liste iki telefonda da kalır, değişiklik gidip gelmez
@@ -186,4 +189,4 @@ Hesapları ben açamam. Denemeye başlarken adımlarını sırayla yazarım:
 
 ## Yapana kalan
 
-Sunucunun kod yapısı, isteklerin biçimi, bekleyen değişikliklerin ne zaman birleştirileceği, yeniden deneme aralıkları ve test düzeni.
+Bekleyen değişikliklerin ne zaman birleştirileceği, yeniden deneme aralıkları, kod yapısı ve test düzeni.

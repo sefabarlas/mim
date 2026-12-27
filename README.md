@@ -10,6 +10,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
 | [docs/urun/soyle.md](docs/urun/soyle.md) | Dilim 8’in tasarımı: sesle ekleme ve ilk ekran |
 | [docs/urun/birlikte.md](docs/urun/birlikte.md) | Dilim 9 ve 10’un tasarım taslağı: iki kişilik ortak liste ve “Aldım” |
+| [docs/sunucu.md](docs/sunucu.md) | Mim sunucusunun tasarım taslağı |
 | [docs/dilimler/dilim-08-soyle.md](docs/dilimler/dilim-08-soyle.md) | Sekizinci dilimin planı; kapanışta denenmemiş durumlar sonundadır |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/dilimler/dilim-02-hatirlat.md](docs/dilimler/dilim-02-hatirlat.md) | Biten ikinci dilimin planı |
