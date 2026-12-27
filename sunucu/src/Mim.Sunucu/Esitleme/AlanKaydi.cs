@@ -21,10 +21,13 @@ internal sealed record AlanKaydi(AlanOzeti Ozet, long Temizlenen, long Bayt)
     public static Task<AlanKaydi?> KilitleAsync(NpgsqlConnection baglanti, Guid alan, Guid kisi, CancellationToken iptal) =>
         BulAsync(baglanti, Sorgu + " for update of a", alan, kisi, iptal);
 
-    /// <summary>Telefonun bildiği hâl sunucudakini sürdüremiyorsa nedeni.</summary>
-    public IResult? SurdurmeHatasi(Guid nesil, long sonra) =>
+    /// <summary>
+    /// Telefonun bildiği hâl sunucudakini sürdüremiyorsa nedeni. Sıfırdan okumak her zaman geçer; yazmak ise
+    /// silindi bilgisi temizlenmiş bir alanda okumadan olmaz, yoksa silinmiş iş yarım geri gelir.
+    /// </summary>
+    public IResult? SurdurmeHatasi(Guid nesil, long sonra, bool yazma) =>
         nesil != Ozet.Nesil || sonra > Ozet.Son ? AlanHatasi.Bastan(Ozet)
-        : sonra > 0 && sonra < Temizlenen ? AlanHatasi.Geride(Ozet)
+        : sonra < Temizlenen && (yazma || sonra > 0) ? AlanHatasi.Geride(Ozet)
         : null;
 
     private static async Task<AlanKaydi?> BulAsync(NpgsqlConnection baglanti, string sorgu, Guid alan, Guid kisi, CancellationToken iptal)

@@ -43,7 +43,7 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             return Hata.Yok;
         }
 
-        if (kayit.SurdurmeHatasi(istek.Nesil, istek.Sonra) is { } surdurme)
+        if (kayit.SurdurmeHatasi(istek.Nesil, istek.Sonra, yazma: true) is { } surdurme)
         {
             return surdurme;
         }
@@ -79,7 +79,11 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             var varMi = isaretler.TryGetValue(no, out var eski);
             if (varMi && eski.Silindi)
             {
-                isaretler[no] = eski with { Zaman = Math.Max(zaman, eski.Zaman), Degisti = eski.Degisti || zaman > eski.Zaman };
+                // Zamanı ilerleyen silme yeni sıra alır; öbür telefonlar bilmezse canlandırmaları geçmez.
+                if (zaman > eski.Zaman)
+                {
+                    isaretler[no] = new(zaman, Silindi: true, ++sira, Degisti: true);
+                }
             }
             else if (varMi && eski.Zaman > zaman)
             {
@@ -126,12 +130,8 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             }
             else if (eski.Ayni)
             {
-                if (zaman > eski.Zaman)
-                {
-                    yazilacak.Add((d, zaman, eski.Sira));
-                }
-
-                zaman = Math.Max(zaman, eski.Zaman);
+                // Yinelenen istek. Zamanı ilerletmek öbür telefonlardan gizli kalırdı; hiçbir şey değişmez.
+                zaman = eski.Zaman;
             }
             else if (zaman > eski.Zaman || (zaman == eski.Zaman && !eski.EskiBuyuk))
             {
@@ -204,13 +204,13 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
         return sonuc;
     }
 
-    private static async Task<Dictionary<int, (long Zaman, long Sira, bool Ayni, bool EskiBuyuk, int Boy)>> EskilerAsync(
+    private static async Task<Dictionary<int, (long Zaman, bool Ayni, bool EskiBuyuk, int Boy)>> EskilerAsync(
         NpgsqlConnection baglanti, Guid alan, List<GelenDeger> adaylar, CancellationToken iptal)
     {
-        var sonuc = new Dictionary<int, (long, long, bool, bool, int)>();
+        var sonuc = new Dictionary<int, (long, bool, bool, int)>();
         await using var komut = baglanti.Komut(
             """
-            select i.no, d.zaman, d.sira, d.veri = i.veri, d.veri > i.veri, octet_length(d.veri)
+            select i.no, d.zaman, d.veri = i.veri, d.veri > i.veri, octet_length(d.veri)
             from unnest($2::bytea[], $3::bytea[], $4::bytea[]) with ordinality i (kayit, etiket, veri, no)
             join deger d on d.alan = $1 and d.kayit = i.kayit and d.etiket = i.etiket
             """,
@@ -218,7 +218,7 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
         await using var satir = await komut.ExecuteReaderAsync(iptal);
         while (await satir.ReadAsync(iptal))
         {
-            sonuc[(int)satir.GetInt64(0) - 1] = (satir.GetInt64(1), satir.GetInt64(2), satir.GetBoolean(3), satir.GetBoolean(4), satir.GetInt32(5));
+            sonuc[(int)satir.GetInt64(0) - 1] = (satir.GetInt64(1), satir.GetBoolean(2), satir.GetBoolean(3), satir.GetInt32(4));
         }
 
         return sonuc;

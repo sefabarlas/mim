@@ -9,7 +9,7 @@ internal static class GirisUclari
 {
     public static void GirisUclariniEkle(this IEndpointRouteBuilder yollar)
     {
-        yollar.MapPost("/giris/basla", async (Hesap hesap, CancellationToken iptal) => Results.Ok(new { sayi = await hesap.SayiVerAsync(iptal) }));
+        yollar.MapPost("/giris/basla", async (Hesap hesap, CancellationToken iptal) => Results.Ok(new { sayi = await hesap.SayiVerAsync(iptal) })).WithMetadata(new GirisYolu());
 
         yollar.MapPost("/giris", async (GirisIstegi istek, BelgeDenetimi denetim, Hesap hesap, CancellationToken iptal) =>
         {
@@ -28,6 +28,6 @@ internal static class GirisUclari
                 default:
                     return Hata.BelgeGecersiz;
             }
-        });
+        }).WithMetadata(new GirisYolu());
     }
 }

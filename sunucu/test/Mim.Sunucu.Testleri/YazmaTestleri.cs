@@ -80,11 +80,15 @@ public sealed class YazmaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     }
 
     [Fact]
-    public async Task IleriSaatliIstekYinelenirse_SiraDegismez()
+    public async Task IleriSaatliIstekYinelenirse_HicbirSeyDegismez()
     {
         var ilk = await _t.YazAsync(Deger("is", "ad", An + 3_600_000, "ileri"));
         Ortam.Saat.Advance(TimeSpan.FromSeconds(3));
-        Assert.Equal(ilk.Son(), (await _t.YazAsync(Deger("is", "ad", An + 3_600_000, "ileri"))).Son());
+        var ikinci = await _t.YazAsync(Deger("is", "ad", An + 3_600_000, "ileri"));
+
+        // Zaman ilerleseydi sıra değişmediği için öbür telefonlar öğrenemezdi; sonraki düzenlemeleri haksız yere kaybederdi.
+        Assert.Equal(An + 5 * 60_000, Assert.Single(ikinci.Gecersiz()).Zaman());
+        Assert.Equal((ilk.Son(), An + 5 * 60_000), (ikinci.Son(), Assert.Single(await _t.HepsiAsync()).Zaman()));
     }
 
     [Fact]
@@ -169,6 +173,16 @@ public sealed class YazmaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         await _t.YazAsync(Silme("is", An));
         await _t.CanlandirAsync("is", An - 20, Deger("is", "ad", An - 20, "ilaç"));
         Assert.True(Assert.Single(await _t.HepsiAsync()).Silindi());
+    }
+
+    [Fact]
+    public async Task IkinciSilmeninZamaniniOburuOgrenir()
+    {
+        var ilk = await _t.YazAsync(Silme("is", An - 50));
+        await _t.YazAsync(Silme("is", An - 20));
+        var parca = await (await _t.AlAsync(ilk.Son())).TamamAsync();
+        Assert.Equal(An - 20, Assert.Single(parca.GetProperty("degerler").EnumerateArray()).Zaman());
+        Assert.Equal(1L, await Ortam.SorAsync<long>("select count(*) from deger"));
     }
 
     [Fact]

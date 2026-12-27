@@ -4,13 +4,21 @@ using Mim.Sunucu.Ben;
 using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
+using Mim.Sunucu.HesapSilme;
 using Mim.Sunucu.Veri;
 using Npgsql;
 
 var kurucu = WebApplication.CreateBuilder(args);
 var ayarlar = Ayarlar.Oku(kurucu.Configuration);
+kurucu.Logging.YalnizMim();
+kurucu.WebHost.ConfigureKestrel(secenek =>
+{
+    secenek.AddServerHeader = false;
+    secenek.Limits.MaxRequestBodySize = Sinir.IstekBayt;
+});
 kurucu.Services.AddSingleton(ayarlar);
 kurucu.Services.AddSingleton(TimeProvider.System);
+kurucu.Services.AddSingleton(new HizSiniri());
 kurucu.Services.AddSingleton(_ => NpgsqlDataSource.Create(ayarlar.Db));
 kurucu.Services.AddSingleton<BelgeDenetimi>();
 kurucu.Services.AddSingleton<Hesap>();
@@ -19,6 +27,7 @@ kurucu.Services.AddSingleton<Okuma>();
 kurucu.Services.AddSingleton<Bakim>();
 kurucu.Services.AddHostedService(hizmetler => hizmetler.GetRequiredService<Bakim>());
 kurucu.Services.AddHttpClient("kimlik", istemci => istemci.Timeout = TimeSpan.FromSeconds(10));
+kurucu.Services.HizSiniriEkle();
 kurucu.Services.Configure<RouteHandlerOptions>(secenek => secenek.ThrowOnBadRequest = true);
 kurucu.Services.ConfigureHttpJsonOptions(secenek =>
 {
@@ -37,19 +46,14 @@ if (args is ["nesil-yenile"])
     return;
 }
 
-app.HatalariYakala();
+// Sıra önemlidir: günlük en dışta; hız sınırı cihazı tanıdıktan sonra, yanıt vermeden önce.
+app.IstekleriYaz();
+app.VekiliTani(ayarlar.VekilAgi);
 app.UseRouting();
-app.Use(async (baglam, sonraki) =>
-{
-    baglam.Items[typeof(Oturum)] = await Jeton.BulAsync(baglam, veri);
-    if (Jeton.Oturum(baglam) is null && baglam.GetEndpoint()?.Metadata.GetMetadata<GirisIster>() is not null)
-    {
-        await Hata.GirisGerekli.ExecuteAsync(baglam);
-        return;
-    }
-
-    await sonraki(baglam);
-});
+app.OturumuBul(veri);
+app.UseRateLimiter();
+app.SurumuDenetle(ayarlar.EnAzSurum);
+app.GirisIste();
 
 app.MapGet("/saglik", async (NpgsqlDataSource kaynak, CancellationToken iptal) =>
 {
@@ -63,7 +67,8 @@ app.MapGet("/saglik", async (NpgsqlDataSource kaynak, CancellationToken iptal) =
     {
         return Hata.Ulasilamadi;
     }
-});
+}).DisableRateLimiting();
+app.SilmeSayfasiniEkle(ayarlar.GoogleWebIstemcisi);
 
 var v1 = app.MapGroup("/v1");
 v1.GirisUclariniEkle();

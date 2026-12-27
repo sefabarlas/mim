@@ -19,7 +19,7 @@ internal sealed class Okuma(NpgsqlDataSource veri)
             return Hata.Yok;
         }
 
-        if (kayit.SurdurmeHatasi(nesil, sonra) is { } surdurme)
+        if (kayit.SurdurmeHatasi(nesil, sonra, yazma: false) is { } surdurme)
         {
             return surdurme;
         }

@@ -30,6 +30,7 @@ internal sealed record OkumaYaniti(IReadOnlyList<GidenDeger> Degerler, long Son,
 /// <summary>Sözleşmedeki sınırlar.</summary>
 internal static class Sinir
 {
+    public const int IstekBayt = 256 * 1024;
     public const int IstekBasinaDeger = 500;
     public const int VeriBayt = 64 * 1024;
     public const int KimlikBayt = 16;

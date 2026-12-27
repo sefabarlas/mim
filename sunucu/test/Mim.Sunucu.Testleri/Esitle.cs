@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Collections.Concurrent;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -13,9 +14,17 @@ internal static class Esitle
 
     public static long An => SunucuOrtami.Baslangic.ToUnixTimeMilliseconds();
 
-    public static string No(string ad) => Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(ad)).AsSpan(0, 16));
+    private static readonly ConcurrentDictionary<string, string> Adlar = new(StringComparer.Ordinal);
 
-    public static byte[] Ham(string ad) => SHA256.HashData(Encoding.UTF8.GetBytes(ad))[..16];
+    public static string No(string ad)
+    {
+        var no = Base64Url.EncodeToString(SHA256.HashData(Encoding.UTF8.GetBytes(ad)).AsSpan(0, 16));
+        Adlar[no] = ad;
+        return no;
+    }
+
+    /// <summary><see cref="No"/> ile türetilmiş kimliğin adı.</summary>
+    public static string Ad(string no) => Adlar[no];
 
     public static string Sifreli(string metin) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(metin));
 
@@ -47,6 +56,9 @@ internal static class Esitle
         Assert.True(yanit.IsSuccessStatusCode, $"{(int)yanit.StatusCode} {await yanit.Content.ReadAsStringAsync()}");
         return await yanit.OkuAsync();
     }
+
+    public static Task<HttpResponseMessage> SifirlaAsync(this Telefon telefon, Guid nesil) =>
+        telefon.Istemci.PostAsJsonAsync($"/v1/alan/{telefon.Alan}/sifirla", new { nesil });
 
     public static Task<HttpResponseMessage> AlAsync(this Telefon telefon, long sonra = 0, Guid? nesil = null, Guid? alan = null) =>
         telefon.Istemci.GetAsync($"/v1/alan/{alan ?? telefon.Alan}/degisiklik?nesil={nesil ?? telefon.Nesil}&sonra={sonra}");

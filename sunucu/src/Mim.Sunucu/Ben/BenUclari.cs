@@ -64,7 +64,7 @@ internal static class BenUclari
                 },
                 _ => Hata.BelgeGecersiz,
             };
-        });
+        }).WithMetadata(new GirisYolu());
 
         yollar.MapDelete("/ben/cihaz/{c}", async (Guid c, Oturum oturum, NpgsqlDataSource veri, CancellationToken iptal) =>
         {

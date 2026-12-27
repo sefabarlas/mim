@@ -1,0 +1,42 @@
+<div id="silme" data-istemci="{{istemci}}" data-sayi="{{sayi}}">
+<p>Google ile girince sunucudaki kopyan silinir. Telefonundaki görevler kalır.</p>
+<div id="giris"></div>
+<p id="onay" hidden>Google ile girdin. Silinen hesap geri gelmez.<br><button id="sil" type="button">Hesabı sil</button></p>
+</div>
+<p id="sonuc" role="status"></p>
+<script nonce="{{csp}}" src="https://accounts.google.com/gsi/client"></script>
+<script nonce="{{csp}}">
+  const bul = (ad) => document.getElementById(ad);
+  const { istemci, sayi } = bul('silme').dataset;
+  const soyle = (metin) => { bul('sonuc').textContent = metin; };
+  if (window.google?.accounts) {
+    google.accounts.id.initialize({
+      client_id: istemci,
+      nonce: sayi,
+      callback: ({ credential }) => {
+        bul('giris').hidden = true;
+        bul('onay').hidden = false;
+        bul('sil').onclick = () => sil(credential);
+      },
+    });
+    google.accounts.id.renderButton(bul('giris'), { type: 'standard', text: 'signin_with', locale: 'tr' });
+  } else {
+    soyle('Google açılamadı. Sayfayı yenile.');
+  }
+  async function sil(belge) {
+    bul('sil').disabled = true;
+    soyle('');
+    const yanit = await fetch('/hesap-silme', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ belge, sayi }),
+    }).catch(() => null);
+    if (yanit?.ok) {
+      bul('silme').hidden = true;
+      soyle('Hesabın silindi.');
+      return;
+    }
+    soyle(yanit?.status === 401 ? 'Girişin süresi doldu. Sayfayı yenileyip yeniden gir.' : 'Silinemedi. Biraz sonra yeniden dene.');
+    bul('sil').disabled = false;
+  }
+</script>

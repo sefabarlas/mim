@@ -70,9 +70,11 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
 | 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
 | 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, her şeyi yeniden gönderip alır |
-| 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur. Daha önce eşitlenmiş olup sunucuda bulunmayan kayıt silinmiştir; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
+| 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
 | 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
-| 503 | `ulasilamadi` | Google veya Apple yanıt vermiyor; biraz sonra yeniden dener |
+| 503 | `ulasilamadi` | Google, Apple veya veritabanı yanıt vermiyor; biraz sonra yeniden dener |
+| 500 | `hata` | Beklenmeyen hata; biraz sonra yeniden dener |
+| 404, 405, 415 | `yok`, `gecersiz_istek` | Yol veya yöntem yok |
 | 413 | `cok_buyuk`, `alan_dolu` | İsteği böler; alan dolduysa söyler |
 | 426 | `guncelle` | “Mim’i güncelle” |
 | 429 | `yavasla` | `Retry-After` kadar bekler |
@@ -81,17 +83,18 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 
 1. `zaman`, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlası `şimdi + 5 dk`’ya çekilir.
 2. Aynı `kayit` ve `etiket` için büyük `zaman` kazanır. Eşitse `veri` baytlarının sırası büyük olan kazanır; böylece istek hangi sırayla ve kaç kez gelirse gelsin sonuç aynıdır.
-3. Kazanan yeni bir sıra numarası alır. Aynı `veri` yeniden gelirse sıra değişmez, büyük olan `zaman` kalır.
+3. Kazanan yeni bir sıra numarası alır. Aynı `veri` yeniden gelirse hiçbir şey değişmez, `zaman` da: ilerleseydi öbür telefonlar bunu öğrenemezdi.
 4. **Silme her düzenlemeye üstün gelir:** kaydın bütün değerleri silinir, yerine silindi bilgisi kalır. Sonradan gelen düzenleme, zamanı daha yeni olsa bile yazılmaz.
 5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisinin yerini “canlandı” bilgisi alır; ondan eski bir silme artık geçmez. Böylece yanıtı kaybolup yinelenen silme, geri getirilen işi yeniden silmez. Kaydın bütün değerleri aynı istekte gelir. Silinmemiş kayıtta canlandırma bir şey değiştirmez.
 6. Sunucuda kalan, gönderilenden farklıysa (kaybetti, zamanı çekildi, silinmiş) `gecersiz` içinde döner, telefon onu yazar. Geçmeyen silmede kaydın bütün değerleri döner.
-7. Telefon yeni değişikliğe en az, o alan için bildiği `zaman` + 1 verir.
-8. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
+7. Telefon yeni değişikliğe en az, o alan için bildiği `zaman` + 1 verir. Canlandırırken o kaydın gönderilmemiş silmesini bırakır.
+8. **Sıfırdan okumak (`sonra=0`) tam kopyadır:** daha önce eşitlenmiş olup orada bulunmayan kayıt silinmiştir, telefon onu bırakır. Hiç eşitlenmemiş kayıt durur.
+9. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
 
 ### Nesil ve iz
 
 - **`iz`** kişisel anahtarın parmak izidir (32 bayt, telefon hesaplar; anahtar bulunamaz). İlk yazan telefon koyar. İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisi `anahtar_farkli` alır; iki anahtarla karışık veri hiç oluşmaz.
-- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Okurken de yazarken de nesil tutmuyorsa veya `sonra` alanın son sırasından büyükse telefon `bastan` alır. `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eskiyse `geride` alır ve hiçbir şey yazılmaz: yoksa 90 günden önce silinmiş bir işe yaptığı değişiklik onu yarım geri getirir.
+- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Okurken de yazarken de nesil tutmuyorsa veya `sonra` alanın son sırasından büyükse telefon `bastan` alır. `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eskiyse `geride` alır ve hiçbir şey yazılmaz: yoksa 90 günden önce silinmiş bir işe yaptığı değişiklik onu yarım geri getirir. Yazarken `sonra=0` da buna girer: silindi bilgisi temizlenmiş alana, önce okumamış telefon yazamaz.
 - **Yedekten dönen sunucuda bütün nesiller yenilenir** (`mim nesil-yenile`). Yapılmazsa, eski yedekteki sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
 
 ## Özellikle denenecek durumlar
@@ -116,7 +119,7 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | `…/Esitleme/Yazma.cs`, `Okuma.cs`, `EsitlemeUclari.cs` | Değişiklik gönderme, alma, sıfırlama |
 | `…/Bakim.cs` | Eski silindi bilgisi ve kullanılmamış sayılar |
 | `…/Ortak/Hata.cs`, `Gunluk.cs`, `Sinirlar.cs` | Hata gövdesi, istek günlüğü, hız ve boyut |
-| `…/Silme/hesap-silme.html` | Play’in istediği sayfa |
+| `…/HesapSilme/` | Play’in istediği sayfa |
 | `sunucu/test/Mim.Sunucu.Testleri/` | Testler; `SunucuOrtami.cs` kapsayıcıyı ve sahte sağlayıcıyı kurar |
 | `sunucu/Dockerfile`, `sunucu/compose.yml`, `sunucu/README.md` | İmaj, bu bilgisayarda çalıştırma |
 | `.github/workflows/ci.yml` | `sunucu` işi |
@@ -240,7 +243,7 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 - [x] Test yaz: `BinKayitParcaParcaGelir`: 10.000 değer, `kalan` her parçada azalır ve 0’da biter; eksik ve yinelenen yok
 - [x] Test yaz: `BuyukVerilerdeYanit1MByiGecmez`; tek değer sığmasa bile en az bir satır gelir
 - [x] Test yaz: `SilindiBilgisiDeGelir`: `silindi` doğru, `veri` yok
-- [x] Test yaz: `BastanVeGeride`: nesil tutmuyor ve `sonra` son sıradan büyük `bastan`; `sonra` temizlenenden eski `geride`. Yazarken de aynı, hiçbir şey yazılmaz. `sonra=0` ve doğru nesil hep geçer
+- [x] Test yaz: `BastanVeGeride`: nesil tutmuyor ve `sonra` son sıradan büyük `bastan`; `sonra` temizlenenden eski `geride`. Yazarken de aynı, hiçbir şey yazılmaz. `sonra=0` ve doğru nesille okumak hep geçer
 - [x] Test yaz: `Sifirla_DegerleriVeIziSiler_NesliYeniler`; eski nesille ikinci sıfırlama 409, yeni yazılanları silmez
 - [x] Test yaz: `DoksanGunSonraSilindiBilgisiTemizlenir`; 89. günde durur; `temizlenen_sira` ilerler
 - [x] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra silinmiş işe yaptığı değişiklik `geride` alır, sıfırdan okur, yeni işini gönderir; yeni iş orada, silinmiş kayıt yok
@@ -253,35 +256,35 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 
 **Sonuç:** Adresi bulan biri sunucuyu yoramaz, günlüğü okuyan kimseyi tanıyamaz.
 
-- [ ] Test yaz: 256 KB’tan büyük gövde 413 `cok_buyuk`, uzunluk başlığı olmadan da
-- [ ] Test yaz: giriş yolları IP başına dakikada 10, kalan girişsiz istekler 60, jetonlu istekler cihaz başına 240; aşınca 429 `yavasla` ve `Retry-After`. `/saglik` sınırsız
-- [ ] Test yaz: `X-Forwarded-For` yalnız `MIM_VEKIL_AGI` içinden gelince geçerli; dışarıdan uydurulan IP sınırı aşırtmaz
-- [ ] Test yaz: `/v1` altında `X-Mim-Surum` `MIM_EN_AZ_SURUM`’dan küçükse 426 `guncelle`; yoksa veya sayı değilse 400
-- [ ] Test yaz: `GunlukteKisiselSeyYok`: her yol bir kez başarılı, bir kez hatalı çağrılır; günlükte jeton, belge, `sub`, `veri`, IP, alan ve cihaz kimliği aranır, bulunmaz. Satır biçimi: `POST /v1/alan/{a}/degisiklik 200 12ms`
-- [ ] Test yaz: beklenmeyen hata 500 `{"kod":"hata"}`; günlükte yalnız istisnanın türü ve yığını, iletisi değil (PostgreSQL iletisi değer taşıyabilir)
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SinirTestleri" --filter-class "*GunlukTestleri"`
-- [ ] Commit: `feat(sunucu): sınırlar ve kimliksiz günlük`
+- [x] Test yaz: 256 KB’tan büyük gövde 413 `cok_buyuk`, uzunluk başlığı olmadan da
+- [x] Test yaz: giriş yolları IP başına dakikada 10, kalan girişsiz istekler 60, jetonlu istekler cihaz başına 240; aşınca 429 `yavasla` ve `Retry-After`. `/saglik` sınırsız
+- [x] Test yaz: `X-Forwarded-For` yalnız `MIM_VEKIL_AGI` içinden gelince geçerli; dışarıdan uydurulan IP sınırı aşırtmaz
+- [x] Test yaz: `/v1` altında `X-Mim-Surum` `MIM_EN_AZ_SURUM`’dan küçükse 426 `guncelle`; yoksa veya sayı değilse 400
+- [x] Test yaz: `GunlukteKisiselSeyYok`: her yol bir kez başarılı, bir kez hatalı çağrılır; günlükte jeton, belge, `sub`, `veri`, IP, alan ve cihaz kimliği aranır, bulunmaz. Satır biçimi: `POST /v1/alan/{a}/degisiklik 200 12ms`
+- [x] Test yaz: beklenmeyen hata 500 `{"kod":"hata"}`; günlükte yalnız istisnanın türü ve yığını, iletisi değil (PostgreSQL iletisi değer taşıyabilir)
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SinirTestleri" --filter-class "*GunlukTestleri"`
+- [x] Commit: `feat(sunucu): sınırlar ve kimliksiz günlük`
 
 ## Görev 7: Hesap silme sayfası
 
 **Sonuç:** Mim’i kaldırmış kişi Google ile girip hesabını siler. Apple ile giren kişi iPhone’dadır; Play’in kuralı onu kapsamaz, sayfa ona Mim içindeki yolu söyler.
 
-Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silinir. Telefonundaki görevler kalır.” · “Apple ile girdiysen: Mim’de Ayarlar, Hesap, Hesabı sil.” · sonunda “Hesabın silindi.”
+Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silinir. Telefonundaki görevler kalır.” · “Apple ile girdiysen: Mim’de Ayarlar, Hesap, Hesabı sil.” · girişten sonra “Google ile girdin. Silinen hesap geri gelmez.” ve “Hesabı sil” düğmesi, tek dokunuşla silinmesin diye · sonunda “Hesabın silindi.”
 
-- [ ] Test yaz: `SayfaAcilir`: Türkçe, `Content-Security-Policy` yalnız kendisi ve `https://accounts.google.com/gsi/`; sayı sayfaya gömülü, `Cache-Control: no-store`
-- [ ] Test yaz: `GecerliBelgeHesabiSiler`; hesabı olmayan kişi de 204 alır ve hesap **açılmaz**
-- [ ] Test yaz: `MIM_GOOGLE_WEB_ISTEMCISI` yokken düğme yerine Mim içindeki yol yazar
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SilmeSayfasiTestleri"`
-- [ ] Commit: `feat(sunucu): hesap silme sayfası`
+- [x] Test yaz: `SayfaAcilir`: Türkçe, `Content-Security-Policy` yalnız kendisi ve `https://accounts.google.com/gsi/`; sayı sayfaya gömülü, `Cache-Control: no-store`
+- [x] Test yaz: `GecerliBelgeHesabiSiler`; hesabı olmayan kişi de 204 alır ve hesap **açılmaz**
+- [x] Test yaz: `MIM_GOOGLE_WEB_ISTEMCISI` yokken düğme yerine Mim içindeki yol yazar
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SilmeSayfasiTestleri"`
+- [x] Commit: `feat(sunucu): hesap silme sayfası`
 
 ## Görev 8: Rastgele deneme ve okunamazlık
 
 **Sonuç:** Kuralların birlikte de doğru çalıştığı, elle düşünülmemiş sıralarla gösterilir.
 
-- [ ] Test yaz: `RastgeleSiralardaTelefonlarAyniHaleGelir`. Testteki küçük telefon modeli değeri, sırayı ve gönderilmemişleri tutar. Üç telefon, tur başına 200 adım: yaz, sil, canlandır, gönder, al, yanıtı kaybet, saati ±10 dakika kaydır, 100 gün kapalı kal, sıfırla. Sonda herkes gönderip alınca üç telefon ve sunucu birebir aynı; sıfırlanmayan turda, silinmemiş hiçbir kayıt eksik değil. 100 tur, toplam 60 saniyenin altında; düşen turun tohumu yazılır
-- [ ] Test yaz: `BilinenAdDokumdeYok`: “Eczaneden ilacı al” AES-256-GCM ile şifrelenip gönderilir; `pg_dump` çıktısında düz, base64 ve onaltılık hâli aranır, bulunmaz
-- [ ] Geçtiğini gör. Bu testler ilk seferde geçerse kuralı bir an bozup (eşit zamanda son gelen kazansın) düştüğünü gör, geri al
-- [ ] Commit: `test(sunucu): rastgele eşitleme ve okunamazlık`
+- [x] Test yaz: `RastgeleSiralardaTelefonlarAyniHaleGelir`. Testteki küçük telefon modeli değeri, sırayı ve gönderilmemişleri tutar. Üç telefon, tur başına 200 adım: yaz, sil, canlandır, gönder, al, yanıtı kaybet, saati ±10 dakika kaydır, 100 gün kapalı kal, sıfırla. Sonda herkes gönderip alınca üç telefon ve sunucu birebir aynı; sıfırlanmayan turda, silinmemiş hiçbir kayıt eksik değil. 100 tur, toplam 60 saniyenin altında; düşen turun tohumu yazılır
+- [x] Test yaz: `BilinenAdDokumdeYok`: “Eczaneden ilacı al” AES-256-GCM ile şifrelenip gönderilir; `pg_dump` çıktısında düz, base64 ve onaltılık hâli aranır, bulunmaz
+- [x] Geçtiğini gör. Bu testler ilk seferde geçerse kuralı bir an bozup (eşit zamanda son gelen kazansın) düştüğünü gör, geri al
+- [x] Commit: `test(sunucu): rastgele eşitleme ve okunamazlık`
 
 ## Görev 9: İmaj ve kapanış
 

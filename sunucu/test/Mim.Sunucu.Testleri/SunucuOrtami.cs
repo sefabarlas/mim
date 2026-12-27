@@ -1,11 +1,16 @@
+using System.Collections.Concurrent;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
+using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
 using Npgsql;
 using Testcontainers.PostgreSql;
@@ -83,12 +88,15 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
     /// <summary>İlk istemciden önce değiştirilir.</summary>
     public Dictionary<string, string?> Ayar { get; }
 
-    /// <summary>İlk istemciden önce eklenir.</summary>
-    public List<Action<IServiceCollection>> Hizmet { get; } = [];
-
     public FakeTimeProvider Saat { get; } = new(Baslangic);
 
     public SahteKimlik Kimlik { get; } = new();
+
+    /// <summary>Testler hız sınırına takılmasın; sınırı deneyen test gerçeğini koyar.</summary>
+    internal HizSiniri Hiz { get; set; } = new(int.MaxValue, int.MaxValue, int.MaxValue);
+
+    /// <summary>Sunucunun günlüğe yazdığı her satır.</summary>
+    public ConcurrentQueue<string> Gunluk { get; } = new();
 
     public static async Task<SunucuOrtami> KurAsync(VeritabaniKabi kap) => new(kap, await kap.YeniAsync());
 
@@ -107,10 +115,9 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         {
             hizmetler.Replace(ServiceDescriptor.Singleton<TimeProvider>(Saat));
             hizmetler.AddHttpClient("kimlik").ConfigurePrimaryHttpMessageHandler(() => Kimlik);
-            foreach (var ek in Hizmet)
-            {
-                ek(hizmetler);
-            }
+            hizmetler.Replace(ServiceDescriptor.Singleton(Hiz));
+            hizmetler.AddSingleton<ILoggerProvider>(new GunlukTutucu(Gunluk));
+            hizmetler.AddSingleton<IStartupFilter, SahteIp>();
         });
     }
 
@@ -168,6 +175,42 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         }
 
         GC.SuppressFinalize(this);
+    }
+}
+
+/// <summary>Bağlantının geldiği adresi <c>Test-Ip</c> başlığından alır.</summary>
+internal sealed class SahteIp : IStartupFilter
+{
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Use((baglam, sonraki) =>
+        {
+            if (baglam.Request.Headers["Test-Ip"] is [{ } ip])
+            {
+                baglam.Connection.RemoteIpAddress = IPAddress.Parse(ip);
+                baglam.Request.Headers.Remove("Test-Ip");
+            }
+
+            return sonraki(baglam);
+        });
+        next(app);
+    };
+}
+
+internal sealed class GunlukTutucu(ConcurrentQueue<string> satirlar) : ILoggerProvider, ILogger
+{
+    public ILogger CreateLogger(string categoryName) => this;
+
+    public IDisposable? BeginScope<TState>(TState state)
+        where TState : notnull => null;
+
+    public bool IsEnabled(LogLevel logLevel) => true;
+
+    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+        satirlar.Enqueue($"{formatter(state, exception)} {exception}".TrimEnd());
+
+    public void Dispose()
+    {
     }
 }
 

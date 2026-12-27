@@ -97,6 +97,7 @@ public sealed class OkumaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         var govde = await (await _t.AlAsync(1)).HataAsync(409, "geride");
         Assert.Equal(_t.Nesil, govde.GetProperty("alan").GetProperty("nesil").GetGuid());
         await (await _t.GonderAsync([Deger("silinen", "ad", An, "yarım")], sonra: 1)).HataAsync(409, "geride");
+        await (await _t.GonderAsync([Deger("silinen", "ad", An, "yarım")], sonra: 0)).HataAsync(409, "geride");
         await (await _t.AlAsync(son)).TamamAsync();
         Assert.Equal("ilaç", Assert.Single(await _t.HepsiAsync()).Veri());
     }
