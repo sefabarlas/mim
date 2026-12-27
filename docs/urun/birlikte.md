@@ -10,11 +10,13 @@ Mim’i iki kişi kullanacak: ürün sahibi ve nişanlısı. Onun sözü: “bir
 
 İki soruya cevap verir: bu iş kimde, ve haberi var mı?
 
-**Başarı:** “Eczaneden ilacı al” işini verirsin, öbür telefonda saatinde hatırlatır, “aldı” yazısını görürsün ve ayrıca mesaj atman gerekmez.
+Yanında görevler telefona bağlı olmaktan çıkar: girince bütün görevlerin hesabınla eşitlenir, yeni veya ikinci telefonunda da durur (ürün sahibinin isteği, 27 Aralık 2026).
 
-**Başarısızlık:** ortak bir işin iki kişide de “öteki yapıyor” sanılması, ulaşmamış işin ulaşmış görünmesi, birinin öbürünü bildirimle yorması veya kişisel görevlerin öbür telefona sızması.
+**Başarı:** “Eczaneden ilacı al” işini verirsin, öbür telefonda saatinde hatırlatır, “aldı” yazısını görürsün ve ayrıca mesaj atman gerekmez. Telefonun değişince girersin, görevlerin eksiksiz gelir.
 
-**Bu dilimde yok:** sohbet ve yorum, ikiden çok kişi, bir işi iki kişiye verme, yazarken “@ad” ile verme, sesle verme, kişinin yerini veya son görülmesini gösterme, kişisel listeleri telefonlar arasında eşitleme. Web sürümü hiç olmayacak (ürün sahibi, 27 Aralık 2026).
+**Başarısızlık:** ortak bir işin iki kişide de “öteki yapıyor” sanılması, ulaşmamış işin ulaşmış görünmesi, birinin öbürünü bildirimle yorması, kişisel görevlerin öbür kişiye sızması veya eşitlemenin görev kaybettirmesi.
+
+**Bu dilimde yok:** sohbet ve yorum, ikiden çok kişi, bir işi iki kişiye verme, yazarken “@ad” ile verme, sesle verme, kişinin yerini veya son görülmesini gösterme. Web sürümü hiç olmayacak (ürün sahibi, 27 Aralık 2026).
 
 ## Nasıl kullanılır
 
@@ -22,15 +24,34 @@ Mim’i iki kişi kullanacak: ürün sahibi ve nişanlısı. Onun sözü: “bir
 
 ### Giriş
 
-Giriş yalnız birlikte kullanmak içindir. Mim’in geri kalanı girişsiz çalışır, ilk açılışta giriş ekranı çıkmaz.
+Mim girişsiz de bugünkü gibi çalışır; ilk açılışta giriş ekranı çıkmaz. Giriş iki yerden açılır: Ayarlar’daki **Hesap** ve bir listedeki **Birlikte kullan**.
 
 - **Android’de Google, iPhone’da Apple veya Google** ile tek dokunuş. Mim parola istemez, e-posta doğrulatmaz.
-- Giriş ekranı ne olacağını söyler: “Giriş yalnız ortak listeler içindir. Diğer görevlerin bu telefonda kalır.”
-- Ayarlar’da **Hesap** satırı çıkar: neyle girildiği, **Başka giriş ekle**, **Çıkış yap**, **Hesabı sil**. iPhone’dan Android’e geçecek kişi önce Google’ı da ekler.
-- **Çıkış:** ortak listeler telefonda durur ama eşitlenmez; yeniden girince kaldığı yerden sürer.
-- **Hesabı silme:** sunucudaki her şey silinir, ortak listeler iki telefonda da kişisel liste olarak kalır.
+- Giriş ekranı ne olacağını söyler: “Girince bütün görevlerin şifreli olarak hesabınla eşitlenir. Başka telefonda girince hepsi gelir. Onları yalnız sen görürsün.”
+- **Bu telefonda görev varsa silinmez,** hesaptakilerle birleşir. Mim önce sayıyı söyler: “Bu telefondaki 23 görev hesabındakilerle birleşecek.”
+- **Hesap** ekranında: neyle girildiği, son eşitleme zamanı, telefonların, **Başka giriş ekle**, **Kurtarma kodu**, **Çıkış yap**, **Hesabı sil**. iPhone’dan Android’e geçecek kişi önce Google’ı da ekler.
+- **Çıkış:** Mim sorar: görevler bu telefonda kalsın mı, silinsin mi. Henüz gönderilmemiş değişiklik varsa önce onu söyler. Kalırsa eşitlenmez; yeniden girince birleşir.
+- **Hesabı silme:** sunucudaki her şey silinir, görevler telefonlarda kalır.
 
-**Yeni telefon:** aynı hesapla girersin. Ortak listenin anahtarı sunucuda olmadığı için Ayşe’nin telefonunda (ya da duruyorsa eski telefonunda) “Sefa yeni bir telefondan girdi” çıkar; iki telefondaki altı rakam aynıysa **Onayla** denir ve listeler gelir. Onay, hesabını ele geçiren birinin görevleri okumasını da önler. Kişisel listeler bugünkü gibi yedekten gelir.
+### Eşitlenenler
+
+Girince listeler, Gelen kutusu, etiketler, alt görevler, tekrarlar, tamamlananlar, çöp ve listelerin sırası bütün telefonlarında aynıdır. Bir telefonda bitirdiğin iş öbüründe de biter. Ayarlar (gün bölümleri, bildirim saatleri, tema) yeni telefona bir kez gelir, sonra her telefon kendininkini tutar.
+
+İki telefonun varsa ikisi de hatırlatır. Yazdığın telefonda hatırlatma her zaman gelir; öbüründe görev oraya ulaştıysa. Birinde bitirince öbürüne haber geç giderse fazladan bir kez hatırlatabilir.
+
+### Yeni telefon
+
+Aynı hesapla girersin. Görevlerini açan anahtar sunucuda olmadığı için üç yoldan biri gerekir:
+
+1. **Eski telefonun duruyorsa:** onda “Yeni bir telefondan girildi” çıkar, iki ekrandaki altı rakam aynıysa **Onayla** dersin.
+2. **Eski telefon yoksa Ayşe onaylar:** birlikte kullanıyorsanız ve önceden izin verdiysen. Ayşe onaylar ama kişisel görevlerini göremez.
+3. **Kurtarma kodu:** Hesap’tan alıp sakladığın kod. İkisi de yoksa bu yazılır.
+
+Birlikte kullanmaya başlayınca bir kez sorulur: “Telefonun kaybolursa Ayşe onaylayıp görevlerini geri getirebilsin mi?” İzin sonradan kapatılabilir. Ne izin ne kod varsa ve tek telefonun varsa Hesap’ta “Telefonun kaybolursa görevlerin açılamaz” yazar ve kodu almanı önerir; bildirim göndermez.
+
+Hiçbiri yoksa **Sıfırdan başla** kalır: sunucudaki açılamayan kopya silinir, varsa yedek dosyası yüklenir. Mim bunu iki kez sorar.
+
+Onay, hesabını ele geçiren birinin görevlerini okumasını da önler.
 
 ### Bağlanma
 
@@ -82,7 +103,7 @@ Yalnız beş durumda, yalnız ilgili kişiye:
 | Sende olan işin günü veya saati değişti | Sana | “Sefa saati değiştirdi”, işin adı ve yeni zamanı |
 | Verdiğin iş alındı | Verene | “Ayşe aldı” ve işin adı, sessiz |
 | Verdiğin iş bitti | Verene | “Ayşe bitirdi” ve işin adı, sessiz |
-| Karşındaki yeni telefondan girdi | Sana | “Sefa yeni bir telefondan girdi”; dokununca onay sorulur |
+| Sen veya karşındaki yeni telefondan girdi | Anahtarı verebilecek telefona | “Sefa yeni bir telefondan girdi”; dokununca onay sorulur |
 
 Başka hiçbir değişiklik (ad, not, alt görev, yeni eklenen “belli değil” işler) bildirim göndermez. Geciken iş için karşı tarafa haber gitmez; Mim kimseyi şikâyet etmez. “Bildirimlerde adı gizle” açıksa işin adı burada da yazmaz. Alındı ve bitti haberleri Ayarlar’dan kapanır. İş verme ve saat değişikliği kapanmaz: iPhone’da kapalı Mim’e iş ancak görünen bir bildirimle ulaşır.
 
@@ -94,10 +115,13 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 ## Neler paylaşılır
 
-| Öbür telefona gider | Telefonunda kalır |
-| --- | --- |
-| Ortak listedeki görevin adı, notu, tarihi, saati, tekrarı, önceliği, alt görevleri, kim yapacağı, tamamlanması | Ortak olmayan her liste, Gelen kutusu, arama, ayarlar |
-| Listenin adı ve rengi, senin yazdığın ad | Etiketler, listelerin sırası, tamamlananların eskisi |
+| | Ayşe’ye gider | Yalnız kendi telefonlarına gider |
+| --- | --- | --- |
+| Ortak listedeki görev | Adı, notu, tarihi, saati, tekrarı, önceliği, alt görevleri, kim yapacağı, tamamlanması | Senin koyduğun etiketler |
+| Ortak liste | Adı ve rengi | Sırası |
+| Diğer her şey | Yalnız senin yazdığın ad | Öbür listeler, Gelen kutusu, etiketler, tamamlananlar, çöp |
+
+Hiçbir yere gitmeyen: aramalar, izin adımları, yedek klasörü, kurulu hatırlatmalar.
 
 - Kişisel bir görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.
 - Etiket kişiseldir: aynı işe ikiniz ayrı etiket koyabilirsiniz. Tekrarlayan işte herkesin etiketi kendi telefonunda sonraki sefere geçer.
@@ -109,6 +133,7 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 - **Tamamlama** düzenlemeye, **silme** ikisine de üstün gelir. Silinen iş iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz.
 - **Tekrarlayan işi ikiniz de bitirirseniz** bir tane sonraki sefer oluşur, iki tane değil.
 - **1 saat ve Yarın** işin saatini ikiniz için de değiştirir; iş birdir.
+- **Liste silinirken** öbür telefonda ona görev eklendiyse görev kaybolmaz, listesiz kalır.
 - **İnternet yokken** her şey eskisi gibi çalışır, değişiklikler bağlantı gelince gider.
 - **Fazladan hatırlatma olabilir:** “belli değil” bir işi Ayşe bitirdiğinde haber senin telefonuna geç ulaşırsa sana bir kez daha hatırlatabilir. Şüphede hatırlatmak seçildi.
 - **“Belli değil” işte söz sınırlıdır:** ekleyenin telefonunda her zaman, öbüründe ancak iş oraya ulaştıysa hatırlatır. Kaçmaması gereken iş bir kişiye verilir.
@@ -117,17 +142,22 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 Mim bu dilimde ilk kez internete bağlanır. Sınırı şudur:
 
-- **Birlikte kullanmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama giriş yapana kadar tek istek gitmez.
-- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, anahtar yalnız girdiğiniz telefonlarda durur; giriş yapmak tek başına anahtarı vermez. Anahtar davet bağlantısının sunucuya gitmeyen kısmındadır.
-- **Sunucuda yalnız şifreli kopya durur,** o da yalnız ortak listelerin. Ayrılınca silinir, gecelik yedeklerden de 14 günde çıkar. Görevlerin asıl yeri yine iki telefondur.
+- **Giriş yapılmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama tek istek gitmez.
+- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, iki ayrı anahtar vardır: kişisel görevlerininki yalnız senin telefonlarında, ortak listelerinki ikinizinkinde. Ayşe’nin telefonu senin kişisel görevlerini hiç almaz. Giriş yapmak tek başına anahtar vermez.
+- **Sunucuda yalnız şifreli kopya durur.** Ayrılınca ortak listelerinki, hesap silinince hepsi silinir; gecelik yedeklerden de 14 günde çıkar. Görevlerin asıl yeri yine telefondur.
 - **Hesap en az bilgiyle tutulur:** Google veya Apple’ın verdiği numaranın geri çevrilemeyen özeti. E-posta ve ad sunucuya kaydedilmez.
 - **Sunucunun görebildiği:** kimin kiminle ortak liste kullandığı (rastgele kimliklerle), telefonların bildirim adresi, bağlandığı IP ve ne zaman ne büyüklükte bir şey gittiği. Bildirimi taşıyan Google ve Apple da işin adını göremez.
 - **Davet bağlantısı anahtardır:** onu ilk açan katılır. Sen “Ayşe katıldı” yazısını görürsün; beklediğin kişi değilse bırakırsın.
 - Görev metni günlüğe ve hata raporuna yine yazılmaz. Analitik yoktur.
 
-Bedeli: iki telefon birden kaybolursa anahtar da kaybolur. Giriş yapılsa bile ortak liste sunucudan açılamaz, yedek dosyası gerekir.
+- **Kurtarma izninin sınırı:** Ayşe tek başına, sunucu tek başına senin görevlerini açamaz; ikisi birleşirse açabilir. Sunucuyu yöneten ve ortak liste kullanan kişi aynıysa (bugün Sefa) bu teknik olarak elindedir. Bu yüzden izin sorulur, kapalı gelir; vermeyen kurtarma kodunu kullanır.
 
-**Yedek:** ortak listeler ve kim yapacağı yedeğe girer, anahtar girmez. Yedek yüklenince o telefon ortak listeden ayrılmış olur ve Mim bunu yüklemeden önce söyler; öbür kişinin listesi değişmez. Yeniden bağlanınca aynı görevler çoğalmaz, birleşir; yedeğin eski hâli öbür kişinin yeni değişikliklerinin üstüne yazmaz.
+Bedeli: bütün telefonların kaybolmuş, kurtarma izni verilmemiş ve kod da yoksa sunucudaki kopyayı kimse açamaz; yedek dosyası gerekir.
+
+**Yedek dosyası** bugünkü gibi alınmaya devam eder; eşitleme yedeğin yerine geçmez, çünkü yanlışlıkla silinen bir şey bütün telefonlarda silinir. Ortak listeler ve kim yapacağı dosyaya girer, anahtar ve kurtarma kodu girmez. Girilmiş telefonda yedek yüklemek:
+
+- kişisel görevleri **bütün telefonlarında** o günkü hâle getirir; Mim bunu yüklemeden önce söyler ve şimdiki hâlin yedeğini alır,
+- bağlı olduğun ortak listelere dokunmaz.
 
 ## Yollar
 
@@ -153,23 +183,29 @@ Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 202
 
 Diğerleri:
 
+- **Aynı ada düşen kayıtlar:** iki telefonda ayrı açılmış “Ev” listeleri tek listede birleşir, etiketler de böyle; kural bugünkü Türkçe ad karşılaştırmasıdır. Sıra numarası çakışırsa kimliğe bakılır, iki telefon aynı sırayı gösterir.
+- **Kapalı duran kendi telefonun** değişiklikleri sessiz bildirimle alır. iPhone bunu her zaman hemen yapmaz; açılınca tamamlanır.
 - **Temel hazır:** kalıcı kimlik, silindi bilgisi ve alan başına değişiklik zamanı ilk günden yazılıyor. Eklenecek olan, değişikliği gönderip alan parça.
 - **Sonraki seferin kimliği** bugün rastgele üretiliyor. Serinin kimliğinden ve gününden hesaplanır olmalı; yoksa iki telefon iki sefer açar. Alt görevleri için de böyle.
 - **Saat farkı:** telefonun saati yanlışsa “son değiştiren” şaşar. Sıralama yalnız telefonun saatine bırakılmaz: görülen değişikliğin üstüne yazılan her zaman sonradır, ileri giden saati sunucu düzeltir.
 - **Şifreleme** bilinen bir yöntemle (AES-256-GCM) ve platformların kendi kitaplıklarıyla yapılır; anahtar Keychain ve Keystore’da durur. Kendi yöntemimiz yazılmaz.
 - **Şema 5, yedek biçimi 2.** Eski yedekler yüklenmeye devam eder.
-- **İki telefonda uyumlu sürüm gerekir.** Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
+- **İlk eşitleme** parça parça gider, yarıda kalırsa kaldığı yerden sürer. Bitene kadar Ayarlar’da “340 görevden 120’si gönderildi” gibi yazar; Mim o sırada kullanılır.
+- **Bütün telefonlarda uyumlu sürüm gerekir.** Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
 - **Android’e `INTERNET` izni**, iPhone’a anlık bildirim yetkisi ve yeni bir uygulama eklentisi eklenir.
 
 ## Yapım sırası
 
-İlk sürümden bu yana en büyük dilim bu. İki parça hâlinde, her parça tek başına işe yarayarak çıkar:
+İlk sürümden bu yana en büyük iş bu. İki dilimdir; Dilim 9 da kendi içinde iki PR’a bölünür ve her adım tek başına işe yarar:
 
 1. **Telefon denemesi:** yukarıdaki soru, iki telefonda. Sonucu sana gelir.
-2. **Dilim 9, Ortak liste:** [sunucu](../sunucu.md#yapım-adımları), giriş, davet, paylaşma, eşitleme, çakışmalar, ayrılma, yedek. Bildirim yoktur; değişiklikler Mim açılınca gelir. Bu yüzden “kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
-3. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma.
+2. **Dilim 9a, Hesap ve eşitleme:** [sunucu](../sunucu.md#yapım-adımları), giriş, bütün görevlerin eşitlenmesi, yeni telefon, kurtarma kodu, yedek. Önce bu yapılır, çünkü ortak liste de aynı eşitlemenin üstüne kurulur ve yanlış bir şey olursa yalnız senin telefonunda görülür.
+3. **Dilim 9b, Ortak liste:** davet, paylaşma, iki kişinin çakışmaları, Ayşe’nin onayıyla kurtarma, ayrılma. “Kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
+4. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma. Dilim 9’da değişiklikler ve yeni telefon onayı Mim açılınca gelir; kapalıyken gelmesi bu dilimdedir.
 
-Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, hesap, yeni telefon onayı, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
+Dilim 9a gerçek görevlerine dokunduğu için telefonuna kurulmadan önce yedeğin alınır ve ilk deneme boş bir hesapla yapılır.
+
+Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, eşitleme durumu, hesap ve telefonlarım, yeni telefon onayı, kurtarma kodu, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
 
 ## Senden gerekecekler
 
@@ -183,15 +219,21 @@ Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
 ## Kabul ölçütleri
 
+**Hesap ve eşitleme (Dilim 9)**
+
+- [ ] Giriş yapmayan Mim hiçbir ağ isteği yapmaz ve hiçbir yerde giriş istemez
+- [ ] Yeni telefonda girince görevler, listeler, etiketler, alt görevler, tekrarlar, tamamlananlar ve çöp eskisiyle aynı gelir; hatırlatmaları kurulur
+- [ ] Üç yol da denenir: eski telefondan onay, Ayşe’nin onayı, kurtarma kodu. Onaysız ve kodsuz hiçbir görev okunamaz
+- [ ] İçinde görev olan telefonda girince hiçbir görev kaybolmaz, aynı adlı liste iki tane olmaz
+- [ ] 1.000 görev ilk eşitlemede eksiksiz gider; ortada bağlantı kesilince kaldığı yerden sürer
+
 **Ortak liste (Dilim 9)**
 
 - [ ] Davetten iki telefonda ortak listeye, giriş dahil bir dakikada ulaşılır; parola yazılmaz
-- [ ] Giriş yapmayan Mim hiçbir ağ isteği yapmaz ve hiçbir yerde giriş istemez
-- [ ] Yeni telefonda girince ortak liste, öbür telefondan onaylanınca gelir; onaylanmadan okunamaz
 - [ ] Hesap silinince sunucuda kişiye ait kayıt kalmaz, görevler telefonlarda durur
 - [ ] Sunucudaki kayıtlarda görev adı, not, liste adı ve kişi adı okunamaz; ayrılınca kayıtlar silinir
 - [ ] Sunucu kapalıyken Mim’de yazma, bitirme ve hatırlatma eskisi gibi çalışır
-- [ ] Ortak olmayan hiçbir liste, görev veya etiket öbür telefona gitmez
+- [ ] Ortak olmayan hiçbir liste, görev veya etiket öbür kişinin telefonuna gitmez
 - [ ] İki telefon internetsizken yapılan değişiklikler sonra birleşir, iki telefon aynı hâle gelir; tekrarlayan iş iki kez açılmaz
 - [ ] Ayrılınca liste iki telefonda da kalır, değişiklik gidip gelmez
 - [ ] Önceki bütün testler geçer; 0.8 verisinin üstüne kurulum görev kaybettirmez
