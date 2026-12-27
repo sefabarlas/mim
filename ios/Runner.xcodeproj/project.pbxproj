@@ -24,6 +24,7 @@
 		D60000000000000000000023 /* OzetDosyasi.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000003 /* OzetDosyasi.swift */; };
 		D60000000000000000000014 /* HizliErisim.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000004 /* HizliErisim.swift */; };
 		D70000000000000000000011 /* YedekDosyasi.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70000000000000000000001 /* YedekDosyasi.swift */; };
+		D80000000000000000000011 /* SesKanali.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80000000000000000000001 /* SesKanali.swift */; };
 		D60000000000000000000025 /* MimWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000005 /* MimWidget.swift */; };
 		D60000000000000000000026 /* Gorunumler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000006 /* Gorunumler.swift */; };
 		D60000000000000000000027 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000007 /* Assets.xcassets */; };
@@ -95,6 +96,7 @@
 		D60000000000000000000003 /* OzetDosyasi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OzetDosyasi.swift; sourceTree = "<group>"; };
 		D60000000000000000000004 /* HizliErisim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HizliErisim.swift; sourceTree = "<group>"; };
 		D70000000000000000000001 /* YedekDosyasi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YedekDosyasi.swift; sourceTree = "<group>"; };
+		D80000000000000000000001 /* SesKanali.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SesKanali.swift; sourceTree = "<group>"; };
 		D60000000000000000000005 /* MimWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MimWidget.swift; sourceTree = "<group>"; };
 		D60000000000000000000006 /* Gorunumler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gorunumler.swift; sourceTree = "<group>"; };
 		D60000000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -178,6 +180,7 @@
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				D60000000000000000000004 /* HizliErisim.swift */,
 				D70000000000000000000001 /* YedekDosyasi.swift */,
+				D80000000000000000000001 /* SesKanali.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -397,6 +400,7 @@
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				D60000000000000000000014 /* HizliErisim.swift in Sources */,
 				D70000000000000000000011 /* YedekDosyasi.swift in Sources */,
+				D80000000000000000000011 /* SesKanali.swift in Sources */,
 				D60000000000000000000011 /* WidgetOzeti.swift in Sources */,
 				D60000000000000000000012 /* Istek.swift in Sources */,
 				D60000000000000000000013 /* OzetDosyasi.swift in Sources */,

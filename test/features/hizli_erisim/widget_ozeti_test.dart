@@ -27,7 +27,7 @@ void main() {
   );
 
   List<WidgetKaresi> kareler(List<Gorev> g, [DateTime? simdi]) =>
-      widgetOzeti(g, simdi ?? an, adiGizle: false).kareler;
+      widgetOzeti(g, simdi ?? an, adiGizle: false, ses: false).kareler;
 
   /// "15:00 ara", gecikende "!Dün fatura".
   List<String> satirlar(WidgetKaresi k) => [
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('aynı görünen kare yinelenmez, süre 14 gündür', () {
-    final ozet = widgetOzeti([gorev('a')], an, adiGizle: false);
+    final ozet = widgetOzeti([gorev('a')], an, adiGizle: false, ses: false);
     // Bugün saatsiz, sonra "Dün", sonra hep "24 Ara".
     expect(
       [for (final k in ozet.kareler) satirlar(k).single],
@@ -142,7 +142,7 @@ void main() {
         ),
     ];
     final saat = Stopwatch()..start();
-    final ozet = widgetOzeti(cok, an, adiGizle: false);
+    final ozet = widgetOzeti(cok, an, adiGizle: false, ses: false);
     expect(ozet.kareler.length, enCokKare);
     // Son kareden sonra eskiyecek bilgi gösterilmez.
     expect(ozet.bitis.isAfter(ozet.kareler.last.an), isTrue);
@@ -155,11 +155,13 @@ void main() {
       [gorev('a', saat: const GunSaati(9, 0))],
       an,
       adiGizle: true,
+      ses: true,
     );
     final json = ozet.json;
     expect(json, {
       'surum': 1,
       'gizli': true,
+      'ses': true,
       'bitis': DateTime(2027, 1, 7).millisecondsSinceEpoch,
       'kareler': hasLength(3),
     });

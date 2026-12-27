@@ -15,8 +15,15 @@ abstract interface class HizliErisim {
   /// Uygulama açıkken yeni istek gelince [geldi] çalışır.
   void dinle(VoidCallback geldi);
 
-  /// Bekleyen isteği alır: "yaz", "bugun" veya `gorev/<kimlik>`. Yoksa `null`.
+  /// Bekleyen isteği alır: "yaz", "sesle", "bugun" veya `gorev/<kimlik>`. Yoksa `null`.
   Future<String?> istekAl();
+
+  /// Ana ekranda Mim widget'ı var mı.
+  Future<bool> widgetVar();
+
+  /// Telefonun widget ekleme penceresini ister; açamıyorsa `false` döner.
+  /// Yalnız Android'de vardır.
+  Future<bool> widgetEkle();
 }
 
 /// Telefonun kendisi.
@@ -48,4 +55,12 @@ class TelefonHizliErisimi implements HizliErisim {
 
   @override
   Future<String?> istekAl() => _kanal.invokeMethod<String>('istekAl');
+
+  @override
+  Future<bool> widgetVar() async =>
+      await _kanal.invokeMethod<bool>('widgetVar') ?? true;
+
+  @override
+  Future<bool> widgetEkle() async =>
+      await _kanal.invokeMethod<bool>('widgetEkle') ?? false;
 }

@@ -20,7 +20,7 @@ struct BugunGorunumu: View {
         .widgetURL(Istek.adres(Istek.yaz))
         .containerBackground(Color("zeminYukseltilmis"), for: .widget)
     default:
-      AnaEkranGorunumu(kare: giris.kare, kucuk: false)
+      AnaEkranGorunumu(kare: giris.kare, kucuk: false, ses: giris.ses)
         .widgetURL(Istek.adres(giris.kare == nil ? Istek.yaz : Istek.bugun))
         .containerBackground(Color("zeminYukseltilmis"), for: .widget)
     }
@@ -31,6 +31,7 @@ struct BugunGorunumu: View {
 struct AnaEkranGorunumu: View {
   let kare: WidgetKaresi?
   let kucuk: Bool
+  var ses = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
@@ -72,7 +73,8 @@ struct AnaEkranGorunumu: View {
       Spacer(minLength: 0)
       if kucuk {
         ArtiDugmesi()
-      } else if let yaz = Istek.adres(Istek.yaz) {
+      } else if let yaz = Istek.adres(Istek.yaz), let sesle = Istek.adres(Istek.sesle) {
+        if ses { Link(destination: sesle) { SesDugmesi() } }
         Link(destination: yaz) { ArtiDugmesi() }
       }
     }
@@ -134,6 +136,42 @@ struct ArtiDugmesi: View {
       // iPhone widget'ı tek renge boyarsa artı, daireyle bir olup kaybolmasın.
       .background(Color("marka").opacity(cizim == .fullColor ? 1 : 0.25), in: Circle())
       .accessibilityLabel(Metin.gorevEkle)
+  }
+}
+
+/// Artının solundaki 44'lük mikrofon.
+struct SesDugmesi: View {
+  @Environment(\.widgetRenderingMode) private var cizim
+
+  var body: some View {
+    Mikrofon()
+      .stroke(
+        Color("metin"), style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round)
+      )
+      .frame(width: 24, height: 24)
+      .frame(width: 44, height: 44)
+      .background(Color("zeminIkincil").opacity(cizim == .fullColor ? 1 : 0.25), in: Circle())
+      .accessibilityLabel(Metin.sesleEkle)
+  }
+}
+
+/// `design/kaynak/ikonlar/mic.svg`.
+struct Mikrofon: Shape {
+  func path(in kutu: CGRect) -> Path {
+    var yol = Path()
+    yol.move(to: CGPoint(x: 12, y: 19))
+    yol.addLine(to: CGPoint(x: 12, y: 22))
+    yol.move(to: CGPoint(x: 19, y: 10))
+    yol.addLine(to: CGPoint(x: 19, y: 12))
+    yol.addArc(
+      center: CGPoint(x: 12, y: 12), radius: 7, startAngle: .zero, endAngle: .degrees(180),
+      clockwise: false)
+    yol.addLine(to: CGPoint(x: 5, y: 10))
+    yol.addRoundedRect(
+      in: CGRect(x: 9, y: 2, width: 6, height: 13), cornerSize: CGSize(width: 3, height: 3))
+    return yol.applying(
+      CGAffineTransform(translationX: kutu.minX, y: kutu.minY)
+        .scaledBy(x: kutu.width / 24, y: kutu.height / 24))
   }
 }
 

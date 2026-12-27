@@ -20,14 +20,17 @@ class MimUygulamasi : Application() {
         val klasor = MimWidget.ozetDosyasi(this).parentFile!!
         klasor.mkdirs()
         izleyici = object : FileObserver(klasor, MOVED_TO) {
-            override fun onEvent(event: Int, path: String?) = MimWidget.yenile(this@MimUygulamasi)
+            override fun onEvent(event: Int, path: String?) = eslestir()
         }
         izleyici.startWatching()
         // Açılışı geciktirmesin. Süreç yarıda kaldıysa widget da burada yetişir.
-        thread {
-            MimWidget.yenile(this)
-            HizliErisim.kisayolKur(this)
-        }
+        thread { eslestir() }
+    }
+
+    /** Widget ve simge menüsü özetten gelir. */
+    private fun eslestir() {
+        MimWidget.yenile(this)
+        HizliErisim.kisayolKur(this, MimWidget.oku(this)?.ses == true)
     }
 
     /** Yazı boyutu değiştiyse sığan iş sayısı da değişir. */

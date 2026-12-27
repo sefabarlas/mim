@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/bugun/presentation/ilk_ekran.dart';
+import 'package:mim/features/bugun/presentation/widget_ipucu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
@@ -16,7 +18,6 @@ import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
-import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
 import 'package:mim/features/yedek/presentation/yedek_uyarisi.dart';
 import 'package:mim/shared/bilesenler/bos_durum.dart';
 import 'package:mim/shared/bilesenler/sekme_ekrani.dart';
@@ -76,6 +77,16 @@ class BugunEkrani extends ConsumerWidget {
             ),
           ),
           GorevDizisi.tek(satirlar: _satirlar(kalan, an)),
+          if (ref.watch(widgetIpucuSaglayici))
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                MimBosluk.b3,
+                MimBosluk.b3,
+                MimBosluk.b3,
+                0,
+              ),
+              sliver: SliverToBoxAdapter(child: WidgetIpucu()),
+            ),
         ],
       );
     }
@@ -84,18 +95,7 @@ class BugunEkrani extends ConsumerWidget {
       ad: _ad,
       alt: tarih,
       uyari: uyari,
-      bos: ozet.ilk
-          ? BosDurum(
-              baslik: 'Aklındakini buraya bırak',
-              metin: 'Zamanını da yazarsan vakti gelince üç kez hatırlatır.',
-              mim: true,
-              eylem: FilledButton.icon(
-                onPressed: () => unawaited(yazmaAlaniAc(context, ref)),
-                icon: const Icon(LucideIcons300.plus, size: 20),
-                label: const Text('İlk görevi yaz'),
-              ),
-            )
-          : _bitti(context, ozet),
+      bos: ozet.ilk ? ilkEkran(context, ref, an) : _bitti(context, ozet),
     );
   }
 }

@@ -32,12 +32,14 @@ class DisaridanAcici {
     }
   }
 
-  /// Widget, kutucuk, kısayol veya Siri'nin isteği: "yaz", `gorev/<kimlik>`
-  /// veya "bugun".
+  /// Widget, kutucuk, kısayol veya Siri'nin isteği: "yaz", "sesle",
+  /// `gorev/<kimlik>` veya "bugun".
   Future<void> istek(String istek) async {
     switch (istek.split('/')) {
       case ['yaz']:
         _yaz();
+      case ['sesle']:
+        _yaz(sesle: true);
       case ['gorev', final kimlik]:
         await _gorev(kimlik);
       case _:
@@ -54,9 +56,9 @@ class DisaridanAcici {
     yollar.go('/');
   }
 
-  void _yaz() {
+  void _yaz({bool sesle = false}) {
     _bugun();
-    _ref.read(yazmaIstegiSaglayici.notifier).iste();
+    _ref.read(yazmaIstegiSaglayici.notifier).iste(sesle: sesle);
   }
 
   void _ustune(String yol) {

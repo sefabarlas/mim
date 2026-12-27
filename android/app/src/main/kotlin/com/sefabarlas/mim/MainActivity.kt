@@ -14,6 +14,7 @@ class MainActivity : FlutterActivity() {
     private var istek: String? = null
     private var hizliKanal: MethodChannel? = null
     private var yedek: YedekKlasoru? = null
+    private var ses: SesKanali? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Son uygulamalardan dönülünce Android eski niyeti yeniden verir; istek yinelenmesin.
@@ -34,13 +35,17 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         TelefonKanali(applicationContext).bagla(flutterEngine)
         yedek = YedekKlasoru(this).apply { bagla(flutterEngine) }
+        ses = SesKanali(this).apply { bagla(flutterEngine) }
         hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
             setMethodCallHandler { cagri, sonuc ->
-                if (cagri.method == "istekAl") {
-                    sonuc.success(istek)
-                    istek = null
-                } else {
-                    sonuc.notImplemented()
+                when (cagri.method) {
+                    "istekAl" -> {
+                        sonuc.success(istek)
+                        istek = null
+                    }
+                    "widgetVar" -> sonuc.success(MimWidget.anaEkranda(this@MainActivity))
+                    "widgetEkle" -> sonuc.success(MimWidget.ekle(this@MainActivity))
+                    else -> sonuc.notImplemented()
                 }
             }
         }
@@ -53,8 +58,18 @@ class MainActivity : FlutterActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (ses?.izinGeldi(requestCode, grantResults) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun onDestroy() {
         yedek?.birak()
+        ses?.birak()
         super.onDestroy()
     }
 

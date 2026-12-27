@@ -13,6 +13,7 @@ import 'package:mim/features/hatirlatma/domain/hatirlatma_hali.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
@@ -341,6 +342,21 @@ void main() {
       await expectLater(ekle('  '), throwsArgumentError);
       expect(await vt.select(vt.gorevler).get(), isEmpty);
     });
+  });
+
+  test('yazılan sayısı: biten ve silinen de, seri bir kez', () async {
+    Future<int> sayi() => depo.yazilanSayisi().first;
+    expect(await sayi(), 0);
+    final a = await ekle('a');
+    final b = await ekle('b');
+    final seri = await depo.ekle(
+      const Cozum(ad: 'plan', tekrar: GunlukTekrar()),
+    );
+    await depo.tamamla(a.kimlik);
+    await depo.sil(b.kimlik);
+    await depo.tamamla(seri.kimlik);
+    expect(await vt.select(vt.gorevler).get(), hasLength(4));
+    expect(await sayi(), 3);
   });
 
   group('gün özeti', () {

@@ -500,6 +500,16 @@ class GorevDeposu extends Depo {
     )..addColumns([sayi])).watchSingle().map((s) => s.read(sayi)!);
   }
 
+  /// Bugüne kadar yazılan görev sayısı: biten ve silinen de sayılır,
+  /// tekrarlayan görev bir kez.
+  Stream<int> yazilanSayisi() {
+    final sayi = coalesce([vt.gorevler.seri, vt.gorevler.kimlik])
+        .count(distinct: true);
+    return (vt.selectOnly(
+      vt.gorevler,
+    )..addColumns([sayi])).watchSingle().map((s) => s.read(sayi)!);
+  }
+
   /// Saati olan açık görev var mı.
   Stream<bool> saatliVar() {
     final sayi = vt.gorevler.kimlik.count(

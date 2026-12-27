@@ -22,6 +22,8 @@ data class WidgetKaresi(
 /** Dart'ın yazdığı özet: `widget_ozeti.dart`. Burada hesap yapılmaz, yalnız kare seçilir. */
 class WidgetOzeti private constructor(
     val adiGizle: Boolean,
+    /** "Sesle ekle" görünsün; eski sürümün özetinde yoktur. */
+    val ses: Boolean,
     private val bitis: Long,
     private val kareler: List<WidgetKaresi>,
 ) {
@@ -41,6 +43,7 @@ class WidgetOzeti private constructor(
             val kareler = ozet.getJSONArray("kareler")
             WidgetOzeti(
                 adiGizle = ozet.getBoolean("gizli"),
+                ses = ozet.optBoolean("ses"),
                 bitis = ozet.getLong("bitis"),
                 kareler = List(kareler.length()) { kare(kareler.getJSONObject(it)) },
             )

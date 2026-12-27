@@ -10,6 +10,7 @@ import android.graphics.drawable.Icon
 /** Widget, kutucuk ve kısayolun ortak açma yolu; Dart tarafı `hizli_erisim.dart`. */
 object HizliErisim {
     const val YAZ = "yaz"
+    const val SESLE = "sesle"
     const val BUGUN = "bugun"
 
     fun gorev(kimlik: String) = "gorev/$kimlik"
@@ -38,19 +39,30 @@ object HizliErisim {
     fun istek(niyet: Intent?): String? =
         niyet?.action?.takeIf { it.startsWith(ON_EK) }?.removePrefix(ON_EK)
 
+    /** Simge menüsü, sırasıyla. */
+    fun kisayollar(ses: Boolean): List<String> = if (ses) listOf(YAZ, SESLE) else listOf(YAZ)
+
     /**
-     * Simgeye uzun basınca "Görev ekle". Çalışırken kurulur, çünkü `shortcuts.xml` ile gelen
-     * kısayol açık uygulamayı kapatıp yeniden açar ve yarım kalan yazı kaybolur.
+     * Simgeye uzun basınca "Görev ekle" ve telefon Türkçe tanıyorsa "Sesle ekle". Çalışırken
+     * kurulur, çünkü `shortcuts.xml` ile gelen kısayol açık uygulamayı kapatıp yeniden açar ve
+     * yarım kalan yazı kaybolur.
      */
-    fun kisayolKur(context: Context) {
-        val kisayollar = context.getSystemService(ShortcutManager::class.java)
-        if (kisayollar.dynamicShortcuts.isNotEmpty()) return
-        kisayollar.dynamicShortcuts = listOf(
-            ShortcutInfo.Builder(context, YAZ)
-                .setShortLabel(context.getString(R.string.gorev_ekle))
-                .setIcon(Icon.createWithResource(context, R.drawable.kisayol_ekle))
-                .setIntent(niyet(context, YAZ))
-                .build(),
-        )
+    @Synchronized
+    fun kisayolKur(context: Context, ses: Boolean) {
+        val yonetici = context.getSystemService(ShortcutManager::class.java)
+        val istenen = kisayollar(ses)
+        if (yonetici.dynamicShortcuts.sortedBy { it.rank }.map { it.id } == istenen) return
+        yonetici.dynamicShortcuts = istenen.mapIndexed { sira, istek ->
+            val (ad, simge) = when (istek) {
+                SESLE -> R.string.sesle_ekle to R.drawable.kisayol_sesle
+                else -> R.string.gorev_ekle to R.drawable.kisayol_ekle
+            }
+            ShortcutInfo.Builder(context, istek)
+                .setShortLabel(context.getString(ad))
+                .setIcon(Icon.createWithResource(context, simge))
+                .setIntent(niyet(context, istek))
+                .setRank(sira)
+                .build()
+        }
     }
 }

@@ -54,6 +54,46 @@ void main() {
     }
   });
 
+  test('mikrofon izni vardır, internet izni yoktur', () {
+    final izinler = [
+      for (final e in RegExp(
+        r'uses-permission android:name="android\.permission\.(\w+)"',
+      ).allMatches(oku('android/app/src/main/AndroidManifest.xml')))
+        e[1],
+    ];
+    expect(izinler, contains('RECORD_AUDIO'));
+    expect(izinler, isNot(contains('INTERNET')));
+
+    final bilgi = oku('ios/Runner/Info.plist');
+    for (final (anahtar, metin) in [
+      (
+        'NSMicrophoneUsageDescription',
+        'Görevi söyleyerek eklemen için. Ses telefonundan çıkmaz.',
+      ),
+      (
+        'NSSpeechRecognitionUsageDescription',
+        'Söylediğini telefonunda yazıya çevirmek için.',
+      ),
+    ]) {
+      expect(
+        bilgi,
+        matches(RegExp('<key>$anahtar</key>\\s*<string>$metin</string>')),
+      );
+    }
+  });
+
+  test('internetli tanımaya geçilmez', () {
+    expect(
+      oku('ios/Runner/SesKanali.swift'),
+      contains('requiresOnDeviceRecognition = true'),
+    );
+    final android = oku(
+      'android/app/src/main/kotlin/com/sefabarlas/mim/SesKanali.kt',
+    );
+    expect(android, contains('createOnDeviceSpeechRecognizer'));
+    expect(android, isNot(contains('createSpeechRecognizer')));
+  });
+
   test('görevler telefonun kendi yedeğine girer', () {
     final bildirim = oku('android/app/src/main/AndroidManifest.xml');
     expect(bildirim, contains('android:allowBackup="true"'));
@@ -90,6 +130,7 @@ void main() {
       final renkler = oku('$res/$klasor/colors.xml');
       for (final ad in [
         'zeminYukseltilmis',
+        'zeminIkincil',
         'zeminSecili',
         'metin',
         'metinIkincil',
@@ -222,6 +263,17 @@ void main() {
         expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NAME)</string>'));
         expect(bilgi, contains(r'<string>$(FLUTTER_BUILD_NUMBER)</string>'));
       }
+    });
+
+    test('Sesle ekle Siri’de ve simge menüsünde', () {
+      final erisim = oku('ios/Runner/HizliErisim.swift');
+      expect(erisim, contains('struct SesleEkle: AppIntent'));
+      expect(erisim, contains(r'"\(.applicationName)’de sesle ekle"'));
+      expect(erisim, contains('UIApplicationShortcutItem('));
+      expect(
+        oku('ios/Runner/SesKanali.swift'),
+        contains('HizliErisim.kisayolKur(ses: '),
+      );
     });
 
     test('simge kısayolu yazma alanını ister, adresi Flutter açmaz', () {

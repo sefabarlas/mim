@@ -68,7 +68,29 @@ class MimWidget : AppWidgetProvider() {
             alarmKur(context, ozet?.sonrakiAn(simdi))
         }
 
-        private fun oku(context: Context): WidgetOzeti? = WidgetOzeti.coz(
+        /** Ana ekranda en az bir Mim widget'ı var; kilit ekranındaki sayılmaz. */
+        fun anaEkranda(context: Context): Boolean {
+            val yonetici = AppWidgetManager.getInstance(context) ?: return false
+            return yonetici.getAppWidgetIds(ComponentName(context, MimWidget::class.java)).any {
+                yonetici.getAppWidgetOptions(it)
+                    .getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY) !=
+                    AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+            }
+        }
+
+        /** Telefonun widget ekleme penceresini açar; ana ekran desteklemiyorsa `false`. */
+        fun ekle(context: Context): Boolean {
+            val yonetici = AppWidgetManager.getInstance(context) ?: return false
+            return yonetici.isRequestPinAppWidgetSupported &&
+                yonetici.requestPinAppWidget(
+                    ComponentName(context, MimWidget::class.java),
+                    null,
+                    null,
+                )
+        }
+
+        /** Dart'ın son yazdığı özet; okunamıyorsa `null`. */
+        fun oku(context: Context): WidgetOzeti? = WidgetOzeti.coz(
             try {
                 ozetDosyasi(context).readText()
             } catch (_: Exception) {
@@ -165,6 +187,11 @@ class MimWidget : AppWidgetProvider() {
             gorunum.setOnClickPendingIntent(
                 R.id.widget_ekle,
                 HizliErisim.bekleyenNiyet(context, HizliErisim.YAZ),
+            )
+            gorunum.goster(R.id.widget_ses, ozet?.ses == true && !kucuk && !kilitte)
+            gorunum.setOnClickPendingIntent(
+                R.id.widget_ses,
+                HizliErisim.bekleyenNiyet(context, HizliErisim.SESLE),
             )
             return gorunum
         }

@@ -2,6 +2,7 @@
 <!-- Telefonun çizdiği yerlerdeki metinler; uygulamanın içindekiler Dart'tadır. -->
 <resources>
     <string name="gorev_ekle">Görev ekle</string>
+    <string name="sesle_ekle">Sesle ekle</string>
     <string name="widget_adi">Bugün</string>
     <string name="widget_aciklama">Bugünün ilk işleri ve görev ekleme düğmesi</string>
     <string name="widget_is_yok">Bugün için iş yok</string>

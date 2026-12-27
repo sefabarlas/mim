@@ -5,7 +5,9 @@ import 'package:mim/features/hatirlatma/data/telefon_izinleri.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
+import 'package:mim/features/ses/data/ses_dinleyici.dart';
 
+import 'sahte_ses.dart';
 import 'sahte_yedek.dart';
 
 /// Bellekteki telefon: kurulan bildirimler ve izinler.
@@ -25,6 +27,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
 
   /// Yedek klasörü ve seçiciler.
   final SahteYedekKlasoru yedek;
+
+  /// Mikrofon; istenmedikçe telefonda Türkçe tanıma yoktur.
+  final ses = SahteSes(SesDurumu.yok);
 
   /// Kurulu bildirimler.
   final kurulu = <int, Bildirim>{};
@@ -165,6 +170,15 @@ class SahteHizliErisim implements HizliErisim {
   /// Özet yazılamasın.
   bool bozuk = false;
 
+  /// Ana ekranda Mim widget'ı var mı.
+  bool widget = false;
+
+  /// Telefon widget ekleme penceresini açabiliyor mu.
+  bool eklenir = true;
+
+  /// Pencere kaç kez istendi.
+  int eklemeIstegi = 0;
+
   /// Uygulama açılırken bekleyen istek.
   String? bekleyen;
 
@@ -194,6 +208,15 @@ class SahteHizliErisim implements HizliErisim {
 
   @override
   void dinle(void Function() geldi) => _geldi = geldi;
+
+  @override
+  Future<bool> widgetVar() async => widget;
+
+  @override
+  Future<bool> widgetEkle() async {
+    eklemeIstegi++;
+    return eklenir;
+  }
 
   @override
   Future<String?> istekAl() async {

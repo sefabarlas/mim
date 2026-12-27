@@ -19,6 +19,7 @@
 .ek-ortu{position:absolute;inset:0;background:var(--zemin-ortu)}
 .ek-perde{position:absolute;inset:0;background:var(--zemin);opacity:.78}
 .ek-yaz{position:absolute;left:8px;right:8px;bottom:308px}
+.ek-yaz.alt{bottom:24px}
 .ek-klavye{position:absolute;left:0;right:0;bottom:0;height:300px;background:var(--zemin-ikincil);display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;color:var(--metin-ikincil)}
 .ek-sayfa{position:absolute;left:0;right:0;bottom:0}
 .ek-sayfa .mm-sayfa{padding-bottom:32px}

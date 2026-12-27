@@ -6,6 +6,7 @@
     <color name="zemin">#F6F6F4</color>
     <!-- Widget ve kısayol; adlar temadakiyle aynıdır. -->
     <color name="zeminYukseltilmis">#FFFFFF</color>
+    <color name="zeminIkincil">#EBEBE7</color>
     <color name="zeminSecili">#F1F2F8</color>
     <color name="metin">#171C36</color>
     <color name="metinIkincil">#5A5F7D</color>

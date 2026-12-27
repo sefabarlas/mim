@@ -1,5 +1,6 @@
 import AppIntents
 import Flutter
+import UIKit
 import WidgetKit
 
 /// Widget, simge kısayolu ve Siri'nin ortak açma yolu; Dart tarafı `hizli_erisim.dart`.
@@ -29,6 +30,17 @@ final class HizliErisim {
     kanal?.invokeMethod("geldi", arguments: nil)
   }
 
+  /// Simge menüsünde, `Info.plist`'ten gelen "Görev ekle"nin altına "Sesle ekle" koyar.
+  static func kisayolKur(ses: Bool) {
+    UIApplication.shared.shortcutItems =
+      ses
+      ? [
+        UIApplicationShortcutItem(
+          type: Istek.sesle, localizedTitle: Metin.sesleEkle, localizedSubtitle: nil,
+          icon: UIApplicationShortcutIcon(systemImageName: "mic"))
+      ] : []
+  }
+
   private static func ozetKanali(
     _ haberci: FlutterBinaryMessenger, istekAl: @escaping () -> String?
   ) -> FlutterMethodChannel {
@@ -44,6 +56,14 @@ final class HizliErisim {
           sonuc(nil)
         } catch {
           sonuc(FlutterError(code: "ozet", message: nil, details: nil))
+        }
+      case "widgetVar":
+        WidgetCenter.shared.getCurrentConfigurations { yanit in
+          // Bilinemiyorsa önerilmez. Kilit ekranındakiler sayılmaz.
+          let var_ = (try? yanit.get())?.contains {
+            [.systemSmall, .systemMedium].contains($0.family)
+          }
+          DispatchQueue.main.async { sonuc(var_ ?? true) }
         }
       default:
         sonuc(FlutterMethodNotImplemented)
@@ -66,6 +86,19 @@ struct GorevEkle: AppIntent {
   }
 }
 
+/// Kısayollar'da ve Siri'de "Sesle ekle": yazma alanını dinleyerek açar, kendisi kaydetmez.
+struct SesleEkle: AppIntent {
+  static let title: LocalizedStringResource = "Sesle ekle"
+  static let description = IntentDescription("Mim’i dinleyerek açar; görevini söylersin.")
+  static let openAppWhenRun = true
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    HizliErisim.ortak.iste(Istek.sesle)
+    return .result()
+  }
+}
+
 struct MimKisayollari: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
@@ -77,5 +110,14 @@ struct MimKisayollari: AppShortcutsProvider {
       ],
       shortTitle: "Görev ekle",
       systemImageName: "plus")
+    AppShortcut(
+      intent: SesleEkle(),
+      phrases: [
+        "\(.applicationName)’de sesle ekle",
+        "\(.applicationName)'de sesle ekle",
+        "\(.applicationName) sesle ekle",
+      ],
+      shortTitle: "Sesle ekle",
+      systemImageName: "mic")
   }
 }

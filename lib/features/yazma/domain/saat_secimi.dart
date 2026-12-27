@@ -33,20 +33,20 @@ typedef _Aday = ({int gun, int saat});
   }
 
   final adaylar = _adaylar(saat, yazilan);
-  GunSaati saati(_Aday a) => GunSaati(a.saat, yazilan.dakika);
-
   if (tarih != null && tarih != bugun) {
     // "Yarın gece 12", yarının sonudur; başı değil.
     final a = adaylar.first.saat == 0 && yazilan.bolum != null
         ? adaylar.last
         : adaylar.first;
-    return (tarih.ekle(a.gun), saati(a));
+    final (:gun, :saat) = _an(a, yazilan);
+    return (tarih.ekle(gun), saat);
   }
 
   for (final gun in [bugun, if (tarih == null) bugun.ekle(1)]) {
     for (final a in adaylar) {
-      final adayGun = gun.ekle(a.gun);
-      if (_gelecekte(adayGun, saati(a), simdi)) return (adayGun, saati(a));
+      final an = _an(a, yazilan);
+      final adayGun = gun.ekle(an.gun);
+      if (_gelecekte(adayGun, an.saat, simdi)) return (adayGun, an.saat);
     }
   }
   return (bugun, null);
@@ -66,8 +66,8 @@ typedef _Aday = ({int gun, int saat});
   }
   final adaylar = _adaylar(saat, yazilan);
   return (
-    saat: GunSaati(adaylar.first.saat, yazilan.dakika),
-    ertesi: adaylar.last.gun > 0,
+    saat: _an(adaylar.first, yazilan).saat,
+    ertesi: _an(adaylar.last, yazilan).gun > 0,
   );
 }
 
@@ -92,6 +92,15 @@ typedef _Aday = ({int gun, int saat});
     tekrar,
     _gelecekte(ilk, saat, simdi) ? ilk : tekrar.ilk(ilk.ekle(1)),
     saat,
+  );
+}
+
+/// Adayın dakikalı anı. "Gece on ikiye çeyrek kala" bir önceki güne düşer.
+({int gun, GunSaati saat}) _an(_Aday a, YazilanSaat yazilan) {
+  final dakika = a.saat * 60 + yazilan.dakika - yazilan.once;
+  return (
+    gun: a.gun + (dakika < 0 ? -1 : 0),
+    saat: GunSaati(dakika % 1440 ~/ 60, dakika % 60),
   );
 }
 

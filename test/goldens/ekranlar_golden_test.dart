@@ -14,6 +14,7 @@ import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
+import 'package:mim/features/bugun/presentation/widget_ipucu.dart';
 import 'package:mim/features/cop/data/cop_deposu.dart';
 import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/cop/presentation/cop_ekrani.dart';
@@ -30,6 +31,7 @@ import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
+import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/features/yaklasan/presentation/yaklasan_ekrani.dart';
 import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
 import 'package:mim/features/yedek/data/yedekci.dart';
@@ -279,6 +281,7 @@ Widget _anaEkran(
   double yazi, {
   Izin? uyari,
   bool yedekUyarisi = false,
+  bool ipucu = false,
 }) => _ekran(
   AnaKabuk(
     secili: hal.sekme,
@@ -295,6 +298,7 @@ Widget _anaEkran(
   hal: hal,
   uyari: uyari,
   yedekUyarisi: yedekUyarisi,
+  ipucu: ipucu,
 );
 
 Widget _ekran(
@@ -305,6 +309,7 @@ Widget _ekran(
   Gorev? gorev,
   Izin? uyari,
   bool yedekUyarisi = false,
+  bool ipucu = false,
   SahteTelefon? telefon,
   List<Silinen> cop = _cop,
   YedekDurumu? yedek,
@@ -348,6 +353,8 @@ Widget _ekran(
     gunOzetiSaglayici.overrideWithValue(AsyncData(hal.ozet)),
     uyariSaglayici.overrideWithValue(uyari),
     yedekUyarisiSaglayici.overrideWithValue(yedekUyarisi),
+    widgetIpucuSaglayici.overrideWithValue(ipucu),
+    mikrofonVarSaglayici.overrideWithValue(true),
     odaktaGosterSaglayici.overrideWithValue(const AsyncData(false)),
     ...telefonla(telefon ?? SahteTelefon()),
     if (gorev != null)
@@ -376,10 +383,17 @@ Future<void> _golden(
   double yazi = 1,
   Izin? uyari,
   bool yedekUyarisi = false,
+  bool ipucu = false,
 }) => _ciz(
   dosya,
-  (tema) =>
-      _anaEkran(hal, tema, yazi, uyari: uyari, yedekUyarisi: yedekUyarisi),
+  (tema) => _anaEkran(
+    hal,
+    tema,
+    yazi,
+    uyari: uyari,
+    yedekUyarisi: yedekUyarisi,
+    ipucu: ipucu,
+  ),
 );
 
 /// Hatırlatma kontrolü; [bas] verilirse iki temada da o düğmeye basılır.
@@ -450,9 +464,16 @@ Future<void> main() async {
   final dolu = hal(0, bugun: _gorevler);
   await _golden('ekran_bugun', dolu);
   await _golden('ekran_bugun_2x', dolu, yazi: 2);
+  final ilk = hal(0, gelen: const [], ozet: (ilk: true, biten: 0, yarin: 0));
+  await _golden('ekran_bugun_ilk', ilk);
+  await _golden('ekran_bugun_ilk_2x', ilk, yazi: 2);
+  final az = hal(0, bugun: [_elektrik, _market, _gorevler[3]]);
+  await _golden('ekran_bugun_ipucu', az, ipucu: true);
   await _golden(
-    'ekran_bugun_ilk',
-    hal(0, gelen: const [], ozet: (ilk: true, biten: 0, yarin: 0)),
+    'ekran_bugun_ipucu_2x',
+    hal(0, bugun: const [_elektrik]),
+    ipucu: true,
+    yazi: 2,
   );
   await _golden(
     'ekran_bugun_bitti',

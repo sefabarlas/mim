@@ -38,8 +38,8 @@ class _AnaKabukDurumu extends ConsumerState<AnaKabuk> {
   void initState() {
     super.initState();
     _yasam = AppLifecycleListener(onResume: _istegiKarsila);
-    ref.listenManual(yazmaIstegiSaglayici, (_, istendi) {
-      if (istendi) _istegiKarsila();
+    ref.listenManual(yazmaIstegiSaglayici, (_, istek) {
+      if (istek != null) _istegiKarsila();
     }, fireImmediately: true);
   }
 
@@ -56,11 +56,13 @@ class _AnaKabukDurumu extends ConsumerState<AnaKabuk> {
       final hal = WidgetsBinding.instance.lifecycleState;
       final onde = hal == null || hal == AppLifecycleState.resumed;
       if (!mounted || !onde) return;
-      if (ref.read(yazmaIstegiSaglayici.notifier).al()) _yaz();
+      final yol = ref.read(yazmaIstegiSaglayici.notifier).al();
+      if (yol != null) _yaz(sesle: yol == YazmaYolu.ses);
     })
     ..ensureVisualUpdate();
 
-  void _yaz() => unawaited(yazmaAlaniAc(context, ref));
+  void _yaz({bool sesle = false}) =>
+      unawaited(yazmaAlaniAc(context, ref, sesle: sesle));
 
   @override
   Widget build(BuildContext context) => PopScope(

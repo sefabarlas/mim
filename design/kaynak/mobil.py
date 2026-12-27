@@ -91,7 +91,7 @@ c('TagLabel','Görev',80,S_+'[["iş","gok"],["ev","cam"],["sağlık","kiraz"],["
 - `ad`, `renk`: `kiraz`, `kiremit`, `bal`, `cam`, `deniz`, `gok`, `mor`, `gri`.
 - Rengi kullanıcı seçer; anlamı ad taşır, renk yalnız göz hafızası içindir.
 - Listeler de aynı noktayı kullanır.""","`EtiketYazisi`; renkler `MimRenkler.renkGok` gibi adlarla.")
-c('QuickAdd','Görev',250,S_+KO+'M.QuickAdd({parcalar:[{mim:"yarın 15’te"}," Ayşe’yi ara"],cipler:[{ad:"Yarın 15:00",ikon:"bell",sil:1}],secenekler:["liste","etiket","oncelik"]})'+X+'+'+KO+'M.QuickAdd({})'+X+E_,"""Yüzen yazma kartı; uygulamanın en önemli bileşeni.
+c('QuickAdd','Görev',250,S_+KO+'M.QuickAdd({parcalar:[{mim:"yarın 15’te"}," Ayşe’yi ara"],cipler:[{ad:"Yarın 15:00",ikon:"bell",sil:1}],secenekler:["liste","etiket","oncelik"]})'+X+'+'+KO+'M.QuickAdd({})'+X+'+'+KO+'M.QuickAdd({dinliyor:1})'+X+E_,"""Yüzen yazma kartı; uygulamanın en önemli bileşeni.
 
 - `parcalar`: düz metin veya `{mim: "yarın 15'te"}`. Tanınan sözcük `zemin-isaret` ile işaretlenir, yani üstüne mim konur.
 - İşarete dokununca tarih kalkar, sözcük görev adında kalır. Çipteki çarpı da aynı işi yapar.
@@ -99,7 +99,11 @@ c('QuickAdd','Görev',250,S_+KO+'M.QuickAdd({parcalar:[{mim:"yarın 15’te"}," 
 - Simgelerin adını ekran okuyucu okur; uzun basınca da ad görünür.
 - Klavyenin 8 üstünde, kenarlardan 8 içeride yüzer. Arkadaki ekran `zemin` rengiyle solar, kararmaz.
 - Enter kaydeder ve alanı yeni görev için boş bırakır; aşağı kaydırma kapatır.
-- Boş alanda kaydet düğmesi kapalıdır.""","`HizliEkleme`, `showModalBottomSheet` (saydam zemin, içinde kart); işaretleme `TextEditingController.buildTextSpan`, simgeler `IconButton(tooltip: …)`.")
+- Boş alanda kaydet düğmesinin yerinde mikrofon durur; ilk harf yazılınca kaydet olur. Telefon Türkçeyi cihazında tanıyamıyorsa (`ses: false`) mikrofon çıkmaz, kaydet kapalı durur.
+- `dinliyor`: klavye kapanır, simgelerin yerini ses düzeyi, mikrofonun yerini Dinlemeyi bitir alır. Ses düzeyi safran değildir; safran yalnız tanınan sözcüktedir.
+- `yeniden`: alan sesle dolduysa sağ üstte mikrofon durur; basınca metin silinir, yeniden dinler. Metin elle değişince kalkar.
+- `mesaj`, `eylem`: ses duyulmadığında veya izin kapalıyken alanın altındaki tek cümle ve en çok bir düğme.
+- `klavyesiz`: klavye kapalıyken imleç görünmez, kart ekranın altında durur.""","`HizliEkleme`, `showModalBottomSheet` (saydam zemin, içinde kart); işaretleme `TextEditingController.buildTextSpan`, simgeler `IconButton(tooltip: …)`.")
 c('Chip','Görev',80,S_+'M.Chip({ad:"Yarın, 25 Ara",ikon:"calendar",sil:1})+M.Chip({ad:"15:00",ikon:"clock"})+M.Chip({ad:"Etiket",ikon:"tag",bos:1})+M.Chip({ad:"Her gün",secili:true})+M.Chip({ad:"Her iş günü",secili:false})+M.Chip({ad:"Her hafta",secili:false})'+E_,"""Kısa seçim veya anlaşılan bilgi.
 
 - `ad`, `ikon`, `sil`, `bos`, `secili`.
@@ -155,10 +159,18 @@ c('Notice','Katman',150,S_+KO+'M.Notice({ikon:"bell-off",ad:"Hatırlatmalar geç
 - `ad` sonucu, `metin` nedenini, `eylem` çözümü söyler.
 - Bugün ekranının üstünde durur ve sorun çözülene kadar kapatılamaz.
 - Duyuru ve tanıtım için kullanılmaz.""","`UyariSeridi`; durum `HatirlatmaIzinleri` sağlayıcısından.")
+c('Tip','Katman',150,S_+KO+'M.Tip({ad:"Mim’i ana ekrana koy",metin:"Bugünün işlerini görür, uygulamayı aramadan eklersin.",eylem:"Widget ekle"})'+X+E_,"""Bir kez görünen, kapatılabilir ipucu.
+
+- `ad`, `metin`, `eylem`, `ikon`.
+- Safran değildir: yapılması gereken bir şey yoktur. Ayar sorunu için `Notice` kullanılır.
+- Bugün listesinin sonunda durur, işlerin önüne geçmez. `Notice` görünürken bekler.
+- Çarpıya basınca veya işi yapılınca bir daha gelmez.""","`IpucuKutusu`.")
 c('EmptyState','Katman',400,S_+KO+'M.EmptyState({ad:"Bugün için iş yok",metin:"Aklına gelen olursa yaz, zamanı gelince hatırlatır.",eylem:"Görev ekle",ikon:"plus",mim:1})'+X+'+'+KO+'M.EmptyState({ad:"Sonuç yok",metin:"Başka bir sözcük dene."})'+X+E_,"""Boş ekranın ne işe yaradığını söyleyen alan.
 
 - `ad`, `metin`, `eylem`, `ikon`, `mim`, `tamam` (günün işi bitince tikli halka).
-- Özür dilemez, kutlamaz. En çok bir eylem sunar.
+- `ornekler`: yalnız ilk açılışta; yazılabilecek cümle ve altında ne anlaşıldığı. Dokununca cümle yazma alanına gelir, kaydedilmez.
+- `dip`: düğmenin altında tek satırlık bilgi.
+- Özür dilemez, kutlamaz. Örnekler dışında en çok bir eylem sunar.
 - Halkanın noktası yalnız eylem varken görünür.""","`BosDurum`.")
 c('PermissionStep','Hatırlatma',250,S_+KO+'"<div>"+M.PermissionStep({no:1,ad:"Bildirim izni",metin:"Hatırlatmaların görünmesi için.",tamam:1})+M.PermissionStep({no:2,ad:"Alarm izni",metin:"Tam zamanında gelmesi için.",eylem:"Aç"})+M.PermissionStep({no:3,ad:"Pil kısıtlaması",metin:"Telefonun Mim’i arka planda kapatmaması için.",eylem:"Aç"})+"</div>"'+X+E_,"""Hatırlatma kontrolü ekranındaki tek adım.
 
@@ -174,6 +186,7 @@ c('ReminderCard','Hatırlatma',230,S_+KO+'M.ReminderCard({saat:"15:00",ad:"Ayşe
 c('HomeWidget','Hatırlatma',200,S_+'M.HomeWidget({ad:"Bugün",alt:"25 Aralık Cuma",gorevler:[{ad:"Çamaşırı as",zaman:"Dün",geciken:1},{ad:"İlacı iç",zaman:"09:00"},{ad:"Ayşe’yi ara",zaman:"15:00"}]})+M.HomeWidget({genislik:168,ad:"Bugün",alt:"1 geciken",gorevler:[{ad:"Çamaşırı as"},{ad:"İlacı iç"}]})'+E_,"""Ana ekran widget'ı: bugünün ilk görevleri ve ekleme düğmesi.
 
 - Orta boy üç görevi zamanıyla gösterir. Küçük boy iki görev gösterir; zaman yazmaz, ad iki satıra inebilir, alt satırda geciken sayısı durur. Sıra Bugün ekranıyla aynıdır.
+- `ses`: yalnız orta boyda artının solunda mikrofon; yazma alanını dinleyerek açar.
 - Göreve dokununca görev, düğmeye dokununca yazma alanı açılır. Widget'tan görev tamamlanmaz.
 - Görev yoksa "Bugün için iş yok" yazar.""","Ortak veri `home_widget` paketiyle yazılır; Android Glance (Kotlin), iPhone WidgetKit (Swift). Renkler bu belirteçlerden elle taşınır.")
 w('components/Cover/preview.html',open('kapak.html').read())

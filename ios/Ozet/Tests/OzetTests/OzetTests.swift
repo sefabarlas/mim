@@ -43,6 +43,16 @@ final class OzetTests: XCTestCase {
     XCTAssertNil(zamanCizelgesi(ozet, simdi: an(900))[0].kare)
   }
 
+  func testMikrofonYalnizOzetVarDerseCizilir() throws {
+    let eski = try XCTUnwrap(WidgetOzeti.coz(Data(metin.utf8)))
+    XCTAssertEqual(zamanCizelgesi(eski, simdi: an(150)).map(\.ses), [false, false, false, false])
+    let yeni = metin.replacingOccurrences(of: #""gizli""#, with: #""ses":true,"gizli""#)
+    let ozet = try XCTUnwrap(WidgetOzeti.coz(Data(yeni.utf8)))
+    XCTAssertEqual(zamanCizelgesi(ozet, simdi: an(150)).map(\.ses), [true, true, true, true])
+    XCTAssertEqual(zamanCizelgesi(ozet, simdi: an(900)).map(\.ses), [true])
+    XCTAssertEqual(zamanCizelgesi(nil, simdi: an(5)).map(\.ses), [false])
+  }
+
   func testOkunamayanOzetYokSayilir() {
     for bozuk in ["", "{", "[]", #"{"surum":1}"#, metin.replacingOccurrences(of: #""surum":1"#, with: #""surum":2"#)] {
       XCTAssertNil(WidgetOzeti.coz(Data(bozuk.utf8)))
@@ -51,7 +61,7 @@ final class OzetTests: XCTestCase {
   }
 
   func testAdres() throws {
-    for istek in [Istek.yaz, Istek.bugun, Istek.gorev("01JF-a_b")] {
+    for istek in [Istek.yaz, Istek.sesle, Istek.bugun, Istek.gorev("01JF-a_b")] {
       XCTAssertEqual(Istek.coz(try XCTUnwrap(Istek.adres(istek))), istek)
     }
     XCTAssertNil(Istek.coz(try XCTUnwrap(URL(string: "https://ornek.com/yaz"))))
