@@ -14,17 +14,29 @@ Mim’i iki kişi kullanacak: ürün sahibi ve nişanlısı. Onun sözü: “bir
 
 **Başarısızlık:** ortak bir işin iki kişide de “öteki yapıyor” sanılması, ulaşmamış işin ulaşmış görünmesi, birinin öbürünü bildirimle yorması veya kişisel görevlerin öbür telefona sızması.
 
-**Bu dilimde yok:** sohbet ve yorum, ikiden çok kişi, bir işi iki kişiye verme, yazarken “@ad” ile verme, sesle verme, kişinin yerini veya son görülmesini gösterme, aynı kişinin iki telefonunu eşitleme, web.
+**Bu dilimde yok:** sohbet ve yorum, ikiden çok kişi, bir işi iki kişiye verme, yazarken “@ad” ile verme, sesle verme, kişinin yerini veya son görülmesini gösterme, kişisel listeleri telefonlar arasında eşitleme. Web sürümü hiç olmayacak (ürün sahibi, 27 Aralık 2026).
 
 ## Nasıl kullanılır
 
 Örneklerde sen Sefa’sın, öbür kişi Ayşe.
 
+### Giriş
+
+Giriş yalnız birlikte kullanmak içindir. Mim’in geri kalanı girişsiz çalışır, ilk açılışta giriş ekranı çıkmaz.
+
+- **Android’de Google, iPhone’da Apple veya Google** ile tek dokunuş. Mim parola istemez, e-posta doğrulatmaz.
+- Giriş ekranı ne olacağını söyler: “Giriş yalnız ortak listeler içindir. Diğer görevlerin bu telefonda kalır.”
+- Ayarlar’da **Hesap** satırı çıkar: neyle girildiği, **Başka giriş ekle**, **Çıkış yap**, **Hesabı sil**. iPhone’dan Android’e geçecek kişi önce Google’ı da ekler.
+- **Çıkış:** ortak listeler telefonda durur ama eşitlenmez; yeniden girince kaldığı yerden sürer.
+- **Hesabı silme:** sunucudaki her şey silinir, ortak listeler iki telefonda da kişisel liste olarak kalır.
+
+**Yeni telefon:** aynı hesapla girersin. Ortak listenin anahtarı sunucuda olmadığı için Ayşe’nin telefonunda (ya da duruyorsa eski telefonunda) “Sefa yeni bir telefondan girdi” çıkar; iki telefondaki altı rakam aynıysa **Onayla** denir ve listeler gelir. Onay, hesabını ele geçiren birinin görevleri okumasını da önler. Kişisel listeler bugünkü gibi yedekten gelir.
+
 ### Bağlanma
 
-1. Listeler’de bir listeyi açar, **Birlikte kullan**’a basarsın. Mim adını sorar; hesap, e-posta ve parola yoktur.
+1. Listeler’de bir listeyi açar, **Birlikte kullan**’a basarsın. Girmediysen önce giriş çıkar, sonra Mim adını sorar.
 2. Bir davet bağlantısı çıkar, istediğin uygulamadan gönderirsin. Tek kullanımlıktır ve 24 saat geçer.
-3. Ayşe bağlantıya dokunur, adını yazar, **Katıl** der. İki telefonda da “Ayşe katıldı” / “Sefa ile birliktesin” yazar.
+3. Ayşe bağlantıya dokunur, girer, adını yazar, **Katıl** der. İki telefonda da “Ayşe katıldı” / “Sefa ile birliktesin” yazar.
 
 İkinci bir listeyi paylaşmak için yeniden davet gerekmez. Paylaşmadan önce Mim ne olacağını söyler: “Bu listedeki 12 görev Ayşe’nin telefonunda da görünecek.” Tamamlananlar ve çöptekiler gitmez.
 
@@ -62,7 +74,7 @@ Bugün 18:00 · Ayşe aldı                 Aldım dedi
 
 ### Haber veren bildirimler
 
-Yalnız dört durumda, yalnız ilgili kişiye:
+Yalnız beş durumda, yalnız ilgili kişiye:
 
 | Ne oldu | Kime | Bildirim |
 | --- | --- | --- |
@@ -70,6 +82,7 @@ Yalnız dört durumda, yalnız ilgili kişiye:
 | Sende olan işin günü veya saati değişti | Sana | “Sefa saati değiştirdi”, işin adı ve yeni zamanı |
 | Verdiğin iş alındı | Verene | “Ayşe aldı” ve işin adı, sessiz |
 | Verdiğin iş bitti | Verene | “Ayşe bitirdi” ve işin adı, sessiz |
+| Karşındaki yeni telefondan girdi | Sana | “Sefa yeni bir telefondan girdi”; dokununca onay sorulur |
 
 Başka hiçbir değişiklik (ad, not, alt görev, yeni eklenen “belli değil” işler) bildirim göndermez. Geciken iş için karşı tarafa haber gitmez; Mim kimseyi şikâyet etmez. “Bildirimlerde adı gizle” açıksa işin adı burada da yazmaz. Alındı ve bitti haberleri Ayarlar’dan kapanır. İş verme ve saat değişikliği kapanmaz: iPhone’da kapalı Mim’e iş ancak görünen bir bildirimle ulaşır.
 
@@ -104,14 +117,15 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 Mim bu dilimde ilk kez internete bağlanır. Sınırı şudur:
 
-- **Birlikte kullanmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama davet açılana veya kabul edilene kadar tek istek gitmez.
-- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, anahtar yalnız iki telefonda durur. Anahtar davet bağlantısının sunucuya gitmeyen kısmındadır.
+- **Birlikte kullanmayan Mim hiçbir yere bağlanmaz.** Kod ve izin uygulamada bulunur, ama giriş yapana kadar tek istek gitmez.
+- **Sunucu okuyamaz.** Görevler telefonda şifrelenir, anahtar yalnız girdiğiniz telefonlarda durur; giriş yapmak tek başına anahtarı vermez. Anahtar davet bağlantısının sunucuya gitmeyen kısmındadır.
 - **Sunucuda yalnız şifreli kopya durur,** o da yalnız ortak listelerin. Ayrılınca silinir, gecelik yedeklerden de 14 günde çıkar. Görevlerin asıl yeri yine iki telefondur.
-- **Sunucunun görebildiği:** iki telefonun rastgele kimliği, bildirim adresi, bağlandığı IP ve ne zaman ne büyüklükte bir şey gittiği. Bildirimi taşıyan Google ve Apple da işin adını göremez.
+- **Hesap en az bilgiyle tutulur:** Google veya Apple’ın verdiği numaranın geri çevrilemeyen özeti. E-posta ve ad sunucuya kaydedilmez.
+- **Sunucunun görebildiği:** kimin kiminle ortak liste kullandığı (rastgele kimliklerle), telefonların bildirim adresi, bağlandığı IP ve ne zaman ne büyüklükte bir şey gittiği. Bildirimi taşıyan Google ve Apple da işin adını göremez.
 - **Davet bağlantısı anahtardır:** onu ilk açan katılır. Sen “Ayşe katıldı” yazısını görürsün; beklediğin kişi değilse bırakırsın.
 - Görev metni günlüğe ve hata raporuna yine yazılmaz. Analitik yoktur.
 
-Bedeli: iki telefon birden kaybolursa anahtar da kaybolur; ortak listeyi sunucudan kimse geri getiremez, yedek dosyası gerekir. Biri telefon değiştirirse öbürü yeniden davet eder ve liste ondan gelir.
+Bedeli: iki telefon birden kaybolursa anahtar da kaybolur. Giriş yapılsa bile ortak liste sunucudan açılamaz, yedek dosyası gerekir.
 
 **Yedek:** ortak listeler ve kim yapacağı yedeğe girer, anahtar girmez. Yedek yüklenince o telefon ortak listeden ayrılmış olur ve Mim bunu yüklemeden önce söyler; öbür kişinin listesi değişmez. Yeniden bağlanınca aynı görevler çoğalmaz, birleşir; yedeğin eski hâli öbür kişinin yeni değişikliklerinin üstüne yazmaz.
 
@@ -152,17 +166,17 @@ Diğerleri:
 İlk sürümden bu yana en büyük dilim bu. İki parça hâlinde, her parça tek başına işe yarayarak çıkar:
 
 1. **Telefon denemesi:** yukarıdaki soru, iki telefonda. Sonucu sana gelir.
-2. **Dilim 9, Ortak liste:** [sunucu](../sunucu.md#yapım-adımları), davet, paylaşma, eşitleme, çakışmalar, ayrılma, yedek. Bildirim yoktur; değişiklikler Mim açılınca gelir. Bu yüzden “kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
+2. **Dilim 9, Ortak liste:** [sunucu](../sunucu.md#yapım-adımları), giriş, davet, paylaşma, eşitleme, çakışmalar, ayrılma, yedek. Bildirim yoktur; değişiklikler Mim açılınca gelir. Bu yüzden “kim yapacak” henüz yoktur; ortak iş ikinizin de Bugün’ünde durur ve ulaştığı telefonda hatırlatır.
 3. **Dilim 10, Aldım:** kim yapacak, haber bildirimleri, Aldım, “henüz ulaşmadı”, Mim kapalıyken hatırlatma.
 
-Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
+Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, hesap, yeni telefon onayı, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
 
 ## Senden gerekecekler
 
 Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
-- Mim için ayrı bir Firebase projesi; yalnız bildirim taşır, ücretsiz katmanı yeter.
-- Apple geliştirici hesabında Mim’e bildirim yetkisi ve eklenti kaydı.
+- Mim için ayrı bir Firebase projesi; bildirimi taşır ve Google girişinin kaydı da ondadır, ücretsiz katmanı yeter.
+- Apple geliştirici hesabında Mim’e bildirim ve Apple ile giriş yetkisi, eklenti kaydı.
 - Mim’in alt alan adı için DNS kaydı.
 - Omvila’daki küçük Caddy PR’ına ve sunucudaki her adıma onay.
 - GitHub ödeme uyarısının giderilmesi: iPhone’a TestFlight sürümü ve sunucu imajı oradan çıkıyor.
@@ -171,8 +185,10 @@ Hesapları ben açamam. Sırası gelince adımlarını yazarım:
 
 **Ortak liste (Dilim 9)**
 
-- [ ] Davetten iki telefonda ortak listeye bir dakikada ulaşılır; hesap açılmaz
-- [ ] Birlikte kullanmayan Mim hiçbir ağ isteği yapmaz
+- [ ] Davetten iki telefonda ortak listeye, giriş dahil bir dakikada ulaşılır; parola yazılmaz
+- [ ] Giriş yapmayan Mim hiçbir ağ isteği yapmaz ve hiçbir yerde giriş istemez
+- [ ] Yeni telefonda girince ortak liste, öbür telefondan onaylanınca gelir; onaylanmadan okunamaz
+- [ ] Hesap silinince sunucuda kişiye ait kayıt kalmaz, görevler telefonlarda durur
 - [ ] Sunucudaki kayıtlarda görev adı, not, liste adı ve kişi adı okunamaz; ayrılınca kayıtlar silinir
 - [ ] Sunucu kapalıyken Mim’de yazma, bitirme ve hatırlatma eskisi gibi çalışır
 - [ ] Ortak olmayan hiçbir liste, görev veya etiket öbür telefona gitmez

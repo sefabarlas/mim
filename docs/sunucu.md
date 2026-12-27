@@ -51,13 +51,17 @@ telefon ── https ──► Omvila’nın Caddy’si (80/443)
 
 ## Kimlik
 
-E-posta, telefon ve parola istenmez; mağaza aşamasında da gerekmez, satın almayı mağaza yürütür.
+Giriş Google veya Apple iledir; Mim parola tutmaz, e-posta göndermez. Nasıl göründüğü [birlikte.md](urun/birlikte.md#giriş) içindedir.
 
-- **Kişi:** ilk paylaşmada oluşan rastgele bir kimlik. Adı şifreli durur, sunucu bilmez.
-- **Cihaz:** kişinin bir telefonu. Sunucudan aldığı 256 bitlik jetonla konuşur; sunucuda jetonun yalnız özeti durur, telefonda Keychain veya Keystore’da. Çalınan telefonun jetonu iptal edilebilir.
+1. Telefon sunucudan tek kullanımlık bir sayı alır, Google veya Apple’ın kendi penceresini açar.
+2. Dönen kimlik belgesini sunucuya verir. Sunucu imzayı, belgenin Mim için verildiğini, süresini ve sayıyı denetler.
+3. Kişiyi belgedeki değişmeyen numaradan ([`sub`](https://developers.google.com/identity/openid-connect/openid-connect)) bulur, yoksa açar ve cihaza kendi jetonunu verir. Bundan sonra Google ve Apple’a gerek kalmaz.
+
+- **Kişi:** rastgele bir kimlik ve bir veya iki giriş yolu. Giriş yolunun yalnız anahtarlı özeti saklanır; belgede e-posta gelse de kaydedilmez. Kişinin adı şifreli durur, sunucu bilmez.
+- **Cihaz:** kişinin bir telefonu. Girişte sunucudan aldığı 256 bitlik jetonla konuşur; sunucuda jetonun yalnız özeti durur, telefonda Keychain veya Keystore’da. Başka telefondan **Hesap** içinde iptal edilebilir. Her cihaz bir de açık anahtar bırakır; ortak listenin anahtarı ona bununla sarılıp verilir.
 - **Alan:** birlikte görülen veri kümesi. Şimdilik tek türü var: iki kişinin ortak listeleri. Üyelik sınırı iki kişidir.
 
-Aynı yapı ileride kişinin kendi alanını, yani iki telefonunu eşitlemeyi de taşır; tablolar değişmez, bu dilimlerde yapılmaz.
+Aynı giriş ve aynı yapı ileride kişinin kendi alanını, yani bütün listelerini telefonları arasında eşitlemeyi de taşır; tablolar değişmez, bu dilimlerde yapılmaz.
 
 ## Davet ve anahtar
 
@@ -66,6 +70,8 @@ Aynı yapı ileride kişinin kendi alanını, yani iki telefonunu eşitlemeyi de
 3. Ayşe’nin telefonu gizlinin özetiyle katılır, sarılı anahtarı alır ve kendisi açar.
 4. Davet bir kez kullanılır, 24 saatte biter; kullanılınca sarılı anahtar silinir. Sonradan sızan bağlantı işe yaramaz.
 
+**Yeni telefon:** giriş, cihazı kişiye bağlar ama anahtarı vermez. Alanın anahtarını taşıyan bir telefon (karşındaki ya da kendi eski telefonun) onaylayınca anahtarı yeni cihazın açık anahtarıyla sarar, sunucu yalnız taşır. Onaysız cihaz şifreli veriyi bile alamaz. İki ekranda aynı altı rakam görünür; rakamlar açık anahtardan hesaplanır, araya giren sahte bir cihazı ele verir.
+
 Biri ayrılınca alan kapanır. Yeniden bağlanmak yeni alan ve yeni anahtardır; eski anahtarla yeni veri okunamaz.
 
 ## Veritabanı
@@ -73,9 +79,11 @@ Biri ayrılınca alan kapanır. Yeniden bağlanmak yeni alan ve yeni anahtardır
 | Tablo | İçinde ne var |
 | --- | --- |
 | `kisi` | kimlik, oluşma anı |
-| `cihaz` | kimlik, kişi, jeton özeti, platform, uygulama sürümü, bildirim adresi, son görülme günü |
+| `giris` | kişi, sağlayıcı (Google, Apple), numaranın anahtarlı özeti |
+| `cihaz` | kimlik, kişi, jeton özeti, açık anahtar, platform, uygulama sürümü, bildirim adresi, son görülme günü |
 | `alan` | kimlik, oluşma anı, son sıra numarası |
-| `uyelik` | alan, kişi, cihazın aldığı son sıra |
+| `uyelik` | alan, kişi |
+| `erisim` | alan, cihaz, sarılı anahtar, onay anı, cihazın aldığı son sıra |
 | `davet` | numara, alan, gizlinin özeti, sarılı anahtar, bitiş anı |
 | `deger` | alan, kayıt kimliği, alan etiketi, değişiklik zamanı, **şifreli değer**, sıra |
 | `bildirim` | hedef cihaz, şifreli içerik, denenme sayısı, sıradaki deneme anı |
@@ -88,15 +96,19 @@ Biri ayrılınca alan kapanır. Yeniden bağlanmak yeni alan ve yeni anahtardır
 
 | İstek | Ne yapar |
 | --- | --- |
-| `POST /v1/cihaz` | Kişi ve cihaz açar, jeton verir |
+| `POST /v1/giris/basla`, `POST /v1/giris` | Tek kullanımlık sayıyı verir; belgeyi denetler, jeton verir |
+| `POST /v1/ben/giris` | İkinci giriş yolunu ekler |
+| `GET /v1/ben/cihaz`, `DELETE /v1/ben/cihaz/{c}` | Telefonlarını listeler; çıkış yapar veya birini iptal eder |
 | `PUT /v1/cihaz/bildirim` | Bildirim adresini yeniler |
 | `POST /v1/alan`, `POST /v1/alan/{a}/davet` | Alan ve davet açar |
 | `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı verir |
+| `POST /v1/alan/{a}/onay/{c}` | Yeni telefona sarılı anahtarı bırakır |
 | `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler |
 | `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; istenirse karşı cihaza bildirim kuyruğa girer |
 | `PUT /v1/alan/{a}/ulasti` | “N’ye kadar aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
 | `DELETE /v1/alan/{a}` | Ayrılma: alan ve bütün değerleri silinir |
-| `DELETE /v1/ben` | Kişinin sunucudaki her şeyi silinir |
+| `DELETE /v1/ben` | Hesabı ve sunucudaki her şeyi siler |
+| `GET /hesap-silme` | Mim’i kaldırmış kişinin girip hesabını sildiği tek sayfa; Play bunu ister |
 | `GET /davet/{no}`, `/.well-known/…` | Bağlantıyı Mim’de açar; Mim yoksa ne yapılacağını söyler |
 | `GET /saglik` | Çalışıyor mu |
 
@@ -112,7 +124,7 @@ Kapalı Mim’in bu bildirimle hatırlatma kurabilmesi denenmeden bilinmiyor; [i
 
 ## Güvenlik
 
-- Her istek jetonun kişisini bulur ve alanın üyesi mi diye bakar; değilse alan yokmuş gibi yanıtlar.
+- Her istek jetonun kişisini bulur ve alanın üyesi ve cihaz onaylı mı diye bakar; değilse alan yokmuş gibi yanıtlar.
 - IP ve cihaz başına hız sınırı, istek başına en çok 256 KB, alan başına en çok 50 MB.
 - **Yeni kayıt kapatılabilir.** İkiniz bağlandıktan sonra kapatılır; adresi bulan biri sunucuyu kullanamaz.
 - Günlüğe istek gövdesi, jeton, bildirim adresi ve IP yazılmaz; yalnız hangi istek, kaç milisaniye, sonuç kodu.
@@ -129,9 +141,14 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 
 ## Testler
 
-- **Sunucu:** gerçek PostgreSQL’e karşı (Testcontainers); üye olmayanın erişememesi, davetin iki kez kullanılamaması, aynı isteğin yinelenmesi, silmenin gerçekten silmesi.
+- **Sunucu:** gerçek PostgreSQL’e karşı (Testcontainers); sahte, süresi geçmiş veya başka uygulamaya verilmiş giriş belgesi; üye olmayanın ve onaysız cihazın erişememesi, davetin iki kez kullanılamaması, aynı isteğin yinelenmesi, silmenin gerçekten silmesi.
 - **İki telefon:** aynı test içinde iki Mim veritabanı ve gerçek sunucu. Rastgele sırayla yazılan, kopan ve yinelenen değişikliklerden sonra ikisi aynı hâle gelmeli.
 - **Okunamazlık:** bilinen bir görev adı yazılır, veritabanının tam dökümünde aranır ve bulunmamalıdır.
+
+## Mağaza kuralları
+
+- **Apple:** hesap gerektirmeyen kısım [girişsiz kullanılabilmeli](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), hesap uygulama içinden silinebilmeli. Taslak ikisini de karşılar. iPhone’da Google’ın yanına Apple ile giriş konur (4.8 maddesi; güncel metni mağaza başvurusunda yeniden okunur).
+- **Google Play:** hesap [hem uygulamadan hem bir web bağlantısından](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) silinebilmeli. O tek sayfa web sürümü değildir.
 
 ## Değerlendirilen yollar
 
@@ -139,7 +156,10 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 | --- | --- |
 | Omvila’nın API’sine modül olarak eklemek | Mim’in hatası salonları durdurur; Omvila’nın herkese açık deposuna Mim girer; kiracı yapısı Mim’e uymaz |
 | Omvila’nın veritabanı sunucusunda ayrı veritabanı | Yedekler karışır: canlıdaki yedek kilitlidir, “sil” denen Mim verisi orada yaklaşık 16 gün daha kalır |
-| Okunabilen, e-posta girişli klasik arka uç | Yapması kolay, web sürümü ve parola yenileme gelir; karşılığında görevler sunucuda açık durur, KVKK yükü büyür. Web istenirse yeniden bakılır |
+| Görevleri okuyabilen klasik arka uç | Yeni telefonda onay gerekmez, giriş yeter; karşılığında görevler sunucuda açık durur, KVKK yükü büyür. Asıl kazancı web sürümüydü, o da olmayacak |
+| E-posta ve kod veya parola ile giriş | E-posta gönderimi, parola yenileme ve kötüye kullanım işi çıkar; tek dokunuştan yavaştır |
+| Telefon numarası ve SMS | Her giriş para; numara toplamak gizlilik yükü |
+| Girişsiz, yalnız davetle | Daha yalındı; ürün sahibi 27 Aralık 2026’da girişi istedi. Yeni telefon ve hesap silme girişle daha anlaşılır |
 | Cloudflare’de küçük taşıyıcı | Bakımı daha az, ama yeni hesap ve yeni bir dil; elde sunucu ve .NET bilgisi varken gerek yok |
 
 ## Yapım adımları
