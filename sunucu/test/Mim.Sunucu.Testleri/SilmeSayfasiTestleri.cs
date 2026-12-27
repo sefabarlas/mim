@@ -50,9 +50,9 @@ public sealed partial class SilmeSayfasiTestleri(VeritabaniKabi kap) : SunucuTes
     }
 
     [Fact]
-    public async Task HesabiOlmayanIcinHesapAcilmaz()
+    public async Task HesabiOlmayanaSilindiDenmez_HesapAcilmaz()
     {
-        Assert.Equal(HttpStatusCode.NoContent, (await SilAsync("yabanci")).StatusCode);
+        await (await SilAsync("yabanci")).HataAsync(404, "yok");
         Assert.Equal(0L, await Ortam.SorAsync<long>("select count(*) from kisi"));
     }
 

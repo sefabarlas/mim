@@ -55,17 +55,26 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
 
         var simdi = saat.GetUtcNow();
         var enIleri = (simdi + Sinir.IleriSaat).ToUnixTimeMilliseconds();
+
+        // Kırpmak yetmezdi: yinelenen istek her seferinde daha yeni bir zamana kırpılır, arada yapılanı ezerdi.
+        if (istek.Degerler.Any(d => d.Zaman > enIleri) || (istek.Canlandir ?? []).Any(c => c.Zaman > enIleri))
+        {
+            return AlanHatasi.SaatIleri(simdi);
+        }
+
         var sira = kayit.Ozet.Son;
         var bayt = kayit.Bayt;
 
         // 1. Kayıt işaretleri: önce canlandırma, sonra silme.
         var isaretler = await IsaretlerAsync(baglanti, alan, istek, iptal);
+        var hicOlmayan = await HicOlmayanAsync(baglanti, alan, (istek.Canlandir ?? []).Where(c => !isaretler.ContainsKey(No(c.Kayit))), iptal);
         foreach (var c in istek.Canlandir ?? [])
         {
-            var zaman = Math.Min(c.Zaman, enIleri);
-            if (isaretler.TryGetValue(No(c.Kayit), out var eski) && eski.Silindi && zaman > eski.Zaman)
+            // Sunucuda hiç olmayan kayıt, silindi bilgisi 90 günden sonra kalkmış olabilir. Canlandı bilgisi yazılmazsa
+            // başka telefonda bekleyen daha eski bir silme geri getirilen işi siler.
+            if (isaretler.TryGetValue(No(c.Kayit), out var eski) ? eski.Silindi && c.Zaman > eski.Zaman : hicOlmayan.Contains(No(c.Kayit)))
             {
-                isaretler[No(c.Kayit)] = new(zaman, Silindi: false, ++sira, Degisti: true);
+                isaretler[No(c.Kayit)] = new(c.Zaman, Silindi: false, ++sira, Degisti: true);
             }
         }
 
@@ -74,33 +83,33 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
         var donecekSilindi = new HashSet<UInt128>();
         foreach (var d in istek.Degerler.Where(d => d.Silindi))
         {
-            var zaman = Math.Min(d.Zaman, enIleri);
             var no = No(d.Kayit);
-            var varMi = isaretler.TryGetValue(no, out var eski);
-            if (varMi && eski.Silindi)
-            {
-                // Zamanı ilerleyen silme yeni sıra alır; öbür telefonlar bilmezse canlandırmaları geçmez.
-                if (zaman > eski.Zaman)
-                {
-                    isaretler[no] = new(zaman, Silindi: true, ++sira, Degisti: true);
-                }
-            }
-            else if (varMi && eski.Zaman > zaman)
-            {
-                gecmeyenSilme.Add(d.Kayit);
-                continue;
-            }
-            else
+            if (!isaretler.TryGetValue(no, out var eski))
             {
                 silinecek.Add(d.Kayit);
-                isaretler[no] = new(zaman, Silindi: true, ++sira, Degisti: true);
+                isaretler[no] = new(d.Zaman, Silindi: true, ++sira, Degisti: true);
             }
-
-            if (isaretler[no].Zaman != d.Zaman)
+            else if (eski.Zaman > d.Zaman)
             {
-                donecekSilindi.Add(no);
+                if (eski.Silindi)
+                {
+                    donecekSilindi.Add(no);
+                }
+                else
+                {
+                    gecmeyenSilme.Add(d.Kayit);
+                }
+            }
+            else if (!eski.Silindi || eski.Zaman < d.Zaman)
+            {
+                // Zamanı ilerleyen silme de yeni sıra alır; öbür telefonlar bilmezse canlandırmaları geçmez.
+                silinecek.Add(d.Kayit);
+                isaretler[no] = new(d.Zaman, Silindi: true, ++sira, Degisti: true);
             }
         }
+
+        // Silinenlerin satır payı aşağıda sayılır.
+        bayt += hicOlmayan.Count(no => !isaretler[no].Silindi) * (long)Sinir.SatirPayi;
 
         // 2. Değerler: silinmiş kayda yazılmaz, kalanı veritabanındakiyle karşılaştırılır.
         var adaylar = new List<GelenDeger>();
@@ -117,34 +126,22 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
         }
 
         var eskiler = await EskilerAsync(baglanti, alan, adaylar, iptal);
-        var yazilacak = new List<(GelenDeger Deger, long Zaman, long Sira)>();
+        var yazilacak = new List<(GelenDeger Deger, long Sira)>();
         var donecek = new List<GelenDeger>();
         for (var i = 0; i < adaylar.Count; i++)
         {
             var d = adaylar[i];
-            var zaman = Math.Min(d.Zaman, enIleri);
             if (!eskiler.TryGetValue(i, out var eski))
             {
-                yazilacak.Add((d, zaman, ++sira));
+                yazilacak.Add((d, ++sira));
                 bayt += d.Veri!.Length + Sinir.SatirPayi;
             }
-            else if (eski.Ayni)
+            else if (!eski.Ayni && (d.Zaman > eski.Zaman || (d.Zaman == eski.Zaman && !eski.EskiBuyuk)))
             {
-                // Yinelenen istek. Zamanı ilerletmek öbür telefonlardan gizli kalırdı; hiçbir şey değişmez.
-                zaman = eski.Zaman;
-            }
-            else if (zaman > eski.Zaman || (zaman == eski.Zaman && !eski.EskiBuyuk))
-            {
-                yazilacak.Add((d, zaman, ++sira));
+                yazilacak.Add((d, ++sira));
                 bayt += d.Veri!.Length - eski.Boy;
             }
-            else
-            {
-                donecek.Add(d);
-                continue;
-            }
-
-            if (zaman != d.Zaman)
+            else if (d.Zaman != eski.Zaman || !eski.Ayni)
             {
                 donecek.Add(d);
             }
@@ -204,6 +201,26 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
         return sonuc;
     }
 
+    private static async Task<HashSet<UInt128>> HicOlmayanAsync(
+        NpgsqlConnection baglanti, Guid alan, IEnumerable<Canlandirma> isaretsiz, CancellationToken iptal)
+    {
+        var kayitlar = isaretsiz.Select(c => c.Kayit).ToArray();
+        var sonuc = kayitlar.Select(No).ToHashSet();
+        if (kayitlar.Length == 0)
+        {
+            return sonuc;
+        }
+
+        await using var komut = baglanti.Komut("select distinct kayit from deger where alan = $1 and kayit = any($2)", alan, kayitlar);
+        await using var satir = await komut.ExecuteReaderAsync(iptal);
+        while (await satir.ReadAsync(iptal))
+        {
+            sonuc.Remove(No(satir.GetFieldValue<byte[]>(0)));
+        }
+
+        return sonuc;
+    }
+
     private static async Task<Dictionary<int, (long Zaman, bool Ayni, bool EskiBuyuk, int Boy)>> EskilerAsync(
         NpgsqlConnection baglanti, Guid alan, List<GelenDeger> adaylar, CancellationToken iptal)
     {
@@ -251,7 +268,7 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
     }
 
     private static async Task DegerleriYazAsync(
-        NpgsqlConnection baglanti, Guid alan, List<(GelenDeger Deger, long Zaman, long Sira)> yazilacak, CancellationToken iptal)
+        NpgsqlConnection baglanti, Guid alan, List<(GelenDeger Deger, long Sira)> yazilacak, CancellationToken iptal)
     {
         if (yazilacak.Count == 0)
         {
@@ -266,7 +283,7 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             """,
             [
                 alan, yazilacak.Select(y => y.Deger.Kayit).ToArray(), yazilacak.Select(y => y.Deger.Etiket!).ToArray(),
-                yazilacak.Select(y => y.Zaman).ToArray(), yazilacak.Select(y => y.Deger.Veri!).ToArray(), yazilacak.Select(y => y.Sira).ToArray(),
+                yazilacak.Select(y => y.Deger.Zaman).ToArray(), yazilacak.Select(y => y.Deger.Veri!).ToArray(), yazilacak.Select(y => y.Sira).ToArray(),
             ],
             iptal);
     }

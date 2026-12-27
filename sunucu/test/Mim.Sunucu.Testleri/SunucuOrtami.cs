@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
+using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
 using Npgsql;
@@ -95,6 +96,9 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
     /// <summary>Testler hız sınırına takılmasın; sınırı deneyen test gerçeğini koyar.</summary>
     internal HizSiniri Hiz { get; set; } = new(int.MaxValue, int.MaxValue, int.MaxValue);
 
+    /// <summary>Bir yanıttaki en çok değer.</summary>
+    internal OkumaParcasi Parca { get; set; } = new();
+
     /// <summary>Sunucunun günlüğe yazdığı her satır.</summary>
     public ConcurrentQueue<string> Gunluk { get; } = new();
 
@@ -116,6 +120,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
             hizmetler.Replace(ServiceDescriptor.Singleton<TimeProvider>(Saat));
             hizmetler.AddHttpClient("kimlik").ConfigurePrimaryHttpMessageHandler(() => Kimlik);
             hizmetler.Replace(ServiceDescriptor.Singleton(Hiz));
+            hizmetler.Replace(ServiceDescriptor.Singleton(Parca));
             hizmetler.AddSingleton<ILoggerProvider>(new GunlukTutucu(Gunluk));
             hizmetler.AddSingleton<IStartupFilter, SahteIp>();
         });

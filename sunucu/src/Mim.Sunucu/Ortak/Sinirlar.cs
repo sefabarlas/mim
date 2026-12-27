@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Mim.Sunucu.Giris;
@@ -20,9 +21,9 @@ internal static class Sinirlar
         secenek.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, (string, object?)>(baglam =>
         {
             var hiz = baglam.RequestServices.GetRequiredService<HizSiniri>();
-            return baglam.GetEndpoint()?.Metadata.GetMetadata<GirisYolu>() is not null ? Dakikalik("giris", baglam.Connection.RemoteIpAddress, hiz.Giris)
+            return baglam.GetEndpoint()?.Metadata.GetMetadata<GirisYolu>() is not null ? Dakikalik("giris", Ag(baglam.Connection.RemoteIpAddress), hiz.Giris)
                 : Jeton.Oturum(baglam) is { } oturum ? Dakikalik("cihaz", oturum.Cihaz, hiz.Girisli)
-                : Dakikalik("ip", baglam.Connection.RemoteIpAddress, hiz.Girissiz);
+                : Dakikalik("ip", Ag(baglam.Connection.RemoteIpAddress), hiz.Girissiz);
         });
         secenek.OnRejected = async (red, _) =>
         {
@@ -84,6 +85,10 @@ internal static class Sinirlar
 
         await sonraki(baglam);
     });
+
+    /// <summary>IPv6’da bir ev bağlantısının milyarlarca adresi olur; sınır /64 ağına uygulanır.</summary>
+    private static object? Ag(IPAddress? ip) =>
+        ip is { AddressFamily: AddressFamily.InterNetworkV6, IsIPv4MappedToIPv6: false } ? Convert.ToHexString(ip.GetAddressBytes(), 0, 8) : ip?.MapToIPv4();
 
     private static RateLimitPartition<(string, object?)> Dakikalik(string tur, object? kim, int izin) =>
         RateLimitPartition.GetFixedWindowLimiter((tur, kim), _ => new() { PermitLimit = izin, Window = TimeSpan.FromMinutes(1) });

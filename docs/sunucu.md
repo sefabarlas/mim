@@ -134,7 +134,7 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 
 - **Aynı istek iki kez gelirse** sonuç değişmez; bağlantı yarıda kopunca telefon güvenle yineler.
 - **Büyük eşitleme parçalanır:** bir istekte en çok 500 değer. Telefon hangi sırada kaldığını bilir, baştan başlamaz.
-- **Sıra numarasını sunucu verir,** kimin değerinin geçerli olacağını değişiklik zamanı belirler. Zaman, sunucunun saatinden en çok 5 dakika ileri olabilir, fazlası oraya çekilir; saati yanlış telefon hep kazanmasın.
+- **Sıra numarasını sunucu verir,** kimin değerinin geçerli olacağını değişiklik zamanı belirler. Zaman, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlasını sunucu geri çevirir, telefon zamanı düzeltip yeniden gönderir. Saati yanlış telefon hep kazanmasın.
 - **Sözleşme sürümlüdür** (`/v1`). Sunucu eski uygulamayı bozmaz, yalnız ekler; çok eski sürüme “Mim’i güncelle” der.
 
 ## Bildirim

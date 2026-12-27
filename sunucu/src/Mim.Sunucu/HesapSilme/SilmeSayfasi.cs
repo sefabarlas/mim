@@ -45,7 +45,12 @@ internal static class SilmeSayfasi
             await denetim.DenetleAsync("google", istek.Belge, istek.Sayi, iptal) switch
             {
                 BelgeSonucu.Ulasilamadi => Hata.Ulasilamadi,
-                BelgeSonucu.Gecerli { Ozet: var ozet } when await hesap.GirisleSilAsync("google", ozet, istek.Sayi, iptal) => Results.NoContent(),
+                BelgeSonucu.Gecerli { Ozet: var ozet } => await hesap.GirisleSilAsync("google", ozet, istek.Sayi, iptal) switch
+                {
+                    IslemSonucu.Tamam => Results.NoContent(),
+                    IslemSonucu.HesapYok => Hata.Yok,
+                    _ => Hata.BelgeGecersiz,
+                },
                 _ => Hata.BelgeGecersiz,
             }).WithMetadata(new GirisYolu());
     }

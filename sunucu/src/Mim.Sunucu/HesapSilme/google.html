@@ -36,6 +36,10 @@
       soyle('Hesabın silindi.');
       return;
     }
+    if (yanit?.status === 404) {
+      soyle('Bu Google hesabıyla açılmış bir Mim hesabı yok. Başka hesapla denemek için sayfayı yenile.');
+      return;
+    }
     soyle(yanit?.status === 401 ? 'Girişin süresi doldu. Sayfayı yenileyip yeniden gir.' : 'Silinemedi. Biraz sonra yeniden dene.');
     bul('sil').disabled = false;
   }

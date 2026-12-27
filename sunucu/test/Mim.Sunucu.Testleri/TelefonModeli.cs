@@ -22,8 +22,18 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
     /// <summary>Sunucuya ulaştığı bilinen kayıtlar.</summary>
     private readonly HashSet<string> _esitlenmis = [];
 
+    /// <summary>Gönderilip yanıtı alınamayan yeni kayıtlar; sunucuya ulaşıp ulaşmadığını telefon bilmez.</summary>
+    private readonly HashSet<string> _belkiGitti = [];
+
     private Guid _nesil = telefon.Nesil;
     private long _sonra;
+
+    /// <summary>
+    /// Süren okumada gelenler. Bitince tek seferde uygulanır: parça sınırı bir kaydın alanlarını bölebilir.
+    /// </summary>
+    private List<JsonElement>? _okunan;
+    private long _imlec;
+    private long _tam;
 
     public TimeSpan SaatFarki { get; set; }
 
@@ -32,6 +42,10 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
     public List<string> Kayitlar => [.. _elinde.Keys.Select(a => a.Kayit).Distinct().Order(StringComparer.Ordinal)];
 
     public List<string> Silinenler => [.. _isaret.Keys.Union(_bekleyenSilme.Keys).Except(Kayitlar).Order(StringComparer.Ordinal)];
+
+    public IEnumerable<string> BelkiGiden => _belkiGitti.Except(_esitlenmis);
+
+    public bool SilmesiBekliyor(string kayit) => _bekleyenSilme.ContainsKey(kayit);
 
     private long Simdi => (ortam.Saat.GetUtcNow() + SaatFarki).ToUnixTimeMilliseconds();
 
@@ -65,6 +79,14 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
     /// <summary>Bekleyenleri gönderir. <paramref name="yanitKayip"/> ise sunucu yazar ama telefon bunu öğrenemez.</summary>
     public async Task GonderAsync(bool yanitKayip = false)
     {
+        // Sıfırdaysa önce okur. Yarım kalan okuma bırakılır, sırası ilerlemediği için baştan alınır.
+        if (_sonra == 0 && _esitlenmis.Count > 0)
+        {
+            return;
+        }
+
+        _okunan = null;
+
         var giden = _bekleyen.ToDictionary(a => a, a => _elinde[a]);
         var silmeler = new Dictionary<string, long>(_bekleyenSilme);
         var canlandirmalar = new Dictionary<string, long>(_bekleyenCanlandirma);
@@ -73,12 +95,13 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
             _sonra, [.. canlandirmalar.Select(c => (c.Key, c.Value))], _nesil);
         if (yanitKayip)
         {
+            _belkiGitti.UnionWith(giden.Keys.Select(a => a.Kayit));
             return;
         }
 
         if (!yanit.IsSuccessStatusCode)
         {
-            await BastanAsync(yanit);
+            await HataAsync(yanit);
             return;
         }
 
@@ -100,27 +123,56 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
 
     public async Task AlAsync()
     {
-        while (_sonra == 0 ? !await TamKopyaAsync() : !await SurdurAsync())
+        while (!await ParcaAlAsync())
         {
         }
+    }
+
+    /// <summary>Tek parça okur; sona gelindiyse <c>true</c>.</summary>
+    public async Task<bool> ParcaAlAsync()
+    {
+        if (_okunan is null)
+        {
+            (_okunan, _imlec, _tam) = ([], _sonra, 0);
+        }
+
+        var yanit = await telefon.AlAsync(_imlec, _nesil, tam: _tam);
+        if (!yanit.IsSuccessStatusCode)
+        {
+            await HataAsync(yanit);
+            return false;
+        }
+
+        var govde = await yanit.OkuAsync();
+        _okunan.AddRange(govde.GetProperty("degerler").EnumerateArray());
+        _imlec = govde.Son();
+        _tam = govde.GetProperty("tam").GetInt64();
+        if (govde.GetProperty("kalan").GetInt64() > 0)
+        {
+            return false;
+        }
+
+        if (_sonra == 0)
+        {
+            TamKopyayaGec(_okunan);
+        }
+        else
+        {
+            _okunan.ForEach(Uygula);
+        }
+
+        (_sonra, _okunan) = (_imlec, null);
+        return true;
     }
 
     public async Task SifirlaAsync() => await telefon.SifirlaAsync(_nesil);
 
     /// <summary>
     /// Sıfırdan okumak tam kopyadır: beklemeyenler sunucudakiyle değişir, orada olmayan eşitlenmiş kayıt silinmiştir.
-    /// Silindi bilgisi 90 günden sonra kalktığı için başka türlü öğrenilemez.
+    /// Silindi bilgisi 90 günden sonra kalktığı için başka türlü öğrenilemez. Yalnız son parça gelince uygulanır.
     /// </summary>
-    private async Task<bool> TamKopyaAsync()
+    private void TamKopyayaGec(List<JsonElement> kopya)
     {
-        // Elindekiler bırakılmadan önce nesil denetlenir; yenilenmişse onlar yeniden gönderilecektir.
-        var ilk = await telefon.AlAsync(0, _nesil);
-        if (!ilk.IsSuccessStatusCode)
-        {
-            await BastanAsync(ilk);
-            return false;
-        }
-
         var onceden = _esitlenmis.ToHashSet();
         _esitlenmis.Clear();
         foreach (var anahtar in _elinde.Keys.Where(a => !_bekleyen.Contains(a)).ToList())
@@ -128,54 +180,55 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
             _elinde.Remove(anahtar);
         }
 
-        await SurdurAsync();
+        foreach (var d in kopya)
+        {
+            Uygula(d);
+        }
 
         foreach (var kayit in onceden.Where(k => !_esitlenmis.Contains(k) && !_bekleyenCanlandirma.ContainsKey(k)))
         {
             Birak(kayit);
         }
-
-        return true;
     }
 
-    /// <summary>Kaldığı sıradan sonuna kadar okur; sürdüremiyorsa <c>false</c>.</summary>
-    private async Task<bool> SurdurAsync()
+    private async Task HataAsync(HttpResponseMessage yanit)
     {
-        while (true)
+        var govde = await yanit.OkuAsync();
+        switch (govde.GetProperty("kod").GetString())
         {
-            var yanit = await telefon.AlAsync(_sonra, _nesil);
-            if (!yanit.IsSuccessStatusCode)
-            {
-                await BastanAsync(yanit);
-                return false;
-            }
-
-            var govde = await yanit.OkuAsync();
-            foreach (var d in govde.GetProperty("degerler").EnumerateArray())
-            {
-                Uygula(d);
-            }
-
-            _sonra = govde.Son();
-            if (govde.GetProperty("kalan").GetInt64() == 0)
-            {
-                return true;
-            }
+            case "bastan":
+                // Sunucudaki kopya yenilendi veya eksik: orada olmayan silinmiş sayılmaz, elindeki her şey yeniden gider.
+                (_sonra, _okunan) = (0, null);
+                _nesil = govde.GetProperty("alan").GetProperty("nesil").GetGuid();
+                _bekleyen.UnionWith(_elinde.Keys);
+                _esitlenmis.Clear();
+                break;
+            case "geride":
+                (_sonra, _okunan) = (0, null);
+                break;
+            case "saat_ileri":
+                SaatiDuzelt(govde.GetProperty("simdi").GetInt64());
+                break;
+            case var kod:
+                Assert.Fail($"beklenmeyen {kod}");
+                break;
         }
     }
 
-    private async Task BastanAsync(HttpResponseMessage yanit)
+    /// <summary>Bekleyenlerin zamanı bir kez sunucununkine çekilir ve saklanır; yineleyince aynısı gider.</summary>
+    private void SaatiDuzelt(long simdi)
     {
-        var govde = await yanit.OkuAsync();
-        var kod = govde.GetProperty("kod").GetString();
-        Assert.Contains(kod, new[] { "bastan", "geride" });
-        _sonra = 0;
-        if (kod == "bastan")
+        foreach (var anahtar in _bekleyen)
         {
-            // Sunucudaki kopya yenilendi: elindeki her şey yeniden gider.
-            _nesil = govde.GetProperty("alan").GetProperty("nesil").GetGuid();
-            _bekleyen.UnionWith(_elinde.Keys);
-            _esitlenmis.Clear();
+            _elinde[anahtar] = (Math.Min(_elinde[anahtar].Zaman, simdi), _elinde[anahtar].Veri);
+        }
+
+        foreach (var bekleyen in new[] { _bekleyenSilme, _bekleyenCanlandirma })
+        {
+            foreach (var (kayit, zaman) in bekleyen.ToList())
+            {
+                bekleyen[kayit] = _isaret[kayit] = Math.Min(zaman, simdi);
+            }
         }
     }
 

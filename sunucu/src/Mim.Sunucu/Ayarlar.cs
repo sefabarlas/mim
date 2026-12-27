@@ -14,7 +14,17 @@ internal sealed record Ayarlar(
     IPNetwork? VekilAgi,
     int EnAzSurum)
 {
-    public static Ayarlar Oku(IConfiguration kaynak) => new(
+    public static Ayarlar Oku(IConfiguration kaynak)
+    {
+        var ayarlar = Hepsi(kaynak);
+
+        // Belge yalnız listedeki istemciler için geçerlidir; web istemcisi orada yoksa silme sayfası hiç çalışmaz.
+        return ayarlar.GoogleWebIstemcisi is { } web && !ayarlar.GoogleIstemcileri.Contains(web, StringComparer.Ordinal)
+            ? throw Bozuk("MIM_GOOGLE_WEB_ISTEMCISI")
+            : ayarlar;
+    }
+
+    private static Ayarlar Hepsi(IConfiguration kaynak) => new(
         Gerekli(kaynak, "MIM_DB"),
         Anahtar(kaynak, "MIM_OZET_ANAHTARI"),
         Liste(kaynak, "MIM_GOOGLE_ISTEMCILERI"),

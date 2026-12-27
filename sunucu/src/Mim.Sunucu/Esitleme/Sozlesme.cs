@@ -25,7 +25,10 @@ internal sealed record GidenDeger(
 
 internal sealed record YazmaYaniti(long Onceki, long Son, IReadOnlyList<GidenDeger> Gecersiz);
 
-internal sealed record OkumaYaniti(IReadOnlyList<GidenDeger> Degerler, long Son, long Kalan);
+internal sealed record OkumaYaniti(IReadOnlyList<GidenDeger> Degerler, long Son, long Kalan, long Tam);
+
+/// <summary>Bir yanıtta en çok kaç değer olacağı; test küçültüp parçalı okumayı dener.</summary>
+internal sealed record OkumaParcasi(int Deger = Sinir.IstekBasinaDeger);
 
 /// <summary>Sözleşmedeki sınırlar.</summary>
 internal static class Sinir
@@ -56,6 +59,8 @@ internal static class AlanHatasi
     public static IResult Geride(AlanOzeti alan) => Hata.Yanit(409, "geride", "alan", alan);
 
     public static IResult AnahtarFarkli(AlanOzeti alan) => Hata.Yanit(409, "anahtar_farkli", "alan", alan);
+
+    public static IResult SaatIleri(DateTimeOffset simdi) => Hata.Yanit(409, "saat_ileri", "simdi", simdi.ToUnixTimeMilliseconds());
 
     public static IResult Dolu => Hata.Yanit(413, "alan_dolu");
 }

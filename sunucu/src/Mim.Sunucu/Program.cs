@@ -24,6 +24,7 @@ kurucu.Services.AddSingleton<BelgeDenetimi>();
 kurucu.Services.AddSingleton<Hesap>();
 kurucu.Services.AddSingleton<Yazma>();
 kurucu.Services.AddSingleton<Okuma>();
+kurucu.Services.AddSingleton(new OkumaParcasi());
 kurucu.Services.AddSingleton<Bakim>();
 kurucu.Services.AddHostedService(hizmetler => hizmetler.GetRequiredService<Bakim>());
 kurucu.Services.AddHttpClient("kimlik", istemci => istemci.Timeout = TimeSpan.FromSeconds(10));

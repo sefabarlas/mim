@@ -7,9 +7,9 @@ using Npgsql;
 namespace Mim.Sunucu.Esitleme;
 
 /// <summary>Telefonun kaldığı sıradan sonrasını parça parça verir; istenirse alanı sıfırlar.</summary>
-internal sealed class Okuma(NpgsqlDataSource veri)
+internal sealed class Okuma(NpgsqlDataSource veri, OkumaParcasi parca)
 {
-    public async Task<IResult> OkuAsync(Guid alan, Guid kisi, Guid nesil, long sonra, CancellationToken iptal)
+    public async Task<IResult> OkuAsync(Guid alan, Guid kisi, Guid nesil, long sonra, long tam, CancellationToken iptal)
     {
         // Üç sorgu aynı anı görmeli; yoksa arada yazılan bir değer sayılmadan atlanabilir.
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
@@ -19,7 +19,7 @@ internal sealed class Okuma(NpgsqlDataSource veri)
             return Hata.Yok;
         }
 
-        if (kayit.SurdurmeHatasi(nesil, sonra, yazma: false) is { } surdurme)
+        if (kayit.SurdurmeHatasi(nesil, sonra, yazma: false, tam) is { } surdurme)
         {
             return surdurme;
         }
@@ -35,7 +35,7 @@ internal sealed class Okuma(NpgsqlDataSource veri)
             where no = 1 or toplam <= $4
             order by sira
             """,
-            alan, sonra, Sinir.IstekBasinaDeger, (long)Sinir.YanitBayt, Sinir.SatirPayi))
+            alan, sonra, parca.Deger, (long)Sinir.YanitBayt, Sinir.SatirPayi))
         await using (var satir = await komut.ExecuteReaderAsync(iptal))
         {
             while (await satir.ReadAsync(iptal))
@@ -49,7 +49,7 @@ internal sealed class Okuma(NpgsqlDataSource veri)
 
         var son = degerler.Count == 0 ? kayit.Ozet.Son : degerler[^1].Sira;
         var kalan = (long)(await baglanti.TekAsync("select count(*) from deger where alan = $1 and sira > $2", [alan, son], iptal))!;
-        return Results.Ok(new OkumaYaniti(degerler, kalan == 0 ? kayit.Ozet.Son : son, kalan));
+        return Results.Ok(new OkumaYaniti(degerler, kalan == 0 ? kayit.Ozet.Son : son, kalan, sonra == 0 ? kayit.Ozet.Son : tam));
     }
 
     public async Task<IResult> SifirlaAsync(Guid alan, Guid kisi, Guid nesil, CancellationToken iptal)

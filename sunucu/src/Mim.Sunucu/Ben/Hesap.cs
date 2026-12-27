@@ -6,7 +6,7 @@ namespace Mim.Sunucu.Ben;
 /// <summary>Telefonun bir alan için bildiği: kimliği, kaçıncı kez baştan başladığı, anahtarının izi, son sırası.</summary>
 internal sealed record AlanOzeti(Guid Id, Guid Nesil, byte[]? Iz, long Son);
 
-internal enum EklemeSonucu
+internal enum IslemSonucu
 {
     Tamam,
     SayiGecersiz,
@@ -72,25 +72,25 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
         return (new(jeton, cihaz, yeni, ozeti!), false);
     }
 
-    public async Task<EklemeSonucu> GirisEkleAsync(Guid kisi, string saglayici, byte[] ozet, string sayi, CancellationToken iptal)
+    public async Task<IslemSonucu> GirisEkleAsync(Guid kisi, string saglayici, byte[] ozet, string sayi, CancellationToken iptal)
     {
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await using var islem = await KilitleAsync(baglanti, iptal);
         if (!await SayiHarcaAsync(baglanti, sayi, iptal))
         {
-            return EklemeSonucu.SayiGecersiz;
+            return IslemSonucu.SayiGecersiz;
         }
 
         if (await baglanti.TekAsync("select 1 from kisi where id = $1", [kisi], iptal) is null)
         {
-            return EklemeSonucu.HesapYok;
+            return IslemSonucu.HesapYok;
         }
 
         // Çakışırsa ya bu giriş başkasınındır ya da kişinin bu sağlayıcıdan başka bir girişi vardır.
         await baglanti.YazAsync("insert into giris (saglayici, ozet, kisi) values ($1, $2, $3) on conflict do nothing", [saglayici, ozet, kisi], iptal);
         var sahibi = await KisiBulAsync(baglanti, saglayici, ozet, iptal);
         await islem.CommitAsync(iptal);
-        return sahibi == kisi ? EklemeSonucu.Tamam : EklemeSonucu.Kullaniliyor;
+        return sahibi == kisi ? IslemSonucu.Tamam : IslemSonucu.Kullaniliyor;
     }
 
     /// <summary>Kişiyi, kişisel alanını ve bütün değerlerini siler. Kişi yoksa bir şey yapmaz.</summary>
@@ -103,22 +103,23 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
     }
 
     /// <summary>Uygulamayı kaldırmış kişi için: girişi olan hesabı siler, olmayan için hesap açmaz.</summary>
-    public async Task<bool> GirisleSilAsync(string saglayici, byte[] ozet, string sayi, CancellationToken iptal)
+    public async Task<IslemSonucu> GirisleSilAsync(string saglayici, byte[] ozet, string sayi, CancellationToken iptal)
     {
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await using var islem = await KilitleAsync(baglanti, iptal);
         if (!await SayiHarcaAsync(baglanti, sayi, iptal))
         {
-            return false;
+            return IslemSonucu.SayiGecersiz;
         }
 
-        if (await KisiBulAsync(baglanti, saglayici, ozet, iptal) is { } kisi)
+        var kisi = await KisiBulAsync(baglanti, saglayici, ozet, iptal);
+        if (kisi is not null)
         {
-            await SilAsync(baglanti, kisi, iptal);
+            await SilAsync(baglanti, kisi.Value, iptal);
         }
 
         await islem.CommitAsync(iptal);
-        return true;
+        return kisi is null ? IslemSonucu.HesapYok : IslemSonucu.Tamam;
     }
 
     public static async Task<AlanOzeti?> KisiselAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)

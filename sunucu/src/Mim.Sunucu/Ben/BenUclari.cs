@@ -57,9 +57,9 @@ internal static class BenUclari
                 BelgeSonucu.Ulasilamadi => Hata.Ulasilamadi,
                 BelgeSonucu.Gecerli { Ozet: var ozet } => await hesap.GirisEkleAsync(oturum.Kisi, istek.Saglayici, ozet, istek.Sayi, iptal) switch
                 {
-                    EklemeSonucu.Tamam => Results.NoContent(),
-                    EklemeSonucu.Kullaniliyor => Hata.Yanit(409, "giris_kullaniliyor"),
-                    EklemeSonucu.HesapYok => Hata.GirisGerekli,
+                    IslemSonucu.Tamam => Results.NoContent(),
+                    IslemSonucu.Kullaniliyor => Hata.Yanit(409, "giris_kullaniliyor"),
+                    IslemSonucu.HesapYok => Hata.GirisGerekli,
                     _ => Hata.BelgeGecersiz,
                 },
                 _ => Hata.BelgeGecersiz,

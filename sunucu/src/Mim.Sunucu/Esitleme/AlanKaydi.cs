@@ -24,10 +24,12 @@ internal sealed record AlanKaydi(AlanOzeti Ozet, long Temizlenen, long Bayt)
     /// <summary>
     /// Telefonun bildiği hâl sunucudakini sürdüremiyorsa nedeni. Sıfırdan okumak her zaman geçer; yazmak ise
     /// silindi bilgisi temizlenmiş bir alanda okumadan olmaz, yoksa silinmiş iş yarım geri gelir.
+    /// <paramref name="tam"/>, sıfırdan okumanın başladığı andaki son sıradır: ondan önce temizlenenler okunan kopyada
+    /// zaten yoktur, parçalı okuma yarıda kesilmez.
     /// </summary>
-    public IResult? SurdurmeHatasi(Guid nesil, long sonra, bool yazma) =>
-        nesil != Ozet.Nesil || sonra > Ozet.Son ? AlanHatasi.Bastan(Ozet)
-        : sonra < Temizlenen && (yazma || sonra > 0) ? AlanHatasi.Geride(Ozet)
+    public IResult? SurdurmeHatasi(Guid nesil, long sonra, bool yazma, long tam = 0) =>
+        nesil != Ozet.Nesil || Math.Max(sonra, tam) > Ozet.Son ? AlanHatasi.Bastan(Ozet)
+        : Math.Max(sonra, tam) < Temizlenen && (yazma || sonra > 0) ? AlanHatasi.Geride(Ozet)
         : null;
 
     private static async Task<AlanKaydi?> BulAsync(NpgsqlConnection baglanti, string sorgu, Guid alan, Guid kisi, CancellationToken iptal)

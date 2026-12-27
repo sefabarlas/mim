@@ -67,28 +67,29 @@ public sealed class YazmaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         Assert.Equal(once, (await _t.HepsiAsync()).Select(d => d.ToString()));
     }
 
-    [Fact]
-    public async Task IleriSaatCekilir()
+    [Theory]
+    [InlineData("deger")]
+    [InlineData("silme")]
+    [InlineData("canlandirma")]
+    public async Task IleriSaatReddedilir_HicbirSeyYazilmaz(string ne)
     {
-        var sinir = An + 5 * 60_000;
-        var yanit = await _t.YazAsync(Deger("is", "ad", An + 2 * 3_600_000, "ileri"));
-        Assert.Equal((sinir, "ileri"), (Assert.Single(yanit.Gecersiz()).Zaman(), yanit.Gecersiz()[0].Veri()));
-
-        Ortam.Saat.Advance(TimeSpan.FromMinutes(6));
-        await _t.YazAsync(Deger("is", "ad", sinir + 1, "doğru"));
-        Assert.Equal("doğru", await _t.DegerAsync("is", "ad"));
+        var ileri = An + 5 * 60_000 + 1;
+        var yanit = ne switch
+        {
+            "deger" => await _t.GonderAsync([Deger("bir", "ad", An, "x"), Deger("is", "ad", ileri, "ileri")]),
+            "silme" => await _t.GonderAsync([Deger("bir", "ad", An, "x"), Silme("is", ileri)]),
+            _ => await _t.GonderAsync([Deger("bir", "ad", An, "x")], canlandir: [("is", ileri)]),
+        };
+        var govde = await yanit.HataAsync(409, "saat_ileri");
+        Assert.Equal(An, govde.GetProperty("simdi").GetInt64());
+        Assert.Empty(await _t.HepsiAsync());
     }
 
     [Fact]
-    public async Task IleriSaatliIstekYinelenirse_HicbirSeyDegismez()
+    public async Task BesDakikayaKadarIleriSaatOlduguGibiYazilir()
     {
-        var ilk = await _t.YazAsync(Deger("is", "ad", An + 3_600_000, "ileri"));
-        Ortam.Saat.Advance(TimeSpan.FromSeconds(3));
-        var ikinci = await _t.YazAsync(Deger("is", "ad", An + 3_600_000, "ileri"));
-
-        // Zaman ilerleseydi sıra değişmediği için öbür telefonlar öğrenemezdi; sonraki düzenlemeleri haksız yere kaybederdi.
-        Assert.Equal(An + 5 * 60_000, Assert.Single(ikinci.Gecersiz()).Zaman());
-        Assert.Equal((ilk.Son(), An + 5 * 60_000), (ikinci.Son(), Assert.Single(await _t.HepsiAsync()).Zaman()));
+        Assert.Empty((await _t.YazAsync(Deger("is", "ad", An + 5 * 60_000, "ileri"))).Gecersiz());
+        Assert.Equal(An + 5 * 60_000, Assert.Single(await _t.HepsiAsync()).Zaman());
     }
 
     [Fact]
@@ -157,8 +158,28 @@ public sealed class YazmaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         var yanit = await _t.CanlandirAsync("is", An, Deger("is", "ad", An, "ilaç"));
         Assert.Equal(ilk.Son(), yanit.Son());
         Assert.Equal("aç karnına", await _t.DegerAsync("is", "not"));
-        await _t.CanlandirAsync("bilinmeyen", An);
         Assert.Equal(2, (await _t.HepsiAsync()).Count);
+    }
+
+    /// <summary>Silindi bilgisi 90 günden sonra kalkar; o iş sonradan geri getirilince eski bir silme onu yine silmemeli.</summary>
+    [Fact]
+    public async Task SilindiBilgisiKalmamisIsGeriGelince_EskiSilmeGecmez()
+    {
+        var ilk = await _t.CanlandirAsync("is", An, Deger("is", "ad", An, "ilaç"));
+        Assert.Equal(ilk.Son(), (await _t.CanlandirAsync("is", An, Deger("is", "ad", An, "ilaç"))).Son());
+        await _t.YazAsync(Silme("is", An - 10));
+        Assert.Equal("ilaç", await _t.DegerAsync("is", "ad"));
+        await _t.YazAsync(Silme("is", An + 1));
+        Assert.True(Assert.Single(await _t.HepsiAsync()).Silindi());
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task BilinmeyenKaydinCanlandirmasiVeSilmesiBirlikteGelince_BoyutDogruKalir(int fark)
+    {
+        await (await _t.GonderAsync([Silme("is", An + fark)], canlandir: [("is", An)])).TamamAsync();
+        Assert.Equal(100, await Ortam.SorAsync<long>("select bayt from alan where id = $1", _t.Alan));
     }
 
     [Fact]

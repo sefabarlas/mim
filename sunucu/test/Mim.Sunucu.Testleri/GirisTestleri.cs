@@ -126,6 +126,22 @@ public sealed class GirisTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     }
 
     [Fact]
+    public async Task SaglayiciAnahtarDegistirince_SonrakiGirisGecer()
+    {
+        await Ortam.GirAsync("sefa");
+        Ortam.Kimlik.AnahtarDegistir();
+        var gecti = false;
+        for (var i = 0; i < 20 && !gecti; i++)
+        {
+            var sayi = await Ortam.SayiAsync();
+            gecti = (await GirisAsync(Ortam.Kimlik.Belge("sefa", sayi), sayi)).IsSuccessStatusCode;
+            await Task.Delay(100, Iptal);
+        }
+
+        Assert.True(gecti);
+    }
+
+    [Fact]
     public async Task KayitKapaliyken_YeniKisi403_EskiKisiGirer()
     {
         await Ortam.GirAsync("sefa");

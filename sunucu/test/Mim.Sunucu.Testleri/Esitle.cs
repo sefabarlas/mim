@@ -60,18 +60,19 @@ internal static class Esitle
     public static Task<HttpResponseMessage> SifirlaAsync(this Telefon telefon, Guid nesil) =>
         telefon.Istemci.PostAsJsonAsync($"/v1/alan/{telefon.Alan}/sifirla", new { nesil });
 
-    public static Task<HttpResponseMessage> AlAsync(this Telefon telefon, long sonra = 0, Guid? nesil = null, Guid? alan = null) =>
-        telefon.Istemci.GetAsync($"/v1/alan/{alan ?? telefon.Alan}/degisiklik?nesil={nesil ?? telefon.Nesil}&sonra={sonra}");
+    public static Task<HttpResponseMessage> AlAsync(this Telefon telefon, long sonra = 0, Guid? nesil = null, Guid? alan = null, long tam = 0) =>
+        telefon.Istemci.GetAsync($"/v1/alan/{alan ?? telefon.Alan}/degisiklik?nesil={nesil ?? telefon.Nesil}&sonra={sonra}&tam={tam}");
 
     /// <summary>Alanın sıfırdan okunan bütün satırları, sırayla.</summary>
     public static async Task<List<JsonElement>> HepsiAsync(this Telefon telefon)
     {
         var satirlar = new List<JsonElement>();
-        for (var sonra = 0L; ;)
+        for (long sonra = 0, tam = 0; ;)
         {
-            var parca = await (await telefon.AlAsync(sonra)).TamamAsync();
+            var parca = await (await telefon.AlAsync(sonra, tam: tam)).TamamAsync();
             satirlar.AddRange(parca.GetProperty("degerler").EnumerateArray());
             sonra = parca.GetProperty("son").GetInt64();
+            tam = parca.GetProperty("tam").GetInt64();
             if (parca.GetProperty("kalan").GetInt64() == 0)
             {
                 return satirlar;

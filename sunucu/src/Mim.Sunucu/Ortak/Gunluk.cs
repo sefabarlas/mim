@@ -57,7 +57,7 @@ internal static partial class Gunluk
         }
         catch (BadHttpRequestException hata)
         {
-            await (hata.StatusCode == 413 ? Hata.CokBuyuk : Hata.Yanit(hata.StatusCode, "gecersiz_istek")).ExecuteAsync(baglam);
+            await Karsilik(hata.StatusCode).ExecuteAsync(baglam);
             return null;
         }
         catch (NpgsqlException hata) when (hata.IsTransient)
@@ -77,12 +77,16 @@ internal static partial class Gunluk
     /// <summary>Yol bulunamadı, yöntem veya içerik türü yanlış: çatı gövdesiz yanıtlar.</summary>
     private static IResult? GovdesizHata(HttpResponse yanit) =>
         yanit.StatusCode < 400 || yanit.HasStarted || yanit.ContentLength is not null || yanit.ContentType is not null ? null
-        : yanit.StatusCode switch
-        {
-            404 => Hata.Yok,
-            413 => Hata.CokBuyuk,
-            var durum => Hata.Yanit(durum, "gecersiz_istek"),
-        };
+        : Karsilik(yanit.StatusCode);
+
+    private static IResult Karsilik(int durum) => durum switch
+    {
+        404 => Hata.Yok,
+        // Bağlantı gövdenin ortasında durdu. İstek doğrudur, telefon yinelemelidir.
+        408 => Hata.Ulasilamadi,
+        413 => Hata.CokBuyuk,
+        _ => Hata.Yanit(durum, "gecersiz_istek"),
+    };
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{Yontem} {Yol} {Durum} {Sure}ms")]
     private static partial void Istek(ILogger gunluk, string yontem, string yol, int durum, long sure);

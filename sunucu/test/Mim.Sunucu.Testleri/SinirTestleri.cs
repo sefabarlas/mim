@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using Mim.Sunucu.Ortak;
 using static Mim.Sunucu.Testleri.Esitle;
@@ -57,6 +58,28 @@ public sealed class SinirTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         Ortam.Hiz = new();
         await AsincayaKadarAsync(() => Adresten("10.0.0.1").PostAsync("/v1/giris/basla", null, Iptal), 10);
         Assert.Equal(HttpStatusCode.OK, (await Adresten("10.0.0.2").PostAsync("/v1/giris/basla", null, Iptal)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Ipv6_AyniAgTekSayilir()
+    {
+        Ortam.Hiz = new();
+        var n = 0;
+        await AsincayaKadarAsync(() => Adresten($"2001:db8:1:2::{++n:x}").PostAsync("/v1/giris/basla", null, Iptal), 10);
+        Assert.Equal(HttpStatusCode.OK, (await Adresten("2001:db8:1:3::1").PostAsync("/v1/giris/basla", null, Iptal)).StatusCode);
+    }
+
+    [Fact]
+    public async Task YarimKalanGonderme503_TelefonYineler()
+    {
+        Ortam.UseKestrel(0);
+        Ortam.StartServer();
+        using var baglanti = new TcpClient();
+        await baglanti.ConnectAsync(IPAddress.Loopback, Ortam.ClientOptions.BaseAddress.Port, Iptal);
+        await using var akis = baglanti.GetStream();
+        await akis.WriteAsync("POST /v1/giris HTTP/1.1\r\nHost: localhost\r\nX-Mim-Surum: 1\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{"u8.ToArray(), Iptal);
+        using var okuyucu = new StreamReader(akis);
+        Assert.Equal("HTTP/1.1 503 Service Unavailable", await okuyucu.ReadLineAsync(Iptal));
     }
 
     [Fact]

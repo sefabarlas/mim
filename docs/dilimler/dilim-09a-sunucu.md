@@ -51,11 +51,11 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | `POST /v1/ben/giris` | `{"saglayici","belge","sayi"}` → 204 |
 | `DELETE /v1/ben/cihaz/{c}` | → 204; kendi cihazıysa çıkıştır |
 | `DELETE /v1/ben` | → 204 |
-| `GET /v1/alan/{a}/degisiklik?nesil=…&sonra=N` | → `{"degerler":[değer + "sira"],"son","kalan"}`; en çok 500 satır ve 1 MB, sıraya göre |
+| `GET /v1/alan/{a}/degisiklik?nesil=…&sonra=N&tam=T` | → `{"degerler":[değer + "sira"],"son","kalan","tam"}`; en çok 500 satır ve 1 MB, sıraya göre. `tam` yalnız sıfırdan okurken gerekir (kural 8), yoksa 0 |
 | `POST /v1/alan/{a}/degisiklik` | `{"nesil","iz","sonra","canlandir":[{"kayit","zaman"}],"degerler":[…]}` → `{"onceki","son","gecersiz":[…]}`; `canlandir` ve `degerler` birlikte en çok 500 |
 | `POST /v1/alan/{a}/sifirla` | `{"nesil"}` → `alan` |
 | `GET /saglik` | → 200 veya 503 |
-| `GET /hesap-silme`, `POST /hesap-silme` | Sayfa; `{"belge","sayi"}` → 204 |
+| `GET /hesap-silme`, `POST /hesap-silme` | Sayfa; `{"belge","sayi"}` → 204, o Google hesabıyla açılmış Mim hesabı yoksa 404 |
 
 `alan` her yerde `{"id","nesil","iz","son"}` biçimindedir; veri yoksa `iz` boştur (`null`).
 
@@ -69,33 +69,36 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | 403 | `kayit_kapali` | “Mim şu an yeni hesap açmıyor” |
 | 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
 | 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
-| 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, her şeyi yeniden gönderip alır |
+| 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, **bütün “eşitlendi” işaretlerini kaldırır**, önce sıfırdan okur, sonra elindeki her şeyi gönderir |
+| 409 | `saat_ileri` | Telefonun saati 5 dakikadan çok ileri, hiçbir şey yazılmadı: bekleyenlerden yanıttaki `simdi`’den ileri olanları `simdi`’ye çeker, **saklar** ve yeniden gönderir |
 | 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
 | 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
-| 503 | `ulasilamadi` | Google, Apple veya veritabanı yanıt vermiyor; biraz sonra yeniden dener |
+| 503 | `ulasilamadi` | Google, Apple veya veritabanı yanıt vermiyor ya da gövde yarıda kaldı; biraz sonra yeniden dener |
 | 500 | `hata` | Beklenmeyen hata; biraz sonra yeniden dener |
 | 404, 405, 415 | `yok`, `gecersiz_istek` | Yol veya yöntem yok |
-| 413 | `cok_buyuk`, `alan_dolu` | İsteği böler; alan dolduysa söyler |
+| 413 | `cok_buyuk`, `alan_dolu` | İsteği böler; `canlandir` ilk parçada gider. Alan dolduysa söyler ve bekleyen silmeleri tek başına gönderir: yer açan istek her zaman geçer |
 | 426 | `guncelle` | “Mim’i güncelle” |
 | 429 | `yavasla` | `Retry-After` kadar bekler |
 
 ### Değerin geçerliliği
 
-1. `zaman`, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlası `şimdi + 5 dk`’ya çekilir.
+1. `zaman`, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlası varsa bütün istek `saat_ileri` ile geri döner. Sunucu zamanı kendisi değiştirmez: yinelenen istek her seferinde daha yeni bir zaman alır, arada yapılan değişikliği ezerdi.
 2. Aynı `kayit` ve `etiket` için büyük `zaman` kazanır. Eşitse `veri` baytlarının sırası büyük olan kazanır; böylece istek hangi sırayla ve kaç kez gelirse gelsin sonuç aynıdır.
 3. Kazanan yeni bir sıra numarası alır. Aynı `veri` yeniden gelirse hiçbir şey değişmez, `zaman` da: ilerleseydi öbür telefonlar bunu öğrenemezdi.
 4. **Silme her düzenlemeye üstün gelir:** kaydın bütün değerleri silinir, yerine silindi bilgisi kalır. Sonradan gelen düzenleme, zamanı daha yeni olsa bile yazılmaz.
-5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisinin yerini “canlandı” bilgisi alır; ondan eski bir silme artık geçmez. Böylece yanıtı kaybolup yinelenen silme, geri getirilen işi yeniden silmez. Kaydın bütün değerleri aynı istekte gelir. Silinmemiş kayıtta canlandırma bir şey değiştirmez.
-6. Sunucuda kalan, gönderilenden farklıysa (kaybetti, zamanı çekildi, silinmiş) `gecersiz` içinde döner, telefon onu yazar. Geçmeyen silmede kaydın bütün değerleri döner.
+5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisinin yerini “canlandı” bilgisi alır; ondan eski bir silme artık geçmez. Böylece yanıtı kaybolup yinelenen silme, geri getirilen işi yeniden silmez. Kaydın bütün değerleri aynı istekte gelir; istek bölünürse `canlandir` ilk parçadadır. Sunucuda hiç olmayan kayda da “canlandı” yazılır: silindi bilgisi 90 günden sonra kalkmış olabilir, başka telefonda bekleyen eski bir silme geri getirileni silmemeli. Sunucuda duran kayıtta canlandırma bir şey değiştirmez; henüz gönderilmemiş silmesini geri alan telefon yalnız kendi silmesini geri almış olur.
+6. Sunucuda kalan, gönderilenden farklıysa (kaybetti veya silinmiş) `gecersiz` içinde döner, telefon onu yazar. Geçmeyen silmede kaydın bütün değerleri döner.
 7. Telefon yeni değişikliğe en az, o alan için bildiği `zaman` + 1 verir. Canlandırırken o kaydın gönderilmemiş silmesini bırakır.
-8. **Sıfırdan okumak (`sonra=0`) tam kopyadır:** daha önce eşitlenmiş olup orada bulunmayan kayıt silinmiştir, telefon onu bırakır. Hiç eşitlenmemiş kayıt durur.
-9. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
+8. **Sıfırdan okumak (`sonra=0`) tam kopyadır:** daha önce eşitlenmiş olup orada bulunmayan kayıt silinmiştir, telefon onu bırakır. Hiç eşitlenmemiş kayıt durur; yanıtı kaybolduğu için eşitlendiği bilinmeyen de öyle, şüphede iş silinmez. Daha önce eşitlenmiş telefon, sıfırdan okuması bitmeden yazmaz.
+9. **Okuma parça parça gelir, bitince tek seferde işlenir:** telefon parçaları biriktirir, `kalan` 0 olunca hepsini ve sırasını birlikte yazar. Parça sınırı bir işin alanlarını bölebilir; erken işlense yarım iş görünürdü. Yanıttaki `tam`, sonraki parçanın isteğine aynen konur. Yarıda kalan okuma atılır, eski sıradan yeniden başlar.
+10. Yazarken bir kaydın bekleyen değerleri aynı istekte gider.
+11. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
 
 ### Nesil ve iz
 
 - **`iz`** kişisel anahtarın parmak izidir (32 bayt, telefon hesaplar; anahtar bulunamaz). İlk yazan telefon koyar. İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisi `anahtar_farkli` alır; iki anahtarla karışık veri hiç oluşmaz.
-- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Okurken de yazarken de nesil tutmuyorsa veya `sonra` alanın son sırasından büyükse telefon `bastan` alır. `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eskiyse `geride` alır ve hiçbir şey yazılmaz: yoksa 90 günden önce silinmiş bir işe yaptığı değişiklik onu yarım geri getirir. Yazarken `sonra=0` da buna girer: silindi bilgisi temizlenmiş alana, önce okumamış telefon yazamaz.
-- **Yedekten dönen sunucuda bütün nesiller yenilenir** (`mim nesil-yenile`). Yapılmazsa, eski yedekteki sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
+- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Okurken de yazarken de nesil tutmuyorsa veya `sonra` alanın son sırasından büyükse telefon `bastan` alır. `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eskiyse `geride` alır (sıfırdan okurken `sonra` yerine, büyükse `tam` sayılır) ve hiçbir şey yazılmaz: yoksa 90 günden önce silinmiş bir işe yaptığı değişiklik onu yarım geri getirir. Yazarken `sonra=0` da buna girer: silindi bilgisi temizlenmiş alana, önce okumamış telefon yazamaz.
+- **Yedekten dönen sunucuda bütün nesiller yenilenir** (`mim nesil-yenile`). Yapılmazsa, eski yedekteki sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar. Yedekten sonra silinmiş işler geri gelir; yedekten sonra eklenenler telefonlardan yeniden toplanır.
 
 ## Özellikle denenecek durumlar
 
@@ -222,7 +225,7 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 - [x] Test yaz: `BuyukZamanKazanir`, `KucukZamanGecersizdeKazananiDoner`, `AyriEtiketlerIkisiDeKalir`
 - [x] Test yaz: `EsitZamanda_GelisSirasiSonucuDegistirmez`: iki değer iki sırayla da gönderilir, sonuç aynı
 - [x] Test yaz: `AyniIstekIkiKez_SiraDegismez`
-- [x] Test yaz: `IleriSaatCekilir`: 2 saat ileri `zaman`, `şimdi + 5 dk` olur; 5 dakika sonra başka telefonun yazdığı kazanır
+- [x] Test yaz: `IleriSaatReddedilir_HicbirSeyYazilmaz`: 5 dakikadan çok ileri `zaman` 409 `saat_ileri`; tam 5 dakika yazılır (inceleme sonrası değişti, eskiden çekiliyordu)
 - [x] Test yaz: `SilmeDahaYeniDuzenlemeyiYener`, `SilinenKaydinVerisiVeritabanindaKalmaz`
 - [x] Test yaz: `YinelenenEskiSilme_CanlananiSilmez`, `GecmeyenSilmedeKaydinDegerleriDoner`
 - [x] Test yaz: `CanlandirmaGeriGetirir`; silmeden eski canlandırma getirmez; silinmemiş kayıtta bir şey değiştirmez

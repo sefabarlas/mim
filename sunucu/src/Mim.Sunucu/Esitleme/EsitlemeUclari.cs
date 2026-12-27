@@ -28,8 +28,8 @@ internal static class EsitlemeUclari
             return sonuc;
         });
 
-        grup.MapGet("/degisiklik", (Guid a, Guid nesil, long sonra, Oturum oturum, Okuma okuma, CancellationToken iptal) =>
-            sonra < 0 ? Task.FromResult(Hata.GecersizIstek) : okuma.OkuAsync(a, oturum.Kisi, nesil, sonra, iptal));
+        grup.MapGet("/degisiklik", (Guid a, Guid nesil, long sonra, Oturum oturum, Okuma okuma, CancellationToken iptal, long tam = 0) =>
+            sonra < 0 || tam < 0 ? Task.FromResult(Hata.GecersizIstek) : okuma.OkuAsync(a, oturum.Kisi, nesil, sonra, tam, iptal));
 
         grup.MapPost("/degisiklik", (Guid a, YazmaIstegi istek, Oturum oturum, Yazma yazma, CancellationToken iptal) =>
             Yazma.Gecerli(istek) ? yazma.YazAsync(a, oturum.Kisi, istek, iptal) : Task.FromResult(Hata.GecersizIstek));

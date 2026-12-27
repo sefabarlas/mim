@@ -21,6 +21,7 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         var dusenler = await Task.WhenAll(Enumerable.Range(0, Kol).Select(kol => Task.Run(async () =>
         {
             await using var ortam = await SunucuOrtami.KurAsync(Kap);
+            ortam.Parca = new(7);
             for (var tohum = ilk + kol; tohum < ilk + tur; tohum += Kol)
             {
                 try
@@ -55,6 +56,14 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         var canlanan = new HashSet<string>();
         var sifirlanir = r.Next(4) == 0;
         var sifirlandi = false;
+
+        // Saatler doğruyken geri getirilen iş kaybolmamalı; yanlış saatte eski bir silme haklı olarak yenebilir.
+        // Henüz gönderilmemiş silmesini geri alan ise yalnız kendi silmesini geri almıştır, öbür telefonunki geçerlidir.
+        var saatlerDogru = tohum % 3 == 0;
+        var geriGetirilen = new HashSet<string>();
+
+        // Yanıtı kaybolan yeni iş, silindi bilgisi de temizlenmişse yeniden gönderilir: şüphede iş kalır, silinmez.
+        var supheli = new HashSet<string>();
         var no = 0;
         for (var adim = 0; adim < Adim; adim++)
         {
@@ -77,11 +86,20 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
                 case < 47 when t.Kayitlar is { Count: > 0 } kayitlar:
                     var gidecek = kayitlar[r.Next(kayitlar.Count)];
                     silinen.Add(gidecek);
+                    geriGetirilen.Remove(gidecek);
                     t.Sil(gidecek);
                     break;
                 case < 52 when t.Silinenler is { Count: > 0 } silinenler:
                     var donen = silinenler[r.Next(silinenler.Count)];
-                    canlanan.Add(donen);
+                    if (canlanan.Add(donen) && !t.SilmesiBekliyor(donen))
+                    {
+                        geriGetirilen.Add(donen);
+                    }
+                    else
+                    {
+                        geriGetirilen.Remove(donen);
+                    }
+
                     t.Canlandir(donen, etiket => $"{etiket}c{adim}");
                     break;
                 case < 68:
@@ -90,14 +108,18 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
                 case < 74:
                     await t.GonderAsync(yanitKayip: true);
                     break;
+                case < 80:
+                    await t.ParcaAlAsync();
+                    break;
                 case < 90:
                     await t.AlAsync();
                     break;
-                case < 97:
+                case < 97 when !saatlerDogru:
                     t.SaatFarki = TimeSpan.FromSeconds(r.Next(-600, 601));
                     break;
                 case 97:
                     ortam.Saat.Advance(TimeSpan.FromDays(100));
+                    supheli.UnionWith(telefonlar.SelectMany(x => x.BelkiGiden));
                     await bakim.CalistirAsync(Iptal);
                     break;
                 case 98 when sifirlanir:
@@ -135,12 +157,12 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
             await ortam.SorAsync<long>("select bayt from alan where id = $1", asil.Alan));
         if (!sifirlandi)
         {
-            foreach (var kayit in acilan.Except(silinen))
+            foreach (var kayit in acilan.Except(silinen).Concat(saatlerDogru ? geriGetirilen : []))
             {
-                Assert.True(TelefonModeli.Etiketler.All(e => sunucu.ContainsKey((kayit, e))), $"silinmemiş {kayit} eksik");
+                Assert.True(TelefonModeli.Etiketler.All(e => sunucu.ContainsKey((kayit, e))), $"silinmemiş veya geri getirilmiş {kayit} eksik");
             }
 
-            var geriGelen = silinen.Except(canlanan).Where(k => sunucu.Keys.Any(a => a.Item1 == k)).ToList();
+            var geriGelen = silinen.Except(canlanan).Except(supheli).Where(k => sunucu.Keys.Any(a => a.Item1 == k)).ToList();
             Assert.True(geriGelen.Count == 0, $"silinmiş işler geri geldi: {string.Join(", ", geriGelen)}");
         }
 

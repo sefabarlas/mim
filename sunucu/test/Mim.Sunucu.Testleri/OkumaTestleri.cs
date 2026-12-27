@@ -30,9 +30,10 @@ public sealed class OkumaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
 
         var gelen = new List<string>();
         var kalanlar = new List<long>();
-        for (var sonra = 0L; kalanlar is not [.., 0];)
+        for (long sonra = 0, tam = 0; kalanlar is not [.., 0];)
         {
-            var parca = await (await _t.AlAsync(sonra)).TamamAsync();
+            var parca = await (await _t.AlAsync(sonra, tam: tam)).TamamAsync();
+            tam = parca.GetProperty("tam").GetInt64();
             gelen.AddRange(parca.GetProperty("degerler").EnumerateArray().Select(d => d.Veri()!));
             kalanlar.Add(parca.GetProperty("kalan").GetInt64());
             sonra = parca.Son();
@@ -82,6 +83,7 @@ public sealed class OkumaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     [InlineData("nesil=bozuk&sonra=0")]
     [InlineData("nesil=6d1b7b1e-6a0e-4c0c-8f43-0c3f7a1c2b10&sonra=x")]
     [InlineData("nesil=6d1b7b1e-6a0e-4c0c-8f43-0c3f7a1c2b10&sonra=-1")]
+    [InlineData("nesil=6d1b7b1e-6a0e-4c0c-8f43-0c3f7a1c2b10&sonra=0&tam=-1")]
     public async Task BozukSorgu400(string sorgu) =>
         await (await _t.Istemci.GetAsync($"/v1/alan/{_t.Alan}/degisiklik?{sorgu}", Iptal)).HataAsync(400, "gecersiz_istek");
 
@@ -100,6 +102,30 @@ public sealed class OkumaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         await (await _t.GonderAsync([Deger("silinen", "ad", An, "yarım")], sonra: 0)).HataAsync(409, "geride");
         await (await _t.AlAsync(son)).TamamAsync();
         Assert.Equal("ilaç", Assert.Single(await _t.HepsiAsync()).Veri());
+    }
+
+    [Fact]
+    public async Task TemizlenmisBuyukAlanSonunaKadarOkunur()
+    {
+        await _t.YazAsync([.. Enumerable.Range(0, 500).Select(n => Deger($"is{n}", "ad", An, "x"))]);
+        await _t.YazAsync([.. Enumerable.Range(500, 200).Select(n => Deger($"is{n}", "ad", An, "x")), Silme("silinen", An)]);
+        Ortam.Saat.Advance(TimeSpan.FromDays(91));
+        await TemizleAsync();
+
+        var yeni = await Ortam.GirAsync("sefa", "ios");
+        Assert.Equal(700, (await yeni.HepsiAsync()).Count);
+    }
+
+    [Fact]
+    public async Task YarimKalanTamKopya_AradaTemizlikOlduysaBastanBaslar()
+    {
+        await _t.YazAsync([.. Enumerable.Range(0, 500).Select(n => Deger($"is{n}", "ad", An, "x"))]);
+        await _t.YazAsync(Deger("son", "ad", An, "x"));
+        var parca = await (await _t.AlAsync()).TamamAsync();
+        await _t.YazAsync(Silme("is1", An));
+        Ortam.Saat.Advance(TimeSpan.FromDays(91));
+        await TemizleAsync();
+        await (await _t.AlAsync(parca.Son(), tam: parca.GetProperty("tam").GetInt64())).HataAsync(409, "geride");
     }
 
     [Fact]

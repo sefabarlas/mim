@@ -11,11 +11,16 @@ namespace Mim.Sunucu.Testleri;
 /// <summary>Google ve Apple’ın yerine geçer: anahtarlarını yayımlar, istenen belgeyi imzalar.</summary>
 public sealed class SahteKimlik : HttpMessageHandler
 {
-    private static readonly RsaSecurityKey Google = new(RSA.Create(2048)) { KeyId = "g1" };
     private static readonly RsaSecurityKey Apple = new(RSA.Create(2048)) { KeyId = "a1" };
+    private static readonly RsaSecurityKey IlkGoogle = new(RSA.Create(2048)) { KeyId = "g1" };
+    private static readonly RsaSecurityKey IkinciGoogle = new(RSA.Create(2048)) { KeyId = "g2" };
     private static readonly RsaSecurityKey Yabanci = new(RSA.Create(2048)) { KeyId = "g1" };
 
+    private RsaSecurityKey Google { get; set; } = IlkGoogle;
+
     public bool Kapali { get; set; }
+
+    public void AnahtarDegistir() => Google = IkinciGoogle;
 
     public DateTimeOffset Simdi { get; set; } = SunucuOrtami.Baslangic;
 

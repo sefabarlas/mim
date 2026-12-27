@@ -57,7 +57,8 @@ internal sealed class BelgeDenetimi
             return new BelgeSonucu.Ulasilamadi();
         }
 
-        // Anahtarlar ConfigurationManager’dan gelir; tanınmayan anahtar numarasında bir kez yeniler.
+        // Tanınmayan anahtar numarası arkada bir yenileme başlatır; o giriş geçmez, sonraki geçer. Google ve Apple yeni
+        // anahtarı kullanmadan önce yayımladığı için bu yalnız beklenmedik bir değişiklikte görülür.
         var sonuc = await _okuyucu.ValidateTokenAsync(belge, new TokenValidationParameters
         {
             ConfigurationManager = bilgi.Yonetici,
