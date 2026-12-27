@@ -1,6 +1,6 @@
 # Mim sunucusu
 
-27 Ara 2026 · Durum: **taslak, onay bekliyor**. Davranış [birlikte.md](urun/birlikte.md) içindedir; bu belge arkasındaki sunucuyu anlatır.
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026), kurulmadı. Davranış [birlikte.md](urun/birlikte.md) içindedir; bu belge arkasındaki sunucuyu anlatır.
 
 ## Görevi
 
@@ -25,7 +25,7 @@ Omvila’nın iki sunucusu var (kaynak: Omvila deposundaki `canli-ortam.md`, `te
 | Mim sorun çıkarırsa | Salonların randevusu etkilenir | Bir demo aksar |
 | Ek masraf | Yok | Yok, yıllığı ödenmiş |
 
-**Önerim test sunucusu.** Canlıya koymanın kazancı küçük, riski ise yeni açılan işin kendisi. Test sunucusunun eksikleri Mim için dayanılır: dağıtımda birkaç saniyelik kesinti telefonda görünmez, içerik şifreli olduğu için yurt dışında durması da içeriği açmaz.
+**Seçilen: test sunucusu** (ürün sahibi, 27 Aralık 2026). Canlıya koymanın kazancı küçük, riski ise yeni açılan işin kendisi. Test sunucusunun eksikleri Mim için dayanılır: dağıtımda birkaç saniyelik kesinti telefonda görünmez, içerik şifreli olduğu için yurt dışında durması da içeriği açmaz.
 
 Omvila’nın “test sunucusuna gerçek kişi verisi girilmez” kuralı Omvila’nın kendi verisi içindir; Mim ayrı yığındır. Yine de o belgeye bir satırla yazılır ki kural sessizce delinmiş görünmesin.
 

@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **taslak, onay bekliyor**. Ekranlar ve yapım planı onaydan sonra gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Ekranlar ve yapım planı ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 
@@ -162,7 +162,7 @@ Bedeli: Google veya iCloud hesabını ele geçiren biri görevlerini de okuyabil
 | Hazır eşitleme: Firebase Firestore | Eşitlemenin çoğu hazır | Görevler Google’da durur; telefonda ikinci bir veritabanı olur, bugünkü düzenle çakışır |
 | Hazır eşitleme: Supabase | Tanıdık PostgreSQL | Ücretsiz proje [bir hafta az kullanılınca durur](https://supabase.com/docs/guides/platform/free-project-pausing), sürekli açık kalanı [ayda 25 dolardan](https://supabase.com/pricing) başlar |
 
-Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 2026’da istedi. Hangi makine olduğu ve içi [sunucu.md](../sunucu.md) içinde; orada onay bekleyen seçim test sunucusudur.
+Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 2026’da istedi. Test sunucusu seçildi; içi [sunucu.md](../sunucu.md) içindedir.
 
 ## Teknik kararlar
 
@@ -198,7 +198,7 @@ Diğerleri:
 
 Dilim 9a gerçek görevlerine dokunduğu için telefonuna kurulmadan önce yedeğin alınır ve ilk deneme boş bir hesapla yapılır.
 
-Ekranlar bu belge onaylanınca çizilir ve ayrıca onaya gelir: giriş, eşitleme durumu, hesap ve telefonlarım, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
+Ekranlar kodlanmadan önce çizilir ve onaya gelir: giriş, eşitleme durumu, hesap ve telefonlarım, Birlikte kullan, davet, katılma, ortak listenin görünüşü, Kim yapacak, verilen işin üç hâli, bildirimler, ayrılma, Ayarlar.
 
 ## Senden gerekecekler
 
