@@ -21,6 +21,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/dilimler/dilim-07-koru.md](docs/dilimler/dilim-07-koru.md) | Yedinci dilimin planı, kalan telefon denemeleri ve kabul ölçütlerinin durumu |
 | [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; 25 Aralık 2026’da kabul edildi |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
+| [docs/hesaplar.md](docs/hesaplar.md) | Dilim 9’un Firebase, Google ve Apple kayıtları |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |

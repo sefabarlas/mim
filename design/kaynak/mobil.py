@@ -134,7 +134,8 @@ c('SettingGroup','Ayar',290,S_+KO+'M.SettingGroup({satirlar:[{ikon:"sunrise",ad:
 - Silen eylemler ayrı grupta ve en alttadır.""","`AyarGrubu`: `Card` içinde `Column`, arada `Divider`.")
 c('SettingRow','Ayar',110,S_+KO+'M.SettingGroup({satirlar:[{ikon:"bell-ring",ad:"Israrlı hatırlatma",alt:"10 dakika ve 1 saat sonra yine hatırlatır",anahtar:true}]})'+X+E_,"""Tek ayar: ad, açıklama ve sağda değer, anahtar veya ok.
 
-- `ad`, `alt`, `ikon`, `deger`, `anahtar`, `tehlike`.
+- `ad`, `alt`, `ikon`, `deger`, `anahtar`, `tehlike`, `sabit`.
+- `sabit`: yalnız bilgi verir, dokunulmaz; ok çıkmaz.
 - Anahtarlı satırda satırın tamamı dokunulabilir.""","`ListTile`, `SwitchListTile.adaptive`.")
 c('Switch','Ayar',80,S_+'M.Switch({ad:"Açık",acik:true})+M.Switch({ad:"Kapalı"})'+E_,"""Hemen geçerli olan açma kapama.
 

@@ -68,3 +68,11 @@
 .ek-2x .mm-gorev{flex-wrap:wrap}.ek-2x .mm-gorev .zaman{width:100%;padding:12px 0 0;font-size:28px;line-height:36px}
 .ek-2x .mm-gorev .ic{padding-top:0;flex:1 0 calc(100% - 60px)}.ek-2x .mm-gorev .ad{font-size:34px;line-height:42px}.ek-2x .mm-gorev .alt,.ek-2x .mm-gorev .alt .mm-etiket,.ek-2x .mm-gorev .alt .mm-onc{font-size:28px;line-height:38px}
 .ek-cubuk.tek{padding:0;background:none;border:0;box-shadow:none}.ek-cubuk.tek>*{box-shadow:var(--golge-lg)}
+/* giriş ve eşitleme; Google ve Apple düğmelerinin renkleri kendi kılavuzlarındandır */
+.ek-buyuk{margin:8px 0 12px;font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.03em}
+.ek-alt{position:absolute;left:20px;right:20px;bottom:36px;display:flex;flex-direction:column;gap:var(--bosluk-3)}
+.ek-alt .ek-ikincil{padding-top:4px}
+.ek-gir{display:flex;align-items:center;justify-content:center;gap:var(--bosluk-3);min-height:56px;border-radius:var(--kose-tam);font-size:17px;font-weight:600}
+.ek-gir.google{background:#fff;color:#1f1f1f;border:1px solid #747775}.ek-gir.apple{background:#000;color:#fff}
+[data-theme=dark] .ek-gir.google{background:#131314;color:#e3e3e3;border-color:#8e918f}[data-theme=dark] .ek-gir.apple{background:#fff;color:#000}
+.ek-ilerleme{height:6px;border-radius:999px;background:var(--cizgi);overflow:hidden}.ek-ilerleme i{display:block;height:100%;border-radius:999px;background:var(--metin-marka)}

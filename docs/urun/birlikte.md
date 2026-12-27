@@ -24,12 +24,13 @@ Yanında görevler telefona bağlı olmaktan çıkar: girince bütün görevleri
 
 ### Giriş
 
-Mim girişsiz de bugünkü gibi çalışır; ilk açılışta giriş ekranı çıkmaz. Giriş iki yerden açılır: Ayarlar’daki **Hesap** ve bir listedeki **Birlikte kullan**.
+Mim girişsiz de bugünkü gibi çalışır; ilk açılışta giriş ekranı çıkmaz. Giriş iki yerden açılır: Ayarlar’daki **Hesap** ve bir listedeki **Birlikte kullan**. İlk ekranın altında yalnız bir cümle bunu hatırlatır: “Hesabın varsa Ayarlar’dan gir.”
 
 - **Android’de Google, iPhone’da Apple veya Google** ile tek dokunuş. Mim parola istemez, e-posta doğrulatmaz.
 - Giriş ekranı ne olacağını söyler: “Girince bütün görevlerin şifreli olarak hesabınla eşitlenir. Başka telefonda girince hepsi gelir. Onları yalnız sen görürsün.”
 - **Bu telefonda görev varsa silinmez,** hesaptakilerle birleşir. Mim önce sayıyı söyler: “Bu telefondaki 23 görev hesabındakilerle birleşecek.”
 - **Hesap** ekranında: neyle girildiği, son eşitleme zamanı, telefonların, **Başka giriş ekle**, **Çıkış yap**, **Hesabı sil**.
+- **Telefonu çıkarma:** Hesap’ta öbür telefonuna dokununca çıkarılır. Orada eşitleme durur; görevler uzaktan silinemez, Mim bunu söyler.
 - **Çıkış:** Mim sorar: görevler bu telefonda kalsın mı, silinsin mi. Henüz gönderilmemiş değişiklik varsa önce onu söyler. Kalırsa eşitlenmez; yeniden girince birleşir.
 - **Hesabı silme:** sunucudaki her şey silinir, görevler telefonlarda kalır.
 
@@ -171,6 +172,7 @@ Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 202
 - **iPhone:** görünen bildirim geldiğinde Mim’in küçük bir eklentisi en çok [30 saniye](https://developer.apple.com/documentation/usernotifications/unnotificationserviceextension/didreceive(_:withcontenthandler:)) çalışabilir; şifreyi o çözer. Aynı sürede saatli hatırlatmayı da kurabildiği kesin değil, denenecek.
 - **Android:** öncelikli bildirim telefon uykudayken de [hemen iletilmeye çalışılır](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-priority). Redmi’nin pil kısıtlamasıyla denenecek; “Durmaya zorla” ile kapatılan Mim’e, yeniden açılana kadar ulaşmaz.
 - İkisi de Firebase üzerinden gönderilir. Deneme için sunucu gerekmez.
+- **Simülatör yanıt vermedi** (27 Aralık 2026): eklenti bilgisayardan gönderilen bildirimle çalışmıyor. Gerekenler [hesaplar.md](../hesaplar.md) içindedir.
 
 **Kurulamazsa B planı:** saati gelen işi sunucu bir kez daha haber verir. Bunun için sunucu işin adını değil ama saatini bilir; gizlilik değiştiği için **önce ürün sahibine sorulur.**
 
@@ -202,7 +204,7 @@ Ekranlar kodlanmadan önce çizilir ve onaya gelir: giriş, eşitleme durumu, he
 
 ## Senden gerekecekler
 
-Hesapları ben açamam. Sırası gelince adımlarını yazarım:
+Adımları [hesaplar.md](../hesaplar.md) içindedir:
 
 - Mim için ayrı bir Firebase projesi; bildirimi taşır, Google girişinin ve anahtar yerinin kaydı da ondadır, ücretsiz katmanı yeter.
 - Apple geliştirici hesabında Mim’e bildirim, Apple ile giriş ve iCloud yetkisi, eklenti kaydı.
