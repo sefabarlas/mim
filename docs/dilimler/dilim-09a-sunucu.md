@@ -1,0 +1,289 @@
+# Yapım planı: Dilim 9a, sunucu
+
+27 Ara 2026 · @Sefa Barlas · **Onay bekliyor**
+
+> **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
+
+Bu planın sonunda Mim’in sunucusu bu bilgisayarda çalışır: iki telefon aynı hesapla girer, değişikliklerini gönderir, birbirininkini alır; sunucu ne yazdıklarını okuyamaz. Hiçbir yere kurulmaz, telefondaki uygulama değişmez.
+
+**Dayanak:** [Birlikte](../urun/birlikte.md), [Mim sunucusu](../sunucu.md). Çelişirse bu ikisi geçerlidir.
+
+**Mimari:** Tek süreçli .NET uygulaması ve PostgreSQL. Sunucu şifreli değerleri saklar, sıraya koyar ve hangisinin geçerli olduğuna yalnız zamanına bakarak karar verir. Görev kuralı bilmez.
+
+**Teknolojiler:** .NET 10 (SDK 10.0.402), ASP.NET Core minimal API, Npgsql 10.0.4, Microsoft.IdentityModel.JsonWebTokens ve .Protocols.OpenIdConnect 8.19.2, PostgreSQL 17. Test: xunit.v3 4.0.4, Testcontainers.PostgreSql 4.17.0, Microsoft.AspNetCore.Mvc.Testing 10.0.16, Microsoft.Extensions.TimeProvider.Testing 10.11.1. ORM yoktur; SQL elle yazılır.
+
+**Bu planda yok:** davet ve ortak alan (9b); bildirim, `ulasti` ve bildirim adresi (Dilim 10); Omvila’daki Caddy PR’ı, sunucuya kurulum, gecelik yedek (ayrı plan, her adımı onay ister); telefon tarafı ([telefon denemesinden](../hesaplar.md) sonra yazılacak ayrı plan). Hepsi `/v1`’e ekleme olarak gelir, burada yazılan bozulmaz.
+
+## Her görevde geçerli kurallar
+
+- Önce test yazılır ve düştüğü görülür. Testler gerçek PostgreSQL’e karşı çalışır; veritabanı taklit edilmez.
+- Şu anki zaman yalnız `TimeProvider`’dan okunur.
+- Günlüğe istek gövdesi, jeton, kimlik belgesi, kimlikler ve IP yazılmaz.
+- Gizli değer depoya girmez. Örnek ortam dosyasında değerler boştur.
+- Paketler ve taban imajlar sürümle, imajlar ayrıca özetle (`@sha256:…`) sabittir. Uyarı hata sayılır (`TreatWarningsAsErrors`).
+- Kod adları depodaki gibi Türkçedir, ASCII harflerle yazılır.
+- Komutlar `sunucu/` içinden çalışır. Docker açık olmalıdır.
+
+## Sözleşme
+
+Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili veriler base64url, dolgusuz.
+
+**Başlıklar:** `Authorization: Bearer <jeton>`, `X-Mim-Surum: <tam sayı>` (sözleşme sürümü, şimdi 1).
+
+**Değer:** `{"kayit","etiket","zaman","veri"}`
+
+| Alan | Ne |
+| --- | --- |
+| `kayit` | 16 bayt. Kaydın kimliği; türü sunucu bilmez |
+| `etiket` | 16 bayt. Alan adının anahtarla karıştırılmış hâli |
+| `zaman` | Değişiklik anı, UTC milisaniye |
+| `veri` | Şifreli değer, 1 bayt–64 KB |
+
+**Kalıcı silme:** `{"kayit","zaman","silindi":true}`; `etiket` ve `veri` yoktur.
+
+| İstek | Gövde → yanıt |
+| --- | --- |
+| `POST /v1/giris/basla` | → `{"sayi"}`; 10 dakika geçerli, bir kez kullanılır |
+| `POST /v1/giris` | `{"saglayici":"google"\|"apple","belge","sayi","platform":"android"\|"ios"}` → `{"jeton","cihaz","yeni","alan"}` |
+| `GET /v1/ben` | → `{"girisler":["google"],"cihazlar":[{"cihaz","platform","sonEsitleme","bu"}],"alan"}` |
+| `POST /v1/ben/giris` | `{"saglayici","belge","sayi"}` → 204 |
+| `DELETE /v1/ben/cihaz/{c}` | → 204; kendi cihazıysa çıkıştır |
+| `DELETE /v1/ben` | → 204 |
+| `GET /v1/alan/{a}/degisiklik?nesil=…&sonra=N` | → `{"degerler":[değer + "sira"],"son","kalan"}`; en çok 500 satır ve 1 MB, sıraya göre |
+| `POST /v1/alan/{a}/degisiklik` | `{"nesil","iz","canlandir":[{"kayit","zaman"}],"degerler":[…]}` → `{"onceki","son","gecersiz":[…]}` |
+| `POST /v1/alan/{a}/sifirla` | `{"nesil"}` → `alan` |
+| `GET /saglik` | → 200 veya 503 |
+| `GET /hesap-silme`, `POST /hesap-silme` | Sayfa; `{"belge","sayi"}` → 204 |
+
+`alan` her yerde `{"id","nesil","iz","son"}` biçimindedir; veri yoksa `iz` boştur (`null`).
+
+**Hatalar** `{"kod"}` döner:
+
+| Durum | `kod` | Telefon ne yapar |
+| --- | --- | --- |
+| 400 | `gecersiz_istek` | Hata sayar, yinelemez |
+| 401 | `giris_gerekli` | Jeton yok veya iptal; görevler telefonda kalır |
+| 401 | `belge_gecersiz` | Girişi yeniden başlatır |
+| 403 | `kayit_kapali` | “Mim şu an yeni hesap açmıyor” |
+| 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
+| 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
+| 409 | `bastan` | Yanıttaki `alan`’ı alır, sırasını sıfırlar, her şeyi yeniden gönderip alır |
+| 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
+| 413 | `cok_buyuk`, `alan_dolu` | İsteği böler; alan dolduysa söyler |
+| 426 | `guncelle` | “Mim’i güncelle” |
+| 429 | `yavasla` | `Retry-After` kadar bekler |
+
+### Değerin geçerliliği
+
+1. `zaman`, sunucunun saatinden en çok 5 dakika ileri olabilir; fazlası `şimdi + 5 dk`’ya çekilir.
+2. Aynı `kayit` ve `etiket` için büyük `zaman` kazanır. Eşitse `veri` baytlarının sırası büyük olan kazanır; böylece istek hangi sırayla ve kaç kez gelirse gelsin sonuç aynıdır.
+3. Kazanan yeni bir sıra numarası alır. Birebir aynı değer yeniden gelirse sıra değişmez.
+4. **Silme her düzenlemeye üstün gelir:** kaydın bütün değerleri silinir, yerine silindi bilgisi kalır. Sonradan gelen düzenleme, zamanı daha yeni olsa bile yazılmaz.
+5. **Canlandırma** silinmiş kaydı bilerek geri getirir (yedek yükleme, işi alanlar arasında geri taşıma). Zamanı silmeden yeniyse silindi bilgisi kalkar. Kaydın bütün değerleri aynı istekte gelir.
+6. Kaybeden her değer için kazanan `gecersiz` içinde döner, telefon onu yazar.
+7. Yanıttaki `onceki`, telefonun elindeki sıraya eşitse telefon `son`’a atlar; kendi yazdığını geri indirmez.
+
+### Nesil ve iz
+
+- **`iz`** kişisel anahtarın parmak izidir (32 bayt, telefon hesaplar; anahtar bulunamaz). İlk yazan telefon koyar. İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisi `anahtar_farkli` alır; iki anahtarla karışık veri hiç oluşmaz.
+- **`nesil`** alanın kaçıncı kez baştan başladığını ayırt eden rastgele kimliktir. Şu üç durumda telefon `bastan` alır: nesil tutmuyor; `sonra` alanın son sırasından büyük; `sonra` sıfırdan büyük ama temizlenen silindi bilgilerinden eski.
+- **Yedekten dönen sunucuda bütün nesiller yenilenir** (`mim nesil-yenile`). Yapılmazsa, eski yedekteki sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
+
+## Özellikle denenecek durumlar
+
+1. **İki telefon aynı anda yazar, üçüncüsü o sırada okur:** okuyan hiçbir sırayı atlamaz (Görev 4).
+2. **Yanıt yolda kaybolur, telefon aynı isteği yineler:** sonuç ve sıralar değişmez (Görev 4).
+3. **Aylarca kapalı telefon:** silinmiş işi geri getirmez, kendi yazdığı kaybolmaz (Görev 5).
+4. **Google’ın anahtar adresine ulaşılamaz:** giriş “belge geçersiz” demez, 503 döner; girilmiş telefonlar etkilenmez (Görev 2).
+5. **Hesap silinirken öbür telefon yazar:** yarım veri kalmaz; yazan o an 404 alabilir, sonraki isteğinde 401 alır (Görev 3).
+
+## Dosyalar
+
+| Yer | Görevi |
+| --- | --- |
+| `sunucu/global.json`, `Directory.Build.props`, `Directory.Packages.props`, `Mim.Sunucu.slnx` | SDK, derleme kuralları, paket sürümleri |
+| `sunucu/src/Mim.Sunucu/Program.cs` | Kurulum ve yollar; `nesil-yenile` komutu |
+| `…/Ayarlar.cs` | Ortam değişkenleri; eksikse açılışta düşer |
+| `…/Veri/Goc.cs`, `…/Veri/goc/0001_ilk.sql` | Numaralı SQL geçişleri; uygulama açılırken, kilit altında |
+| `…/Giris/BelgeDenetimi.cs` | Google ve Apple belgesini denetler |
+| `…/Giris/GirisUclari.cs`, `…/Giris/Jeton.cs` | Sayı, giriş, cihaz jetonu |
+| `…/Ben/BenUclari.cs` | Hesap, cihazlar, silme |
+| `…/Esitleme/Yazma.cs`, `Okuma.cs`, `EsitlemeUclari.cs` | Değişiklik gönderme, alma, sıfırlama |
+| `…/Bakim.cs` | Eski silindi bilgisi ve kullanılmamış sayılar |
+| `…/Ortak/Hata.cs`, `Gunluk.cs`, `Sinirlar.cs` | Hata gövdesi, istek günlüğü, hız ve boyut |
+| `…/Silme/hesap-silme.html` | Play’in istediği sayfa |
+| `sunucu/test/Mim.Sunucu.Testleri/` | Testler; `SunucuOrtami.cs` kapsayıcıyı ve sahte sağlayıcıyı kurar |
+| `sunucu/Dockerfile`, `sunucu/compose.yml`, `sunucu/README.md` | İmaj, bu bilgisayarda çalıştırma |
+| `.github/workflows/ci.yml` | `sunucu` işi |
+
+**Ortam değişkenleri:** `MIM_DB` (bağlantı), `MIM_OZET_ANAHTARI` (32 bayt, base64), `MIM_GOOGLE_ISTEMCILERI`, `MIM_APPLE_ISTEMCILERI` (virgülle), `MIM_GOOGLE_WEB_ISTEMCISI` (silme sayfası), `MIM_YENI_KAYIT` (`acik` veya `kapali`; yoksa `kapali`), `MIM_VEKIL_AGI` (Caddy’nin ağı, CIDR), `MIM_EN_AZ_SURUM` (yoksa 1).
+
+`MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez. Yedeği veritabanından ayrı yerde durur; kurulum planı bunu adım olarak yazar.
+
+## Görev 1: İskelet, veritabanı ve sağlık
+
+**Sonuç:** `dotnet test` gerçek bir PostgreSQL açar, şemayı kurar ve `/saglik` 200 döner.
+
+**Verdiği:** `SunucuOrtami` (test sınıfı başına şablondan kopyalanan ayrı veritabanı, `FakeTimeProvider Saat`, `HttpClient Istemci()`), `Hata.Yanit(int durum, string kod, object? ek = null)`, `Goc.UygulaAsync(NpgsqlDataSource, CancellationToken)`.
+
+Şema, `0001_ilk.sql`:
+
+```sql
+create table kisi (id uuid primary key, olusma timestamptz not null);
+create table giris (
+  saglayici text not null check (saglayici in ('google','apple')),
+  ozet bytea not null, kisi uuid not null references kisi on delete cascade,
+  primary key (saglayici, ozet), unique (kisi, saglayici));
+create table giris_sayisi (ozet bytea primary key, bitis timestamptz not null);
+create table cihaz (
+  id uuid primary key, kisi uuid not null references kisi on delete cascade,
+  jeton_ozeti bytea not null unique, platform text not null check (platform in ('android','ios')),
+  olusma timestamptz not null, son_esitleme timestamptz);
+create index on cihaz (kisi);
+create table alan (
+  id uuid primary key, tur text not null check (tur in ('kisisel','ortak')),
+  olusma timestamptz not null, nesil uuid not null, iz bytea,
+  son_sira bigint not null default 0, temizlenen_sira bigint not null default 0,
+  bayt bigint not null default 0);
+create table uyelik (
+  alan uuid not null references alan on delete cascade,
+  kisi uuid not null references kisi on delete cascade, primary key (alan, kisi));
+create index on uyelik (kisi);
+create table deger (
+  alan uuid not null references alan on delete cascade,
+  kayit bytea not null check (octet_length(kayit) = 16),
+  etiket bytea not null, zaman bigint not null, veri bytea,
+  silindi_ani timestamptz, sira bigint not null,
+  primary key (alan, kayit, etiket), unique (alan, sira),
+  check ((silindi_ani is null and octet_length(etiket) = 16 and veri is not null)
+      or (silindi_ani is not null and octet_length(etiket) = 0 and veri is null)));
+```
+
+- [ ] Test yaz: `SaglikIyiyken200`, `VeritabaniKapaliyken503`; gövdede hata ayrıntısı yok
+- [ ] Test yaz: `GocIkiKezCalisincaDegismez`, `IkiSurecAyniAndaAcilinca_GocBirKezUygulanir` (`pg_advisory_lock`; uygulananlar `goc` tablosunda)
+- [ ] Test yaz: `EksikAyarlaAcilmaz`: `MIM_OZET_ANAHTARI` yoksa veya 32 bayt değilse süreç değişkenin adını söyleyip düşer, değerini yazmaz
+- [ ] Düştüğünü gör: `dotnet test`
+- [ ] İskeleti, geçişi ve `/saglik`’ı yaz
+- [ ] Geçtiğini gör; `dotnet list package --vulnerable --include-transitive` temiz
+- [ ] Commit: `feat(sunucu): iskelet, şema ve sağlık`
+
+## Görev 2: Giriş
+
+**Sonuç:** Geçerli Google veya Apple belgesi hesap açar ve cihaz jetonu verir; geçersizi veremez.
+
+**Verdiği:** `Task<BelgeSonucu> BelgeDenetimi.DenetleAsync(string saglayici, string belge, string sayi, CancellationToken)`; `BelgeSonucu` = `Gecerli(byte[] ozet)`, `Gecersiz`, `Ulasilamadi`. `Task<Oturum?> Jeton.BulAsync(HttpContext)`; `record Oturum(Guid Kisi, Guid Cihaz)`. Testte `SunucuOrtami.GirAsync(string kim, string platform = "android")` → `HttpClient` ve `alan`.
+
+Sahte sağlayıcı kendi RSA anahtarıyla belge imzalar; adresleri `BelgeDenetimi`’ne testte verilir, üretimde sabittir: `https://accounts.google.com` ve `https://appleid.apple.com` altındaki `/.well-known/openid-configuration`.
+
+- [ ] Test yaz: `IlkGiris_KisiCihazVeBosAlanAcar`: `yeni` doğru, `iz` boş, `son` 0; veritabanında jetonun kendisi, `sub` ve e-posta yok
+- [ ] Test yaz: `AyniHesapIkinciTelefon_AyniAlaniAlir`, `yeni` yanlış
+- [ ] Test yaz, hepsi 401 `belge_gecersiz`: başka anahtarla imzalı; `alg` `none` veya `HS256`; `aud` listede yok; `iss` yanlış; Google belgesi `apple` diye gönderilmiş; süresi 5 dakikadan fazla geçmiş; `sayi` belgedekinden farklı; `sayi` ikinci kez kullanılmış; `sayi` 10 dakikayı geçmiş
+- [ ] Test yaz: `AnahtarAdresineUlasilamazsa503`; sayı harcanmaz, aynı istek sonra geçer
+- [ ] Test yaz: `KayitKapaliyken_YeniKisi403_EskiKisiGirer`; kapalıyken hiçbir satır yazılmaz
+- [ ] Test yaz: `AyniKisiIkiTelefondanAyniAndaIlkKezGirer`: tek kişi, tek alan, iki cihaz
+- [ ] Düştüğünü gör: `dotnet test --filter-class "*GirisTestleri"`
+- [ ] Yaz. Belge imzası yalnız `RS256`; sayı karşılaştırması belgedeki `nonce` ile birebir; `sub` özeti `HMAC-SHA256(MIM_OZET_ANAHTARI, saglayici + ":" + sub)`; jeton 32 rastgele bayt, saklanan `SHA-256`’sı
+- [ ] Geçtiğini gör
+- [ ] Commit: `feat(sunucu): Google ve Apple ile giriş`
+
+## Görev 3: Hesap
+
+**Sonuç:** Kişi telefonlarını görür, birini çıkarır, ikinci giriş ekler, hesabını siler.
+
+**Kullandığı:** `Jeton.BulAsync`, `BelgeDenetimi`. **Verdiği:** `Alan.KisiselAsync(Guid kisi)` → `alan` gövdesi.
+
+- [ ] Test yaz: `BenYalnizKendiCihazlariniGosterir`; `bu` yalnız istekteki cihazda doğru
+- [ ] Test yaz: `CikarilanTelefon401Alir`; başkasının cihazını silmek 404 ve cihaz durur
+- [ ] Test yaz: `IkinciGiris_AyniHesabaGoturur`: Apple ile açılan hesaba Google eklenir, yeni telefonda Google ile girince aynı alan gelir
+- [ ] Test yaz: başka hesapta kullanılan giriş 409 `giris_kullaniliyor`; zaten kendisindeki 204; aynı sağlayıcıdan ikinci hesap 409 `giris_kullaniliyor`
+- [ ] Test yaz: `HesapSilinince_HicbirTablodaIzKalmaz`: kişinin bütün satırları gider, öbür kişininki durur; aynı hesapla girince boş alanla başlar
+- [ ] Test yaz: `SilinirkenYazan_YarimVeriBirakmaz`: silme ile yazma aynı anda 50 kez; yazan 200, 401 veya 404 alır, hiç 500 almaz; sonraki isteği 401; sonda sahipsiz `alan` ve `deger` yok. Yazma Görev 4’te geleceği için bu test o görevde yazılır
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*BenTestleri"`. Kişisel alan, üyelikle değil silme işleminin içinde açıkça silinir
+- [ ] Commit: `feat(sunucu): telefonlarım, ikinci giriş, hesap silme`
+
+## Görev 4: Değişiklik gönderme
+
+**Sonuç:** [Değerin geçerliliği](#değerin-geçerliliği) kurallarının yedisi de testten geçer.
+
+**Verdiği:** `Task<YazmaSonucu> Yazma.YazAsync(Guid alan, YazmaIstegi istek, CancellationToken)`.
+
+Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` ile alanı kilitler. Sıra bu kilit altında verilir; bu yüzden küçük numaralı bir sıra büyüğünden sonra görünür olamaz.
+
+- [ ] Test yaz: `BuyukZamanKazanir`, `KucukZamanGecersizdeKazananiDoner`, `AyriEtiketlerIkisiDeKalir`
+- [ ] Test yaz: `EsitZamanda_GelisSirasiSonucuDegistirmez`: iki değer iki sırayla da gönderilir, sonuç aynı
+- [ ] Test yaz: `AyniIstekIkiKez_SiraDegismez`
+- [ ] Test yaz: `IleriSaatCekilir`: 2 saat ileri `zaman`, `şimdi + 5 dk` olur; 5 dakika sonra başka telefonun yazdığı kazanır
+- [ ] Test yaz: `SilmeDahaYeniDuzenlemeyiYener`, `SilinenKaydinVerisiVeritabanindaKalmaz`
+- [ ] Test yaz: `CanlandirmaGeriGetirir`; silmeden eski canlandırma getirmez; silinmemiş kayıtta bir şey değiştirmez
+- [ ] Test yaz: `IlkYazanIziKoyar`, `BaskaIz409_IziSoyler_HicbirSeyYazmaz`
+- [ ] Test yaz: `YanlisNesil409Bastan`, `UyeOlmayan404`, `OlmayanAlan404` (iki 404 birebir aynı gövde)
+- [ ] Test yaz: `YazarkenOkuyanSiraAtlamaz`: 4 telefon 50’şer istek yazarken biri sürekli okur; sonda okuyanın elindeki, alanın tam hâline eşit
+- [ ] Test yaz: `AlanDolunca413`: 50 MB sınırı `alan.bayt`’tan; üstüne yazma ve silme baytı doğru azaltır
+- [ ] Test yaz, 400: 501 değer; 15 baytlık `kayit`; boş `veri`; 64 KB’tan büyük `veri`; aynı istekte aynı `kayit` ve `etiket` iki kez; eksi `zaman`
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*YazmaTestleri"`
+- [ ] Commit: `feat(sunucu): değişiklik gönderme`
+
+## Görev 5: Değişiklik alma, sıfırlama ve bakım
+
+**Sonuç:** Telefon kaldığı yerden sürer; sürdüremeyeceği üç durumda bunu öğrenir.
+
+**Verdiği:** `Task<OkumaSonucu> Okuma.OkuAsync(Guid alan, Guid nesil, long sonra, CancellationToken)`; `Bakim.CalistirAsync(CancellationToken)` (açılışta ve günde bir).
+
+- [ ] Test yaz: `BinKayitParcaParcaGelir`: 10.000 değer, `kalan` her parçada azalır ve 0’da biter; eksik ve yinelenen yok
+- [ ] Test yaz: `BuyukVerilerdeYanit1MByiGecmez`; tek değer sığmasa bile en az bir satır gelir
+- [ ] Test yaz: `SilindiBilgisiDeGelir`: `silindi` doğru, `veri` yok
+- [ ] Test yaz: `UcDurumdaBastan`: nesil tutmuyor; `sonra` son sıradan büyük; `sonra` temizlenenden eski. `sonra=0` hiçbir zaman `bastan` almaz
+- [ ] Test yaz: `Sifirla_DegerleriVeIziSiler_NesliYeniler`; eski nesille ikinci sıfırlama 409, yeni yazılanları silmez
+- [ ] Test yaz: `DoksanGunSonraSilindiBilgisiTemizlenir`; 89. günde durur; `temizlenen_sira` ilerler
+- [ ] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra önce kendi değişikliğini gönderir, `bastan` alır, sıfırdan okuyunca yazdığı orada, silinmiş kayıt yok
+- [ ] Test yaz: `NesilYenileKomutu`: yedekten dönen alanda eski sırayla okuyan `bastan` alır
+- [ ] Test yaz: okuma ve yazma `son_esitleme`’yi en çok dakikada bir günceller
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*OkumaTestleri" --filter-class "*BakimTestleri"`
+- [ ] Commit: `feat(sunucu): değişiklik alma, sıfırlama ve bakım`
+
+## Görev 6: Sınırlar ve günlük
+
+**Sonuç:** Adresi bulan biri sunucuyu yoramaz, günlüğü okuyan kimseyi tanıyamaz.
+
+- [ ] Test yaz: 256 KB’tan büyük gövde 413 `cok_buyuk`, uzunluk başlığı olmadan da
+- [ ] Test yaz: giriş yolları IP başına dakikada 10, kalan girişsiz istekler 60, jetonlu istekler cihaz başına 240; aşınca 429 `yavasla` ve `Retry-After`. `/saglik` sınırsız
+- [ ] Test yaz: `X-Forwarded-For` yalnız `MIM_VEKIL_AGI` içinden gelince geçerli; dışarıdan uydurulan IP sınırı aşırtmaz
+- [ ] Test yaz: `/v1` altında `X-Mim-Surum` `MIM_EN_AZ_SURUM`’dan küçükse 426 `guncelle`; yoksa veya sayı değilse 400
+- [ ] Test yaz: `GunlukteKisiselSeyYok`: her yol bir kez başarılı, bir kez hatalı çağrılır; günlükte jeton, belge, `sub`, `veri`, IP, alan ve cihaz kimliği aranır, bulunmaz. Satır biçimi: `POST /v1/alan/{a}/degisiklik 200 12ms`
+- [ ] Test yaz: beklenmeyen hata 500 `{"kod":"hata"}`; günlükte yalnız istisnanın türü ve yığını, iletisi değil (PostgreSQL iletisi değer taşıyabilir)
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SinirTestleri" --filter-class "*GunlukTestleri"`
+- [ ] Commit: `feat(sunucu): sınırlar ve kimliksiz günlük`
+
+## Görev 7: Hesap silme sayfası
+
+**Sonuç:** Mim’i kaldırmış kişi Google ile girip hesabını siler. Apple ile giren kişi iPhone’dadır; Play’in kuralı onu kapsamaz, sayfa ona Mim içindeki yolu söyler.
+
+Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silinir. Telefonundaki görevler kalır.” · “Apple ile girdiysen: Mim’de Ayarlar, Hesap, Hesabı sil.” · sonunda “Hesabın silindi.”
+
+- [ ] Test yaz: `SayfaAcilir`: Türkçe, `Content-Security-Policy` yalnız kendisi ve `https://accounts.google.com/gsi/`; sayı sayfaya gömülü, `Cache-Control: no-store`
+- [ ] Test yaz: `GecerliBelgeHesabiSiler`; hesabı olmayan kişi de 204 alır ve hesap **açılmaz**
+- [ ] Test yaz: `MIM_GOOGLE_WEB_ISTEMCISI` yokken düğme yerine Mim içindeki yol yazar
+- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SilmeSayfasiTestleri"`
+- [ ] Commit: `feat(sunucu): hesap silme sayfası`
+
+## Görev 8: Rastgele deneme ve okunamazlık
+
+**Sonuç:** Kuralların birlikte de doğru çalıştığı, elle düşünülmemiş sıralarla gösterilir.
+
+- [ ] Test yaz: `RastgeleSiralardaTelefonlarAyniHaleGelir`. Testteki küçük telefon modeli değeri, sırayı ve gönderilmemişleri tutar. Üç telefon, tur başına 200 adım: yaz, sil, canlandır, gönder, al, yanıtı kaybet, saati ±10 dakika kaydır, 100 gün kapalı kal, sıfırla. Sonda herkes gönderip alınca üç telefon ve sunucu birebir aynı; sıfırlanmayan turda, silinmemiş hiçbir kayıt eksik değil. 100 tur, toplam 60 saniyenin altında; düşen turun tohumu yazılır
+- [ ] Test yaz: `BilinenAdDokumdeYok`: “Eczaneden ilacı al” AES-256-GCM ile şifrelenip gönderilir; `pg_dump` çıktısında düz, base64 ve onaltılık hâli aranır, bulunmaz
+- [ ] Geçtiğini gör. Bu testler ilk seferde geçerse kuralı bir an bozup (eşit zamanda son gelen kazansın) düştüğünü gör, geri al
+- [ ] Commit: `test(sunucu): rastgele eşitleme ve okunamazlık`
+
+## Görev 9: İmaj ve kapanış
+
+- [ ] `Dockerfile`: iki aşama, kök olmayan kullanıcı, `/saglik` denetimi; taban imajlar özetle sabit
+- [ ] `compose.yml`: yalnız bu bilgisayar için; `mim-api` ve `mim-db` 384 MB, veritabanı dışarı kapalı, örnek ortam dosyasında değerler boş
+- [ ] 384 MB sınırıyla çalışırken 10.000 değer gönder ve al; süreç ayakta kalır. En yüksek bellek ve süreyi bu belgeye yaz
+- [ ] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. GitHub denetimi ödeme uyarısı yüzünden çalışmıyorsa bunu yaz, geçti sayma
+- [ ] `sunucu/README.md`: çalıştırma, ortam değişkenleri, `nesil-yenile`
+- [ ] `AGENTS.md` ve `README.md`: `sunucu/` klasörü, komutları ve kuralları
+- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [ ] Bütün testler: `dotnet test` ve `fvm flutter test`
+- [ ] Commit: `chore(sunucu): imaj, denetim ve belgeler`
+- [ ] Sana göster. Sunucuya kurulum ayrı plandır ve ayrıca onay ister

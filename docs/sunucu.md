@@ -95,8 +95,9 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | --- | --- |
 | `kisi` | kimlik, oluşma anı |
 | `giris` | kişi, sağlayıcı (Google, Apple), numaranın anahtarlı özeti |
-| `cihaz` | kimlik, kişi, jeton özeti, platform, uygulama sürümü, bildirim adresi, son görülme günü |
-| `alan` | kimlik, tür (kişisel, ortak), oluşma anı, son sıra numarası |
+| `cihaz` | kimlik, kişi, jeton özeti, platform, bildirim adresi, son eşitleme anı. Telefonun adı (“Redmi Note 15”) kişisel alanda şifreli durur |
+| `giris_sayisi` | giriş için verilen tek kullanımlık sayının özeti, bitiş anı |
+| `alan` | kimlik, tür (kişisel, ortak), oluşma anı, son sıra numarası, anahtarın parmak izi, nesil |
 | `uyelik` | alan, kişi |
 | `ulasti` | alan, cihaz, cihazın aldığı son sıra |
 | `davet` | numara, alan, gizlinin özeti, sarılı anahtar, bitiş anı |
@@ -106,6 +107,9 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 - `deger` her görevin her alanı için yalnız son değeri tutar. Böylece sen saati, Ayşe adı değiştirince ikisi de kalır ve tablo büyümez.
 - Alan etiketi (“ad”, “saat”) de anahtarla karıştırılmıştır; sunucu neyin değiştiğini göremez.
 - Kalıcı silinen görevin silindi bilgisi 90 gün durur, sonra kalkar. Daha uzun süre bağlanmamış telefon önce kendi yazdıklarını gönderir, sonra listeyi baştan alır.
+- **İki telefon aynı anda ilk kez girerse** ayrı anahtar üretebilir. İlk yazanın anahtarının parmak izi alana konur; öbürü yazamaz, doğru anahtarı arar. Karışık veri oluşmaz.
+- **Nesil**, alanın baştan başladığını telefonlara söyler: sıfırlanınca ve sunucu yedekten dönünce yenilenir. Yenilenmezse eski sıra numaraları yeniden kullanılır ve bir telefon değişiklik atlar.
+- Silinen iş, sonradan gelen bir düzenlemeyle yarım geri gelmez. Yedek yükleme veya işi geri taşıma onu bilerek canlandırır.
 - 1.000 görev kabaca 10.000 satır eder; iki kişi için küçük bir veritabanıdır.
 
 ## İstekler
@@ -114,13 +118,14 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | --- | --- |
 | `POST /v1/giris/basla`, `POST /v1/giris` | Tek kullanımlık sayıyı verir; belgeyi denetler, jeton verir |
 | `POST /v1/ben/giris` | İkinci giriş yolunu ekler; başka bir Mim hesabında kullanılan giriş eklenemez |
-| `GET /v1/ben/cihaz`, `DELETE /v1/ben/cihaz/{c}` | Telefonlarını listeler; çıkış yapar veya birini iptal eder |
+| `GET /v1/ben`, `DELETE /v1/ben/cihaz/{c}` | Girişlerini ve telefonlarını listeler; çıkış yapar veya birini iptal eder |
 | `PUT /v1/cihaz/bildirim` | Bildirim adresini yeniler |
 | `POST /v1/alan`, `POST /v1/alan/{a}/davet` | Alan ve davet açar |
 | `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı verir |
 | `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler |
 | `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; istenirse karşı cihaza bildirim kuyruğa girer |
 | `PUT /v1/alan/{a}/ulasti` | “N’ye kadar aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
+| `POST /v1/alan/{a}/sifirla` | Sıfırdan başla: açılamayan kopyayı siler |
 | `DELETE /v1/alan/{a}` | Ayrılma: alan ve bütün değerleri silinir |
 | `DELETE /v1/ben` | Hesabı ve sunucudaki her şeyi siler |
 | `GET /hesap-silme` | Mim’i kaldırmış kişinin girip hesabını sildiği tek sayfa; Play bunu ister |
@@ -129,7 +134,7 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 
 - **Aynı istek iki kez gelirse** sonuç değişmez; bağlantı yarıda kopunca telefon güvenle yineler.
 - **Büyük eşitleme parçalanır:** bir istekte en çok 500 değer. Telefon hangi sırada kaldığını bilir, baştan başlamaz.
-- **Sıra numarasını sunucu verir,** kimin değerinin geçerli olacağını değişiklik zamanı belirler. Zaman, sunucunun saatinden 5 dakikadan fazla ilerideyse sunucununkine çekilir; saati yanlış telefon hep kazanmasın.
+- **Sıra numarasını sunucu verir,** kimin değerinin geçerli olacağını değişiklik zamanı belirler. Zaman, sunucunun saatinden en çok 5 dakika ileri olabilir, fazlası oraya çekilir; saati yanlış telefon hep kazanmasın.
 - **Sözleşme sürümlüdür** (`/v1`). Sunucu eski uygulamayı bozmaz, yalnız ekler; çok eski sürüme “Mim’i güncelle” der.
 
 ## Bildirim
@@ -164,8 +169,8 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 
 ## Mağaza kuralları
 
-- **Apple:** hesap gerektirmeyen kısım [girişsiz kullanılabilmeli](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), hesap uygulama içinden silinebilmeli. Taslak ikisini de karşılar: giriş istemeden bütün Mim çalışır. iPhone’da Google’ın yanına Apple ile giriş konur (4.8 maddesi; güncel metni mağaza başvurusunda yeniden okunur).
-- **Google Play:** hesap [hem uygulamadan hem bir web bağlantısından](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) silinebilmeli. O tek sayfa web sürümü değildir.
+- **Apple:** hesap gerektirmeyen kısım [girişsiz kullanılabilmeli](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/), hesap uygulama içinden silinebilmeli. Taslak ikisini de karşılar: giriş istemeden bütün Mim çalışır. Hesap silinince Apple girişinin izni de Apple’da kaldırılır; bu, mağaza başvurusundan önce eklenir. iPhone’da Google’ın yanına Apple ile giriş konur (4.8 maddesi; güncel metni mağaza başvurusunda yeniden okunur).
+- **Google Play:** hesap [hem uygulamadan hem bir web bağlantısından](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) silinebilmeli. O tek sayfa web sürümü değildir; yalnız Google ile silinir, çünkü Apple ile giren kişi iPhone’dadır ve Mim içinden siler.
 
 ## Değerlendirilen yollar
 
@@ -183,7 +188,7 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 ## Yapım adımları
 
 1. Sunucuya salt okunur bakış: boş bellek, disk, çalışanlar. Bağlanmadan önce sana sorulur.
-2. `sunucu/`: veritabanı, istekler, testler. Yalnız bilgisayarda çalışır.
+2. `sunucu/`: veritabanı, istekler, testler. Yalnız bilgisayarda çalışır. Planı: [Dilim 9a, sunucu](dilimler/dilim-09a-sunucu.md).
 3. Omvila’da Caddy PR’ı ve onun dağıtımı.
 4. İlk kurulum: alan adı, gizli değerler, yedek ve geri yükleme denemesi.
 5. Telefon tarafı: önce Dilim 9a, sonra 9b: [yapım sırası](urun/birlikte.md#yapım-sırası).
