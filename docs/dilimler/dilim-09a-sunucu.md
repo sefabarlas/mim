@@ -182,31 +182,31 @@ Etiketi boş satır kaydın işaretidir: `silindi_ani` doluysa silindi, boşsa c
 
 Sahte sağlayıcı kendi RSA anahtarıyla belge imzalar; adresleri `BelgeDenetimi`’ne testte verilir, üretimde sabittir: `https://accounts.google.com` ve `https://appleid.apple.com` altındaki `/.well-known/openid-configuration`.
 
-- [ ] Test yaz: `IlkGiris_KisiCihazVeBosAlanAcar`: `yeni` doğru, `iz` boş, `son` 0; veritabanında jetonun kendisi, `sub` ve e-posta yok
-- [ ] Test yaz: `AyniHesapIkinciTelefon_AyniAlaniAlir`, `yeni` yanlış
-- [ ] Test yaz, hepsi 401 `belge_gecersiz`: başka anahtarla imzalı; `alg` `none` veya `HS256`; `aud` listede yok; `iss` yanlış; Google belgesi `apple` diye gönderilmiş; süresi 5 dakikadan fazla geçmiş; `sayi` belgedekinden farklı; `sayi` ikinci kez kullanılmış; `sayi` 10 dakikayı geçmiş
-- [ ] Test yaz: `AnahtarAdresineUlasilamazsa503`; sayı harcanmaz, aynı istek sonra geçer
-- [ ] Test yaz: `KayitKapaliyken_YeniKisi403_EskiKisiGirer`; kapalıyken hiçbir satır yazılmaz
-- [ ] Test yaz: `AyniKisiIkiTelefondanAyniAndaIlkKezGirer`: tek kişi, tek alan, iki cihaz
-- [ ] Düştüğünü gör: `dotnet test --filter-class "*GirisTestleri"`
-- [ ] Yaz. Belge imzası yalnız `RS256`; sayı karşılaştırması belgedeki `nonce` ile birebir; `sub` özeti `HMAC-SHA256(MIM_OZET_ANAHTARI, saglayici + ":" + sub)`; jeton 32 rastgele bayt, saklanan `SHA-256`’sı
-- [ ] Geçtiğini gör
-- [ ] Commit: `feat(sunucu): Google ve Apple ile giriş`
+- [x] Test yaz: `IlkGiris_KisiCihazVeBosAlanAcar`: `yeni` doğru, `iz` boş, `son` 0; veritabanında jetonun kendisi, `sub` ve e-posta yok
+- [x] Test yaz: `AyniHesapIkinciTelefon_AyniAlaniAlir`, `yeni` yanlış
+- [x] Test yaz, hepsi 401 `belge_gecersiz`: başka anahtarla imzalı; `alg` `none` veya `HS256`; `aud` listede yok; `iss` yanlış; Google belgesi `apple` diye gönderilmiş; süresi 5 dakikadan fazla geçmiş; `sayi` belgedekinden farklı; `sayi` ikinci kez kullanılmış; `sayi` 10 dakikayı geçmiş
+- [x] Test yaz: `AnahtarAdresineUlasilamazsa503`; sayı harcanmaz, aynı istek sonra geçer
+- [x] Test yaz: `KayitKapaliyken_YeniKisi403_EskiKisiGirer`; kapalıyken hiçbir satır yazılmaz
+- [x] Test yaz: `AyniKisiIkiTelefondanAyniAndaIlkKezGirer`: tek kişi, tek alan, iki cihaz
+- [x] Düştüğünü gör: `dotnet test --filter-class "*GirisTestleri"`
+- [x] Yaz. Belge imzası yalnız `RS256`; sayı karşılaştırması belgedeki `nonce` ile birebir; `sub` özeti `HMAC-SHA256(MIM_OZET_ANAHTARI, saglayici + ":" + sub)`; jeton 32 rastgele bayt, saklanan `SHA-256`’sı
+- [x] Geçtiğini gör
+- [x] Commit: `feat(sunucu): Google ve Apple ile giriş`
 
 ## Görev 3: Hesap
 
 **Sonuç:** Kişi telefonlarını görür, birini çıkarır, ikinci giriş ekler, hesabını siler.
 
-**Kullandığı:** `Jeton.BulAsync`, `BelgeDenetimi`. **Verdiği:** `Alan.KisiselAsync(Guid kisi)` → `alan` gövdesi.
+**Kullandığı:** `Jeton.BulAsync`, `BelgeDenetimi`. **Verdiği:** `Hesap.KisiselAsync(NpgsqlConnection, Guid kisi, CancellationToken)` → `alan` gövdesi.
 
-- [ ] Test yaz: `BenYalnizKendiCihazlariniGosterir`; `bu` yalnız istekteki cihazda doğru
-- [ ] Test yaz: `CikarilanTelefon401Alir`; başkasının cihazını silmek 404 ve cihaz durur
-- [ ] Test yaz: `IkinciGiris_AyniHesabaGoturur`: Apple ile açılan hesaba Google eklenir, yeni telefonda Google ile girince aynı alan gelir
-- [ ] Test yaz: başka hesapta kullanılan giriş 409 `giris_kullaniliyor`; zaten kendisindeki 204; aynı sağlayıcıdan ikinci hesap 409 `giris_kullaniliyor`
-- [ ] Test yaz: `HesapSilinince_HicbirTablodaIzKalmaz`: kişinin bütün satırları gider, öbür kişininki durur; aynı hesapla girince boş alanla başlar
+- [x] Test yaz: `BenYalnizKendiCihazlariniGosterir`; `bu` yalnız istekteki cihazda doğru
+- [x] Test yaz: `CikarilanTelefon401Alir`; başkasının cihazını silmek 404 ve cihaz durur
+- [x] Test yaz: `IkinciGiris_AyniHesabaGoturur`: Apple ile açılan hesaba Google eklenir, yeni telefonda Google ile girince aynı alan gelir
+- [x] Test yaz: başka hesapta kullanılan giriş 409 `giris_kullaniliyor`; zaten kendisindeki 204; aynı sağlayıcıdan ikinci hesap 409 `giris_kullaniliyor`
+- [x] Test yaz: `HesapSilinince_HicbirTablodaIzKalmaz`: kişinin bütün satırları gider, öbür kişininki durur; aynı hesapla girince boş alanla başlar
 - [ ] Test yaz: `SilinirkenYazan_YarimVeriBirakmaz`: silme ile yazma aynı anda 50 kez; yazan 200, 401 veya 404 alır, hiç 500 almaz; sonraki isteği 401; sonda sahipsiz `alan` ve `deger` yok. Yazma Görev 4’te geleceği için bu test o görevde yazılır
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*BenTestleri"`. Kişisel alan, üyelikle değil silme işleminin içinde açıkça silinir
-- [ ] Commit: `feat(sunucu): telefonlarım, ikinci giriş, hesap silme`
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*BenTestleri"`. Kişisel alan, üyelikle değil silme işleminin içinde açıkça silinir
+- [x] Commit: `feat(sunucu): telefonlarım, ikinci giriş, hesap silme`
 
 ## Görev 4: Değişiklik gönderme
 

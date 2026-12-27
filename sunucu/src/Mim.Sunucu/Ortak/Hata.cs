@@ -22,5 +22,7 @@ internal static class Hata
 
     public static IResult Yok => Yanit(404, "yok");
 
+    public static IResult CokBuyuk => Yanit(413, "cok_buyuk");
+
     public static IResult Ulasilamadi => Yanit(503, "ulasilamadi");
 }

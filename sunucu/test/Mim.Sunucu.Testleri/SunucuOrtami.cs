@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -56,6 +58,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
     public static readonly DateTimeOffset Baslangic = new(2026, 12, 28, 9, 0, 0, TimeSpan.Zero);
 
     private readonly VeritabaniKabi _kap;
+    private bool _kopya;
 
     private SunucuOrtami(VeritabaniKabi kap, string ad)
     {
@@ -85,7 +88,13 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
 
     public FakeTimeProvider Saat { get; } = new(Baslangic);
 
+    public SahteKimlik Kimlik { get; } = new();
+
     public static async Task<SunucuOrtami> KurAsync(VeritabaniKabi kap) => new(kap, await kap.YeniAsync());
+
+    /// <summary>Aynı veritabanına bağlanan ikinci bir sunucu.</summary>
+    public static SunucuOrtami Kopya(VeritabaniKabi kap, SunucuOrtami asil) =>
+        new(kap, asil.VeritabaniAdi) { _kopya = true };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -97,6 +106,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         builder.ConfigureTestServices(hizmetler =>
         {
             hizmetler.Replace(ServiceDescriptor.Singleton<TimeProvider>(Saat));
+            hizmetler.AddHttpClient("kimlik").ConfigurePrimaryHttpMessageHandler(() => Kimlik);
             foreach (var ek in Hizmet)
             {
                 ek(hizmetler);
@@ -116,13 +126,69 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         return sonuc is null or DBNull ? default : (T)sonuc;
     }
 
+    /// <summary>Girişsiz istemci; sözleşme sürümünü kendisi söyler.</summary>
+    public HttpClient Istemci(string? jeton = null)
+    {
+        var istemci = CreateClient();
+        istemci.DefaultRequestHeaders.Add("X-Mim-Surum", "1");
+        if (jeton is not null)
+        {
+            istemci.DefaultRequestHeaders.Authorization = new("Bearer", jeton);
+        }
+
+        return istemci;
+    }
+
+    public async Task<string> SayiAsync()
+    {
+        var yanit = await Istemci().PostAsync("/v1/giris/basla", null);
+        yanit.EnsureSuccessStatusCode();
+        return (await yanit.OkuAsync()).GetProperty("sayi").GetString()!;
+    }
+
+    public async Task<Telefon> GirAsync(string kim, string platform = "android", string saglayici = "google")
+    {
+        var sayi = await SayiAsync();
+        Kimlik.Simdi = Saat.GetUtcNow();
+        var yanit = await Istemci().PostAsJsonAsync("/v1/giris", new { saglayici, belge = Kimlik.Belge(kim, sayi, saglayici), sayi, platform });
+        yanit.EnsureSuccessStatusCode();
+        var govde = await yanit.OkuAsync();
+        var alan = govde.GetProperty("alan");
+        return new(Istemci(govde.GetProperty("jeton").GetString()), govde.GetProperty("cihaz").GetGuid(), govde.GetProperty("yeni").GetBoolean(),
+            alan.GetProperty("id").GetGuid(), alan.GetProperty("nesil").GetGuid());
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await Veri.DisposeAsync();
-        NpgsqlConnection.ClearAllPools();
-        await _kap.CalistirAsync($"drop database if exists {VeritabaniAdi} with (force)");
+        if (!_kopya)
+        {
+            await _kap.CalistirAsync($"drop database if exists {VeritabaniAdi} with (force)");
+        }
+
         GC.SuppressFinalize(this);
+    }
+}
+
+/// <summary>Girmiş bir telefon.</summary>
+public sealed record Telefon(HttpClient Istemci, Guid Cihaz, bool Yeni, Guid Alan, Guid Nesil);
+
+internal static class Yanitlar
+{
+    public static async Task<JsonElement> OkuAsync(this HttpResponseMessage yanit)
+    {
+        var metin = await yanit.Content.ReadAsStringAsync();
+        Assert.True(metin.Length > 0, $"{(int)yanit.StatusCode} yanıtının gövdesi boş");
+        return JsonElement.Parse(metin);
+    }
+
+    /// <summary>Hata yanıtının durumunu ve kodunu denetler, gövdesini verir.</summary>
+    public static async Task<JsonElement> HataAsync(this HttpResponseMessage yanit, int durum, string kod)
+    {
+        var govde = await yanit.OkuAsync();
+        Assert.Equal((durum, kod), ((int)yanit.StatusCode, govde.GetProperty("kod").GetString()));
+        return govde;
     }
 }
 
