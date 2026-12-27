@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 8, Söyle
 
-26 Ara 2026 · @Sefa Barlas · Onaylandı (26 Aralık 2026), yapılıyor
+26 Ara 2026 · @Sefa Barlas · Kapandı (27 Aralık 2026)
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 
@@ -224,6 +224,13 @@ final sesDinleyiciSaglayici = Provider<SesDinleyici>(…);
 - [x] Redmi'de üçüncü tur (26 Aralık 2026): “her cuma akşamı” 19:00, “her salı sabahı onda” 10:00, “cumartesi gecesi on birde” 23:00; üçünün de adı düzgün
 - [x] Redmi'de dört kısa deneme (26 Aralık 2026, ürün sahibi): hiç konuşmamak, titreşimi beklemeden konuşmak, dinlerken arama, simgeden “Sesle ekle” ile 8 saniye; hepsi yolunda
 - [x] iPhone 16 Plus, 0.8.0 (26 Aralık 2026, ürün sahibi): akşam sekiz, çeyrek kala, cuma akşamı, on dört kırk beş, uçak modu, cümle ortasında duraklama, hiç konuşmamak, Siri ile “Sesle ekle”, dikte kapalı; hepsi yolunda
-- [ ] Redmi'de uçak modunda birkaç cümle
-- [ ] Redmi Note 15 ve iPhone: [kabul ölçütleri](../urun/soyle.md#kabul-ölçütleri) (sen)
-- [ ] Sana göster; onayınla dilim kapanır
+- [x] Sana göster; onayınla dilim kapanır: 27 Aralık 2026’da ürün sahibi kapattı
+
+Kapanırken denenmemiş olanlar. Dilimi bekletmez, günlük kullanımda bakılır; biri sorun çıkarırsa ayrı düzeltme olur:
+
+- [ ] Redmi'de uçak modunda birkaç cümle (iPhone'da denendi)
+- [ ] iPhone'da dinlerken arama ve simgeden “Sesle ekle”
+- [ ] İki telefonda mikrofon izni kapalıyken; Android'de Türkçe paketi yokken indirme
+- [ ] Gerçek telefonda TalkBack ve VoiceOver, koyu tema, 2 kat yazı
+- [ ] 20 cümlenin sayımı: ilk 10 cümlenin saatleri doğru, ikisinin adı kusurluydu; kalanı sayılmadı
+- [ ] GitHub denetimi: hesabın ödeme uyarısı yüzünden hiç başlamadı; testler yalnız bilgisayarda geçti

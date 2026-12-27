@@ -1,6 +1,6 @@
 # Dilim 8 tasarımı: Söyle
 
-26 Ara 2026 · Durum: **onaylandı** (26 Aralık 2026). Yapım planı: [Dilim 8](../dilimler/dilim-08-soyle.md).
+26 Ara 2026 · Durum: **yapıldı**, dilim 27 Aralık 2026’da kapandı. Yapım planı: [Dilim 8](../dilimler/dilim-08-soyle.md).
 
 Bu belge, [ilk sürümün](ilk-surum.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey ilk sürümdeki gibidir; ayrıldığı yerde bu belge geçerlidir.
 
@@ -135,12 +135,14 @@ Yol ürün sahibine sunuldu ve 26 Aralık 2026’da onaylandı.
 
 ## Kabul ölçütleri
 
+Boş kutular kapanışta denenmemişti; listesi [planın sonunda](../dilimler/dilim-08-soyle.md#görev-7-deneme-ve-kapanış).
+
 - [ ] Redmi’de ve iPhone’da, uçak modunda, sesle görev eklenir
 - [x] Simgeden “Sesle ekle” ile Kaydet’e kadar 8 saniye yeter (Redmi)
 - [ ] Ürün sahibinin söylediği 20 cümlenin en az 18’inde ad düzeltmesiz, saatlilerin hepsinde saat doğru
 - [x] Tablodaki söylenen sayılar ve eski bütün örnek cümleler testten geçer
 - [ ] İzin kapalıyken, paket yokken ve hiç konuşulmadığında yazma alanı yazarak çalışır
-- [ ] Mim’in internet izni yine yoktur, günlükte söylenen metin geçmez
+- [x] Mim’in internet izni yine yoktur, günlükte söylenen metin geçmez (Redmi)
 - [ ] Yeni ekranlar koyu temada, 2 kat yazıda ve ekran okuyucuyla kullanılabilir
 
 ## Yapana kalan
