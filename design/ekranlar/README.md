@@ -192,7 +192,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 ## Durum
 
-Dilim 9a’nın ekranları çizildi (27 Aralık 2026), **onay bekliyor**; kodda yoktur ([birlikte.md](../../docs/urun/birlikte.md)). 9b ve 10’un ekranları daha çizilmedi.
+Dilim 9a’nın ekranları onaylandı (27 Aralık 2026), kodda henüz yoktur ([birlikte.md](../../docs/urun/birlikte.md)). 9b ve 10’un ekranları daha çizilmedi.
 
 Dilim 8 kapandı (27 Aralık 2026); tuvalden farkları [dilim-08-tasarim-karsilastirma.md](../../docs/dilimler/dilim-08-tasarim-karsilastirma.md) içindedir ([soyle.md](../../docs/urun/soyle.md)).
 
