@@ -204,7 +204,7 @@ Sahte sağlayıcı kendi RSA anahtarıyla belge imzalar; adresleri `BelgeDenetim
 - [x] Test yaz: `IkinciGiris_AyniHesabaGoturur`: Apple ile açılan hesaba Google eklenir, yeni telefonda Google ile girince aynı alan gelir
 - [x] Test yaz: başka hesapta kullanılan giriş 409 `giris_kullaniliyor`; zaten kendisindeki 204; aynı sağlayıcıdan ikinci hesap 409 `giris_kullaniliyor`
 - [x] Test yaz: `HesapSilinince_HicbirTablodaIzKalmaz`: kişinin bütün satırları gider, öbür kişininki durur; aynı hesapla girince boş alanla başlar
-- [ ] Test yaz: `SilinirkenYazan_YarimVeriBirakmaz`: silme ile yazma aynı anda 50 kez; yazan 200, 401 veya 404 alır, hiç 500 almaz; sonraki isteği 401; sonda sahipsiz `alan` ve `deger` yok. Yazma Görev 4’te geleceği için bu test o görevde yazılır
+- [x] Test yaz: `SilinirkenYazan_YarimVeriBirakmaz`: silme ile yazma aynı anda 50 kez; yazan 200, 401 veya 404 alır, hiç 500 almaz; sonraki isteği 401; sonda sahipsiz `alan` ve `deger` yok. Yazma Görev 4’te geleceği için bu test o görevde yazılır
 - [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*BenTestleri"`. Kişisel alan, üyelikle değil silme işleminin içinde açıkça silinir
 - [x] Commit: `feat(sunucu): telefonlarım, ikinci giriş, hesap silme`
 
@@ -216,20 +216,20 @@ Sahte sağlayıcı kendi RSA anahtarıyla belge imzalar; adresleri `BelgeDenetim
 
 Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` ile alanı kilitler. Sıra bu kilit altında verilir; bu yüzden küçük numaralı bir sıra büyüğünden sonra görünür olamaz.
 
-- [ ] Test yaz: `BuyukZamanKazanir`, `KucukZamanGecersizdeKazananiDoner`, `AyriEtiketlerIkisiDeKalir`
-- [ ] Test yaz: `EsitZamanda_GelisSirasiSonucuDegistirmez`: iki değer iki sırayla da gönderilir, sonuç aynı
-- [ ] Test yaz: `AyniIstekIkiKez_SiraDegismez`
-- [ ] Test yaz: `IleriSaatCekilir`: 2 saat ileri `zaman`, `şimdi + 5 dk` olur; 5 dakika sonra başka telefonun yazdığı kazanır
-- [ ] Test yaz: `SilmeDahaYeniDuzenlemeyiYener`, `SilinenKaydinVerisiVeritabanindaKalmaz`
-- [ ] Test yaz: `YinelenenEskiSilme_CanlananiSilmez`, `GecmeyenSilmedeKaydinDegerleriDoner`
-- [ ] Test yaz: `CanlandirmaGeriGetirir`; silmeden eski canlandırma getirmez; silinmemiş kayıtta bir şey değiştirmez
-- [ ] Test yaz: `IlkYazanIziKoyar`, `BaskaIz409_IziSoyler_HicbirSeyYazmaz`
-- [ ] Test yaz: `YanlisNesil409Bastan`, `UyeOlmayan404`, `OlmayanAlan404` (iki 404 birebir aynı gövde)
-- [ ] Test yaz: `YazarkenOkuyanSiraAtlamaz`: 4 telefon 50’şer istek yazarken biri sürekli okur; sonda okuyanın elindeki, alanın tam hâline eşit
-- [ ] Test yaz: `AlanDolunca413`: 50 MB sınırı `alan.bayt`’tan; üstüne yazma ve silme baytı doğru azaltır
-- [ ] Test yaz, 400: 501 değer; 15 baytlık `kayit`; boş `veri`; 64 KB’tan büyük `veri`; aynı istekte aynı `kayit` ve `etiket` iki kez; eksi `zaman`
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*YazmaTestleri"`
-- [ ] Commit: `feat(sunucu): değişiklik gönderme`
+- [x] Test yaz: `BuyukZamanKazanir`, `KucukZamanGecersizdeKazananiDoner`, `AyriEtiketlerIkisiDeKalir`
+- [x] Test yaz: `EsitZamanda_GelisSirasiSonucuDegistirmez`: iki değer iki sırayla da gönderilir, sonuç aynı
+- [x] Test yaz: `AyniIstekIkiKez_SiraDegismez`
+- [x] Test yaz: `IleriSaatCekilir`: 2 saat ileri `zaman`, `şimdi + 5 dk` olur; 5 dakika sonra başka telefonun yazdığı kazanır
+- [x] Test yaz: `SilmeDahaYeniDuzenlemeyiYener`, `SilinenKaydinVerisiVeritabanindaKalmaz`
+- [x] Test yaz: `YinelenenEskiSilme_CanlananiSilmez`, `GecmeyenSilmedeKaydinDegerleriDoner`
+- [x] Test yaz: `CanlandirmaGeriGetirir`; silmeden eski canlandırma getirmez; silinmemiş kayıtta bir şey değiştirmez
+- [x] Test yaz: `IlkYazanIziKoyar`, `BaskaIz409_IziSoyler_HicbirSeyYazmaz`
+- [x] Test yaz: `YanlisNesil409Bastan`, `UyeOlmayan404`, `OlmayanAlan404` (iki 404 birebir aynı gövde)
+- [x] Test yaz: `YazarkenOkuyanSiraAtlamaz`: 4 telefon 50’şer istek yazarken biri sürekli okur; sonda okuyanın elindeki, alanın tam hâline eşit
+- [x] Test yaz: `AlanDolunca413`: 50 MB sınırı `alan.bayt`’tan; üstüne yazma ve silme baytı doğru azaltır
+- [x] Test yaz, 400: 501 değer; 15 baytlık `kayit`; boş `veri`; 64 KB’tan büyük `veri`; aynı istekte aynı `kayit` ve `etiket` iki kez; eksi `zaman`
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*YazmaTestleri"`
+- [x] Commit: `feat(sunucu): değişiklik gönderme`
 
 ## Görev 5: Değişiklik alma, sıfırlama ve bakım
 
@@ -237,17 +237,17 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 
 **Verdiği:** `Task<OkumaSonucu> Okuma.OkuAsync(Guid alan, Guid nesil, long sonra, CancellationToken)`; `Bakim.CalistirAsync(CancellationToken)` (açılışta ve günde bir).
 
-- [ ] Test yaz: `BinKayitParcaParcaGelir`: 10.000 değer, `kalan` her parçada azalır ve 0’da biter; eksik ve yinelenen yok
-- [ ] Test yaz: `BuyukVerilerdeYanit1MByiGecmez`; tek değer sığmasa bile en az bir satır gelir
-- [ ] Test yaz: `SilindiBilgisiDeGelir`: `silindi` doğru, `veri` yok
-- [ ] Test yaz: `BastanVeGeride`: nesil tutmuyor ve `sonra` son sıradan büyük `bastan`; `sonra` temizlenenden eski `geride`. Yazarken de aynı, hiçbir şey yazılmaz. `sonra=0` ve doğru nesil hep geçer
-- [ ] Test yaz: `Sifirla_DegerleriVeIziSiler_NesliYeniler`; eski nesille ikinci sıfırlama 409, yeni yazılanları silmez
-- [ ] Test yaz: `DoksanGunSonraSilindiBilgisiTemizlenir`; 89. günde durur; `temizlenen_sira` ilerler
-- [ ] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra silinmiş işe yaptığı değişiklik `geride` alır, sıfırdan okur, yeni işini gönderir; yeni iş orada, silinmiş kayıt yok
-- [ ] Test yaz: `NesilYenileKomutu`: yedekten dönen alanda eski sırayla okuyan `bastan` alır
-- [ ] Test yaz: okuma ve yazma `son_esitleme`’yi en çok dakikada bir günceller
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*OkumaTestleri" --filter-class "*BakimTestleri"`
-- [ ] Commit: `feat(sunucu): değişiklik alma, sıfırlama ve bakım`
+- [x] Test yaz: `BinKayitParcaParcaGelir`: 10.000 değer, `kalan` her parçada azalır ve 0’da biter; eksik ve yinelenen yok
+- [x] Test yaz: `BuyukVerilerdeYanit1MByiGecmez`; tek değer sığmasa bile en az bir satır gelir
+- [x] Test yaz: `SilindiBilgisiDeGelir`: `silindi` doğru, `veri` yok
+- [x] Test yaz: `BastanVeGeride`: nesil tutmuyor ve `sonra` son sıradan büyük `bastan`; `sonra` temizlenenden eski `geride`. Yazarken de aynı, hiçbir şey yazılmaz. `sonra=0` ve doğru nesil hep geçer
+- [x] Test yaz: `Sifirla_DegerleriVeIziSiler_NesliYeniler`; eski nesille ikinci sıfırlama 409, yeni yazılanları silmez
+- [x] Test yaz: `DoksanGunSonraSilindiBilgisiTemizlenir`; 89. günde durur; `temizlenen_sira` ilerler
+- [x] Test yaz: `AylarcaKapaliTelefon`: 100 gün sonra silinmiş işe yaptığı değişiklik `geride` alır, sıfırdan okur, yeni işini gönderir; yeni iş orada, silinmiş kayıt yok
+- [x] Test yaz: `NesilYenileKomutu`: yedekten dönen alanda eski sırayla okuyan `bastan` alır
+- [x] Test yaz: okuma ve yazma `son_esitleme`’yi en çok dakikada bir günceller
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*OkumaTestleri" --filter-class "*BakimTestleri"`
+- [x] Commit: `feat(sunucu): değişiklik alma, sıfırlama ve bakım`
 
 ## Görev 6: Sınırlar ve günlük
 

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Mim.Sunucu;
 using Mim.Sunucu.Ben;
+using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
@@ -13,6 +14,10 @@ kurucu.Services.AddSingleton(TimeProvider.System);
 kurucu.Services.AddSingleton(_ => NpgsqlDataSource.Create(ayarlar.Db));
 kurucu.Services.AddSingleton<BelgeDenetimi>();
 kurucu.Services.AddSingleton<Hesap>();
+kurucu.Services.AddSingleton<Yazma>();
+kurucu.Services.AddSingleton<Okuma>();
+kurucu.Services.AddSingleton<Bakim>();
+kurucu.Services.AddHostedService(hizmetler => hizmetler.GetRequiredService<Bakim>());
 kurucu.Services.AddHttpClient("kimlik", istemci => istemci.Timeout = TimeSpan.FromSeconds(10));
 kurucu.Services.Configure<RouteHandlerOptions>(secenek => secenek.ThrowOnBadRequest = true);
 kurucu.Services.ConfigureHttpJsonOptions(secenek =>
@@ -26,6 +31,11 @@ kurucu.Services.ConfigureHttpJsonOptions(secenek =>
 var app = kurucu.Build();
 var veri = app.Services.GetRequiredService<NpgsqlDataSource>();
 await Goc.UygulaAsync(veri, CancellationToken.None);
+if (args is ["nesil-yenile"])
+{
+    await Bakim.NesilYenileAsync(veri, CancellationToken.None);
+    return;
+}
 
 app.HatalariYakala();
 app.UseRouting();
@@ -57,6 +67,8 @@ app.MapGet("/saglik", async (NpgsqlDataSource kaynak, CancellationToken iptal) =
 
 var v1 = app.MapGroup("/v1");
 v1.GirisUclariniEkle();
-v1.MapGroup("").WithMetadata(new GirisIster()).BenUclariniEkle();
+var girisli = v1.MapGroup("").WithMetadata(new GirisIster());
+girisli.BenUclariniEkle();
+girisli.EsitlemeUclariniEkle();
 
 await app.RunAsync();
