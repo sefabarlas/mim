@@ -153,7 +153,8 @@ void main() {
       expect(await alanlar(a), {''});
       await geri();
       final canli = await isaret(a);
-      expect(await alanlar(a), {'', 'gorev', 'ad', 'sira'});
+      // Boş alan da gider; sunucudaki eskisi geri gelmez.
+      expect(await alanlar(a), {'', 'gorev', 'ad', 'sira', 'tamamlanma'});
       await altlar.sil(a);
       final silme = await isaret(a);
       expect(silme.silindi, isTrue);

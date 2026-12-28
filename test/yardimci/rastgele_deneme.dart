@@ -237,7 +237,7 @@ Future<void> rastgeleDeneme(
         } else if (sifirlama) {
           final h = await t.hesap();
           try {
-            await t.baglanti.sifirla(h.alan, nesil: h.nesil);
+            await t.sunucu.sifirla(h.alan, nesil: h.nesil);
           } on Bastan {
             // Başka telefon ondan önce sıfırlamış.
           }

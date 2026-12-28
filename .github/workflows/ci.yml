@@ -111,3 +111,15 @@ jobs:
         run: dotnet test --no-restore
       - name: İmaj
         run: docker build .
+      - name: Flutter sürümü
+        id: surum
+        run: echo "flutter=$(jq -r .flutter ../.fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.surum.outputs.flutter }}
+          channel: stable
+          cache: true
+      - name: Uygulamanın eşitlemesi gerçek sunucuyla
+        run: ../tool/esitleme-denemesi.sh
+        env:
+          MIM_FLUTTER: flutter

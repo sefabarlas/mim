@@ -14,6 +14,12 @@ dotnet test
 
 Rastgele eşitleme denemesini başka tohumlarla çalıştırmak için `MIM_TOHUM=5000 MIM_TUR=300` eklenir. Düşen turun tohumu yazılır.
 
+Uygulamanın kendi eşitleme kodunu bu sunucuya karşı denemek için Flutter da gerekir; deponun kökünden:
+
+```bash
+tool/esitleme-denemesi.sh
+```
+
 ## Bu bilgisayarda çalıştırma
 
 `ornek.env`, `mim.env` adıyla kopyalanıp doldurulur; dosya depoya girmez.

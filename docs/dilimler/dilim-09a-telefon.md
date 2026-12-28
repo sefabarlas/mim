@@ -78,6 +78,7 @@ Google veya Apple penceresini kapatmak hata sayılmaz, yazı çıkmaz.
 | `lib/features/gorev/data/veritabani.dart`, `depo.dart` | Şema 5, değişiklik işareti |
 | `lib/features/esitleme/domain/alanlar.dart` | Eşitlenen alanların tek listesi; sütun ile alan eşleşmesi |
 | `…/domain/deger.dart`, `sifreleme.dart` | Değerin biçimi; anahtar türetme, şifreleme |
+| `…/domain/birlestirme.dart` | Birleştirme kuralları; veritabanı bilmez |
 | `…/domain/esitleme_hali.dart` | Ekranların gördüğü hâl |
 | `…/data/sunucu.dart` | Sözleşmenin istekleri ve hataları |
 | `…/data/birlestirici.dart` | Geleni veritabanına işler, bekleyenleri toplar |
@@ -87,7 +88,7 @@ Google veya Apple penceresini kapatmak hata sayılmaz, yazı çıkmaz.
 | `lib/features/hesap/presentation/` | Giriş, Hesap ve alt sayfaları |
 | `lib/app/esitleme_bekcisi.dart` | Ne zaman eşitleneceği |
 | `android/…/mim/HesapKanali.kt`, `ios/Runner/HesapKanali.swift` | `mim/hesap` kanalı |
-| `sunucu/test/Mim.Deneme.Sunucu/` | Sahte kimlikle açılan deneme sunucusu; yalnız testte |
+| `sunucu/test/…/TelefonDenemesi.cs` | Gerçek sunucuyu açıp Dart denemesini çalıştırır |
 | `test_sunucu/` | Gerçek sunucuya karşı Dart testleri |
 
 ## Veri kuralları
@@ -131,7 +132,7 @@ Gönderme sırası tablodaki sıradır; bağlanılan kayıt her zaman önce gide
 
 Gelenler tek işlemde, şu sırayla işlenir:
 
-1. Sözleşmenin 4–9. kuralları. Aynı alanda bekleyen değişiklik varsa gelen yazılmaz; gönderince sunucu kazananı söyler.
+1. Sözleşmenin 4–9. kuralları. Aynı alanda bekleyen değişiklik varsa zamanı büyük olan kalır; eşitse gönderince sunucu kazananı söyler. Sunucuya hiç ulaşmamış bir kaydın başka telefonda silindiği öğrenilirse kayıt durur ve geri döner.
 2. Zorunlu alanı (ad; alt görevde ana görev) eksik kayıt tabloya yazılmaz, `yabanci`’da bekler.
 3. **Aynı adlı** iki liste veya etiket (bugünkü Türkçe karşılaştırma) birleşir: kimliği küçük olan kalır, görevler ona geçer, öbürü silinir.
 4. Listesi silinmiş görev listesiz kalır; silinmiş etiket görevden düşer; ana görevi silinmiş alt görev silinir.
@@ -170,62 +171,73 @@ Gelenler tek işlemde, şu sırayla işlenir:
 
 **Verdiği:** `Sifreleme.kur(Uint8List anahtar)`; `Uint8List iz`; `Uint8List etiket(String tur, String alan)`; `Future<Uint8List> sifrele(DegerYeri yer, Object? deger)`; `Future<Object?> coz(DegerYeri yer, Uint8List veri)`, açılamazsa `AcilamadiHatasi`; `typedef DegerYeri = ({Uint8List alan, Uint8List kayit, Uint8List etiket, int zaman})`.
 
-- [ ] Test yaz: sabit anahtarla sabit çıktılar `test/features/esitleme/ornekler/sifreleme.json` içinde; Dilim 10’daki Kotlin ve Swift aynı dosyayla denetlenecek
-- [ ] Test yaz: aynı değer iki kez şifrelenince baytlar ayrı; `alan`, `kayit`, `etiket`, `zaman` veya tek bayt değişince açılmaz
-- [ ] Test yaz: hata nesnesinde anahtar ve metin yok
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/sifreleme_test.dart`
-- [ ] İki platformda yayın derlemesi: `fvm flutter build apk --release` (deneme imzası), `fvm flutter build ios --release --no-codesign`. Paket boyunun farkını buraya yaz
-- [ ] Commit: `feat(esitleme): şifreleme`
+- [x] Test yaz: sabit anahtarla sabit çıktılar `test/features/esitleme/ornekler/sifreleme.json` içinde; Dilim 10’daki Kotlin ve Swift aynı dosyayla denetlenecek
+- [x] Test yaz: aynı değer iki kez şifrelenince baytlar ayrı; `alan`, `kayit`, `etiket`, `zaman` veya tek bayt değişince açılmaz
+- [x] Test yaz: hata nesnesinde anahtar ve metin yok
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/sifreleme_test.dart`
+- [ ] İki platformda yayın derlemesi: `fvm flutter build apk --release` (deneme imzası), `fvm flutter build ios --release --no-codesign`. Paket boyunun farkını buraya yaz. 28 Aralık 2026: ikisi de derlendi, ama kitaplık yalnız kullanılan işlevleriyle pakete giriyor ve uygulama şifrelemeyi henüz hiçbir yerden çağırmıyor. Görev 10 ile yeniden derlenip kitaplığın girdiği ve telefonda çalıştığı görülecek
+- [x] Commit: `feat(esitleme): şifreleme`
 
 ## Görev 4: Birleştirme
 
-**Verdiği:** `Birlestirici(Veritabani, Sifreleme, {simdi})`: `Future<void> isle(List<GelenDeger>, {required bool tamKopya, required int sira})`, `Future<Paket> bekleyenler({int enCok = 500, int enCokBayt = 200000})`, `Future<void> gonderildi(Paket, List<GelenDeger> gecersiz)`, `Future<void> hepsiBeklesin()`, `Future<void> saatiDuzelt(int simdi)`, `Stream<int> bekleyenSayisi()` (kayıt sayısı).
+**Yapılırken değişen:** Görev 5’ten sonra yapıldı, çünkü testleri sahte sunucudan geçiyor. Kurallar veritabanı bilmeyen `domain/birlestirme.dart` içindedir; `Birlestirici` bütün veriyi bir işlemde okur, yalnız farkı yazar.
 
-- [ ] Test yaz: her türün her alanı bir telefondan öbürüne aynen geçer; boşaltılan alan boş gelir (`ornek_veri.dart`’ın UUID’li hâliyle)
-- [ ] Test yaz: birleştirme kurallarının 1–5’i için ayrı ayrı testler; her birinin sonunda iki telefon aynı ve gönderecek bir şey kalmamış
-- [ ] Test yaz: tanınmayan etiket `yabanci`’da durur; onu tanıyan sürüm açılınca işlenir
-- [ ] Test yaz: `tamKopya` ile gelmeyen eşitlenmiş kayıt gider, hiç eşitlenmemiş olan durur
-- [ ] Test yaz: bir kaydın değerleri iki pakete bölünmez; tek kayıt sınırı aşarsa canlandırma ilk pakettedir
-- [ ] Test yaz: `gonderildi`, gönderildikten sonra yeniden değişmiş alanı bekler bırakır
-- [ ] Test yaz: `hepsiBeklesin` işareti olmayan eski alana, kaydın kimliğindeki oluşma anını verir; şimdiki zamanı verseydi eski iş hesaptaki yenisini ezerdi
-- [ ] Test yaz: `ayar` yalnız o telefonda hiç yazılmamışsa alınır
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/birlestirici_test.dart`
-- [ ] Commit: `feat(esitleme): birleştirme kuralları`
+**Verdiği:** `Birlestirici(Veritabani, Sifreleme, {cihaz, simdi})`: `Future<bool> isle(List<GelenDeger>, {required bool tamKopya, required int sira})`, `Future<Paket> bekleyenler({int enCok = 500, int enCokBayt = 200000})`, `Future<void> gonderildi(Paket, List<GelenDeger> gecersiz)`, `Future<void> hepsiBeklesin()`, `Future<void> saatiDuzelt(int simdi)`, `Stream<int> bekleyenSayisi()` (kayıt sayısı).
+
+- [x] Test yaz: her türün her alanı bir telefondan öbürüne aynen geçer; boşaltılan alan boş gelir
+- [x] Test yaz: birleştirme kurallarının 1–5’i için ayrı ayrı testler; her birinin sonunda iki telefon aynı ve gönderecek bir şey kalmamış
+- [x] Test yaz: tanınmayan etiket `yabanci`’da durur; onu tanıyan sürüm açılınca işlenir
+- [x] Test yaz: `tamKopya` ile gelmeyen eşitlenmiş kayıt gider, hiç eşitlenmemiş olan durur
+- [x] Test yaz: bir kaydın değerleri iki pakete bölünmez; tek kayıt sınırı aşarsa canlandırma ilk pakettedir
+- [x] Test yaz: `gonderildi`, gönderildikten sonra yeniden değişmiş alanı bekler bırakır
+- [x] Test yaz: `hepsiBeklesin` işareti olmayan eski alana, kaydın kimliğindeki oluşma anını verir; şimdiki zamanı verseydi eski iş hesaptaki yenisini ezerdi
+- [x] Test yaz: `ayar` yalnız o telefonda hiç yazılmamışsa alınır
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/birlestirici_test.dart`
+- [x] Commit: `feat(esitleme): birleştirme kuralları`
 
 ## Görev 5: Sunucu istemcisi
 
 **Verdiği:** `Sunucu(Uri adres, HttpClient, {String? jeton})`: `girisBasla`, `gir`, `ben`, `girisEkle`, `cihazSil`, `hesapSil`, `oku`, `yaz`, `sifirla`. Hatalar `sealed class SunucuHatasi`: sözleşmedeki her `kod` için bir tür ve `Ulasilamadi({required bool internetYok})`. Testler için `SahteSunucu`: sözleşmenin 1–8. kurallarını bellekte uygular; yanıt kaybettirebilir, saatini kaydırabilir.
 
-- [ ] Test yaz: sözleşme tablosundaki her hata doğru türe çevrilir; tanınmayan `kod` ve bozuk gövde `Ulasilamadi` olur
-- [ ] Test yaz: `Retry-After` okunur; istek 20 saniyede düşer; yönlendirme izlenmez; `http` adresi `localhost` değilse istek gitmez
-- [ ] Test yaz: `SunucuHatasi` metninde adres, jeton ve gövde yok
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/sunucu_test.dart`
-- [ ] Commit: `feat(esitleme): sunucu istemcisi`
+- [x] Test yaz: sözleşme tablosundaki her hata doğru türe çevrilir; tanınmayan `kod` ve bozuk gövde `Ulasilamadi` olur
+- [x] Test yaz: `Retry-After` okunur; istek 20 saniyede düşer; yönlendirme izlenmez; `http` adresi `localhost` değilse istek gitmez
+- [x] Test yaz: `SunucuHatasi` metninde adres, jeton ve gövde yok
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme/sunucu_test.dart`
+- [x] Commit: `feat(esitleme): sunucu istemcisi`
 
 ## Görev 6: Eşitleyici
 
-**Verdiği:** `Esitleyici`: `Future<void> esitle()` (süren varsa bitince bir kez daha çalışır), `Stream<EsitlemeHali> hal()`. `EsitlemeHali`: `Girilmedi`, `Cikarildi`, `Geliyor`, `Gidiyor(int giden, int toplam)`, `Esitlendi(DateTime an)`, `Bekliyor(int sayi, {bool internetYok})`, `Acilamadi`, `Guncelle`, `Dolu`.
+**Verdiği:** `Esitleyici`: `Future<void> esitle()` (süren varsa bitince bir kez daha çalışır), `ValueListenable<Etkinlik> etkinlik`; ekranın hâli `esitlemeHali(...)` ile hesap satırından, bekleyen sayısından ve etkinlikten çıkar. `EsitlemeHali`: `Cikarildi`, `Geliyor`, `Gidiyor(int giden, int toplam)`, `Esitlendi(DateTime an)`, `Bekliyor(int sayi, {bool internetYok})`, `Acilamadi`, `SurumEski`, `Doldu`.
 
 Sıra: oku (bitene kadar biriktir), işle, gönder (bekleyen bitene kadar), `onceki` tutmadıysa yeniden oku. Şifreleme işlemin dışında, veritabanı yazması tek işlemde yapılır.
 
-- [ ] Test yaz: 1.000 görevlik ilk gönderim; ortada bağlantı kopunca, yeni bir `Esitleyici` kaldığı paketten sürer
-- [ ] Test yaz: yanıtı kaybolan istek birebir aynı baytlarla yinelenir
-- [ ] Test yaz: `bastan`, `geride`, `saat_ileri`, `anahtar_farkli`, `cok_buyuk`, `alan_dolu`, `giris_gerekli`, `guncelle`, `yavasla` sözleşmedeki gibi davranır; hiçbirinde görev eksilmez
-- [ ] Test yaz: `alan_dolu` iken bekleyen silmeler tek başına gider
-- [ ] Test yaz: okuma ile işleme arasında ve gönderme sırasında başka bağlantı yazar; değişikliği sonraki turda gider
-- [ ] Test yaz: `RastgeleSirayla`: üç telefon, tur başına 150 adım: ekle, düzenle, bitir, yeniden aç, sil, çöpü boşalt, geri al, liste ve etiket birleştir, yedek yükle, yanıtı kaybet, saati kaydır, 100 gün kapalı kal, sıfırla. Sonda üçünün yedek verisi birebir aynı, sıfırlanmayan turda kaybolan iş yok, gönderecek bir şey kalmamış. Süre 60 saniyenin altında; düşen turun tohumu yazılır
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`. Rastgele deneme ilk seferde geçerse birleştirmenin 5. kuralını kapatıp düştüğünü gör, geri al
-- [ ] Commit: `feat(esitleme): eşitleyici`
+- [x] Test yaz: 1.000 görevlik ilk gönderim; ortada bağlantı kopunca, yeni bir `Esitleyici` kaldığı paketten sürer
+- [x] Test yaz: yanıtı kaybolan istek yinelenmez; önce okunduğu için ulaştığı görülür. Ulaşmadıysa birebir aynı baytlarla yinelenir
+- [x] Test yaz: `bastan`, `geride`, `saat_ileri`, `anahtar_farkli`, `cok_buyuk`, `alan_dolu`, `giris_gerekli`, `guncelle`, `yavasla` sözleşmedeki gibi davranır; hiçbirinde görev eksilmez
+- [x] Test yaz: `alan_dolu` iken bekleyen silmeler tek başına gider
+- [x] Test yaz: okuma ile işleme arasında ve gönderme sırasında başka bağlantı yazar; değişikliği sonraki turda gider
+- [x] Test yaz: `RastgeleSirayla`: üç telefon, tur başına 150 adım: ekle, düzenle, bitir, yeniden aç, sil, çöpü boşalt, geri al, liste ve etiket birleştir, yedek yükle, yanıtı kaybet, saati kaydır, 100 gün kapalı kal, sıfırla. Sonda üçünün yedek verisi birebir aynı, sıfırlanmayan turda kaybolan iş yok, gönderecek bir şey kalmamış. Süre 60 saniyenin altında; düşen turun tohumu yazılır
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`. Rastgele deneme ilk seferde geçerse birleştirmenin 5. kuralını kapatıp düştüğünü gör, geri al
+- [x] Commit: `feat(esitleme): eşitleyici`
+
+**Rastgele denemenin bulduğu ve düzeltilen dört hata** (28 Aralık 2026, 1.250 tur):
+
+1. Bir telefonda “Tamamla, geri al” yapılıp eşitlenmezse, eski silme öbür telefonda sonradan açılan aynı seferi siliyor, seri sessizce bitiyordu. Bekleyen silmeden yeni açılmış hesaplanan kimlikli kayıt artık durur; eksik alanları için her şey bir kez sıfırdan okunur.
+2. Gönderilmeden silinip yeniden açılan kaydın sunucudaki eski alanları (ör. “tamamlandı”) geri geliyordu. Canlanan kayıt boş alanlarını da gönderir.
+3. Silinen alt görev, liste veya etiketi başka telefon geri getirdiyse “Geri al” hata veriyordu.
+4. Kalkan seferi başka telefon geri getirdiyse yeniden açmanın geri alınması hata veriyordu.
 
 ## Görev 7: Gerçek sunucuyla deneme
 
 **Sonuç:** Aynı rastgele deneme `SahteSunucu` yerine gerçek sunucuya karşı da geçer; sahtenin doğruluğu böyle kanıtlanır.
 
-- [ ] `sunucu/test/Mim.Deneme.Sunucu`: `Program`’ı `SahteKimlik` ve ayarlanabilir saatle açar; `/deneme/belge` ve `/deneme/saat` yalnız bu projededir. Test yaz: üretim imajında bu yollar 404
-- [ ] `test_sunucu/`: Görev 6’daki rastgele deneme ve `BilinenAdDokumdeYok` (gerçek uygulama koduyla şifrelenen ad `pg_dump` çıktısında aranır)
-- [ ] `tool/esitleme-denemesi.sh`: kapsayıcıyı ve deneme sunucusunu açar, testi çalıştırır, yalnız açtıklarını kapatır; bir dakika civarında biter
-- [ ] `ci.yml`: `sunucu` işine eklenir; normal `flutter test` bu klasörü çalıştırmaz
-- [ ] Commit: `test(esitleme): gerçek sunucuyla rastgele deneme`
+**Yapılırken değişen:** ayrı bir deneme sunucusu projesi yok. Sunucunun test projesindeki `TelefonDenemesi`, gerçek PostgreSQL ile bir bağlantı noktası açar ve Dart denemesini kendisi çalıştırır. `/deneme` yolları yalnız o testin içindedir, imaja giremez.
+
+- [x] `test_sunucu/`: Görev 6’daki rastgele deneme, gerçek `HttpSunucu` ile. Sahte sunucuyla aynı sonucu verdi: 72 tur, ilk seferde
+- [x] Bilinen görev adı, notu, alt görevi ve etiketi öbür telefonda okunur; `pg_dump` çıktısında düz veya onaltılık hâliyle yoktur
+- [x] `tool/esitleme-denemesi.sh`: 12 turla yarım dakika; `MIM_TOHUM` ve `MIM_TUR` ile uzatılır
+- [x] `ci.yml`: `sunucu` işine eklendi; normal `flutter test` ve `dotnet test` bunu çalıştırmaz
+- [x] Commit: `test(esitleme): gerçek sunucuyla rastgele deneme`
 
 ## Görev 8: Kasa, kimlik ve anahtar yeri
 

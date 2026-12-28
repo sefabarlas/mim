@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -47,7 +46,7 @@ String denemeKimligi(int ms, Random zar) {
 class DenemeTelefonu {
   new _(
     this.vt,
-    this.baglanti,
+    this.sunucu,
     this._cihaz,
     this._saat,
     this._zar,
@@ -62,8 +61,6 @@ class DenemeTelefonu {
     Veritabani? vt,
     Uint8List? anahtar,
   }) async {
-    // Her telefon ayrı bir veritabanıdır.
-    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final kapi = sunucu.baglan();
     final o = await kapi.gir(
       Saglayici.google,
@@ -71,10 +68,31 @@ class DenemeTelefonu {
       sayi: await kapi.girisBasla(),
       platform: 'android',
     );
+    return await kur(
+      o,
+      sunucu.baglan(o.jeton),
+      saat,
+      tohum: tohum,
+      vt: vt,
+      anahtar: anahtar,
+    );
+  }
+
+  /// [oturum]u açılmış boş telefon; [sunucu] onun jetonuyla konuşur.
+  static Future<DenemeTelefonu> kur(
+    Oturum oturum,
+    Sunucu sunucu,
+    DateTime Function() saat, {
+    required int tohum,
+    Veritabani? vt,
+    Uint8List? anahtar,
+  }) async {
+    // Her telefon ayrı bir veritabanıdır.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final t = DenemeTelefonu._(
       vt ?? bellekVeritabani(),
-      sunucu.baglan(o.jeton),
-      o.cihaz,
+      sunucu,
+      oturum.cihaz,
       saat,
       Random(tohum),
       await Sifreleme.kur(anahtar ?? denemeAnahtari),
@@ -83,9 +101,9 @@ class DenemeTelefonu {
         .into(t.vt.hesaplar)
         .insert(
           HesaplarCompanion.insert(
-            cihaz: o.cihaz,
-            alan: o.alan.id,
-            nesil: o.alan.nesil,
+            cihaz: oturum.cihaz,
+            alan: oturum.alan.id,
+            nesil: oturum.alan.nesil,
           ),
         );
     return t;
@@ -95,7 +113,11 @@ class DenemeTelefonu {
   final Veritabani vt;
 
   /// Sunucuya bağlantısı.
-  final SahteBaglanti baglanti;
+  final Sunucu sunucu;
+
+  /// Sahte sunucunun kopma ve kayıp ayarları.
+  SahteBaglanti get baglanti => sunucu as SahteBaglanti;
+
   final String _cihaz;
   final DateTime Function() _saat;
   final Random _zar;
@@ -131,7 +153,7 @@ class DenemeTelefonu {
 
   /// Mim yeniden açılmış gibi.
   Esitleyici yeniEsitleyici() =>
-      Esitleyici(baglanti, yeniBirlestirici(), simdi: simdi);
+      Esitleyici(sunucu, yeniBirlestirici(), simdi: simdi);
 
   /// Bildirim düğmesininki gibi, aynı dosyaya ikinci bağlantı.
   GorevDeposu depo(Veritabani vt) =>
