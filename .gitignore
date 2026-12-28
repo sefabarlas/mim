@@ -8,6 +8,8 @@ node_modules/
 *.p12
 *.p8
 key.properties
+/hesap.json
+/ios/Flutter/Hesap.xcconfig
 .env*
 design/kaynak/bundle.js
 design/kaynak/assets.json

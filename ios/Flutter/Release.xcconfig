@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+// Google girişinin döndüğü adres; gerçeğini tool/hesap-ayari.sh yazar.
+MIM_GOOGLE_DONUS = com.sefabarlas.mim.hesapsiz
+#include? "Hesap.xcconfig"

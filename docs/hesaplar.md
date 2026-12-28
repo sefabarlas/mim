@@ -1,6 +1,6 @@
 # Dilim 9 için hesaplar
 
-27 Ara 2026 · Durum: 1, 2 ve 3. bölümler **yapıldı**; Google giriş ekranının yayımlanması, 4 ve 5. bölümler duruyor. Bildirim simülatör ve emülatörde denendi, telefonda denenmedi; Google girişi henüz denenmedi. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
+27 Ara 2026 · Durum: 1, 2, 3 ve 4. bölümler **yapıldı**; Google giriş ekranının yayımlanması ve 5. bölüm duruyor. Bildirim simülatör ve emülatörde denendi, telefonda denenmedi; Google girişi henüz denenmedi. İstemci kimlikleri derlemeye [kurulum.md](kurulum.md#hesap-ayarı) içindeki dosyayla girer. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
 
 Bildirim denemesi için gerekenler önce gelir. Depo herkese açıktır: hiçbir anahtar dosyası depoya, sohbete veya e-postaya girmez; yeri `~/Mim-imza` klasörüdür.
 

@@ -35,6 +35,11 @@ jobs:
             echo "APP_STORE_CONNECT_* gizli değerleri yok (docs/kurulum.md)."; exit 1
           fi
           echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      # Ayar yoksa iş düşer; Mim sessizce hesapsız çıkmasın.
+      - name: Hesap ayarı
+        env:
+          MIM_HESAP_AYARI: ${{ secrets.MIM_HESAP_AYARI }}
+        run: tool/hesap-ayari.sh --zorunlu
       - name: Çalıştırıcıdaki en yeni kararlı Xcode
         run: |
           xcode=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi -e beta -e rc | sort -V | tail -1)
@@ -69,7 +74,7 @@ jobs:
             # Zincir boşsa bu komut düşer; anahtar yoksa izin de gerekmez.
             security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pw" "$keychain" > /dev/null
           fi
-      - run: flutter build ios --release --config-only --build-number="$GITHUB_RUN_NUMBER"
+      - run: flutter build ios --release --config-only --build-number="$GITHUB_RUN_NUMBER" --dart-define-from-file=hesap.json
       - name: Arşiv
         run: >-
           xcodebuild archive

@@ -386,11 +386,24 @@ Bağımsız inceleme on bulgu getirdi; dokuzu önce düşen testle düzeltildi. 
 
 ## Görev 12: Derleme ayarları ve belgeler
 
-- [ ] Sunucu adresi ve Google istemci kimlikleri derlemede verilir: `--dart-define-from-file`, iPhone’un geri dönüş adresi için depoya girmeyen `ios/Flutter/Hesap.xcconfig`. İkisini de `tool/hesap-ayari.sh`, `~/Mim-imza/uygulama.json` dosyasından üretir. Dosya yoksa Mim hesapsız derlenir
-- [ ] `apk.yml` ve `ios.yml`: aynı dosya GitHub gizli değerinden gelir; eklemeden önce sorulur. Ayar eksikse yayın derlemesi düşer, sessizce hesapsız çıkmaz
-- [ ] Android’e `INTERNET` izni, düz `http` kapalı; Google paketinin getirdiği `USE_BIOMETRIC` ve `USE_FINGERPRINT` izinleri kaldırılır, giriş onlarsız denenir; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
-- [ ] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `docs/urun/birlikte.md`; “internet yoktur” kuralı “girilmeden internete bağlanmaz” olur. Sürüm 0.9.0
-- [ ] Commit: `chore(hesap): derleme ayarları ve belgeler`
+- [x] Sunucu adresi ve Google istemci kimlikleri derlemede verilir: `--dart-define-from-file`, iPhone’un geri dönüş adresi için depoya girmeyen `ios/Flutter/Hesap.xcconfig`. İkisini de `tool/hesap-ayari.sh`, `~/Mim-imza/uygulama.json` dosyasından üretir. Dosya yoksa Mim hesapsız derlenir
+- [x] `apk.yml` ve `ios.yml`: aynı dosya GitHub gizli değerinden gelir; eklemeden önce sorulur. Ayar eksikse yayın derlemesi düşer, sessizce hesapsız çıkmaz
+- [x] Android’e `INTERNET` izni, düz `http` kapalı; Google paketinin getirdiği `USE_BIOMETRIC` ve `USE_FINGERPRINT` izinleri kaldırılır, giriş onlarsız denenir; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
+- [x] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `docs/urun/birlikte.md`; “internet yoktur” kuralı “girilmeden internete bağlanmaz” olur. Sürüm 0.9.0
+- [x] Commit: `chore(hesap): derleme ayarları ve belgeler`
+
+Durum (29 Aralık 2026): kod tarafı tamam. İki şey sende bekliyor:
+
+- `~/Mim-imza/uygulama.json` sunucu adresi belli olunca yazılır, sonra GitHub gizli değeri `MIM_HESAP_AYARI` olur. O zamana kadar `apk.yml` ve `ios.yml` bilerek düşer. `ios.yml` iki ayda bir kendiliğinden de çalışır; bu dal birleşince ilk koşu, değer yoksa düşer.
+- Google girişi parmak izi izinleri olmadan gerçek telefonda denenir (Görev 13).
+
+Yaparken seçilenler:
+
+- Betik eksik veya hatalı ayarda yerelde de düşer; yalnız dosya hiç yoksa hesapsız derlenir. Değerler ekrana yazılmaz, GitHub günlüğünde maskelenir (xcodebuild’in yazdığı biçim de).
+- `apk.yml` artık yalnız interneti değil, paketin bütün izinlerini tam liste olarak denetler.
+- iPhone’da iCloud’un geliştirme ve yayın ortamı ayrıdır; [kurulum.md](../kurulum.md#hesap-ayarı) içinde anlatılır.
+
+Denetlendi: yayın APK’sında `INTERNET` var, parmak izi izinleri yok, düz http kapalı; şifreleme kitaplığı iki pakette de var. iPhone yayın derlemesi imzasız geçti. Betiğin yazdığı dönüş adresi Xcode’un ayarlarında görüldü.
 
 ## Görev 13: Deneme ve kapanış
 

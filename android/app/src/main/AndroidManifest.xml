@@ -1,10 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Eşitleme. Hesaba girilmeden hiçbir yere bağlanılmaz (docs/urun/birlikte.md, Gizlilik). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Google giriş paketi getirir; Mim parmak izi istemez. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
     <!-- Hatırlatma. POST_NOTIFICATIONS ve VIBRATE bildirim paketinden gelir. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
-    <!-- Sesle ekleme. Ses telefonda yazıya çevrilir; internet izni bu yüzden de yoktur. -->
+    <!-- Sesle ekleme. Ses telefonda yazıya çevrilir, internete gitmez. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-feature
         android:name="android.hardware.microphone"
@@ -14,6 +20,7 @@
         android:label="Mim"
         android:name=".MimUygulamasi"
         android:allowBackup="true"
+        android:usesCleartextTraffic="false"
         android:fullBackupContent="@xml/yedek_android11"
         android:dataExtractionRules="@xml/yedek"
         android:icon="@mipmap/ic_launcher">

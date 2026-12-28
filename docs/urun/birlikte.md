@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Ekranlar ve yapım planı ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b ve 10’un ekranları ve planı ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 

@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9, Birlikte: tasarım onaylandı, ekranlar çiziliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9a, Hesap ve eşitleme: sunucunun ve telefonun kodu tamam; sunucu kurulmadı, telefonda denenmedi.
 
 | Yer | Ne |
 | --- | --- |
@@ -28,7 +28,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |
-| [design/ekranlar](design/ekranlar) | 61 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
+| [design/ekranlar](design/ekranlar) | 77 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
 | [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |
 | [design/kaynak](design/kaynak) | Bunları üreten betikler |
@@ -43,6 +43,8 @@ fvm flutter pub get
 fvm flutter run
 fvm flutter test
 ```
+
+Bu hâliyle Mim hesapsız derlenir. Hesaplı derleme [docs/kurulum.md](docs/kurulum.md#hesap-ayarı) içindedir.
 
 ## Tasarımın asıl yeri
 
@@ -67,7 +69,8 @@ python3 design/kaynak/goruntu.py      # design/ekranlar görüntüleri; Chrome i
 
 - Uygulama kimliği `com.sefabarlas.mim`; ilk yayından sonra değişmez.
 - Android 10 ve üstü, iOS 17 ve üstü. İki platform birlikte.
-- Görev metni günlüğe yazılmaz. İlk sürümde hesap, sunucu ve analitik yoktur.
+- Görev metni günlüğe yazılmaz, analitik yoktur.
+- Mim hesapsız da tam çalışır; hesaba girilmeden hiçbir yere bağlanmaz. Sunucu görevleri okuyamaz.
 
 ## Lisanslar
 
