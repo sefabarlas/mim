@@ -126,8 +126,11 @@ class ListeDeposu extends Depo {
       var hedef = await _adli(_listeAdlari, eski.ad);
       if (hedef == null) {
         hedef = kimlik;
-        await vt.into(vt.listeler).insert(eski);
-        await kaydet('liste', kimlik, ['ad', 'renk', 'sira']);
+        // Başka telefon onu adını değiştirerek geri getirmiş olabilir.
+        if (await _liste(kimlik) == null) {
+          await vt.into(vt.listeler).insert(eski);
+          await kaydet('liste', kimlik, ['ad', 'renk', 'sira']);
+        }
       }
       final listesiz = await _gorevKimlikleri(vt.gorevler.liste.isNull());
       await _listele([
@@ -178,8 +181,10 @@ class ListeDeposu extends Depo {
       var hedef = await _adli(_etiketAdlari, eski.ad);
       if (hedef == null) {
         hedef = kimlik;
-        await vt.into(vt.etiketler).insert(eski);
-        await kaydet('etiket', kimlik, ['ad', 'renk']);
+        if (await _etiket(kimlik) == null) {
+          await vt.into(vt.etiketler).insert(eski);
+          await kaydet('etiket', kimlik, ['ad', 'renk']);
+        }
       }
       final duran = await _gorevKimlikleri(const Constant(true));
       for (final b in baglar) {

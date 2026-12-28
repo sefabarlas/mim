@@ -115,6 +115,11 @@ final _uuid = RegExp(
 /// [kimlik] sunucuya gidebilir mi.
 bool kimlikGecerli(String kimlik) => _uuid.hasMatch(kimlik);
 
+/// [kimlik] başka bir kayıttan hesaplanmış mı: iki telefon birbirinden
+/// habersiz aynı kaydı açabilir.
+bool hesaplanmisKimlik(String kimlik) =>
+    kimlikGecerli(kimlik) && kimlik[14] == '5';
+
 /// UUID v7'nin içindeki oluşma anı, UTC milisaniye. Hesaplanmış kimliklerde
 /// an yoktur; en küçük zaman döner ki başka hiçbir değeri ezmesin.
 int olusmaAni(String kimlik) => kimlikGecerli(kimlik) && kimlik[14] == '7'

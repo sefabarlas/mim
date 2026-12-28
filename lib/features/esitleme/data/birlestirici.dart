@@ -27,11 +27,18 @@ class Paket {
 
 typedef _Giden = ({String kayit, String alan, int zaman, bool? silindi});
 
+/// Eşitleme sürerken hesaptan çıkıldı; okunan veya gönderilen artık bu
+/// telefonun değildir.
+class HesapDegisti implements Exception {
+  /// Hata.
+  const new();
+}
+
 /// Veritabanı ile sunucunun şifreli değerleri arasındaki çevirmen: geleni
 /// işler, bekleyeni toplar. Ağa çıkmaz.
 class Birlestirici {
-  /// [_simdi] telefonun saatidir.
-  new(this._vt, this.sifreleme, {required this._simdi});
+  /// [_cihaz] bu telefonun hesaptaki kimliği, [_simdi] telefonun saatidir.
+  new(this._vt, this.sifreleme, {required this._cihaz, required this._simdi});
 
   /// Sunucunun aldığı en uzun şifreli değer.
   static const int enUzunDeger = 64 << 10;
@@ -40,6 +47,7 @@ class Birlestirici {
 
   /// Hesabın anahtarı.
   final Sifreleme sifreleme;
+  final String _cihaz;
   final DateTime Function() _simdi;
 
   /// Kurallar denetlenmeyi bekliyor mu. Açılışta bir kez denetlenir: yarım
@@ -50,44 +58,83 @@ class Birlestirici {
   Uint8List get iz => sifreleme.iz;
 
   /// Gönderilmeyi bekleyen kayıt sayısı; değiştikçe yenilenir.
-  static Stream<int> bekleyenSayisi(Veritabani vt) => vt
+  static Stream<int> bekleyenSayisi(Veritabani vt) =>
+      _bekleyenSorgusu(vt).watchSingle().distinct();
+
+  /// Şu an gönderilmeyi bekleyen kayıt sayısı.
+  Future<int> bekleyenKac() => _bekleyenSorgusu(_vt).getSingle();
+
+  static Selectable<int> _bekleyenSorgusu(Veritabani vt) => vt
       .customSelect(
         'SELECT count(DISTINCT kayit) AS kac FROM degisiklik '
         "WHERE bekliyor = 1 AND tur NOT IN ('ayar', 'cihaz')",
         readsFrom: {vt.degisiklikler},
       )
-      .watchSingle()
-      .map((s) => s.read<int>('kac'))
-      .distinct();
+      .map((s) => s.read<int>('kac'));
+
+  /// Girilmiş hesap; çıkıldıysa veya başka hesaba girildiyse `null`.
+  Future<HesapKaydi?> hesap() => (_vt.select(
+    _vt.hesaplar,
+  )..where((h) => h.cihaz.equals(_cihaz))).getSingleOrNull();
+
+  Future<HesapKaydi> _hesap() async =>
+      await hesap() ?? (throw const HesapDegisti());
+
+  /// Hesabın eşitleme bilgilerini değiştirir; çıkıldıysa bir şey yapmaz.
+  Future<void> hesabaYaz(HesaplarCompanion h) =>
+      (_vt.update(_vt.hesaplar)..where((s) => s.cihaz.equals(_cihaz))).write(h);
+
+  /// Çıkışla arasına girilmesin diye hesap işlemin içinde de denetlenir.
+  Future<T> _islem<T>(Future<T> Function() yap) async {
+    var cikildi = false;
+    try {
+      return await kayitIslemi(_vt, () async {
+        if (await hesap() == null) {
+          cikildi = true;
+          throw const HesapDegisti();
+        }
+        return await yap();
+      });
+    } on KayitHatasi {
+      if (cikildi) throw const HesapDegisti();
+      rethrow;
+    }
+  }
 
   /// Baştan sona okunmuş değişiklikleri tek işlemde yazar. [tamKopya], sıfırdan
-  /// okunduğunu söyler; [sira] okumanın bittiği yerdir.
-  Future<void> isle(
+  /// okunduğunu söyler; [sira] okumanın bittiği yerdir. Her şeyin sıfırdan
+  /// okunması gerekiyorsa `true` döner.
+  Future<bool> isle(
     List<SunucuDegeri> gelen, {
     required bool tamKopya,
     required int sira,
   }) async {
-    final h = await _vt.select(_vt.hesaplar).getSingle();
+    final h = await _hesap();
     if (gelen.isEmpty && !tamKopya && !_denetlenecek) {
       if (h.sira != sira) {
-        await _hesabaYaz(HesaplarCompanion(sira: Value(sira)));
+        await hesabaYaz(HesaplarCompanion(sira: Value(sira)));
       }
-      return;
+      return false;
     }
     final saklanan = tamKopya ? const <Gelen>[] : await _saklananlar(h.alan);
     final acilan = await _ac(h.alan, gelen);
-    await kayitIslemi(_vt, () async {
-      await _uygula(
+    final eksik = await _islem(() async {
+      final eksik = await _uygula(
         [...saklanan, ...acilan],
         butun: true,
         tamKopya: tamKopya,
         ayarAl: h.ilk,
       );
-      await _hesabaYaz(
-        HesaplarCompanion(sira: Value(sira), ilk: const Value(false)),
+      await hesabaYaz(
+        HesaplarCompanion(
+          sira: Value(eksik ? 0 : sira),
+          ilk: const Value(false),
+        ),
       );
+      return eksik;
     });
-    _denetlenecek = false;
+    _denetlenecek = eksik;
+    return eksik;
   }
 
   /// Sıradaki değişiklikler; gönderilecek bir şey yoksa `null`. Bir kaydın
@@ -98,8 +145,8 @@ class Birlestirici {
     int enCokBayt = 200000,
     bool yalnizSilme = false,
   }) async {
-    final h = await _vt.select(_vt.hesaplar).getSingle();
-    final secilen = await kayitIslemi(_vt, () async {
+    final h = await _hesap();
+    final secilen = await _islem(() async {
       await _ayarlariDenetle(h);
       return await _sec(enCok, yalnizSilme: yalnizSilme);
     });
@@ -167,8 +214,7 @@ class Birlestirici {
 
     // Yanıt kaybolursa aynı baytlar yeniden gider.
     if (yeniHazir.isNotEmpty) {
-      await kayitIslemi(
-        _vt,
+      await _islem(
         () => _vt.batch((b) {
           for (final (g, veri) in yeniHazir) {
             b.customStatement(
@@ -190,9 +236,9 @@ class Birlestirici {
     List<SunucuDegeri> gecersiz, {
     int? sira,
   }) async {
-    final h = await _vt.select(_vt.hesaplar).getSingle();
+    final h = await _hesap();
     final acilan = await _ac(h.alan, gecersiz);
-    await kayitIslemi(_vt, () async {
+    await _islem(() async {
       await _vt.batch((b) {
         final guncel = [TableUpdate.onTable(_vt.degisiklikler)];
         for (final g in paket._gidenler) {
@@ -216,7 +262,7 @@ class Birlestirici {
       });
       if (acilan.isNotEmpty) await _uygula(acilan, butun: false);
       if (sira != null) {
-        await _hesabaYaz(HesaplarCompanion(sira: Value(sira)));
+        await hesabaYaz(HesaplarCompanion(sira: Value(sira)));
       }
     });
     if (acilan.isNotEmpty) _denetlenecek = true;
@@ -224,38 +270,43 @@ class Birlestirici {
 
   /// Telefondaki her şeyi gönderilecek yapar ve okumayı sıfırdan başlatır.
   /// Değişiklik anları korunur; bilinmiyorsa kaydın oluştuğu andır.
-  Future<void> hepsiBeklesin() => kayitIslemi(_vt, () async {
-    final d = await _oku();
-    final sonra = _kopya(d);
-    for (final MapEntry(key: tur, value: kayitlar) in d.kayitlar.entries) {
-      if (tur == 'ayar') continue;
-      for (final MapEntry(key: k, value: alanlar) in kayitlar.entries) {
-        final izler = sonra.izler[k] ??= {};
-        for (final alan in esitlenenAlanlar[tur]!.values.toSet()) {
-          final eski = izler[alan];
-          final bos =
-              jsonEncode(alanDegeri(alanlar, alan)) ==
-              jsonEncode(varsayilan(alan));
-          if (eski == null && bos) continue;
-          izler[alan] = (
-            zaman: eski?.zaman ?? olusmaAni(k),
-            bekliyor: true,
-            silindi: null,
-            hazir: null,
-          );
+  Future<void> hepsiBeklesin() => _hepsiBeklesin();
+
+  /// Sunucudaki kopya yenilenmiş: [hepsiBeklesin] ve yeni [nesil], birlikte.
+  Future<void> bastan(String nesil) => _hepsiBeklesin(nesil: Value(nesil));
+
+  Future<void> _hepsiBeklesin({Value<String> nesil = const Value.absent()}) =>
+      _islem(() async {
+        final d = await _oku();
+        final sonra = _kopya(d);
+        for (final MapEntry(key: tur, value: kayitlar) in d.kayitlar.entries) {
+          if (tur == 'ayar') continue;
+          for (final MapEntry(key: k, value: alanlar) in kayitlar.entries) {
+            final izler = sonra.izler[k] ??= {};
+            for (final alan in esitlenenAlanlar[tur]!.values.toSet()) {
+              final eski = izler[alan];
+              final bos =
+                  jsonEncode(alanDegeri(alanlar, alan)) ==
+                  jsonEncode(varsayilan(alan));
+              if (eski == null && bos) continue;
+              izler[alan] = (
+                zaman: eski?.zaman ?? olusmaAni(k),
+                bekliyor: true,
+                silindi: null,
+                hazir: null,
+              );
+            }
+          }
         }
-      }
-    }
-    sonra.esitlenen.clear();
-    await _yaz(d, sonra);
-    await _hesabaYaz(const HesaplarCompanion(sira: Value(0)));
-    _denetlenecek = true;
-  });
+        sonra.esitlenen.clear();
+        await _yaz(d, sonra);
+        await hesabaYaz(HesaplarCompanion(sira: const Value(0), nesil: nesil));
+        _denetlenecek = true;
+      });
 
   /// Bekleyenlerden sunucunun saatinden ileri olanları ona çeker. Saklanır:
   /// yineleyince aynı zaman gider, arada yapılan değişikliği ezmez.
-  Future<void> saatiDuzelt(int simdi) => kayitIslemi(
-    _vt,
+  Future<void> saatiDuzelt(int simdi) => _islem(
     () => _vt.customUpdate(
       'UPDATE degisiklik SET zaman = ?1, hazir = NULL '
       'WHERE bekliyor = 1 AND zaman > ?1',
@@ -263,9 +314,6 @@ class Birlestirici {
       updates: {_vt.degisiklikler},
     ),
   );
-
-  Future<void> _hesabaYaz(HesaplarCompanion h) =>
-      _vt.update(_vt.hesaplar).write(h);
 
   // --- Gelen ---
 
@@ -336,7 +384,7 @@ class Birlestirici {
         g,
   ];
 
-  Future<void> _uygula(
+  Future<bool> _uygula(
     List<Gelen> gelen, {
     required bool butun,
     bool tamKopya = false,
@@ -344,17 +392,18 @@ class Birlestirici {
   }) async {
     final once = await _oku();
     final sonra = _kopya(once);
-    Birlestirme(
+    final birlestirme = Birlestirme(
       sonra,
       simdi: _simdi().millisecondsSinceEpoch,
       butun: butun,
       tamKopya: tamKopya,
       ayarAl: ayarAl,
-    ).isle(gelen);
+    )..isle(gelen);
     await _yaz(once, sonra);
     if (ayarAl && gelen.any((g) => g.kimlik == ayarKaydi)) {
-      await _hesabaYaz(HesaplarCompanion(ayarlar: Value(_ayarMetni(sonra))));
+      await hesabaYaz(HesaplarCompanion(ayarlar: Value(_ayarMetni(sonra))));
     }
+    return birlestirme.eksik;
   }
 
   // --- Giden ---
@@ -369,7 +418,7 @@ class Birlestirici {
     await _vt.batch(
       (b) => b.degisti('ayar', ayarKaydi, const ['tercihler'], _simdi()),
     );
-    await _hesabaYaz(HesaplarCompanion(ayarlar: Value(simdiki)));
+    await hesabaYaz(HesaplarCompanion(ayarlar: Value(simdiki)));
   }
 
   static String? _ayarMetni(Defter d) =>
@@ -409,7 +458,8 @@ class Birlestirici {
     var kac = 0;
     for (final MapEntry(key: k, value: g) in gruplar.entries) {
       if (k != ayarKaydi && !kimlikGecerli(k)) continue;
-      if (kac + g.izler.length > enCok) break;
+      // Tek kaydı sığmayan sınır onu durdurmaz; bölünemez.
+      if (secilen.isNotEmpty && kac + g.izler.length > enCok) break;
       kac += g.izler.length;
       secilen[k] = g;
     }

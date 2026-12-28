@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/cop/data/cop_deposu.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
+import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -22,6 +26,13 @@ final denemeAnahtari = Uint8List.fromList(
   List.generate(32, (i) => i * 7 % 251),
 );
 
+/// Aynı anda ilk kez giren öbür telefonun ürettiği anahtar.
+final baskaAnahtar = Uint8List.fromList(List.generate(32, (i) => i));
+
+/// [dosya]yı uygulamanın açtığı gibi, arka planda açar.
+Veritabani dosyaVeritabani(File dosya) =>
+    Veritabani(NativeDatabase.createInBackground(dosya, setup: kilidiBekle));
+
 /// [ms] anında üretilmiş gibi UUID v7; aynı [zar] aynı kimlikleri verir.
 String denemeKimligi(int ms, Random zar) {
   String hex(int n, int uzunluk) => n.toRadixString(16).padLeft(uzunluk, '0');
@@ -34,7 +45,14 @@ String denemeKimligi(int ms, Random zar) {
 
 /// Hesaba girmiş telefon: gerçek veritabanı ve depolar, sahte sunucu.
 class DenemeTelefonu {
-  new _(this.vt, this.baglanti, this._saat, this._zar, this._sifreleme);
+  new _(
+    this.vt,
+    this.baglanti,
+    this._cihaz,
+    this._saat,
+    this._zar,
+    this._sifreleme,
+  );
 
   /// [sunucu]daki `kisi` hesabına giren boş telefon.
   static Future<DenemeTelefonu> gir(
@@ -44,6 +62,8 @@ class DenemeTelefonu {
     Veritabani? vt,
     Uint8List? anahtar,
   }) async {
+    // Her telefon ayrı bir veritabanıdır.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final kapi = sunucu.baglan();
     final o = await kapi.gir(
       Saglayici.google,
@@ -54,6 +74,7 @@ class DenemeTelefonu {
     final t = DenemeTelefonu._(
       vt ?? bellekVeritabani(),
       sunucu.baglan(o.jeton),
+      o.cihaz,
       saat,
       Random(tohum),
       await Sifreleme.kur(anahtar ?? denemeAnahtari),
@@ -75,6 +96,7 @@ class DenemeTelefonu {
 
   /// Sunucuya bağlantısı.
   final SahteBaglanti baglanti;
+  final String _cihaz;
   final DateTime Function() _saat;
   final Random _zar;
   final Sifreleme _sifreleme;
@@ -87,11 +109,7 @@ class DenemeTelefonu {
 
   String _kimlik() => denemeKimligi(simdi().millisecondsSinceEpoch, _zar);
 
-  late final GorevDeposu gorevler = GorevDeposu(
-    vt,
-    simdi: simdi,
-    kimlikUret: _kimlik,
-  );
+  late final GorevDeposu gorevler = depo(vt);
   late final ListeDeposu listeler = ListeDeposu(
     vt,
     simdi: simdi,
@@ -104,11 +122,20 @@ class DenemeTelefonu {
   );
   late final CopDeposu cop = CopDeposu(vt, simdi: simdi, kimlikUret: _kimlik);
   late final AyarDeposu ayarlar = AyarDeposu(vt);
-  late final Birlestirici birlestirici = Birlestirici(
-    vt,
-    _sifreleme,
-    simdi: simdi,
-  );
+  late final Birlestirici birlestirici = yeniBirlestirici();
+  late final Esitleyici esitleyici = yeniEsitleyici();
+
+  /// Mim yeniden açılmış gibi.
+  Birlestirici yeniBirlestirici() =>
+      Birlestirici(vt, _sifreleme, cihaz: _cihaz, simdi: simdi);
+
+  /// Mim yeniden açılmış gibi.
+  Esitleyici yeniEsitleyici() =>
+      Esitleyici(baglanti, yeniBirlestirici(), simdi: simdi);
+
+  /// Bildirim düğmesininki gibi, aynı dosyaya ikinci bağlantı.
+  GorevDeposu depo(Veritabani vt) =>
+      GorevDeposu(vt, simdi: simdi, kimlikUret: _kimlik);
 
   Future<HesapKaydi> hesap() => vt.select(vt.hesaplar).getSingle();
 
@@ -128,7 +155,12 @@ class DenemeTelefonu {
       (sonra, tam) = (o.son, o.tam);
       if (o.kalan == 0) break;
     }
-    await birlestirici.isle(gelen, tamKopya: h.sira == 0, sira: sonra);
+    final eksik = await birlestirici.isle(
+      gelen,
+      tamKopya: h.sira == 0,
+      sira: sonra,
+    );
+    if (eksik) await al();
   }
 
   /// Bekleyenleri bitene kadar gönderir.
@@ -153,14 +185,10 @@ class DenemeTelefonu {
     }
   }
 
-  /// Durulana kadar alır ve gönderir.
+  /// Uygulamanın eşitleyicisiyle eşitler; bitmediyse düşer.
   Future<void> esitle() async {
-    for (var i = 0; i < 10; i++) {
-      await al();
-      if (await birlestirici.bekleyenler() == null) return;
-      await gonder();
-    }
-    throw StateError('Durulmadı');
+    await esitleyici.esitle();
+    if (esitleyici.etkinlik.value is! Duruyor) throw StateError('Bitmedi');
   }
 
   /// Gönderilmeyi bekleyen kayıt sayısı.

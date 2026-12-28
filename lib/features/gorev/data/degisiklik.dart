@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 
@@ -13,6 +15,20 @@ extension DegisiklikYazma on Batch {
   ) {
     final alanlar = {for (final s in sutunlar) esitlenenAlanlar[tur]![s]!};
     if (alanlar.isEmpty) return;
+    // Sunucu silindiğini öğrenmemişse eski değerler orada durur. Canlanan
+    // kaydın boş alanları da gider ki eskileri geri gelmesin.
+    customStatement(
+      'INSERT OR IGNORE INTO degisiklik (tur, kayit, alan, zaman, bekliyor) '
+      'SELECT ?, kayit, a.value, max(?, zaman + 1), 1 '
+      'FROM degisiklik, json_each(?) a '
+      "WHERE kayit = ? AND alan = '$isaretAlani' AND silindi = 1",
+      [
+        tur,
+        an.millisecondsSinceEpoch,
+        jsonEncode({...esitlenenAlanlar[tur]!.values}.toList()),
+        kayit,
+      ],
+    );
     for (final alan in alanlar) {
       customStatement(
         'INSERT INTO degisiklik (tur, kayit, alan, zaman, bekliyor) '
@@ -31,12 +47,13 @@ extension DegisiklikYazma on Batch {
 
   /// Kayıt kalıcı silindi; ondan yalnız silindi işareti kalır.
   void kaldirildi(String tur, String kayit, DateTime an) {
+    // İşaret, alanların hepsinden yenidir; yeniden açılan kayıt da ondan.
     customStatement(
-      'INSERT INTO degisiklik (tur, kayit, alan, zaman, bekliyor, silindi) '
-      "VALUES (?, ?, '$isaretAlani', ?, 1, 1) "
-      'ON CONFLICT (kayit, alan) DO UPDATE SET '
-      'zaman = max(excluded.zaman, zaman + 1), bekliyor = 1, silindi = 1',
-      [tur, kayit, an.millisecondsSinceEpoch],
+      'INSERT OR REPLACE INTO degisiklik '
+      '(tur, kayit, alan, zaman, bekliyor, silindi) '
+      "SELECT ?, ?, '$isaretAlani', max(?, coalesce(max(zaman), 0) + 1), 1, 1 "
+      'FROM degisiklik WHERE kayit = ?',
+      [tur, kayit, an.millisecondsSinceEpoch, kayit],
     );
     customStatement(
       "DELETE FROM degisiklik WHERE kayit = ? AND alan <> '$isaretAlani'",

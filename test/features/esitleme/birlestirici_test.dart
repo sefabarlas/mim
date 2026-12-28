@@ -2,11 +2,11 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
-import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/features/yedek/data/yedek_verisi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -257,6 +257,75 @@ void main() {
     });
   });
 
+  group('aynı kimlikle yeniden açılan sefer', () {
+    late String g;
+    setUp(() async {
+      g = (await a.gorevler.ekle(
+        const Cozum(
+          ad: 'ilaç',
+          tarih: Gun(2026, 12, 28),
+          tekrar: GunlukTekrar(),
+        ),
+      )).kimlik;
+      await esitle();
+    });
+
+    test('öbür telefonun eski geri almasıyla silinmez', () async {
+      final geri = (await a.gorevler.tamamla(g))!;
+      await a.esitle();
+      ilerle();
+      await geri();
+      // a eşitlemeden, b de aynı işi bitirir ve ilk o gönderir.
+      ilerle();
+      await b.gorevler.tamamla(g);
+      await b.birlestirici.isle(const [], tamKopya: false, sira: 1);
+      await b.gonder();
+      await esitle();
+      expect((await acik(a)).single.seriTarih, const Gun(2026, 12, 29));
+    });
+
+    test('hiç gönderilmemiş geri alma da silmez', () async {
+      final geri = (await a.gorevler.tamamla(g))!;
+      await geri();
+      ilerle();
+      await b.gorevler.tamamla(g);
+      await b.esitle();
+      await esitle();
+      expect((await acik(a)).single.seriTarih, const Gun(2026, 12, 29));
+    });
+
+    test('eksik gelen kayıt tarihsiz kalmaz', () async {
+      await a.gorevler.tamamla(g);
+      await esitle();
+      final s = (await acik(a)).single.kimlik;
+      await a.gorevler.sil(s);
+      await a.cop.bosalt([s]);
+      ilerle();
+      await b.gorevler.guncelle(s, ad: 'vitamin', zaman: (null, null));
+      await b.gorevler.guncelle(
+        s,
+        zaman: (const Gun(2027, 1, 3), const GunSaati(9, 0)),
+      );
+      await b.gorevler.oncelikVer(s, Oncelik.orta);
+      await esitle();
+    });
+
+    test('eski seferin bitmişliği yeni açılana geçmez', () async {
+      final yedek = await yedekVerisiOku(a.vt);
+      await a.gorevler.tamamla(g);
+      await a.gorevler.tamamla((await acik(a)).single.kimlik);
+      await esitle();
+      // Yedek, sonraki seferi kaldırır; aynı iş yeniden bitince o geri açılır.
+      await yedekVerisiYaz(a.vt, yedek, an: a.simdi());
+      ilerle();
+      await a.gorevler.tamamla(g);
+      await esitle();
+      expect([
+        for (final g in await acik(b)) g.seriTarih,
+      ], contains(const Gun(2026, 12, 29)));
+    });
+  });
+
   group('tam kopya', () {
     test('orada olmayan eşitlenmiş iş gider, eşitlenmemiş durur', () async {
       final eski = (await a.gorevler.ekle(const Cozum(ad: 'eski'))).kimlik;
@@ -295,6 +364,34 @@ void main() {
         expect((await a.gorevler.hepsi().first).single.ad, 'süt');
       },
     );
+  });
+
+  test('silineni öbür telefon geri getirdiyse geri al çakışmaz', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt', etiketler: ['x'])))
+        .kimlik;
+    final alt = (await a.altlar.ekle(g, 'büyük'))!;
+    final ev = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+    final x = (await a.vt.select(a.vt.etiketler).getSingle()).kimlik;
+    final geriAlmalar = [
+      (await a.altlar.sil(alt))!,
+      (await a.listeler.listeSil(ev))!,
+      (await a.listeler.etiketSil(x))!,
+    ];
+    // Eşitleme araya girip aynı kayıtları, adları değişmiş olarak getirdi.
+    await a.vt.customStatement(
+      "INSERT INTO liste VALUES ('$ev', 'Yuva', 'cam', 1)",
+    );
+    await a.vt.customStatement("INSERT INTO etiket VALUES ('$x', 'y', 'gri')");
+    await a.vt.customStatement(
+      'INSERT INTO alt_gorev (kimlik, gorev, ad, sira) '
+      "VALUES ('$alt', '$g', 'küçük', 1)",
+    );
+    for (final geri in geriAlmalar) {
+      await geri();
+    }
+    expect((await a.vt.select(a.vt.altGorevler).getSingle()).ad, 'küçük');
+    expect(await listeAdlari(a), ['Yuva']);
+    expect((await a.gorevler.gorev(g).first)!.etiketler.single.ad, 'y');
   });
 
   test('tanınmayan etiket saklanır, tanıyınca işlenir', () async {
@@ -357,11 +454,11 @@ void main() {
             veri: await s.sifrele(yer, 'eski sürümden'),
           ),
         );
-    await Birlestirici(
-      b.vt,
-      s,
-      simdi: () => simdi,
-    ).isle(const [], tamKopya: false, sira: (await b.hesap()).sira);
+    await b.yeniBirlestirici().isle(
+      const [],
+      tamKopya: false,
+      sira: (await b.hesap()).sira,
+    );
     expect((await b.gorevler.gorev(g).first)!.not, 'eski sürümden');
     expect(await b.vt.select(b.vt.yabancilar).get(), hasLength(1));
   });

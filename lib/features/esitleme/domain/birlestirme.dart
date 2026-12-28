@@ -133,6 +133,10 @@ class Birlestirme {
   /// Gelen ayarlar alınsın mı.
   final bool ayarAl;
 
+  /// Silinmesinden vazgeçilen bir kaydın eski alanları eksik: her şey
+  /// sıfırdan okunmalı.
+  bool eksik = false;
+
   final Set<String> _onceden;
   final _ham = <(String, String), Yabanci>{};
   final _dokunulan = <String>{};
@@ -142,7 +146,8 @@ class Birlestirme {
   final _kalkanAdlar = <String, String>{};
 
   /// [gelenler]i sırasıyla işler, sonra kuralları uygular.
-  void isle(Iterable<Gelen> gelenler) {
+  void isle(List<Gelen> gelenler) {
+    _yenidenAcilanlariTut(gelenler);
     if (tamKopya) {
       _d.esitlenen.clear();
       _d.yabancilar.clear();
@@ -171,6 +176,25 @@ class Birlestirme {
     }
     _baglariDuzelt();
     if (butun) _serileriDuzelt();
+  }
+
+  /// Sonraki seferi bu telefon kaldırmış (Tamamla, geri al), öbürü ondan sonra
+  /// habersizce yeniden açmış. Bekleyen silme onu da silerse seri sessizce
+  /// biterdi; silmeden vazgeçilir. Yeniden açılan kaydın adı ve zamanı birlikte
+  /// yazılır, düzenlenenden böyle ayrılır.
+  void _yenidenAcilanlariTut(List<Gelen> gelenler) {
+    final yeniler = <String, Set<String>>{};
+    for (final g in gelenler) {
+      if (g is! GelenAlan || g.tur != 'gorev') continue;
+      if (!hesaplanmisKimlik(g.kimlik) || !_silmesiBekliyor(g.kimlik)) continue;
+      if (g.zaman <= _isaret(g.kimlik)!.zaman) continue;
+      (yeniler[g.kimlik] ??= {}).add(g.alan);
+    }
+    for (final MapEntry(key: k, value: alanlar) in yeniler.entries) {
+      if (!alanlar.containsAll(const ['ad', 'zaman'])) continue;
+      _d.izler.remove(k);
+      eksik = eksik || !tamKopya;
+    }
   }
 
   Map<String, Iz> _izleri(String kimlik) => _d.izler[kimlik] ??= {};

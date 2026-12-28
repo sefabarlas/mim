@@ -269,6 +269,8 @@ class GorevDeposu extends Depo {
     return birKez(() async {
       final simdiki = await _butun(kimlik);
       if (simdiki == null || !_ayniMi(simdiki, sonra!)) return;
+      // Kalkan seferi başka telefon geri getirmiş olabilir.
+      if (sonraki != null && await _oku(sonraki.kayit.kimlik) != null) return;
       await gorevDegistir(simdiki.kayit, once.kayit);
       await _altlariIsaretle(birlikte, bitis);
       if (sonraki != null) await _yeniYaz(sonraki);

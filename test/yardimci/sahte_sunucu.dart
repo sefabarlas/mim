@@ -73,7 +73,8 @@ class SahteHesap {
   /// Hesaptaki telefonlar.
   Iterable<String> get cihazlar => _cihazlar.keys;
 
-  int get _bayt => _degerler.values.fold(0, (t, d) => t + d.veri!.length + 100);
+  /// Şifreli değerlerin kapladığı yer.
+  int get bayt => _degerler.values.fold(0, (t, d) => t + d.veri!.length + 100);
 
   /// Alanın telefona giden özeti.
   Alan get alan => (id: _id, nesil: nesil, iz: _iz, son: _son);
@@ -97,6 +98,12 @@ class SahteBaglanti implements Sunucu {
 
   /// Yazma yanıtından hemen önce çalışır.
   Future<void> Function()? yazarken;
+
+  /// Okuma yanıtından hemen önce çalışır.
+  Future<void> Function()? okurken;
+
+  /// Bundan çok değer taşıyan istek `cok_buyuk` olur.
+  int enCokDeger = 500;
 
   /// Yapılan istekler: "oku", "yaz"…
   final List<String> istekler = [];
@@ -228,12 +235,14 @@ class SahteBaglanti implements Sunucu {
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     final giden = hepsi.take(_s.parca).toList();
     final kalan = hepsi.length - giden.length;
-    return (
+    final yanit = (
       degerler: [for (final (_, d) in giden) d],
       son: kalan == 0 ? h._son : giden.last.$1,
       kalan: kalan,
       tam: sonra == 0 ? h._son : tam,
     );
+    await okurken?.call();
+    return yanit;
   }
 
   @override
@@ -247,6 +256,7 @@ class SahteBaglanti implements Sunucu {
   }) async {
     final h = _alan('yaz', alan, nesil, sonra, yazma: true);
     yazilanlar.add((canlandir: canlandir, degerler: degerler));
+    if (canlandir.length + degerler.length > enCokDeger) throw const CokBuyuk();
     _gecerli(iz, canlandir, degerler);
     if (h._iz case final v? when _hex(v) != _hex(iz)) {
       throw AnahtarFarkli(h.alan);
@@ -262,7 +272,7 @@ class SahteBaglanti implements Sunucu {
       {...h._isaretler},
       {...h._silinmeAni},
       {...h._degerler},
-      h._bayt,
+      h.bayt,
     );
     final kayitlar = {for (final (k, _) in h._degerler.keys) k};
     for (final c in canlandir) {
@@ -310,7 +320,7 @@ class SahteBaglanti implements Sunucu {
         donecek.add(a);
       }
     }
-    if (h._bayt > _s.enCokBayt && h._bayt > yedek.$4) {
+    if (h.bayt > _s.enCokBayt && h.bayt > yedek.$4) {
       h._isaretler
         ..clear()
         ..addAll(yedek.$1);

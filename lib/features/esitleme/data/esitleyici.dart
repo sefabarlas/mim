@@ -1,0 +1,178 @@
+import 'dart:math';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
+import 'package:mim/features/esitleme/data/birlestirici.dart';
+import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+
+/// Hesaptaki kopya ile bu telefonu eşitler: önce okur ve birleştirir, sonra
+/// bekleyenleri gönderir. Ulaşılamayınca hata atmaz; [etkinlik] söyler ve
+/// değişiklikler sonraki denemeyi bekler.
+class Esitleyici {
+  /// [_simdi] telefonun saatidir.
+  new(this._sunucu, this._birlestirici, {required this._simdi});
+
+  /// Bir istekte giden en çok değer; sözleşmenin sınırı.
+  static const enCokDeger = 500;
+
+  /// Telefonlar art arda yazarken bir eşitleme en çok bu kadar yeniden okur.
+  static const _enCokTur = 20;
+
+  final Sunucu _sunucu;
+  final Birlestirici _birlestirici;
+  final DateTime Function() _simdi;
+
+  final _etkinlik = ValueNotifier<Etkinlik>(const Duruyor());
+  Future<void>? _suren;
+  Future<void>? _sonraki;
+  DateTime? _bekle;
+
+  /// Şu an ne yapıldığı.
+  ValueListenable<Etkinlik> get etkinlik => _etkinlik;
+
+  /// Eşitler. Süren varsa o bitince bir kez daha çalışır: istek, süren
+  /// eşitlemenin okuduğundan sonra yazılmış bir değişiklik için olabilir.
+  Future<void> esitle() {
+    final suren = _suren;
+    if (suren == null) {
+      return _suren = _dene().whenComplete(() => _suren = null);
+    }
+    Future<void> basla([Object? _]) {
+      _sonraki = null;
+      return esitle();
+    }
+
+    return _sonraki ??= suren.then(basla, onError: basla);
+  }
+
+  Future<void> _dene() async {
+    final h = await _birlestirici.hesap();
+    if (h == null || (HesapDurumu.oku(h.durum)?.bekler ?? false)) {
+      _etkinlik.value = const Duruyor();
+      return;
+    }
+    if (_bekle case final an? when _simdi().isBefore(an)) return;
+    try {
+      _etkinlik.value = const Aliyor();
+      await _esitle();
+      await _birlestirici.hesabaYaz(
+        HesaplarCompanion(
+          durum: const Value(null),
+          sonEsitleme: Value(_simdi().toUtc()),
+        ),
+      );
+      _etkinlik.value = const Duruyor();
+    } on GirisGerekli {
+      await _dur(HesapDurumu.cikarildi);
+    } on AnahtarFarkli {
+      await _dur(HesapDurumu.acilamadi);
+    } on Guncelle {
+      await _dur(HesapDurumu.guncelle);
+    } on AlanDolu {
+      await _dur(HesapDurumu.dolu);
+    } on SunucuHatasi catch (h) {
+      if (h case Yavasla(:final sure)) _bekle = _simdi().add(sure);
+      _etkinlik.value = Ulasamadi(
+        internetYok: h is Ulasilamadi && h.internetYok,
+      );
+    } on HesapDegisti {
+      _etkinlik.value = const Duruyor();
+    } on Object {
+      _etkinlik.value = const Duruyor();
+      rethrow;
+    }
+  }
+
+  Future<void> _dur(HesapDurumu durum) async {
+    await _birlestirici.hesabaYaz(HesaplarCompanion(durum: Value(durum.name)));
+    _etkinlik.value = const Duruyor();
+  }
+
+  /// Okuyup gönderir; sunucuda görülmemiş bir şey kaldıysa yeniden başlar.
+  Future<void> _esitle() async {
+    var enCok = enCokDeger;
+    for (var tur = 0; tur < _enCokTur; tur++) {
+      try {
+        await _al();
+        if (!await _gonder(enCok: enCok)) return;
+      } on Bastan catch (h) {
+        final iz = h.alan.iz;
+        if (iz != null && !listEquals(iz, _birlestirici.iz)) {
+          throw AnahtarFarkli(h.alan);
+        }
+        await _birlestirici.bastan(h.alan.nesil);
+      } on Geride {
+        await _birlestirici.hesabaYaz(const HesaplarCompanion(sira: Value(0)));
+      } on SaatIleri catch (h) {
+        await _birlestirici.saatiDuzelt(h.simdi);
+      } on CokBuyuk {
+        if (enCok == 1) rethrow;
+        enCok = max(1, enCok ~/ 4);
+      } on AlanDolu {
+        // Yer açan istek her zaman geçer.
+        if (await _birlestirici.bekleyenler(yalnizSilme: true) == null) {
+          rethrow;
+        }
+        await _gonder(enCok: enCok, yalnizSilme: true);
+      }
+    }
+    throw const Ulasilamadi();
+  }
+
+  Future<HesapKaydi> _hesap() async =>
+      await _birlestirici.hesap() ?? (throw const HesapDegisti());
+
+  /// Yarım okuma işlenmez: bağlanılan kayıt sonraki parçada olabilir.
+  Future<void> _al() async {
+    final h = await _hesap();
+    final gelen = <SunucuDegeri>[];
+    var (sonra, tam) = (h.sira, 0);
+    while (true) {
+      final o = await _sunucu.oku(
+        h.alan,
+        nesil: h.nesil,
+        sonra: sonra,
+        tam: tam,
+      );
+      gelen.addAll(o.degerler);
+      (sonra, tam) = (o.son, o.tam);
+      if (o.kalan == 0) break;
+    }
+    final eksik = await _birlestirici.isle(
+      gelen,
+      tamKopya: h.sira == 0,
+      sira: sonra,
+    );
+    if (eksik) await _al();
+  }
+
+  /// Bekleyenleri bitene kadar gönderir. Yeniden okumak gerekiyorsa `true`.
+  Future<bool> _gonder({required int enCok, bool yalnizSilme = false}) async {
+    var yeniden = false;
+    while (true) {
+      final p = await _birlestirici.bekleyenler(
+        enCok: enCok,
+        yalnizSilme: yalnizSilme,
+      );
+      if (p == null) return yeniden;
+      if (_etkinlik.value is! Gonderiyor) {
+        _etkinlik.value = Gonderiyor(await _birlestirici.bekleyenKac());
+      }
+      final h = await _hesap();
+      final y = await _sunucu.yaz(
+        h.alan,
+        nesil: h.nesil,
+        iz: _birlestirici.iz,
+        sonra: h.sira,
+        canlandir: p.canlandir,
+        degerler: p.degerler,
+      );
+      // Arada başka telefon yazdıysa sıra ilerlemez; onun yazdığı da okunur.
+      final arada = y.onceki != h.sira;
+      await _birlestirici.gonderildi(p, y.gecersiz, sira: arada ? null : y.son);
+      yeniden = yeniden || arada || y.gecersiz.isNotEmpty;
+    }
+  }
+}

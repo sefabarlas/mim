@@ -75,7 +75,8 @@ class AltGorevDeposu extends Depo {
     )..where((a) => a.kimlik.equals(kimlik))).go();
     await kaldirildi(_tur, kimlik);
     return birKez(() async {
-      if (!await _gorevVar(eski.gorev)) return;
+      // Başka telefon onu geri getirmiş veya görevi silmiş olabilir.
+      if (await _oku(kimlik) != null || !await _gorevVar(eski.gorev)) return;
       await vt.into(vt.altGorevler).insert(eski);
       await kaydet(_tur, kimlik, [
         'gorev',
