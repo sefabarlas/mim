@@ -93,7 +93,10 @@ class AltGorevDeposu extends Depo {
   Future<List<AltGorevKaydi>> _kardesler(String gorev) =>
       (vt.select(vt.altGorevler)
             ..where((a) => a.gorev.equals(gorev))
-            ..orderBy([(a) => OrderingTerm.asc(a.sira)]))
+            ..orderBy([
+              (a) => OrderingTerm.asc(a.sira),
+              (a) => OrderingTerm.asc(a.kimlik),
+            ]))
           .get();
 
   Future<bool> _gorevVar(String kimlik) async {

@@ -160,11 +160,11 @@ Gelenler tek işlemde, şu sırayla işlenir:
 
 `seri` sunucuya yalnız şifreli gider; sunucu iki seferin aynı işin devamı olduğunu hesaplayamaz.
 
-- [ ] Test yaz: aynı veriyle başlayan iki veritabanında, ayrı günlerde bitirilen işin sonraki seferi ve alt görevleri aynı kimliği alır
-- [ ] Test yaz: bitir, geri al, yeniden bitir: tek sonraki sefer, işareti canlandı
-- [ ] Test yaz: `sira`’sı eşit iki görev ve iki alt görev her listede kimlik sırasında durur
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev`
-- [ ] Commit: `feat(gorev): sonraki seferin kimliği biten seferden gelir`
+- [x] Test yaz: aynı veriyle başlayan iki veritabanında, ayrı günlerde bitirilen işin sonraki seferi ve alt görevleri aynı kimliği alır
+- [x] Test yaz: bitir, geri al, yeniden bitir: tek sonraki sefer, işareti canlandı
+- [x] Test yaz: `sira`’sı eşit iki görev ve iki alt görev her listede kimlik sırasında durur
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev`
+- [x] Commit: `feat(gorev): sonraki seferin kimliği biten seferden gelir`
 
 ## Görev 3: Şifreleme
 

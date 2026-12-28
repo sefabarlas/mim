@@ -21,6 +21,7 @@ class CopDeposu extends Depo {
             ..orderBy([
               (g) => OrderingTerm.desc(g.silinme),
               (g) => OrderingTerm.desc(g.sira),
+              (g) => OrderingTerm.desc(g.kimlik),
             ]))
           .watch()
           .map(
