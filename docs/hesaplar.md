@@ -57,7 +57,9 @@ SHA-1 imzanın herkese açık parmak izidir, gizli değildir. Uygulama Play’e 
 
 ## 4. Apple: giriş ve iCloud
 
-Denemeden sonra, Dilim 9a başlarken. `com.sefabarlas.mim` kaydında **Push Notifications**, **Sign in with Apple** ve **iCloud** (CloudKit) işaretlenir, iCloud için `iCloud.com.sefabarlas.mim` kabı açılır. Kap sonradan silinemez, adı değişmez.
+28 Aralık 2026’da yapıldı. `com.sefabarlas.mim` kaydında **Push Notifications**, **Sign in with Apple** (birincil kimlik) ve **iCloud** (CloudKit) açık; iCloud `iCloud.com.sefabarlas.mim` kabına bağlı. Kap silinemez, adı değişmez.
+
+İzinler değişince o güne kadarki imza profilleri geçersiz oldu: sonraki iPhone kurulumundan önce `com.sefabarlas.mim` profili yenilenir.
 
 ## 5. Sunucu
 

@@ -352,7 +352,7 @@ Telefonlarda, sırayla; her kurulumdan önce sorulur:
 Hiçbiri Görev 1–7’yi bekletmez.
 
 1. Bu planın onayı.
-2. Görev 8’den önce Apple’da Mim’in kaydına “Sign in with Apple” ve iCloud yetkisi, `iCloud.com.sefabarlas.mim` kabı. Kap sonradan silinemez.
+2. Görev 8’den önce Apple’da Mim’in kaydına “Sign in with Apple”, iCloud ve Push yetkisi, `iCloud.com.sefabarlas.mim` kabı. 28 Aralık 2026’da yapıldı.
 3. Görev 13’ten önce sunucu: alan adı, Omvila’daki Caddy PR’ı ve kurulum; ayrı planla.
 4. İki telefon ve denemede girişler.
 
