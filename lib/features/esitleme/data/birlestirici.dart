@@ -67,6 +67,20 @@ class Birlestirici {
   /// Şu an gönderilmeyi bekleyen kayıt sayısı.
   Future<int> bekleyenKac() => _bekleyenSorgusu(_vt).getSingle();
 
+  /// Gönderilecek bir şey var mı; ayarlar ve telefonun adı da sayılır.
+  /// Eşitleme sürerken de sorulabilir.
+  Future<bool> gonderilecekVar() async {
+    return await _islem(() async {
+      await _ayarlariDenetle();
+      return (await _vt
+              .customSelect(
+                'SELECT 1 FROM degisiklik WHERE bekliyor = 1 LIMIT 1',
+              )
+              .get())
+          .isNotEmpty;
+    });
+  }
+
   static Selectable<int> _bekleyenSorgusu(Veritabani vt) => vt
       .customSelect(
         'SELECT count(DISTINCT kayit) AS kac FROM degisiklik '
@@ -152,7 +166,7 @@ class Birlestirici {
   }) async {
     final h = await _hesap();
     final secilen = await _islem(() async {
-      await _ayarlariDenetle(h);
+      await _ayarlariDenetle();
       return await _sec(enCok, yalnizSilme: yalnizSilme, atla: atla);
     });
 
@@ -427,7 +441,9 @@ class Birlestirici {
 
   /// Ayarlar değiştikçe tek kayıt olarak gönderilir; değişiklik son gönderilen
   /// veya alınanla karşılaştırılarak bulunur.
-  Future<void> _ayarlariDenetle(HesapKaydi h) async {
+  Future<void> _ayarlariDenetle() async {
+    // Satır işlemin içinde okunur: o an gelen ayar değişmiş sanılmasın.
+    final h = await _hesap();
     final d = Defter();
     await _ayarlariOku(d);
     final simdiki = _ayarMetni(d);

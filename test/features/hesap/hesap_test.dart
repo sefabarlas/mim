@@ -1,7 +1,12 @@
-import 'package:drift/drift.dart' show Table, TableInfo, driftRuntimeOptions;
+import 'dart:async';
+
+import 'package:drift/drift.dart'
+    show Table, TableInfo, TableUpdateQuery, driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
+import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
@@ -806,5 +811,244 @@ void main() {
     await b.hesap.esitle();
     await girilmedi(b);
     expect(await b.adlar(), isEmpty);
+  });
+
+  group('bekçiye', () {
+    test('eşitlemenin nasıl bittiği söylenir', () async {
+      expect(await a.hesap.esitle(), isA<Durdu>());
+      await a.ekle('a');
+      expect(await a.hesap.gir(Saglayici.google), isA<Girdi>());
+      expect(await a.hesap.esitle(), isA<Bitti>());
+
+      a.internet(var_: false);
+      expect(
+        await a.hesap.esitle(),
+        isA<Olmadi>().having((s) => s.bekle, 'bekle', isNull),
+      );
+      a.sunucuBozuk(const Yavasla(Duration(seconds: 90)));
+      expect(
+        await a.hesap.esitle(),
+        isA<Olmadi>().having(
+          (s) => s.bekle,
+          'bekle',
+          const Duration(seconds: 90),
+        ),
+      );
+      a.internet(var_: true);
+      ilerle();
+      expect(
+        await a.hesap.esitle(),
+        isA<Olmadi>().having(
+          (s) => s.bekle,
+          'bekle',
+          const Duration(seconds: 30),
+        ),
+      );
+      ilerle();
+      expect(await a.hesap.esitle(), isA<Bitti>());
+
+      await gir(b);
+      await a.hesap.tazele();
+      await b.hesap.telefonCikar(a.kasa.icerik!.cihaz);
+      expect(await a.hesap.esitle(), isA<Durdu>());
+    });
+
+    test('aranan anahtara ulaşılamadıysa yeniden denenecek', () async {
+      await a.ekle('a');
+      await gir(a);
+      final duran = [...drive.dosyalar];
+      drive.dosyalar.clear();
+      await b.hesap.gir(Saglayici.google);
+      b
+        ..yenidenAc()
+        ..internet(var_: false);
+      expect(await b.hesap.esitle(), isA<Olmadi>());
+      b.internet(var_: true);
+      expect(await b.hesap.esitle(), isA<Durdu>());
+      drive.dosyalar.addAll(duran);
+      b.yenidenAc();
+      expect(await b.hesap.esitle(), isA<Bitti>());
+    });
+
+    test('oturum açılınca haber verilir, Mim açılınca verilmez', () async {
+      var acilan = 0;
+      void dinle(HesapTelefonu t) =>
+          t.hesap.oturumAcildi.listen((_) => acilan++);
+      dinle(a);
+      await a.ekle('a');
+      await gir(a);
+      expect(acilan, 1);
+      a.yenidenAc();
+      dinle(a);
+      await a.hesap.esitle();
+      expect(acilan, 1);
+
+      dinle(b);
+      await b.ekle('b');
+      expect(await b.hesap.gir(Saglayici.google), isA<Birlesecek>());
+      expect(acilan, 1);
+      // Haber geldiğinde oturum açıktır.
+      final sonuc = b.hesap.oturumAcildi.first.then((_) => b.hesap.esitle());
+      await b.hesap.birlestir();
+      expect(await sonuc, isA<Bitti>());
+      expect(acilan, 2);
+    });
+
+    test('gönderilecek var mı: görev, ayar ve silme', () async {
+      Future<bool> var_() => a.hesap.gonderilecekVar();
+      await a.ekle('a');
+      expect(await var_(), isFalse);
+      await gir(a);
+      expect(await var_(), isFalse);
+      final k = await a.ekle('b');
+      expect(await var_(), isTrue);
+      await a.hesap.esitle();
+      expect(await var_(), isFalse);
+      await AyarDeposu(a.vt).yaz(Ayar.sabahOzeti, acik: false);
+      expect(await var_(), isTrue);
+      await a.hesap.esitle();
+      expect(await var_(), isFalse);
+      await a.kaliciSil(k);
+      expect(await var_(), isTrue);
+      await a.hesap.cik(sil: false);
+      expect(await var_(), isFalse);
+    });
+
+    test('anahtarın yerinde olduğu söylenir; izin düşmüşse sorulmaz', () async {
+      expect(a.hesap.anahtarYerinde, isTrue);
+      await gir(a);
+      await a.hesap.anahtariKoru();
+      expect(a.hesap.anahtarYerinde, isTrue);
+      drive.dosyalar.clear();
+      a.kimlik
+        ..izinliler.clear()
+        ..sorulanlar.clear();
+      await a.hesap.anahtariKoru();
+      expect(a.hesap.anahtarYerinde, isFalse);
+      expect(a.kimlik.sorulanlar, isNotEmpty);
+      expect(a.kimlik.sorulanlar, everyElement(isFalse));
+      a.kimlik.izinliler.add('kisi@ornek.test');
+      await a.hesap.anahtariKoru();
+      expect(a.hesap.anahtarYerinde, isTrue);
+      expect(drive.dosyalar, hasLength(1));
+    });
+
+    test('Google eklenirken ve sıfırlanınca konamayan da bilinir', () async {
+      final i = telefon(3, icloud: SahteDolap(), ad: 'iPhone');
+      await gir(i, Saglayici.apple);
+      drive.hata = const AnahtarYerineUlasilamadi();
+      expect(await i.hesap.googleEkle(), isA<Girdi>());
+      expect(i.hesap.anahtarYerinde, isFalse);
+      await i.hesap.cik(sil: false);
+      expect(i.hesap.anahtarYerinde, isTrue);
+
+      drive.hata = null;
+      a.kimlik.googleHesabi = 'baska@ornek.test';
+      await gir(a);
+      final h = sunucu.hesaplar.last;
+      await sunucu
+          .baglan(a.kasa.icerik!.jeton)
+          .sifirla(h.alan.id, nesil: h.nesil);
+      drivelar['baska@ornek.test']!.hata = const AnahtarYerineUlasilamadi();
+      await a.ekle('a');
+      await a.hesap.esitle();
+      expect(a.hesap.anahtarYerinde, isFalse);
+    });
+
+    test('anahtar aranırken de sunucunun istediği kadar beklenir', () async {
+      await a.ekle('a');
+      await gir(a);
+      drive.dosyalar.clear();
+      await b.hesap.gir(Saglayici.google);
+      b
+        ..yenidenAc()
+        ..sunucuBozuk(const Yavasla(Duration(seconds: 120)));
+      final son = await b.hesap.esitle();
+      expect((son as Olmadi).bekle, const Duration(seconds: 120));
+      b.internet(var_: true);
+      ilerle();
+      final istek = b.istekler.length;
+      final yine = await b.hesap.esitle();
+      expect((yine as Olmadi).bekle, const Duration(seconds: 60));
+      expect(b.istekler, hasLength(istek));
+      ilerle();
+      await a.hesap.anahtariKoru();
+      expect(await b.hesap.esitle(), isA<Bitti>());
+    });
+
+    test('çıkınca hiçbir istek gitmez', () async {
+      await a.ekle('a');
+      await gir(a);
+      await a.hesap.cik(sil: false);
+      await pumpEventQueue();
+      final istek = a.istekler.length;
+      await a.ekle('b');
+      expect(await a.hesap.esitle(), isA<Durdu>());
+      expect(await a.hesap.gonderilecekVar(), isFalse);
+      await a.hesap.anahtariKoru();
+      await a.hesap.tazele();
+      expect(a.istekler, hasLength(istek));
+    });
+
+    test('hiç gidemeyen not eşitlemeyi yeniden başlatmaz', () async {
+      await gir(a);
+      final k = await a.ekle('uzun');
+      await a.vt.customStatement(
+        'UPDATE gorev SET not_metni = ? WHERE kimlik = ?',
+        ['ş' * 40000, k],
+      );
+      await a.vt.batch((d) => d.degisti('gorev', k, ['not_metni'], simdi));
+      await a.hesap.esitle();
+      expect(await a.hesap.gonderilecekVar(), isTrue);
+      await pumpEventQueue();
+      var yazilan = 0;
+      final dinleme = a.vt
+          .tableUpdates(TableUpdateQuery.onTable(a.vt.degisiklikler))
+          .listen((_) => yazilan++);
+      expect(await a.hesap.esitle(), isA<Bitti>());
+      await pumpEventQueue();
+      expect(yazilan, 0);
+      await dinleme.cancel();
+    });
+
+    test('ilk eşitlemede gelen ayar, bakılınca değişmiş sayılmaz', () async {
+      await AyarDeposu(a.vt).yaz(Ayar.sabahOzeti, acik: false);
+      await gir(a);
+      ilerle();
+      await b.hesap.gir(Saglayici.google);
+      // Her adımda bir bakış başlar; biri gelenin yazılmasıyla çakışır.
+      final bakislar = <Future<bool>>[];
+      b.baglantilar.last.okurken = () async {
+        b.baglantilar.last.okurken = null;
+        unawaited(() async {
+          for (var i = 0; i < 200; i++) {
+            bakislar.add(b.hesap.gonderilecekVar());
+            await Future<void>.value();
+          }
+        }());
+      };
+      await b.hesap.esitle();
+      expect(bakislar, hasLength(200));
+      await Future.wait(bakislar);
+      final ayar = [
+        for (final d in await b.vt.select(b.vt.degisiklikler).get())
+          if (d.tur == 'ayar' && d.alan == 'tercihler') d,
+      ];
+      expect(await AyarDeposu(b.vt).acik(Ayar.sabahOzeti), isFalse);
+      expect(ayar.single.zaman, lessThan(simdi.millisecondsSinceEpoch));
+    });
+
+    test('bekleyen sayısı yazdıkça değişir', () async {
+      await gir(a);
+      final sayilar = <int>[];
+      final dinleme = a.hesap.izle().listen(
+        (b) => sayilar.add((b as Girilmis).bekleyen),
+      );
+      await pumpEventQueue();
+      await a.ekle('a');
+      await pumpEventQueue();
+      expect(sayilar.last, 1);
+      await dinleme.cancel();
+    });
   });
 }

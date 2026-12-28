@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/hazirlik.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/yedek/data/telefon_yedek_klasoru.dart';
 import 'package:mim/features/yedek/data/yedek_klasoru.dart';
 import 'package:mim/features/yedek/data/yedekci.dart';
@@ -18,6 +20,9 @@ final yedekKlasoruSaglayici = Provider<YedekKlasoru>(
       : const AndroidYedekKlasoru(),
 );
 
+/// Yedek yükleyen, internet yavaşsa eşitlemeyi en çok bu kadar bekler.
+const _enCokEsitleme = Duration(seconds: 15);
+
 /// Yedek alan ve yükleyen.
 final yedekciSaglayici = Provider<Yedekci>(
   (ref) => Yedekci(
@@ -25,14 +30,22 @@ final yedekciSaglayici = Provider<Yedekci>(
     ref.watch(yedekKlasoruSaglayici),
     simdi: ref.watch(saatSaglayici),
     surum: surum,
-    yuklendi: () async {
-      // Veri yerine geçti; telefon tarafının hatası yüklemeyi bozmaz.
+    onceEsitle: () async {
+      final hesap = ref.read(hesapSaglayici);
+      if (hesap == null) return true;
       try {
-        await ref.read(telefonEsitleyiciSaglayici).esitle(tazele: true);
+        final son = await hesap.esitle().timeout(
+          _enCokEsitleme,
+          onTimeout: () => const Olmadi(),
+        );
+        if (son is Bitti) return true;
       } on Object catch (e, iz) {
         TelefonHatasi.bildir(e, iz);
       }
+      final vt = ref.read(veritabaniSaglayici);
+      return await vt.select(vt.hesaplar).getSingleOrNull() == null;
     },
+    yuklendi: () => telefonuTazele(ref),
   ),
 );
 

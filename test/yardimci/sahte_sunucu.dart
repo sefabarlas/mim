@@ -96,6 +96,9 @@ class SahteBaglanti implements Sunucu {
   /// Bu kadar yazma veya giriş ekleme sunucuya ulaşır ama yanıtı gelmez.
   int kaybolacakYanit = 0;
 
+  /// Yazma isteğinin işlenmeden geri çevrileceği hata.
+  SunucuHatasi? yazmaHatasi;
+
   /// Yazma yanıtından hemen önce çalışır.
   Future<void> Function()? yazarken;
 
@@ -285,6 +288,7 @@ class SahteBaglanti implements Sunucu {
   }) async {
     final h = _alan('yaz', alan, nesil, sonra, yazma: true);
     yazilanlar.add((canlandir: canlandir, degerler: degerler));
+    if (yazmaHatasi case final h?) throw h;
     if (canlandir.length + degerler.length > enCokDeger) throw const CokBuyuk();
     _gecerli(iz, canlandir, degerler);
     if (h._iz case final v? when _hex(v) != _hex(iz)) {

@@ -83,6 +83,7 @@ Future<void> mimAc(
   double yazi = 1,
   bool hareketAz = false,
   bool ekranOkuyucu = false,
+  List<Override> ekler = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
@@ -100,6 +101,7 @@ Future<void> mimAc(
         saatSaglayici.overrideWithValue(simdi),
         veritabaniSaglayici.overrideWithValue(vt),
         ...telefonla(telefon ?? SahteTelefon()),
+        ...ekler,
       ],
       child: const MimUygulamasi(),
     ),

@@ -164,7 +164,7 @@ class _Oyuncu {
         );
       case _:
         if (_yedek case final y? when _zar.nextInt(3) == 0) {
-          await yedekVerisiYaz(t.vt, y, an: t.simdi());
+          await yedekVerisiYaz(t.vt, y, an: t.simdi(), butun: _zar.nextBool());
         } else {
           _yedek = await yedekVerisiOku(t.vt);
         }

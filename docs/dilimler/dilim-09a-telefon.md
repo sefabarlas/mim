@@ -255,8 +255,8 @@ Rastgele deneme artık çöp temizliğini de yapıyor, alt görevlerin ve geri g
 
 Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımda görülmez:
 
-- [ ] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
-- [ ] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
+- [x] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
+- [x] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
 - [ ] Görev 13’te: çok yavaş bağlantıda ilk indirme 20 saniyelik sınıra takılıp baştan başlıyor mu; 5.000 kayıtla birleştirme telefonda ne kadar sürüyor
 - [ ] Adı açılamayan işin alt görevleri: şimdi siliniyor, saklanmalı
 
@@ -325,13 +325,37 @@ Giriş sırası: sayı → Google veya Apple penceresi → Drive izni → `POST 
 
 **Kullandığı:** `Esitleyici.esitle`. **Verdiği:** `esitlemeBekcisiSaglayici`.
 
-- [ ] Test yaz: girilmemişken hiçbir tetikte ağ isteği yok (`HttpOverrides` istek görünce testi düşürür); uygulama baştan sona dolaşılır
-- [ ] Test yaz: yazınca 2 saniye sonra bir kez; arka plana geçince hemen; öne gelince hemen; açıkken dakikada bir; hata sonrası 5, 15, 60 ve 300 saniye; `yavasla` süresine uyar
-- [ ] Test yaz: gelen iş hatırlatmayı ve widget’ı kurar; öbür telefonda biten işin hatırlatması kalkar
-- [ ] Test yaz: günde bir kez anahtarın yerinde olduğuna sessizce bakılır; yoksa konur; Drive izni düşmüşse pencere açılmaz, hata gösterilmez
-- [ ] Test yaz: girilmişken yedek yüklemek önce eşitler (olmazsa sürer), sonra öbür telefonu dosyadaki hâle getirir; dosyada olmayan iş orada da gider, silinmiş olan geri gelir
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/app test/features/yedek`
-- [ ] Commit: `feat(esitleme): kendiliğinden eşitleme ve yedek`
+- [x] Test yaz: girilmemişken hiçbir tetikte ağ isteği yok (`HttpOverrides` istek görünce testi düşürür); uygulama baştan sona dolaşılır
+- [x] Test yaz: yazınca 2 saniye sonra bir kez; arka plana geçince hemen; öne gelince hemen; açıkken dakikada bir; hata sonrası 5, 15, 60 ve 300 saniye; `yavasla` süresine uyar
+- [x] Test yaz: gelen iş hatırlatmayı ve widget’ı kurar; öbür telefonda biten işin hatırlatması kalkar
+- [x] Test yaz: günde bir kez anahtarın yerinde olduğuna sessizce bakılır; yoksa konur; Drive izni düşmüşse pencere açılmaz, hata gösterilmez
+- [x] Test yaz: girilmişken yedek yüklemek önce eşitler (olmazsa sürer), sonra öbür telefonu dosyadaki hâle getirir; dosyada olmayan iş orada da gider, silinmiş olan geri gelir
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/app test/features/yedek`
+- [x] Commit: `feat(esitleme): kendiliğinden eşitleme ve yedek`
+
+**Planda yazmayan, yaparken seçilenler:**
+
+- Çıkarken yalnız gönderilecek bir şey varsa eşitlenir. Bildirim perdesini indirmek veya izin penceresi çıkmak “çıkmak” sayılmaz.
+- Mim arkadayken kendiliğinden eşitlemez; öne gelince hemen eşitler.
+- Yazmak, öne gelmek ve girmek 5, 15, 60, 300 saniyelik beklemeyi baştan başlatır. Sunucunun “yavaşla” dediği süre yine beklenir, ama en çok 15 dakika; telefonun saati geri alınırsa bekleme biter.
+- Ayar değişikliği de yazma gibi 2 saniye sonra gider.
+- Anahtara, Mim açılınca ve gün dönünce, internete ulaşılan ilk eşitlemeden sonra bakılır. Konamazsa Mim’in sonraki öne gelişinde yeniden denenir.
+- Yedek yüklerken eşitleme en çok 15 saniye beklenir. Bitmezse yükleme sürer ve dosyadaki her şey yeni değişiklik sayılır: öbür telefonda yapılmış, burada bilinmeyen silme ve düzenleme yüklenenin üstüne yazmaz. Öbür telefonun yazdığı, bu telefonun bilmediği yeni işler sonradan gelir, silinmez.
+- Derlemede verilecek adlar: `MIM_SUNUCU`, `MIM_GOOGLE_SUNUCU`, `MIM_GOOGLE_IPHONE` (Görev 12). Biri eksikse veya adres `https` değilse Mim hesapsız çalışır.
+- Düzeltilen eski eksik: yazılan işin “gönderilecek” işareti, bekleyen sayısını izleyen ekrana haber vermiyordu.
+- iPhone, çıkılan uygulamayı birkaç saniyede durdurur. Son değişikliğin yetişip yetişmediğine Görev 13’te telefonda bakılır.
+- Hesap doluysa, Mim eskiyse veya kişinin bir şey yapması bekleniyorsa beş dakikada bir denenir. Dolu hesapta yer açılıp açılmadığına bütün paketle değil tek kayıtla bakılır.
+- Sunucunun geçersiz bulduğu paket 15 dakika yeniden gönderilmez; o sürede okuma sürer.
+
+**Bağımsız inceleme (28 Aralık 2026):** Beş önemli, altı küçük bulgu çıktı; biri dışında hepsi düzeltildi. Her düzeltme geri alındığında testinin düştüğü görüldü. Önemliler:
+
+- İnternetsiz yüklenen yedekteki iş, öbür telefonda önceden yapılmış bir silme sonradan öğrenilince kayboluyordu.
+- Hesap başka telefonda sıfırlanınca veya Google eklenince anahtar yerine konamazsa yeniden denenmiyordu.
+- Anahtar aranırken sunucunun “yavaşla” dediği süre beklenmiyordu.
+- Dolu hesaba her dakika bütün paket yeniden gidiyordu.
+- Beklemenin üst sınırı yoktu; geçersiz paket her tetikte yineleniyordu; dolu hesapta büyük bulunan silme paketi küçülmüyordu.
+
+Düzeltilmeyen: Mim arkadayken donan bir istek, öne gelince yapılacak eşitlemeyi 20 saniyelik süresi dolana kadar bekletebilir. Görev 13’te telefonda bakılır.
 
 ## Görev 11: Ekranlar
 

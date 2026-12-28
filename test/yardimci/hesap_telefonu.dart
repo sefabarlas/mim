@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:mim/features/cop/data/cop_deposu.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
 import 'package:mim/features/hesap/data/hesap.dart';
@@ -92,6 +93,11 @@ class HesapTelefonu {
   String _kimlikUret() => denemeKimligi(_saat().millisecondsSinceEpoch, _zar);
 
   late final GorevDeposu gorevler = GorevDeposu(
+    vt,
+    simdi: _saat,
+    kimlikUret: _kimlikUret,
+  );
+  late final ListeDeposu listeler = ListeDeposu(
     vt,
     simdi: _saat,
     kimlikUret: _kimlikUret,

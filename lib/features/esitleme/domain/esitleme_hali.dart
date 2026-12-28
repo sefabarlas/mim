@@ -56,6 +56,32 @@ final class Ulasamadi extends Etkinlik {
   final bool internetYok;
 }
 
+/// Bir eşitleme denemesinin sonu.
+sealed class EsitlemeSonu {
+  const new();
+}
+
+/// Okundu ve gönderildi.
+final class Bitti extends EsitlemeSonu {
+  /// Son.
+  const new();
+}
+
+/// Ulaşılamadı; sonra yeniden denenir.
+final class Olmadi extends EsitlemeSonu {
+  /// Son.
+  const new({this.bekle});
+
+  /// Sunucunun istediği en az bekleme.
+  final Duration? bekle;
+}
+
+/// Yapılacak bir şey yok: girilmemiş veya kişiyi bekliyor.
+final class Durdu extends EsitlemeSonu {
+  /// Son.
+  const new();
+}
+
 /// Ekranların gösterdiği hâl.
 sealed class EsitlemeHali {
   const new();

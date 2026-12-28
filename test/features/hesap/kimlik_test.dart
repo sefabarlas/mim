@@ -14,6 +14,9 @@ class _Google extends GoogleSignInPlatform {
   GoogleSignInExceptionCode? hata;
   String? belge = 'belge';
   bool izinli = false;
+
+  /// İzin isteği hiç yanıtlanmaz.
+  bool asili = false;
   bool pencerede = true;
 
   /// iPhone'da açık duran oturumun e-postası.
@@ -71,6 +74,7 @@ class _Google extends GoogleSignInPlatform {
   ) async {
     final r = params.request;
     istekler.add('izin ${r.email} ${r.promptIfUnauthorized}');
+    if (asili) await Completer<void>().future;
     _dusur();
     if (r.promptIfUnauthorized) {
       if (pencereHatasi case final h?) throw GoogleSignInException(code: h);
@@ -193,6 +197,27 @@ void main() {
       google.hata = GoogleSignInExceptionCode.unknownError;
       await expectLater(kimlik.driveJetonu(hesap, sor: true), kimlikHatasi);
       await expectLater(kimlik.driveJetonu(hesap, sor: false), kimlikHatasi);
+    });
+
+    testWidgets('yanıt vermeyen Google sonsuza kadar beklenmez', (
+      tester,
+    ) async {
+      google.asili = true;
+      // Sırası bu testin saatiyle işlesin.
+      final kimlik = TelefonKimligi((
+        sunucu: 'sunucu-istemcisi',
+        iphone: null,
+      ), google: google);
+      Object? hata;
+      unawaited(
+        kimlik
+            .driveJetonu(hesap, sor: false)
+            .then((_) {}, onError: (Object h) => hata = h),
+      );
+      await tester.pump(const Duration(seconds: 19));
+      expect(hata, isNull);
+      await tester.pump(const Duration(seconds: 1));
+      expect(hata, isA<KimlikHatasi>());
     });
 
     group('iPhone', () {

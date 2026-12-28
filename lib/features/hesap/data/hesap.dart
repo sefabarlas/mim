@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
@@ -61,8 +62,18 @@ class Hesap {
   /// ulaşılamadıysa yeniden.
   var _aranacak = true;
 
+  /// Anahtar ararken sunucunun istediği bekleme.
+  final _aramaBeklemesi = Bekleme();
+
+  var _anahtarYerinde = true;
+
+  /// Anahtar, son bakıldığında durması gereken yerlerde miydi; değilse
+  /// [anahtariKoru] yeniden denenir.
+  bool get anahtarYerinde => _anahtarYerinde;
+
   Etkinlik _etkinlik = const Duruyor();
   final _haber = StreamController<void>.broadcast();
+  final _acilan = StreamController<void>.broadcast();
 
   /// Hesaptaki telefonlar; sunucudan son öğrenildiği gibi.
   var _cihazlar = const <String, CihazOzeti>{};
@@ -71,45 +82,65 @@ class Hesap {
 
   // --- Eşitleme ---
 
+  /// Girilince ve yeni anahtara geçilince haber verir: eşitlenecek her şey
+  /// vardır.
+  Stream<void> get oturumAcildi => _acilan.stream;
+
+  /// Bu telefonda hesaba gitmemiş bir şey var mı; girilmediyse yoktur.
+  Future<bool> gonderilecekVar() async {
+    try {
+      return await (await _oturumVarsa())?.birlestirici?.gonderilecekVar() ??
+          false;
+    } on HesapDegisti {
+      return false;
+    }
+  }
+
   /// Eşitler; girilmediyse bir şey yapmaz. Anahtarın değiştiği bu sırada
   /// öğrenilirse yenisi bir kez, pencere açmadan aranır. O an ulaşılamadıysa
   /// sonraki eşitlemede yeniden denenir.
-  Future<void> esitle() async {
+  Future<EsitlemeSonu> esitle() async {
     final oturum = await _oturumVarsa();
-    if (oturum == null) return;
+    if (oturum == null) return const Durdu();
     final once = await _satir();
     if (HesapDurumu.oku(once?.durum) != HesapDurumu.acilamadi) {
-      await oturum.esitleyici?.esitle();
+      final son = await oturum.esitleyici?.esitle() ?? const Durdu();
       final sonra = await _satir();
-      if (sonra == null) return;
+      if (sonra == null) return const Durdu();
       if (HesapDurumu.oku(sonra.durum) != HesapDurumu.acilamadi) {
         // Hesap başka telefonda sıfırlanmış, ilk yazan bu telefon olmuş
         // olabilir; o zaman öbürü bu anahtarı arar.
         if (sonra.nesil != once?.nesil) await anahtariKoru();
-        return;
+        return son;
       }
       _aranacak = true;
       try {
         // Hesaptaki kopya artık bu telefonun gönderdiği değildir.
         await oturum.birlestirici?.hepsiBeklesin();
       } on HesapDegisti {
-        return;
+        return const Durdu();
       }
     }
-    if (!_aranacak) return;
+    if (!_aranacak) return const Durdu();
+    if (_aramaBeklemesi.kalan(_simdi()) case final kalan?) {
+      return Olmadi(bekle: kalan);
+    }
     _aranacak = false;
     try {
-      if (!await anahtariYenidenAra(sor: false)) return;
+      if (!await anahtariYenidenAra(sor: false)) return const Durdu();
     } on Object catch (h) {
       final neden = _sorunu(h);
       if (neden == null) rethrow;
+      if (h case Yavasla(:final sure)) _aramaBeklemesi.baslat(_simdi(), sure);
       _aranacak = const {
         GirisSorunu.baglanamadi,
         GirisSorunu.telefon,
       }.contains(neden);
-      return;
+      return _aranacak
+          ? Olmadi(bekle: _aramaBeklemesi.kalan(_simdi()))
+          : const Durdu();
     }
-    await _acik?.esitleyici?.esitle();
+    return await _acik?.esitleyici?.esitle() ?? const Durdu();
   }
 
   /// Ekranların gördüğü; değiştikçe yenilenir.
@@ -318,6 +349,7 @@ class Hesap {
       await isaretleyen.hepsiBeklesin();
     });
     _acikYap(oturum);
+    _acilan.add(null);
   }
 
   /// Sunucudaki telefon kaydını siler, kasayı girişten önceki hâline getirir.
@@ -549,20 +581,22 @@ class Hesap {
   });
 
   /// Anahtarın Drive'da ve iCloud'da durduğuna bakar, yoksa koyar. Sessizdir:
-  /// pencere açmaz, olmazsa hata vermez.
+  /// pencere açmaz, olmazsa hata vermez; [anahtarYerinde] söyler.
   Future<void> anahtariKoru() async {
     final oturum = await _oturumVarsa();
     final h = await _satir();
     final anahtar = oturum?.kasa.anahtar;
     if (oturum == null || h == null || anahtar == null) return;
     if (HesapDurumu.oku(h.durum)?.bekler ?? false) return;
+    var hepsi = true;
     for (final dolap in _dolaplar(oturum.kasa, _girisleri(h), sor: false)) {
       try {
         await AnahtarYeri(dolap).koy(anahtar);
       } on AnahtarYeriHatasi {
-        // Sonra yeniden denenir.
+        hepsi = false;
       }
     }
+    if (_acik == oturum) _anahtarYerinde = hepsi;
   }
 
   static Future<Uint8List?> _anahtarBul(Dolap dolap, Uint8List? iz) =>
@@ -592,6 +626,7 @@ class Hesap {
       );
     });
     _acikYap(yeni);
+    _acilan.add(null);
   }
 
   /// Bu telefonun ulaşabildiği anahtar yerleri.
@@ -675,6 +710,7 @@ class Hesap {
     if (yeni == null) {
       _cihazlar = const {};
       _aranacak = true;
+      _anahtarYerinde = true;
     }
     _etkinligeBak();
     yeni?.esitleyici?.etkinlik.addListener(() {

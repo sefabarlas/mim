@@ -127,7 +127,12 @@ class TelefonKimligi implements Kimlik {
     );
   }
 
-  Future<String?> _jeton(String hesap) async {
+  /// Duran izinle jeton. Pencere açılmaz; yanıt vermeyen Google eşitlemeyi
+  /// bekletmesin diye süresi vardır.
+  Future<String?> _jeton(String hesap) =>
+      _duranJeton(hesap).timeout(const Duration(seconds: 20));
+
+  Future<String?> _duranJeton(String hesap) async {
     String? kisi;
     if (_iphone) {
       // iPhone hesabı ada göre seçmez, açık olanı kullanır; ağ yokken de izin

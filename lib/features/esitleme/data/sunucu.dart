@@ -165,11 +165,13 @@ class HttpSunucu implements Sunucu {
     this.jeton,
     this.zamanAsimi = const Duration(seconds: 20),
   }) {
-    final yerel = _adres.isScheme('http') && _adres.host == 'localhost';
-    if (!yerel && !(_adres.isScheme('https') && _adres.host.isNotEmpty)) {
-      throw ArgumentError('Sunucu adresi https değil');
-    }
+    if (!guvenli(_adres)) throw ArgumentError('Sunucu adresi https değil');
   }
+
+  /// [adres]e istek gidebilir mi.
+  static bool guvenli(Uri adres) =>
+      (adres.isScheme('https') && adres.host.isNotEmpty) ||
+      (adres.isScheme('http') && adres.host == 'localhost');
 
   /// Telefonun konuştuğu sözleşme sürümü.
   static const surum = 1;
