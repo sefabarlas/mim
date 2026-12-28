@@ -12,6 +12,8 @@ import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
+import 'package:mim/features/hesap/presentation/hesap_metinleri.dart';
 import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
 import 'package:mim/features/yedek/presentation/yedek_metinleri.dart';
 import 'package:mim/shared/bilesenler/alt_ekran.dart';
@@ -88,6 +90,16 @@ class AyarlarEkrani extends ConsumerWidget {
             AyarBolumu(
               ad: 'Veri',
               satirlar: [
+                if (ref.watch(hesapSaglayici) != null)
+                  AyarSatiri(
+                    ikon: LucideIcons300.circleUserRound,
+                    ad: 'Hesap',
+                    deger: switch (ref.watch(hesapBilgisiSaglayici).value) {
+                      final b? => hesapDegeri(b),
+                      null => null,
+                    },
+                    onBas: () => unawaited(context.push('/hesap')),
+                  ),
                 AyarSatiri(
                   ikon: LucideIcons300.folder,
                   ad: 'Yedek',

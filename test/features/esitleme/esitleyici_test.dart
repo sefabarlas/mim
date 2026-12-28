@@ -339,6 +339,36 @@ void main() {
     expect(await a.bekleyen(), 0);
   });
 
+  test(
+    'ilk okumanın ne kadarının geldiği görünür, sonrakilerin değil',
+    () async {
+      for (var i = 0; i < 5; i++) {
+        await ekle(a, 'iş $i');
+      }
+      await a.esitle();
+      final oranlar = <double>[];
+      b.esitleyici.etkinlik.addListener(() {
+        if (b.esitleyici.etkinlik.value case Aliyor(:final oran)) {
+          oranlar.add(oran);
+        }
+      });
+      sunucu.parca = 4;
+      await b.esitle();
+      expect(oranlar.length, greaterThan(2));
+      expect(oranlar.first, 0);
+      expect(oranlar, [...oranlar]..sort());
+      expect(oranlar.last, inExclusiveRange(0.5, 1));
+
+      oranlar.clear();
+      for (var i = 0; i < 5; i++) {
+        await ekle(a, 'yeni $i');
+      }
+      await a.esitle();
+      await b.esitle();
+      expect(oranlar, [0]);
+    },
+  );
+
   test('ilerlemeyen okuma sonsuza kadar sürmez', () async {
     await ekle(a, 'süt');
     await a.esitle();

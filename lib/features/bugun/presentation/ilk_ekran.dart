@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
+import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
+import 'package:mim/features/hesap/presentation/hesap_metinleri.dart';
 import 'package:mim/features/ses/presentation/dinleme.dart';
 import 'package:mim/features/yazma/domain/cozucu.dart';
 import 'package:mim/features/yazma/presentation/hizli_ekleme.dart';
@@ -20,7 +24,17 @@ const _ornekler = [
 ];
 
 /// Hiç görev yazılmamışken Bugün: davet, örnek cümleler ve ilk görev düğmesi.
+/// Yeni girilen telefonda hesaptaki görevler gelene kadar bekletir.
 BosDurum ilkEkran(BuildContext context, WidgetRef ref, DateTime an) {
+  if (ref.watch(hesapBilgisiSaglayici).value case Girilmis(
+    hal: Geliyor(:final oran),
+  )) {
+    return BosDurum(
+      baslik: geliyorBasligi,
+      metin: geliyorMetni,
+      ilerleme: oran,
+    );
+  }
   final bolumler = ref.watch(gunBolumleriSaglayici);
   void yaz() => unawaited(yazmaAlaniAc(context, ref));
 
@@ -56,6 +70,12 @@ BosDurum ilkEkran(BuildContext context, WidgetRef ref, DateTime an) {
       icon: const Icon(LucideIcons300.plus, size: 20),
       label: const Text('İlk görevi yaz'),
     ),
-    dip: 'Hesap gerekmez, görevlerin bu telefonda durur.',
+    dip: ref.watch(hesaptaSaglayici)
+        ? null
+        : [
+            'Hesap gerekmez, görevlerin bu telefonda durur.',
+            if (ref.watch(hesapSaglayici) != null)
+              'Hesabın varsa Ayarlar’dan gir.',
+          ].join(' '),
   );
 }

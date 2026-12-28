@@ -20,6 +20,7 @@ void main() {
     expect(hal(), isA<Geliyor>());
     expect(hal(son: an, etkinlik: const Aliyor()), isA<Esitlendi>());
     expect(hal(etkinlik: const Aliyor()), isA<Geliyor>());
+    expect((hal(etkinlik: const Aliyor(0.4)) as Geliyor).oran, 0.4);
     final g = hal(etkinlik: const Gonderiyor(340), bekleyen: 220) as Gidiyor;
     expect((g.giden, g.toplam), (120, 340));
     // Gönderirken yeni iş yazılırsa sayı geriye düşmez.

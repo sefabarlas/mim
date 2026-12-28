@@ -361,16 +361,28 @@ Düzeltilmeyen: Mim arkadayken donan bir istek, öne gelince yapılacak eşitlem
 
 **Sonuç:** Tuvaldeki 16 hesap ekranı ve BugunIlk’teki giriş cümlesi, yukarıdaki yazılarla.
 
-- [ ] Test yaz: Ayarlar’daki Hesap satırının sekiz değeri (onaylı “Eşitlendi” ve “3 bekliyor” ile); sunucu adresi olmayan derlemede satır ve giriş cümlesi görünmez
-- [ ] Test yaz: “340 görevden 120’si gönderildi”: ek her sayıda doğru (1’i, 3’ü, 6’sı, 9’u, 10’u, 40’ı, 100’ü, 1.000’i)
-- [ ] Test yaz: Android’de yalnız Google, iPhone’da önce Apple; düğmeye iki kez basınca tek giriş başlar; pencere kapanınca ekran eski hâline döner
-- [ ] Test yaz: BugunGeliyor yalnız görevsiz telefonda; gelirken görev yazılabilir; bitince saatli iş varsa ve izin yoksa hatırlatma uyarısı görünür
-- [ ] Test yaz: “Yine de sil” ve “Bu telefondan sil” ayrı alt sayfalardadır; bekleyen varken doğru olan açılır
-- [ ] Test yaz: YedekYukleHesap yalnız girilmişken; not alanı 20.000 harfte durur, daha uzun eski not kısaltılmaz
-- [ ] Test yaz: 2 kat yazı, ekran okuyucu etiketleri, en az 48 dokunma alanı
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap test/features/ayarlar test/features/bugun`
-- [ ] Golden: hepsi açık ve koyu; tuvalle karşılaştır, farkları `dilim-09a-tasarim-karsilastirma.md` içine yaz
-- [ ] Commit: `feat(hesap): giriş ve hesap ekranları`
+- [x] Test yaz: Ayarlar’daki Hesap satırının sekiz değeri (onaylı “Eşitlendi” ve “3 bekliyor” ile); sunucu adresi olmayan derlemede satır ve giriş cümlesi görünmez
+- [x] Test yaz: “340 görevden 120’si gönderildi”: ek her sayıda doğru (1’i, 3’ü, 6’sı, 9’u, 10’u, 40’ı, 100’ü, 1.000’i)
+- [x] Test yaz: Android’de yalnız Google, iPhone’da önce Apple; düğmeye iki kez basınca tek giriş başlar; pencere kapanınca ekran eski hâline döner
+- [x] Test yaz: BugunGeliyor yalnız görevsiz telefonda; gelirken görev yazılabilir; bitince saatli iş varsa ve izin yoksa hatırlatma uyarısı görünür
+- [x] Test yaz: “Yine de sil” ve “Bu telefondan sil” ayrı alt sayfalardadır; bekleyen varken doğru olan açılır
+- [x] Test yaz: YedekYukleHesap yalnız girilmişken; not alanı 20.000 harfte durur, daha uzun eski not kısaltılmaz
+- [x] Test yaz: 2 kat yazı, ekran okuyucu etiketleri, en az 48 dokunma alanı
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap test/features/ayarlar test/features/bugun`
+- [x] Golden: hepsi açık ve koyu; tuvalle karşılaştır, farkları `dilim-09a-tasarim-karsilastirma.md` içine yaz
+- [x] Commit: `feat(hesap): giriş ve hesap ekranları`
+
+Yaparken seçilenler (sorulmadı, sen değiştirebilirsin):
+
+- **Onaylı listede olmayan yazılar.** Yer dolu: “Google hesabında (iPhone’da iCloud’da) yer kalmadı. Görevlerini açan anahtar orada durur; biraz yer açıp yeniden dene.” Eski sürüm: “Bu sürümle artık girilmiyor. Mim’i güncelleyip yeniden dene.” Kasa açılamadı: “Telefonun giriş bilgisine ulaşılamadı. Yeniden dene.” Anahtar yine yok: “Anahtar yine bulunamadı. Eski telefonunda Mim’i açıp yeniden dene.” Bir de “Son eşitleme bilinmiyor” ve adı gelmemiş telefon için “Android telefon”.
+- Hiç eşitlenememiş telefon Ayarlar’da “Bekliyor”, Hesap’ta “Görevlerin bekleniyor” yazar. Görevler ilk kez gelirken Hesap da “Görevlerin geliyor” der; çubuk gerçek oranı gösterir.
+- Giriş sürerken düğmeler solar ve “Giriş yapılıyor” yazar. Ekrandan çıkılırsa giriş sürer, ikincisi başlamaz; olmazsa nedeni altta söylenir. Birleşme sorusu gelecekken ekran kapalıysa giriş bırakılır.
+- Çıkış sorusu açıkken gönderilmemiş iş doğarsa ikinci uyarı çıkar. Görevleri silerek çıkmadan önce hesabın durduğu sunucuya sorulur; hesap silinmişse telefondaki kopya silinmez. İnternet yoksa en son bilinene güvenilir.
+- Çıkarılmış telefon hesapta sayılmaz: yedek yüklemek yalnız onu değiştirir.
+- Not sınırı yazılanı değil, sığmayanı keser: araya yapıştırınca notun sonu silinmez. Açıldığında daha uzun olan not o boya kadar düzenlenebilir.
+- `/hesap` hesapsız derlemede Ayarlar’a götürür.
+
+Bağımsız inceleme on bulgu getirdi; dokuzu önce düşen testle düzeltildi. Beşi önemliydi: yedek sorusunun hesabı bilmeden sorulabilmesi, ekrandan çıkınca hatanın yutulması, çıkıp dönünce ikinci işin sıraya girmesi, araya yapıştırınca notun sonunun silinmesi, silinmiş hesaptan silerek çıkınca son kopyanın gitmesi. Düzeltilmeyen, küçük: iPhone Apple ile girmiş ve Google başka telefonda eklenmişse, iCloud dolduğunda yazı Google’ı suçlayabilir.
 
 ## Görev 12: Derleme ayarları ve belgeler
 

@@ -35,7 +35,10 @@ final class Duruyor extends Etkinlik {
 /// Sunucudakini okuyor.
 final class Aliyor extends Etkinlik {
   /// Etkinlik.
-  const new();
+  const new([this.oran = 0]);
+
+  /// İlk okumada gelenin bütüne oranı, 0–1; sonrakilerde 0.
+  final double oran;
 }
 
 /// Bekleyenleri gönderiyor.
@@ -114,7 +117,10 @@ final class Doldu extends EsitlemeHali {
 /// Hesaptaki görevler ilk kez geliyor.
 final class Geliyor extends EsitlemeHali {
   /// Hâl.
-  const new();
+  const new([this.oran = 0]);
+
+  /// Gelenin bütüne oranı, 0–1.
+  final double oran;
 }
 
 /// Değişiklikler gidiyor.
@@ -168,6 +174,7 @@ EsitlemeHali esitlemeHali({
   (_, Ulasamadi(:final internetYok), final son)
       when bekleyen > 0 || son == null =>
     Bekliyor(bekleyen, internetYok: internetYok),
+  (_, Aliyor(:final oran), null) => Geliyor(oran),
   (_, _, null) => const Geliyor(),
   (_, _, final son?) =>
     bekleyen > 0 ? Bekliyor(bekleyen, internetYok: false) : Esitlendi(son),

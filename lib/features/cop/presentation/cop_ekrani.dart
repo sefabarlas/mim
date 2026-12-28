@@ -129,7 +129,11 @@ Widget copBosaltmaOnayi(int n) {
   final bulunur = n == 1 ? 'bulunur' : 'bulunurlar';
   return OnaySayfasi(
     soru: '$n görev kalıcı olarak silinsin mi?',
-    metinler: ['Bu işlem geri alınamaz. Eski yedeklerde yine de $bulunur.'],
+    metinler: [
+      TextSpan(
+        text: 'Bu işlem geri alınamaz. Eski yedeklerde yine de $bulunur.',
+      ),
+    ],
     eylem: 'Kalıcı olarak sil',
     tehlike: true,
   );

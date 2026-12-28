@@ -158,6 +158,9 @@ class Esitleyici {
       gelen.addAll(o.degerler);
       (sonra, tam) = (o.son, o.tam);
       if (o.kalan == 0) break;
+      if (h.sira == 0) {
+        _etkinlik.value = Aliyor(gelen.length / (gelen.length + o.kalan));
+      }
     }
     final eksik = await _birlestirici.isle(
       gelen,

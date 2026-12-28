@@ -100,6 +100,7 @@ void main() {
       '/ayarlar/bildirimler',
       '/ayarlar/gun',
       '/yedek',
+      '/hesap',
       '/cop',
       '/haftalik',
       '/kontrol',
@@ -122,6 +123,55 @@ void main() {
     final sonuc = await tester.runAsync(() => hesap.gir(Saglayici.google));
     expect((sonuc! as Girilemedi).neden, GirisSorunu.baglanamadi);
     expect(ag.istek, 1);
+  });
+
+  testWidgets('Ayarlar’dan girince hesaptaki görevler gelir, çıkınca silinir', (
+    tester,
+  ) async {
+    Future<void> gercek(Future<void> Function() yap) => tester.runAsync(yap);
+    await gercek(() async {
+      await kontrolGorulsun(a.vt);
+      await b.gorevler.ekle(
+        const Cozum(ad: 'Ayşe’yi ara', tarih: Gun(2026, 12, 28)),
+      );
+      expect(await b.hesap.gir(Saglayici.google), isA<Girdi>());
+      await b.hesap.esitle();
+    });
+    await mimAc(
+      tester,
+      vt: a.vt,
+      simdi: () => an,
+      ekler: [hesapSaglayici.overrideWithValue(a.hesap)],
+    );
+    Future<void> bekle(Finder yer) async {
+      for (var i = 0; i < 200 && yer.evaluate().isEmpty; i++) {
+        await gercek(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pumpAndSettle();
+      expect(yer, findsOneWidget);
+    }
+
+    final yollar = kapsayan(tester).read(yonlendirmeSaglayici)..go('/hesap');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google ile giriş yap'));
+    await bekle(find.text('Eşitlendi'));
+    expect(find.text('Bu telefon'), findsOneWidget);
+    yollar.go('/');
+    await bekle(find.text('Ayşe’yi ara'));
+
+    yollar.go('/hesap');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bu telefondan sil'));
+    await bekle(find.text('Google ile giriş yap'));
+    await gercek(() async {
+      expect(await a.adlar(), isEmpty);
+      expect(await b.adlar(), ['Ayşe’yi ara']);
+    });
   });
 
   testWidgets('gelen iş hatırlatmayı ve widget’ı kurar, biten kaldırır', (

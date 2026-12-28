@@ -129,7 +129,7 @@ class Hesap {
     try {
       if (!await anahtariYenidenAra(sor: false)) return const Durdu();
     } on Object catch (h) {
-      final neden = _sorunu(h);
+      final neden = sorunu(h);
       if (neden == null) rethrow;
       if (h case Yavasla(:final sure)) _aramaBeklemesi.baslat(_simdi(), sure);
       _aranacak = const {
@@ -286,8 +286,9 @@ class Hesap {
   }
 
   /// Apple ile girilmiş hesaba Google'ı da bağlar ve anahtarı oraya da koyar.
-  /// Anahtar konamazsa [anahtariKoru] sonra yeniden dener.
-  Future<GirisSonucu> googleEkle() => _giris(() async {
+  /// Anahtar konamazsa [anahtariKoru] sonra yeniden dener. Telefon hesaptan
+  /// çıkarılmışsa [GirisGerekli] atar.
+  Future<GirisSonucu> googleEkle() => _giris(girilmis: true, () async {
     final oturum = await _gerekenOturum();
     final sayi = await oturum.sunucu.girisBasla();
     final (belge, google) = await _googlePenceresi(sayi);
@@ -370,14 +371,28 @@ class Hesap {
 
   /// Bu telefonu hesaptan çıkarır; internet gerekmez. [sil] ise görevler
   /// telefondan da silinir. Bu bir silme değildir: hesaba bildirilmez, görevler
-  /// orada ve öbür telefonlarda durur.
+  /// orada ve öbür telefonlarda durur. Hesap bu telefonu artık tanımıyorsa
+  /// buradaki son kopya olabilir: [GirisGerekli] atar ve silmez.
   Future<void> cik({required bool sil}) => _sirada(() async {
     final oturum = await _oturumVarsa();
+    if (sil && oturum != null) await _hesapDuruyor(oturum);
     await _ayril(sil: sil);
     if (oturum != null) _sunucudanCik(oturum.kasa);
     _googledanCik();
     if (sil) await _silindi();
   });
+
+  /// İnternet yoksa en son bilinene güvenilir.
+  Future<void> _hesapDuruyor(_Oturum oturum) async {
+    if (await _durum() == HesapDurumu.cikarildi) throw const GirisGerekli();
+    try {
+      await _sunucuda(oturum, (s) => s.ben());
+    } on GirisGerekli {
+      rethrow;
+    } on SunucuHatasi {
+      // Sorulamadı.
+    }
+  }
 
   /// Hesabı ve sunucudaki kopyayı siler. Görevler telefonlarda kalır. Sunucu
   /// silmeden telefonda bir şey değişmez.
@@ -752,18 +767,21 @@ class Hesap {
     return sonuc;
   }
 
-  Future<GirisSonucu> _giris(Future<GirisSonucu> Function() is_) =>
-      _sirada(() async {
-        try {
-          return await is_();
-        } on Object catch (h) {
-          if (_sorunu(h) case final neden?) return Girilemedi(neden);
-          rethrow;
-        }
-      });
+  Future<GirisSonucu> _giris(
+    Future<GirisSonucu> Function() is_, {
+    bool girilmis = false,
+  }) => _sirada(() async {
+    try {
+      return await is_();
+    } on Object catch (h) {
+      if (girilmis && h is GirisGerekli) rethrow;
+      if (sorunu(h) case final neden?) return Girilemedi(neden);
+      rethrow;
+    }
+  });
 
   /// Beklenen hataların kişiye söylenecek karşılığı; öbürleri `null`.
-  static GirisSorunu? _sorunu(Object hata) => switch (hata) {
+  static GirisSorunu? sorunu(Object hata) => switch (hata) {
     KayitKapali() => GirisSorunu.kayitKapali,
     GirisKullaniliyor() => GirisSorunu.kullaniliyor,
     Guncelle() => GirisSorunu.guncelle,

@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hesap/data/drive_dolabi.dart';
 import 'package:mim/features/hesap/data/hesap.dart';
+import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_kanali.dart';
 import 'package:mim/features/hesap/data/icloud_dolabi.dart';
 import 'package:mim/features/hesap/data/kasa.dart';
@@ -75,3 +77,62 @@ final hesapSaglayici = Provider<Hesap?>((ref) {
     silindi: () => telefonuTazele(ref),
   );
 });
+
+/// Hesabın ekranlarda görünen hâli; hesapsız derlemede `null`.
+final hesapBilgisiSaglayici = StreamProvider<HesapBilgisi?>(
+  (ref) => ref.watch(hesapSaglayici)?.izle() ?? Stream.value(null),
+);
+
+/// Hesap ekranlarından başlatılan işin hâli.
+enum HesapIsi {
+  /// İş yok.
+  yok,
+
+  /// Kişinin yanıtı bekleniyor.
+  soruyor,
+
+  /// İş sürüyor.
+  suruyor,
+}
+
+/// Aynı anda tek iş sürer. Ekrandan çıkılsa da sürdüğü için ekranda durmaz.
+class HesapIsiDenetimi extends Notifier<HesapIsi> {
+  @override
+  HesapIsi build() => HesapIsi.yok;
+
+  /// Başka iş yoksa başlar.
+  bool basla() {
+    if (state != HesapIsi.yok) return false;
+    state = HesapIsi.suruyor;
+    return true;
+  }
+
+  /// [soru] yanıtlanana kadar iş sürüyor görünmez.
+  Future<T> sor<T>(Future<T> Function() soru) async {
+    state = HesapIsi.soruyor;
+    try {
+      return await soru();
+    } finally {
+      if (ref.mounted) state = HesapIsi.suruyor;
+    }
+  }
+
+  /// İş bitti.
+  void bitir() {
+    if (ref.mounted) state = HesapIsi.yok;
+  }
+}
+
+/// Süren hesap işi.
+final hesapIsiSaglayici = NotifierProvider<HesapIsiDenetimi, HesapIsi>(
+  HesapIsiDenetimi.new,
+);
+
+/// Bu telefon bir hesapta mı; çıkarılmışsa değildir.
+final hesaptaSaglayici = Provider<bool>(
+  (ref) => switch (ref.watch(hesapBilgisiSaglayici).value) {
+    Girilmis(hal: Cikarildi()) => false,
+    Girilmis() => true,
+    _ => false,
+  },
+);

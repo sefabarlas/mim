@@ -474,6 +474,31 @@ void main() {
       expect(await b.adlar(), ['ekmek', 'süt']);
     });
 
+    test('hesap başka telefondan silindiyse son kopya silinmez', () async {
+      await a.ekle('süt');
+      await gir(a);
+      await gir(b);
+      await b.hesap.hesapSil();
+      await expectLater(a.hesap.cik(sil: true), throwsA(isA<GirisGerekli>()));
+      expect(await a.adlar(), ['süt']);
+      expect(await hal(a), isA<Cikarildi>());
+      // İnternet sonradan gitse de bilinen unutulmaz.
+      a.internet(var_: false);
+      await expectLater(a.hesap.cik(sil: true), throwsA(isA<GirisGerekli>()));
+      expect(await a.adlar(), ['süt']);
+      await a.hesap.cik(sil: false);
+      expect(await a.adlar(), ['süt']);
+    });
+
+    test('internetsiz de silerek çıkılır', () async {
+      await a.ekle('süt');
+      await gir(a);
+      a.internet(var_: false);
+      await a.hesap.cik(sil: true);
+      await girilmedi(a);
+      expect(await a.adlar(), isEmpty);
+    });
+
     test('kalınca arada yapılanlar yeniden girince gider', () async {
       final duzenlenen = await a.ekle('eski');
       final silinen = await a.ekle('silinecek');
@@ -627,6 +652,12 @@ void main() {
       await i.hesap.hesapSil();
       expect(icloud.dosyalar, isEmpty);
       expect(drive.dosyalar, isEmpty);
+    });
+
+    test('hesaptan çıkarılmışsa ulaşılamadı denmez', () async {
+      await sunucu.baglan(i.kasa.icerik!.jeton).cihazSil(i.kasa.icerik!.cihaz);
+      await expectLater(i.hesap.googleEkle(), throwsA(isA<GirisGerekli>()));
+      expect(await hal(i), isA<Cikarildi>());
     });
 
     test('bağlanamazsa Drive’a yazılmaz', () async {
@@ -797,7 +828,12 @@ void main() {
     await a.hesap.esitle();
     await b.hesap.cik(sil: false);
     await pumpEventQueue();
-    a.baglantilar.last.benden = () => a.hesap.cik(sil: true);
+    final baglanti = a.baglantilar.last;
+    // Çıkış da sorar; kanca bir kez çalışır.
+    baglanti.benden = () {
+      baglanti.benden = null;
+      return a.hesap.cik(sil: true);
+    };
     await a.hesap.tazele();
     await girilmedi(a);
     expect(await a.vt.select(a.vt.degisiklikler).get(), isEmpty);

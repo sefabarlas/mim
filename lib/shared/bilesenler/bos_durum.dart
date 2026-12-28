@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/shared/bilesenler/ilerleme_cubugu.dart';
 import 'package:mim/shared/bilesenler/mim_isareti.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -22,6 +23,7 @@ class BosDurum extends StatelessWidget {
     this.tamam = false,
     this.ornekler = const [],
     this.eylem,
+    this.ilerleme,
     this.dip,
     super.key,
   }) : assert(!mim || !tamam, 'Halka ya noktalıdır ya tikli');
@@ -50,13 +52,16 @@ class BosDurum extends StatelessWidget {
   /// En çok bir eylem.
   final Widget? eylem;
 
+  /// Süren işin oranı, 0–1; altında ince çubuk olarak ilerler.
+  final double? ilerleme;
+
   /// Düğmenin altındaki tek cümle.
   final String? dip;
 
   @override
   Widget build(BuildContext context) {
     final r = context.mimRenkler;
-    return Padding(
+    final alan = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: MimBosluk.b6,
         vertical: MimBosluk.b10,
@@ -109,6 +114,18 @@ class BosDurum extends StatelessWidget {
           ],
         ],
       ),
+    );
+    final oran = ilerleme;
+    if (oran == null) return alan;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        alan,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(80, MimBosluk.b4, 80, 0),
+          child: IlerlemeCubugu(ad: baslik, oran: oran),
+        ),
+      ],
     );
   }
 }
