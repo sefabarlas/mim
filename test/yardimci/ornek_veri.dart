@@ -151,12 +151,12 @@ Future<void> telefonaOzelYaz(Veritabani vt, {required String gorev}) async {
       );
   await vt
       .into(vt.degisiklikler)
-      .insert(
+      .insertOnConflictUpdate(
         DegisikliklerCompanion.insert(
           tur: 'gorev',
           kayit: gorev,
           alan: 'ad',
-          an: DateTime.utc(2026, 12, 24, 5),
+          zaman: DateTime.utc(2026, 12, 24, 5).millisecondsSinceEpoch,
         ),
       );
 }

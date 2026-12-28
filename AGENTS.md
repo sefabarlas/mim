@@ -5,7 +5,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Başlarken
 
 1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı. Dilim 8’in ekledikleri [docs/urun/soyle.md](docs/urun/soyle.md) içindedir.
-2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); son biten [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md); yapılan [Dilim 9a, sunucu](docs/dilimler/dilim-09a-sunucu.md). Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); son biten [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md); Dilim 9a’nın [sunucusu](docs/dilimler/dilim-09a-sunucu.md) yazıldı, kurulmadı; [telefon tarafının planı](docs/dilimler/dilim-09a-telefon.md) onaylandı, yapılıyor. Görevler sırayla yapılır, bitenin kutusu işaretlenir.
 3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
 4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
 
@@ -39,7 +39,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 - Görünüm bilerek değiştiyse golden görüntüleri `fvm flutter test --update-goldens test/goldens` ile yenilenir. Tuvalle karşılaştırmak için başına `MIM_PLATFORM_GOLDENS=1` eklenir; gerçek yazı tipli görüntüler `test/goldens/goldens/macos` altına çıkar, depoya girmez.
 - Widget'ın ne göstereceğine Dart karar verir (`widget_ozeti.dart`); Kotlin ve Swift yalnız çizer, veritabanını açmaz. Yerel testler: `cd android && ./gradlew :app:testDebugUnitTest` ve `swift test --package-path ios/Ozet`.
 - Veritabanı tabloları değişince `fvm dart run build_runner build` ile `*.g.dart` yenilenir ve depoya girer. Telefonlara çıkmış bir şema değişirse `schemaVersion` artar, geçiş yazılır ve `fvm dart run drift_dev schema dump lib/features/gorev/data/veritabani.dart drift_schemas/` çalıştırılır. Yeni sütun veya tablo yedeğe de girer: yedek testi düşer, `yedekBicimi` ve örnek dosya onunla güncellenir; eski örnek dosyalar silinmez.
-- Sunucu `sunucu/` içindedir, .NET 10 ve PostgreSQL; komutları [sunucu/README.md](sunucu/README.md) içinde. Bitti demek için orada `dotnet format --verify-no-changes` ve `dotnet test` de geçer. Şu anki zaman `TimeProvider`’dan okunur; günlüğe gövde, jeton, kimlik ve IP yazılmaz. Telefonla sözleşmesi değişirse önce Dilim 9a planındaki bölüm değişir; yayımlanmış sözleşme bozulmaz, yalnız eklenir.
+- Sunucu `sunucu/` içindedir, .NET 10 ve PostgreSQL; komutları [sunucu/README.md](sunucu/README.md) içinde. Bitti demek için orada `dotnet format --verify-no-changes` ve `dotnet test` de geçer. Eşitleme veya sözleşme değişince `tool/esitleme-denemesi.sh` de geçer: uygulamanın kodunu gerçek sunucuya karşı dener. Şu anki zaman `TimeProvider`’dan okunur; günlüğe gövde, jeton, kimlik ve IP yazılmaz. Telefonla sözleşmesi değişirse önce Dilim 9a planındaki bölüm değişir; yayımlanmış sözleşme bozulmaz, yalnız eklenir.
 - Her iş ayrı dalda ve PR ile gelir. Commit biçimi `tür(kapsam): özet`, Türkçe. Ana dala doğrudan yazılmaz.
 - Dilim, Redmi Note 15 ve bir iPhone'da denenip ürün sahibi onaylayınca kapanır.
 

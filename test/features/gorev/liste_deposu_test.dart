@@ -7,6 +7,7 @@ import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/zaman/gun.dart';
 
+import '../../yardimci/degisiklik_izi.dart';
 import '../../yardimci/uygulama.dart';
 
 void main() {
@@ -39,10 +40,8 @@ void main() {
     for (final (:liste, :acik) in await listeler.listeler().first)
       (liste.ad, liste.renk, acik),
   ];
-  Future<List<String>> degisenler(String kayit) async => [
-    for (final d in await vt.select(vt.degisiklikler).get())
-      if (d.kayit == kayit) '${d.tur} ${d.alan}',
-  ];
+  late DegisiklikIzi iz;
+  setUp(() => iz = DegisiklikIzi(vt));
 
   group('liste', () {
     test('eklendiği sırada durur; adı ve rengi değişir', () async {
@@ -50,6 +49,7 @@ void main() {
       await listeler.listeAc('İş', Renk.gok);
       expect(await hepsi(), [('Ev', Renk.cam, 0), ('İş', Renk.gok, 0)]);
 
+      await iz.yeni();
       final degisti = await listeler.listeDegistir(
         ev.kimlik,
         ad: 'Yuva',
@@ -57,13 +57,7 @@ void main() {
       );
       expect(degisti, isTrue);
       expect(await hepsi(), [('Yuva', Renk.mor, 0), ('İş', Renk.gok, 0)]);
-      expect(await degisenler(ev.kimlik), [
-        'liste ad',
-        'liste renk',
-        'liste sira',
-        'liste ad',
-        'liste renk',
-      ]);
+      expect(await iz.yeni(ev.kimlik), {'liste ad', 'liste renk'});
     });
 
     test('aynı ad ikinci kez açılmaz, büyük küçük harfe bakılmaz', () async {
@@ -96,11 +90,12 @@ void main() {
       });
 
       test('verilen yere geçer, yalnız yeri değişenler yazılır', () async {
+        await iz.yeni();
         await listeler.listeTasi(c, 1);
         expect(await adlar(), ['A', 'C', 'B']);
-        expect(await degisenler(a), hasLength(3));
-        expect((await degisenler(b)).skip(3), ['liste sira']);
-        expect((await degisenler(c)).skip(3), ['liste sira']);
+        expect(await iz.yeni(a), isEmpty);
+        expect(await iz.yeni(b), {'liste sira'});
+        expect(await iz.yeni(c), {'liste sira'});
 
         await listeler.listeTasi(a, 2);
         expect(await adlar(), ['C', 'B', 'A']);
@@ -150,11 +145,12 @@ void main() {
       final biten = await ekle('biten', liste: ev);
       await depo.tamamla(biten);
 
+      await iz.yeni();
       final geriAl = await listeler.listeSil(ev);
       expect([for (final (ad, _, _) in await hepsi()) ad], ['İş', 'Kişisel']);
       expect(await listesi(a), isNull);
-      expect(await degisenler(ev), contains('liste silinme'));
-      expect((await degisenler(a)).last, 'gorev liste');
+      expect(await iz.yeni(ev), {'liste silindi'});
+      expect(await iz.yeni(a), {'gorev liste'});
 
       // Arada başka listeye konan orada kalır.
       await depo.listeyeTasi(b, kisisel);
@@ -207,10 +203,11 @@ void main() {
         final iki = (await listeler.etiketler().first)
             .singleWhere((e) => e.ad == 'iki')
             .kimlik;
+        await iz.yeni();
         final geriAl = await listeler.etiketSil(iki);
         expect(await etiketleri(a), ['bir', 'üç']);
         expect(await etiketleri(b), isEmpty);
-        expect((await degisenler(b)).last, 'gorev etiketler');
+        expect(await iz.yeni(b), {'gorev etiketler'});
 
         await geriAl!();
         expect(await etiketleri(a), ['bir', 'iki', 'üç']);
@@ -236,6 +233,7 @@ void main() {
     test('listesi, önceliği ve etiketleri değişir', () async {
       final ev = (await listeler.listeAc('Ev', Renk.cam))!.kimlik;
       final a = await ekle('a', etiketler: ['iş']);
+      await iz.yeni();
       await depo.listeyeTasi(a, ev);
       await depo.oncelikVer(a, Oncelik.yuksek);
       await depo.etiketle(a, ['fatura', 'İş']);
@@ -243,18 +241,17 @@ void main() {
       expect((g.liste?.ad, g.oncelik), ('Ev', Oncelik.yuksek));
       // Var olan etiket yeniden açılmaz.
       expect([for (final e in g.etiketler) e.ad], ['fatura', 'iş']);
-      expect((await degisenler(a)).skip(3), [
+      expect(await iz.yeni(a), {
         'gorev liste',
         'gorev oncelik',
         'gorev etiketler',
-      ]);
+      });
 
       // Aynısını yeniden vermek iz bırakmaz.
-      final once = (await degisenler(a)).length;
       await depo.listeyeTasi(a, ev);
       await depo.etiketle(a, ['Fatura', 'iş']);
       await depo.oncelikVer(a, Oncelik.yuksek);
-      expect(await degisenler(a), hasLength(once));
+      expect(await iz.yeni(a), isEmpty);
 
       await depo.listeyeTasi(a, null);
       expect(await listesi(a), isNull);

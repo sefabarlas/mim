@@ -23,7 +23,7 @@ class AltGorevDeposu extends Depo {
       sira: ((await _kardesler(gorev)).lastOrNull?.sira ?? 0) + 1,
     );
     await vt.into(vt.altGorevler).insert(kayit);
-    await kaydet(_tur, kayit.kimlik, ['ad', 'sira']);
+    await kaydet(_tur, kayit.kimlik, ['gorev', 'ad', 'sira']);
     return kayit.kimlik;
   });
 
@@ -73,11 +73,13 @@ class AltGorevDeposu extends Depo {
     await (vt.delete(
       vt.altGorevler,
     )..where((a) => a.kimlik.equals(kimlik))).go();
-    await kaydet(_tur, kimlik, ['silinme']);
+    await kaldirildi(_tur, kimlik);
     return birKez(() async {
-      if (!await _gorevVar(eski.gorev)) return;
+      // Başka telefon onu geri getirmiş veya görevi silmiş olabilir.
+      if (await _oku(kimlik) != null || !await _gorevVar(eski.gorev)) return;
       await vt.into(vt.altGorevler).insert(eski);
       await kaydet(_tur, kimlik, [
+        'gorev',
         'ad',
         'sira',
         if (eski.tamamlanma != null) 'tamamlanma',
@@ -92,7 +94,10 @@ class AltGorevDeposu extends Depo {
   Future<List<AltGorevKaydi>> _kardesler(String gorev) =>
       (vt.select(vt.altGorevler)
             ..where((a) => a.gorev.equals(gorev))
-            ..orderBy([(a) => OrderingTerm.asc(a.sira)]))
+            ..orderBy([
+              (a) => OrderingTerm.asc(a.sira),
+              (a) => OrderingTerm.asc(a.kimlik),
+            ]))
           .get();
 
   Future<bool> _gorevVar(String kimlik) async {

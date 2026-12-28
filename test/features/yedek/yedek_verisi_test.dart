@@ -74,7 +74,7 @@ void main() {
       expect(
         {for (final t in vt.allTables) t.actualTableName}
             .difference(bicim1.keys.toSet()),
-        {'degisiklik', 'hatirlatma'},
+        {'degisiklik', 'hatirlatma', 'esitlenen', 'yabanci', 'cihaz', 'hesap'},
       );
     });
 
@@ -439,13 +439,14 @@ void main() {
           'gorev g-plan ad',
           'gorev g-plan not',
           'gorev g-kira-2 etiketler',
-          'gorev ${fazla.kimlik} silinme',
+          'gorev ${fazla.kimlik} ',
+          'alt_gorev a-1 gorev',
           'alt_gorev a-1 ad',
           'alt_gorev a-1 sira',
         });
         expect(
-          {for (final d in await vt.select(vt.degisiklikler).get()) d.an},
-          {an.toUtc()},
+          {for (final d in await vt.select(vt.degisiklikler).get()) d.zaman},
+          {an.millisecondsSinceEpoch},
         );
       },
     );

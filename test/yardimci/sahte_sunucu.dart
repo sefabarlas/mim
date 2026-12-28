@@ -1,0 +1,428 @@
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:uuid/uuid.dart';
+
+typedef _Satir = ({Uint8List? veri, int zaman, bool silindi, int sira});
+
+/// Sözleşmeyi bellekte uygulayan sunucu; kurallar `Yazma.cs` ve `Okuma.cs`
+/// ile aynıdır. Aynı rastgele deneme `test_sunucu/` içinde gerçeğine karşı da
+/// çalışır.
+class SahteSunucu {
+  /// [saat] sunucunun saatidir; [parca] bir yanıttaki en çok değer.
+  new(this.saat, {this.parca = 500});
+
+  /// Sunucunun saati.
+  DateTime Function() saat;
+
+  /// Bir okumada en çok kaç değer döner.
+  int parca;
+
+  /// Yeni hesap açılabilir mi.
+  bool kayitAcik = true;
+
+  /// Alanın en çok baytı; aşılınca `alan_dolu`.
+  int enCokBayt = 50 << 20;
+
+  final _sayilar = <String>{};
+  final _hesaplar = <SahteHesap>[];
+  final _jetonlar = <String, (SahteHesap, String)>{};
+
+  /// Açılmış hesaplar.
+  List<SahteHesap> get hesaplar => _hesaplar;
+
+  /// [jeton]lu telefonun gördüğü sunucu; girişten önce `null`.
+  SahteBaglanti baglan([String? jeton]) => SahteBaglanti._(this, jeton);
+
+  /// 90 günü dolan silindi bilgilerini kaldırır.
+  void bakim() {
+    final sinir = saat().toUtc().subtract(const Duration(days: 90));
+    for (final h in _hesaplar) {
+      for (final MapEntry(key: k, value: an)
+          in h._silinmeAni.entries.toList()) {
+        if (!an.isBefore(sinir)) continue;
+        h._temizlenen = max(h._temizlenen, h._isaretler.remove(k)!.sira);
+        h._silinmeAni.remove(k);
+      }
+    }
+  }
+}
+
+/// Bir kişinin hesabı ve kişisel alanı.
+class SahteHesap {
+  final Map<Saglayici, String> _girisler = {};
+  final Map<String, ({String platform, DateTime? son})> _cihazlar = {};
+  final String _id = const Uuid().v4();
+
+  /// Alanın nesli.
+  String nesil = const Uuid().v4();
+  Uint8List? _iz;
+  var _son = 0;
+  var _temizlenen = 0;
+  final _isaretler = <String, _Satir>{};
+  final _silinmeAni = <String, DateTime>{};
+  final _degerler = <(String, String), _Satir>{};
+
+  /// Şifreli değer sayısı.
+  int get degerSayisi => _degerler.length;
+
+  /// Kalıcı silindi bilgisi olan kayıtlar, onaltılık.
+  Set<String> get silinenler => {..._silinmeAni.keys};
+
+  /// Hesaptaki telefonlar.
+  Iterable<String> get cihazlar => _cihazlar.keys;
+
+  /// Şifreli değerlerin kapladığı yer.
+  int get bayt => _degerler.values.fold(0, (t, d) => t + d.veri!.length + 100);
+
+  /// Alanın telefona giden özeti.
+  Alan get alan => (id: _id, nesil: nesil, iz: _iz, son: _son);
+
+  /// Sunucu yedekten döndü.
+  void nesliYenile() => nesil = const Uuid().v4();
+}
+
+/// Bir telefonun [Sunucu]su. Bağlantısı koparılabilir, yanıtı kaybettirilir.
+class SahteBaglanti implements Sunucu {
+  new _(this._s, this._jeton);
+
+  final SahteSunucu _s;
+  final String? _jeton;
+
+  /// Atılacak hata; boşalana kadar her istekte atılır.
+  SunucuHatasi? hata;
+
+  /// Bu kadar yazma sunucuya ulaşır ama yanıtı gelmez.
+  int kaybolacakYanit = 0;
+
+  /// Yazma yanıtından hemen önce çalışır.
+  Future<void> Function()? yazarken;
+
+  /// Okuma yanıtından hemen önce çalışır.
+  Future<void> Function()? okurken;
+
+  /// Bozuk sunucu: okuma hep "devamı var" der, sıra ilerlemez.
+  bool takilanOkuma = false;
+
+  /// Bundan çok değer taşıyan istek `cok_buyuk` olur.
+  int enCokDeger = 500;
+
+  /// Yapılan istekler: "oku", "yaz"…
+  final List<String> istekler = [];
+
+  /// Giden yazma istekleri.
+  final List<({List<SunucuDegeri> canlandir, List<SunucuDegeri> degerler})>
+  yazilanlar = [];
+
+  (SahteHesap, String) _oturum(String ne) {
+    istekler.add(ne);
+    if (hata case final h?) throw h;
+    return _s._jetonlar[_jeton] ?? (throw const GirisGerekli());
+  }
+
+  @override
+  Future<String> girisBasla() async {
+    istekler.add('basla');
+    if (hata case final h?) throw h;
+    final sayi = const Uuid().v4();
+    _s._sayilar.add(sayi);
+    return sayi;
+  }
+
+  @override
+  Future<Oturum> gir(
+    Saglayici saglayici, {
+    required String belge,
+    required String sayi,
+    required String platform,
+  }) async {
+    istekler.add('gir');
+    if (hata case final h?) throw h;
+    if (!_s._sayilar.remove(sayi)) throw const BelgeGecersiz();
+    var h = _s._hesaplar
+        .where((h) => h._girisler[saglayici] == belge)
+        .firstOrNull;
+    final yeni = h == null;
+    if (h == null) {
+      if (!_s.kayitAcik) throw const KayitKapali();
+      h = SahteHesap().._girisler[saglayici] = belge;
+      _s._hesaplar.add(h);
+    }
+    final cihaz = const Uuid().v4();
+    final jeton = const Uuid().v4();
+    h._cihazlar[cihaz] = (platform: platform, son: null);
+    _s._jetonlar[jeton] = (h, cihaz);
+    return (jeton: jeton, cihaz: cihaz, yeni: yeni, alan: h.alan);
+  }
+
+  @override
+  Future<Ben> ben() async {
+    final (h, bu) = _oturum('ben');
+    return (
+      girisler: {...h._girisler.keys},
+      cihazlar: [
+        for (final MapEntry(key: c, value: b) in h._cihazlar.entries)
+          (cihaz: c, platform: b.platform, sonEsitleme: b.son, bu: c == bu),
+      ],
+      alan: h.alan,
+    );
+  }
+
+  @override
+  Future<void> girisEkle(
+    Saglayici saglayici, {
+    required String belge,
+    required String sayi,
+  }) async {
+    final (h, _) = _oturum('girisEkle');
+    if (!_s._sayilar.remove(sayi)) throw const BelgeGecersiz();
+    for (final o in _s._hesaplar) {
+      if (o != h && o._girisler[saglayici] == belge) {
+        throw const GirisKullaniliyor();
+      }
+    }
+    h._girisler[saglayici] = belge;
+  }
+
+  @override
+  Future<void> cihazSil(String cihaz) async {
+    final (h, _) = _oturum('cihazSil');
+    if (h._cihazlar.remove(cihaz) == null) throw const Yok();
+    _s._jetonlar.removeWhere((_, o) => o.$2 == cihaz);
+  }
+
+  @override
+  Future<void> hesapSil() async {
+    final (h, _) = _oturum('hesapSil');
+    _s._hesaplar.remove(h);
+    _s._jetonlar.removeWhere((_, o) => o.$1 == h);
+  }
+
+  SahteHesap _alan(
+    String ne,
+    String alan,
+    String nesil,
+    int sonra, {
+    required bool yazma,
+    int tam = 0,
+  }) {
+    final (h, bu) = _oturum(ne);
+    if (alan != h._id) throw const Yok();
+    final n = max(sonra, tam);
+    if (nesil != h.nesil || n > h._son) throw Bastan(h.alan);
+    if (n < h._temizlenen && (yazma || sonra > 0)) throw const Geride();
+    h._cihazlar[bu] = (platform: h._cihazlar[bu]!.platform, son: _s.saat());
+    return h;
+  }
+
+  @override
+  Future<Okuma> oku(
+    String alan, {
+    required String nesil,
+    required int sonra,
+    int tam = 0,
+  }) async {
+    final h = _alan('oku', alan, nesil, sonra, yazma: false, tam: tam);
+    final hepsi = [
+      for (final MapEntry(key: k, value: d) in h._isaretler.entries)
+        if (d.sira > sonra)
+          (
+            d.sira,
+            d.silindi
+                ? SunucuDegeri.silindi(kayit: _coz(k), zaman: d.zaman)
+                : SunucuDegeri.canlandi(kayit: _coz(k), zaman: d.zaman),
+          ),
+      for (final MapEntry(key: (k, e), value: d) in h._degerler.entries)
+        if (d.sira > sonra) (d.sira, _deger(k, e, d)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final giden = hepsi.take(_s.parca).toList();
+    final kalan = hepsi.length - giden.length;
+    final yanit = (
+      degerler: [for (final (_, d) in giden) d],
+      son: kalan == 0 ? h._son : giden.last.$1,
+      kalan: kalan,
+      tam: sonra == 0 ? h._son : tam,
+    );
+    await okurken?.call();
+    if (takilanOkuma) {
+      // Sınırsız dönen testi durdurur.
+      if (istekler.length > 50) throw const Yok();
+      return (degerler: <SunucuDegeri>[], son: sonra, kalan: 1, tam: tam);
+    }
+    return yanit;
+  }
+
+  @override
+  Future<Yazma> yaz(
+    String alan, {
+    required String nesil,
+    required Uint8List iz,
+    required int sonra,
+    required List<SunucuDegeri> canlandir,
+    required List<SunucuDegeri> degerler,
+  }) async {
+    final h = _alan('yaz', alan, nesil, sonra, yazma: true);
+    yazilanlar.add((canlandir: canlandir, degerler: degerler));
+    if (canlandir.length + degerler.length > enCokDeger) throw const CokBuyuk();
+    _gecerli(iz, canlandir, degerler);
+    if (h._iz case final v? when _hex(v) != _hex(iz)) {
+      throw AnahtarFarkli(h.alan);
+    }
+    final simdi = _s.saat().millisecondsSinceEpoch;
+    final enIleri = simdi + const Duration(minutes: 5).inMilliseconds;
+    if ([...canlandir, ...degerler].any((d) => d.zaman > enIleri)) {
+      throw SaatIleri(simdi);
+    }
+
+    final onceki = h._son;
+    final yedek = (
+      {...h._isaretler},
+      {...h._silinmeAni},
+      {...h._degerler},
+      h.bayt,
+    );
+    final kayitlar = {for (final (k, _) in h._degerler.keys) k};
+    for (final c in canlandir) {
+      final k = _hex(c.kayit);
+      final eski = h._isaretler[k];
+      final yaz = eski == null
+          ? !kayitlar.contains(k)
+          : eski.silindi && c.zaman > eski.zaman;
+      if (!yaz) continue;
+      h._isaretler[k] = _satir(h, null, c.zaman);
+      h._silinmeAni.remove(k);
+    }
+    final silindi = <String>{};
+    final gecmeyen = <String>{};
+    for (final d in degerler.where((d) => d.silindi)) {
+      final k = _hex(d.kayit);
+      final eski = h._isaretler[k];
+      if (eski != null && eski.zaman > d.zaman) {
+        (eski.silindi ? silindi : gecmeyen).add(k);
+      } else if (eski == null || !eski.silindi || eski.zaman < d.zaman) {
+        h._isaretler[k] = _satir(h, null, d.zaman, silindi: true);
+        h._silinmeAni[k] ??= _s.saat().toUtc();
+        h._degerler.removeWhere((a, _) => a.$1 == k);
+      }
+    }
+    final donecek = <(String, String)>{};
+    for (final d in degerler.where((d) => !d.silindi)) {
+      final k = _hex(d.kayit);
+      if (h._isaretler[k]?.silindi ?? false) {
+        silindi.add(k);
+        continue;
+      }
+      final a = (k, _hex(d.etiket!));
+      final eski = h._degerler[a];
+      final ayni = eski != null && _hex(eski.veri!) == _hex(d.veri!);
+      final kazandi =
+          eski == null ||
+          !ayni &&
+              (d.zaman > eski.zaman ||
+                  d.zaman == eski.zaman &&
+                      _hex(d.veri!).compareTo(_hex(eski.veri!)) > 0);
+      if (kazandi) {
+        h._degerler[a] = _satir(h, d.veri, d.zaman);
+      } else if (!ayni || d.zaman != eski.zaman) {
+        donecek.add(a);
+      }
+    }
+    if (h.bayt > _s.enCokBayt && h.bayt > yedek.$4) {
+      h._isaretler
+        ..clear()
+        ..addAll(yedek.$1);
+      h._silinmeAni
+        ..clear()
+        ..addAll(yedek.$2);
+      h._degerler
+        ..clear()
+        ..addAll(yedek.$3);
+      h._son = onceki;
+      throw const AlanDolu();
+    }
+    h._iz = iz;
+    final yanit = (
+      onceki: onceki,
+      son: h._son,
+      gecersiz: [
+        for (final k in silindi)
+          SunucuDegeri.silindi(kayit: _coz(k), zaman: h._isaretler[k]!.zaman),
+        for (final MapEntry(key: (k, e), value: d) in h._degerler.entries)
+          if (donecek.contains((k, e)) || gecmeyen.contains(k)) _deger(k, e, d),
+      ],
+    );
+    await yazarken?.call();
+    if (kaybolacakYanit > 0) {
+      kaybolacakYanit--;
+      throw const Ulasilamadi();
+    }
+    return yanit;
+  }
+
+  @override
+  Future<Alan> sifirla(String alan, {required String nesil}) async {
+    final (h, _) = _oturum('sifirla');
+    if (alan != h._id) throw const Yok();
+    if (nesil != h.nesil) throw Bastan(h.alan);
+    h
+      ..nesliYenile()
+      .._iz = null
+      .._son = 0
+      .._temizlenen = 0
+      .._isaretler.clear()
+      .._silinmeAni.clear()
+      .._degerler.clear();
+    return h.alan;
+  }
+
+  static void _gecerli(
+    Uint8List iz,
+    List<SunucuDegeri> canlandir,
+    List<SunucuDegeri> degerler,
+  ) {
+    final gorulen = <Object>{};
+    final gecer =
+        iz.length == 32 &&
+        canlandir.length + degerler.length <= 500 &&
+        canlandir.every(
+          (c) => c.canlandi && gorulen.add(('c', _hex(c.kayit))),
+        ) &&
+        degerler.every((d) {
+          if (d.kayit.length != 16 || d.zaman < 0 || d.canlandi) return false;
+          if (d.silindi) return gorulen.add(('s', _hex(d.kayit)));
+          return d.etiket!.length == 16 &&
+              d.veri!.isNotEmpty &&
+              d.veri!.length <= 64 << 10 &&
+              gorulen.add((_hex(d.kayit), _hex(d.etiket!)));
+        });
+    if (!gecer) throw const GecersizIstek();
+    final govde = degerler.fold(
+      0,
+      (t, d) => t + 120 + (d.veri?.length ?? 0) * 4 ~/ 3,
+    );
+    if (govde > 256 << 10) throw const CokBuyuk();
+  }
+
+  static _Satir _satir(
+    SahteHesap h,
+    Uint8List? veri,
+    int zaman, {
+    bool silindi = false,
+  }) => (veri: veri, zaman: zaman, silindi: silindi, sira: ++h._son);
+
+  static SunucuDegeri _deger(String k, String e, _Satir d) => SunucuDegeri(
+    kayit: _coz(k),
+    etiket: _coz(e),
+    zaman: d.zaman,
+    veri: d.veri!,
+  );
+}
+
+String _hex(Uint8List b) =>
+    [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+
+Uint8List _coz(String hex) => Uint8List.fromList([
+  for (var i = 0; i < hex.length; i += 2)
+    int.parse(hex.substring(i, i + 2), radix: 16),
+]);

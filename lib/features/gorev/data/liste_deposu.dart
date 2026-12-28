@@ -120,14 +120,17 @@ class ListeDeposu extends Depo {
     final gorevler = await _gorevKimlikleri(vt.gorevler.liste.equals(kimlik));
     await _listele(gorevler, null);
     await (vt.delete(vt.listeler)..where((l) => l.kimlik.equals(kimlik))).go();
-    await kaydet('liste', kimlik, ['silinme']);
+    await kaldirildi('liste', kimlik);
     return birKez(() async {
       // Bu arada aynı adla yenisi açıldıysa görevler ona döner.
       var hedef = await _adli(_listeAdlari, eski.ad);
       if (hedef == null) {
         hedef = kimlik;
-        await vt.into(vt.listeler).insert(eski);
-        await kaydet('liste', kimlik, ['ad', 'renk', 'sira']);
+        // Başka telefon onu adını değiştirerek geri getirmiş olabilir.
+        if (await _liste(kimlik) == null) {
+          await vt.into(vt.listeler).insert(eski);
+          await kaydet('liste', kimlik, ['ad', 'renk', 'sira']);
+        }
       }
       final listesiz = await _gorevKimlikleri(vt.gorevler.liste.isNull());
       await _listele([
@@ -170,7 +173,7 @@ class ListeDeposu extends Depo {
       vt.gorevEtiketleri,
     )..where((b) => b.etiket.equals(kimlik))).go();
     await (vt.delete(vt.etiketler)..where((e) => e.kimlik.equals(kimlik))).go();
-    await kaydet('etiket', kimlik, ['silinme']);
+    await kaldirildi('etiket', kimlik);
     for (final b in baglar) {
       await kaydet('gorev', b.gorev, ['etiketler']);
     }
@@ -178,8 +181,10 @@ class ListeDeposu extends Depo {
       var hedef = await _adli(_etiketAdlari, eski.ad);
       if (hedef == null) {
         hedef = kimlik;
-        await vt.into(vt.etiketler).insert(eski);
-        await kaydet('etiket', kimlik, ['ad', 'renk']);
+        if (await _etiket(kimlik) == null) {
+          await vt.into(vt.etiketler).insert(eski);
+          await kaydet('etiket', kimlik, ['ad', 'renk']);
+        }
       }
       final duran = await _gorevKimlikleri(const Constant(true));
       for (final b in baglar) {

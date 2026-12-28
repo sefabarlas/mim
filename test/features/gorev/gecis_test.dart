@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -7,7 +9,9 @@ import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../yardimci/deneme_telefonu.dart';
 import '../../yardimci/uygulama.dart';
 import 'semalar/schema.dart';
 
@@ -15,13 +19,68 @@ void main() {
   late SchemaVerifier denetci;
   setUpAll(() => denetci = SchemaVerifier(GeneratedHelper()));
 
-  for (final eski in [1, 2, 3]) {
-    test('$eski. sürümün şeması 4 olur', () async {
+  for (final eski in [1, 2, 3, 4]) {
+    test('$eski. sürümün şeması 5 olur', () async {
       final vt = Veritabani(await denetci.startAt(eski));
       addTearDown(vt.close);
-      await denetci.migrateAndValidate(vt, 4);
+      await denetci.migrateAndValidate(vt, 5);
     });
   }
+
+  group('0.8.0’dan geçiş', () {
+    /// İçinde bir görev olan 4. sürüm dosyası.
+    Future<File> dosya4() async {
+      final klasor = Directory.systemTemp.createTempSync('mim_gecis');
+      addTearDown(() => klasor.deleteSync(recursive: true));
+      final sema = await denetci.schemaAt(4);
+      sema.rawDatabase
+        ..execute(
+          'INSERT INTO gorev (kimlik, ad, oncelik, sira) '
+          "VALUES ('g1', 'süt', 'yok', 1)",
+        )
+        ..execute(
+          'INSERT INTO degisiklik (tur, kayit, alan, an) VALUES '
+          "('gorev', 'g1', 'ad', '2026-12-24T12:00:00.000Z')",
+        )
+        ..execute("VACUUM INTO '${klasor.path}/mim.sqlite'");
+      return File('${klasor.path}/mim.sqlite');
+    }
+
+    test('yarıda kalırsa bir sonraki açılışta baştan yapılır', () async {
+      final dosya = await dosya4();
+      // Eski günlük kaldırıldıktan sonraki bir adım düşer.
+      sqlite3.open(dosya.path)
+        ..execute('CREATE INDEX yabanci ON gorev (ad)')
+        ..close();
+      final yarim = dosyaVeritabani(dosya);
+      await expectLater(yarim.select(yarim.gorevler).get(), throwsA(anything));
+      await yarim.close();
+      sqlite3.open(dosya.path)
+        ..execute('DROP INDEX yabanci')
+        ..close();
+
+      final vt = dosyaVeritabani(dosya);
+      addTearDown(vt.close);
+      expect((await vt.select(vt.gorevler).getSingle()).ad, 'süt');
+      expect((await vt.select(vt.degisiklikler).getSingle()).alan, 'ad');
+    });
+
+    test('Mim ile arka plan aynı anda açarsa ikisi de çalışır', () async {
+      for (var i = 0; i < 12; i++) {
+        final dosya = await dosya4();
+        final ikisi = [dosyaVeritabani(dosya), dosyaVeritabani(dosya)];
+        final gelen = await Future.wait([
+          for (final (n, vt) in ikisi.indexed)
+            Future<void>.delayed(Duration(milliseconds: n * i))
+                .then((_) => vt.select(vt.gorevler).getSingle()),
+        ]);
+        expect([for (final g in gelen) g.ad], ['süt', 'süt']);
+        for (final vt in ikisi) {
+          await vt.close();
+        }
+      }
+    });
+  });
 
   test('0.1.0’daki kayıtlar geçişten aynen çıkar', () async {
     final sema = await denetci.schemaAt(1);
@@ -184,5 +243,59 @@ void main() {
     await depo.tamamla('g1');
     final yeni = (await vt.select(vt.gorevler).get()).last;
     expect((yeni.tarih, yeni.liste), (const Gun(2026, 12, 25), ev));
+  });
+
+  test('0.8.0’ın değişiklik günlüğü alan başına tek satıra iner', () async {
+    final sema = await denetci.schemaAt(4);
+    String kayit(String tur, String kayit, String alan, int dakika) =>
+        "('$tur', '$kayit', '$alan', "
+        "'2026-12-24T12:${'$dakika'.padLeft(2, '0')}:00.000Z')";
+    sema.rawDatabase
+      ..execute("INSERT INTO liste VALUES ('l1', 'Ev', 'cam', 1)")
+      ..execute(
+        'INSERT INTO gorev (kimlik, ad, tarih, saat, oncelik, sira, silinme, '
+        "liste) VALUES ('g1', 'Süt', '2026-12-24', '15:00', 'yok', 1, "
+        "'2026-12-24T12:09:00.000Z', 'l1')",
+      )
+      ..execute("INSERT INTO alt_gorev VALUES ('a1', 'g1', 'yarım', 1, NULL)")
+      ..execute(
+        'INSERT INTO degisiklik (tur, kayit, alan, an) VALUES '
+        '${[
+          kayit('gorev', 'g1', 'ad', 1),
+          kayit('gorev', 'g1', 'tarih', 2),
+          kayit('gorev', 'g1', 'saat', 5),
+          kayit('gorev', 'g1', 'ad', 4),
+          kayit('gorev', 'g1', 'silinme', 9),
+          kayit('alt_gorev', 'a1', 'ad', 3),
+          // Silinip geri alınmış liste; silme hiçbir yere gitmemişti.
+          kayit('liste', 'l1', 'silinme', 6),
+          kayit('liste', 'l1', 'ad', 7),
+          // Kalıcı silinenler.
+          kayit('gorev', 'yok', 'silinme', 8),
+          kayit('etiket', 'eski', 'ad', 1),
+          kayit('etiket', 'eski', 'silinme', 2),
+        ].join(', ')}',
+      );
+    final vt = Veritabani(sema.newConnection());
+    addTearDown(vt.close);
+    int an(int dakika) =>
+        DateTime.utc(2026, 12, 24, 12, dakika).millisecondsSinceEpoch;
+    expect(
+      {
+        for (final d in await vt.select(vt.degisiklikler).get())
+          (d.tur, d.kayit, d.alan, d.zaman, d.bekliyor, d.silindi),
+      },
+      {
+        ('gorev', 'g1', 'ad', an(4), true, null),
+        ('gorev', 'g1', 'zaman', an(5), true, null),
+        ('gorev', 'g1', 'silinme', an(9), true, null),
+        ('alt_gorev', 'a1', 'ad', an(3), true, null),
+        ('liste', 'l1', 'ad', an(7), true, null),
+        ('gorev', 'yok', '', an(8), true, true),
+        ('etiket', 'eski', '', an(2), true, true),
+      },
+    );
+    expect((await vt.select(vt.gorevler).getSingle()).liste, 'l1');
+    expect((await vt.select(vt.altGorevler).getSingle()).ad, 'yarım');
   });
 }

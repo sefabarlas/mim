@@ -1,12 +1,20 @@
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:uuid/uuid.dart';
 
 /// Gece bu saatten önce yapılan iş, önceki güne sayılır.
 const _gunDonumu = 4;
 
 /// [an] zamanında yapılan işin sayıldığı gün.
 Gun isGunu(DateTime an) => Gun.an(an).ekle(an.hour < _gunDonumu ? -1 : 0);
+
+/// [biten] seferden sonra açılacak seferin kimliği; alt görevlerde de böyle.
+///
+/// Rastgele değildir: aynı işi iki telefonda bitirmek iki sefer açmasın. Günden
+/// de hesaplanmaz: iki telefonda ayrı günlerde bitirilebilir.
+String sonrakiKimlik(String seri, String biten) =>
+    const Uuid().v5(Namespace.nil.value, '$seri/$biten');
 
 /// Tekrarlayan görevin bağlı olduğu seri. Serinin aynı anda tek açık görevi
 /// vardır; erteleme görevin zamanını değiştirir, buradaki günü ve saati

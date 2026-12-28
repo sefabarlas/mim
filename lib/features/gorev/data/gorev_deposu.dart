@@ -57,7 +57,7 @@ class GorevDeposu extends Depo {
     await _etiketleriYaz(g.kimlik, etiketler);
     await kaydet('gorev', g.kimlik, [
       'ad',
-      if (g.notMetni != null) 'not',
+      if (g.notMetni != null) 'not_metni',
       'sira',
       if (g.tarih != null) 'tarih',
       if (g.saat != null) 'saat',
@@ -69,7 +69,7 @@ class GorevDeposu extends Depo {
     ]);
     for (final a in altlar) {
       await vt.into(vt.altGorevler).insert(a);
-      await kaydet('alt_gorev', a.kimlik, ['ad', 'sira']);
+      await kaydet('alt_gorev', a.kimlik, ['gorev', 'ad', 'sira']);
     }
   }
 
@@ -269,6 +269,8 @@ class GorevDeposu extends Depo {
     return birKez(() async {
       final simdiki = await _butun(kimlik);
       if (simdiki == null || !_ayniMi(simdiki, sonra!)) return;
+      // Kalkan seferi başka telefon geri getirmiş olabilir.
+      if (sonraki != null && await _oku(sonraki.kayit.kimlik) != null) return;
       await gorevDegistir(simdiki.kayit, once.kayit);
       await _altlariIsaretle(birlikte, bitis);
       if (sonraki != null) await _yeniYaz(sonraki);
@@ -279,21 +281,22 @@ class GorevDeposu extends Depo {
   Future<_Butun?> _dokunulmamisSonraki(_Butun biten) async {
     final seri = _seri(biten.kayit);
     if (seri == null) return null;
-    final acik =
+    final aciklar =
         await (vt.select(vt.gorevler)..where(
               (g) =>
                   g.seri.equals(seri.kimlik) &
                   g.tamamlanma.isNull() &
                   g.silinme.isNull(),
             ))
-            .getSingleOrNull();
-    if (acik == null) return null;
+            .get();
+    if (aciklar.length != 1) return null;
+    final acik = aciklar.single;
     final sonraki = (await _butun(acik.kimlik))!;
     final beklenen = _sonrakiSefer(
       biten,
       seri.sonraki(biten.kayit.tamamlanma!.toLocal()),
     );
-    // Kimlikler yenidir; geri kalan her şey aynıysa dokunulmamıştır.
+    // Kimlikler dışında her şey aynıysa dokunulmamıştır.
     var i = 0;
     final kopya = (
       kayit: beklenen.kayit.copyWith(kimlik: acik.kimlik),
@@ -313,34 +316,65 @@ class GorevDeposu extends Depo {
   Future<_Butun?> _seferAc(_Butun biten) async {
     final seri = _seri(biten.kayit);
     if (seri == null) return null;
-    final sefer = _sonrakiSefer(biten, seri.sonraki(simdi()));
+    final taslak = _sonrakiSefer(biten, seri.sonraki(simdi()));
+    final kimlik = await _bosKimlik(
+      vt.gorevler,
+      vt.gorevler.kimlik,
+      seri.kimlik,
+      biten.kayit.kimlik,
+    );
+    final sefer = (
+      kayit: taslak.kayit.copyWith(kimlik: kimlik),
+      etiketler: taslak.etiketler,
+      altlar: [
+        for (final a in taslak.altlar)
+          a.copyWith(
+            gorev: kimlik,
+            kimlik: await _bosKimlik(
+              vt.altGorevler,
+              vt.altGorevler.kimlik,
+              seri.kimlik,
+              a.kimlik,
+            ),
+          ),
+      ],
+    );
     await _yeniYaz(sefer);
     return sefer;
   }
 
-  /// [gun] gününün seferi. Görevin yeni sefere geçen her şeyi burada
-  /// kopyalanır; alt görevler işaretsizdir.
-  _Butun _sonrakiSefer(_Butun biten, Gun gun) {
-    final kimlik = kimlikUret();
-    return (
-      kayit: biten.kayit.copyWith(
-        kimlik: kimlik,
-        tarih: Value(gun),
-        saat: Value(biten.kayit.seriSaat),
-        seriTarih: Value(gun),
-        tamamlanma: const Value(null),
-      ),
-      etiketler: biten.etiketler,
-      altlar: [
-        for (final a in biten.altlar)
-          a.copyWith(
-            kimlik: kimlikUret(),
-            gorev: kimlik,
-            tamamlanma: const Value(null),
-          ),
-      ],
-    );
+  /// [biten]den sonraki kimlik; o sefer zaten varsa ondan sonraki.
+  Future<String> _bosKimlik(
+    TableInfo<Table, Object?> tablo,
+    GeneratedColumn<String> sutun,
+    String seri,
+    String biten,
+  ) async {
+    var kimlik = sonrakiKimlik(seri, biten);
+    while (await (vt.selectOnly(tablo)
+              ..addColumns([sutun])
+              ..where(sutun.equals(kimlik)))
+            .getSingleOrNull() !=
+        null) {
+      kimlik = sonrakiKimlik(seri, kimlik);
+    }
+    return kimlik;
   }
+
+  /// [gun] gününün seferi, kimlikleri henüz [biten]inkiler. Görevin yeni sefere
+  /// geçen her şeyi burada kopyalanır; alt görevler işaretsizdir.
+  _Butun _sonrakiSefer(_Butun biten, Gun gun) => (
+    kayit: biten.kayit.copyWith(
+      tarih: Value(gun),
+      saat: Value(biten.kayit.seriSaat),
+      seriTarih: Value(gun),
+      tamamlanma: const Value(null),
+    ),
+    etiketler: biten.etiketler,
+    altlar: [
+      for (final a in biten.altlar) a.copyWith(tamamlanma: const Value(null)),
+    ],
+  );
 
   Future<void> _altlariIsaretle(
     List<AltGorevKaydi> altlar,
@@ -368,7 +402,10 @@ class GorevDeposu extends Depo {
   Future<List<AltGorevKaydi>> _altlari(String gorev) =>
       (vt.select(vt.altGorevler)
             ..where((a) => a.gorev.equals(gorev))
-            ..orderBy([(a) => OrderingTerm.asc(a.sira)]))
+            ..orderBy([
+              (a) => OrderingTerm.asc(a.sira),
+              (a) => OrderingTerm.asc(a.kimlik),
+            ]))
           .get();
 
   /// Açık görevi şu andan bir saat sonraya alır; görevin eski saatine bakmaz.
@@ -403,20 +440,16 @@ class GorevDeposu extends Depo {
   /// [an] için Bugün ekranı; görevler değiştikçe yenilenir.
   Stream<BugunListesi> bugun(DateTime an) => _izle(
     vt.gorevler.tarih.isSmallerOrEqualValue(Gun.an(an).iso) & _acik,
-    [OrderingTerm.asc(vt.gorevler.sira)],
+    _eklenme,
   ).map((gorevler) => bugunListesi(gorevler, an));
 
   /// [bugun]den sonraki günlerin açık görevleri, eklenme sırasıyla.
-  Stream<List<Gorev>> yaklasan(Gun bugun) => _izle(
-    vt.gorevler.tarih.isBiggerThanValue(bugun.iso) & _acik,
-    [OrderingTerm.asc(vt.gorevler.sira)],
-  );
+  Stream<List<Gorev>> yaklasan(Gun bugun) =>
+      _izle(vt.gorevler.tarih.isBiggerThanValue(bugun.iso) & _acik, _eklenme);
 
   /// Listenin açık görevleri, eklenme sırasıyla.
-  Stream<List<Gorev>> listedekiler(String liste) => _izle(
-    vt.gorevler.liste.equals(liste) & _acik,
-    [OrderingTerm.asc(vt.gorevler.sira)],
-  );
+  Stream<List<Gorev>> listedekiler(String liste) =>
+      _izle(vt.gorevler.liste.equals(liste) & _acik, _eklenme);
 
   /// Etiketin açık görevleri, eklenme sırasıyla. Görevlerin öteki etiketleri de
   /// okunur.
@@ -427,19 +460,17 @@ class GorevDeposu extends Depo {
             ..where(vt.gorevEtiketleri.etiket.equals(etiket)),
         ) &
         _acik,
-    [OrderingTerm.asc(vt.gorevler.sira)],
+    _eklenme,
   );
 
   /// Silinmemiş bütün görevler, eklenme sırasıyla.
-  Stream<List<Gorev>> hepsi() =>
-      _izle(vt.gorevler.silinme.isNull(), [OrderingTerm.asc(vt.gorevler.sira)]);
+  Stream<List<Gorev>> hepsi() => _izle(vt.gorevler.silinme.isNull(), _eklenme);
 
   /// Bitmiş görevler, yeni bitenden eskiye.
-  Stream<List<Gorev>> tamamlananlar() =>
-      _izle(vt.gorevler.tamamlanma.isNotNull() & vt.gorevler.silinme.isNull(), [
-        OrderingTerm.desc(vt.gorevler.tamamlanma),
-        OrderingTerm.desc(vt.gorevler.sira),
-      ]);
+  Stream<List<Gorev>> tamamlananlar() => _izle(
+    vt.gorevler.tamamlanma.isNotNull() & vt.gorevler.silinme.isNull(),
+    [OrderingTerm.desc(vt.gorevler.tamamlanma), ..._yeniUstte],
+  );
 
   /// [an]'ın gününde biten işler ve yarının açık işleri.
   Stream<GunOzeti> gunOzeti(DateTime an) {
@@ -470,15 +501,17 @@ class GorevDeposu extends Depo {
   /// Ne tarihi ne de listesi olan açık görevler, yeni eklenen üstte.
   Stream<List<Gorev>> gelenKutusu() => _izle(
     vt.gorevler.tarih.isNull() & vt.gorevler.liste.isNull() & _acik,
-    [OrderingTerm.desc(vt.gorevler.sira)],
+    _yeniUstte,
   );
 
   /// Bütün tarihsiz açık görevler: önce listesizler, sonra liste sırasıyla;
   /// içlerinde yeni eklenen üstte.
-  Stream<List<Gorev>> tarihsizler() => _izle(
-    vt.gorevler.tarih.isNull() & _acik,
-    [OrderingTerm.asc(vt.listeler.sira), OrderingTerm.desc(vt.gorevler.sira)],
-  );
+  Stream<List<Gorev>> tarihsizler() =>
+      _izle(vt.gorevler.tarih.isNull() & _acik, [
+        OrderingTerm.asc(vt.listeler.sira),
+        OrderingTerm.asc(vt.listeler.kimlik),
+        ..._yeniUstte,
+      ]);
 
   /// Tek görev; yoksa veya silindiyse `null`.
   Stream<Gorev?> gorev(String kimlik) => _izle(
@@ -537,7 +570,7 @@ class GorevDeposu extends Depo {
             (g.saat.isNotNull() & g.tarih.isBiggerOrEqualValue(dun.iso) |
                 g.seriSaat.isNotNull()),
       )
-      ..orderBy([(g) => OrderingTerm.asc(g.sira)]);
+      ..orderBy([for (final o in _eklenme) (_) => o]);
     return [
       for (final g in await sorgu.get())
         for (final zaman in _zamanlar(g, enErken, an))
@@ -548,15 +581,27 @@ class GorevDeposu extends Depo {
   /// Günü [once]den önce olan açık görevler, eklenme sırasıyla; widget'ın özeti
   /// bunlardan hesaplanır.
   Future<List<Gorev>> tarihliler({required Gun once}) async => _topla(
-    await _sorgu(vt.gorevler.tarih.isSmallerThanValue(once.iso) & _acik, [
-      OrderingTerm.asc(vt.gorevler.sira),
-    ]).get(),
+    await _sorgu(
+      vt.gorevler.tarih.isSmallerThanValue(once.iso) & _acik,
+      _eklenme,
+    ).get(),
   );
 
   /// Bütün açık işler; günlük bildirimler bunlardan hesaplanır.
   Future<List<AcikIs>> acikIsler() async => [
     for (final g in await (vt.select(vt.gorevler)..where((_) => _acik)).get())
       (ad: g.ad, tarih: g.tarih, saat: g.saat, seri: _seri(g)),
+  ];
+
+  /// Sırası eşit olanlarda kimliğe bakılır; iki telefon aynı sırayı gösterir.
+  List<OrderingTerm> get _eklenme => [
+    OrderingTerm.asc(vt.gorevler.sira),
+    OrderingTerm.asc(vt.gorevler.kimlik),
+  ];
+
+  List<OrderingTerm> get _yeniUstte => [
+    OrderingTerm.desc(vt.gorevler.sira),
+    OrderingTerm.desc(vt.gorevler.kimlik),
   ];
 
   Expression<bool> get _acik =>
@@ -599,6 +644,7 @@ class GorevDeposu extends Depo {
           ...siralama,
           OrderingTerm.asc(vt.gorevEtiketleri.sira),
           OrderingTerm.asc(vt.altGorevler.sira),
+          OrderingTerm.asc(vt.altGorevler.kimlik),
         ]);
 
   /// Satırları görev başına birleştirir.

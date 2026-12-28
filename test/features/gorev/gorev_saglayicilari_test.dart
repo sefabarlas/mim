@@ -29,6 +29,6 @@ void main() {
     expect(b.kimlik, isNot(a.kimlik));
     final vt = kap.read(veritabaniSaglayici);
     final satir = (await vt.select(vt.degisiklikler).get()).first;
-    expect(satir.an, simdi.toUtc());
+    expect(satir.zaman, simdi.millisecondsSinceEpoch);
   });
 }

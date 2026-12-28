@@ -198,8 +198,8 @@ void main() {
       await cop.geriGetir(k);
       final d = await vt.select(vt.degisiklikler).getSingle();
       expect(
-        (d.tur, d.kayit, d.alan, d.an),
-        ('gorev', k, 'silinme', simdi.toUtc()),
+        (d.tur, d.kayit, d.alan, d.zaman, d.silindi),
+        ('gorev', k, 'silinme', simdi.millisecondsSinceEpoch, null),
       );
     });
   });
@@ -294,11 +294,12 @@ void main() {
         {
           for (final d in await vt.select(vt.degisiklikler).get())
             if (d.kayit == giden || altlar.contains(d.kayit))
-              (d.tur, d.kayit, d.alan, d.an),
+              (d.tur, d.kayit, d.alan, d.zaman, d.silindi),
         },
         {
-          for (final a in altlar) ('alt_gorev', a, 'silinme', simdi.toUtc()),
-          ('gorev', giden, 'silinme', simdi.toUtc()),
+          for (final a in altlar)
+            ('alt_gorev', a, '', simdi.millisecondsSinceEpoch, true),
+          ('gorev', giden, '', simdi.millisecondsSinceEpoch, true),
         },
       );
     });

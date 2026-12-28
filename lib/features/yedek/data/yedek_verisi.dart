@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
@@ -165,15 +166,18 @@ Future<void> _denetle(
   }
 }
 
-/// Yüklemenin değiştirdiği alanları `degisiklik` tablosuna yazar; senkron
-/// sonradan yüklemeyi de böyle görür.
+/// Yüklemenin değiştirdiği alanları `degisiklik` tablosunda işaretler;
+/// eşitleme yüklemeyi de böyle görür.
 Future<void> _degisiklikleriYaz(
   Veritabani vt,
   YedekVerisi eski,
   YedekVerisi yeni,
   DateTime an,
 ) async {
-  final degisen = <(String, String, String)>[];
+  final silinen = <(String, String)>[];
+  final degisen = <(String, String), Set<String>>{};
+  void degisti(String tur, String kayit, String sutun) =>
+      (degisen[(tur, kayit)] ??= {}).add(sutun);
   for (final t in <TableInfo<Table, Object?>>[
     vt.listeler,
     vt.etiketler,
@@ -184,15 +188,14 @@ Future<void> _degisiklikleriYaz(
     final once = _dizin(t, eski[ad]!);
     final sonra = _dizin(t, yeni[ad]!);
     for (final kimlik in once.keys) {
-      if (!sonra.containsKey(kimlik)) degisen.add((ad, kimlik, 'silinme'));
+      if (!sonra.containsKey(kimlik)) silinen.add((ad, kimlik));
     }
     for (final MapEntry(key: kimlik, value: s) in sonra.entries) {
       final o = once[kimlik] ?? const {};
       for (final sutun in {...o.keys, ...s.keys}) {
-        final sabit =
-            sutun == 'kimlik' || t == vt.altGorevler && sutun == 'gorev';
-        if (sabit || o[sutun] == s[sutun]) continue;
-        degisen.add((ad, kimlik, sutun == 'not_metni' ? 'not' : sutun));
+        if (sutun != 'kimlik' && o[sutun] != s[sutun]) {
+          degisti(ad, kimlik, sutun);
+        }
       }
     }
   }
@@ -200,21 +203,17 @@ Future<void> _degisiklikleriYaz(
   final sonra = _etiketler(yeni);
   for (final g in yeni['gorev']!) {
     final kimlik = g['kimlik']! as String;
-    if (once[kimlik] != sonra[kimlik]) {
-      degisen.add(('gorev', kimlik, 'etiketler'));
-    }
+    if (once[kimlik] != sonra[kimlik]) degisti('gorev', kimlik, 'etiketler');
   }
-  await vt.batch(
-    (b) => b.insertAll(vt.degisiklikler, [
-      for (final (tur, kayit, alan) in degisen)
-        DegisikliklerCompanion.insert(
-          tur: tur,
-          kayit: kayit,
-          alan: alan,
-          an: an.toUtc(),
-        ),
-    ]),
-  );
+  await vt.batch((b) {
+    for (final (tur, kayit) in silinen) {
+      b.kaldirildi(tur, kayit, an);
+    }
+    for (final MapEntry(key: (tur, kayit), value: sutunlar)
+        in degisen.entries) {
+      b.degisti(tur, kayit, sutunlar, an);
+    }
+  });
 }
 
 /// Görevin etiketleri, sırasıyla tek metinde.

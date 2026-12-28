@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9a, sunucu
 
-27 Ara 2026 · @Sefa Barlas · **27 Aralık 2026’da onaylandı, yapılıyor**
+27 Ara 2026 · @Sefa Barlas · **kodu bitti, 28 Aralık 2026’da ana dala girdi; kurulmadı**
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 
@@ -12,7 +12,7 @@ Bu planın sonunda Mim’in sunucusu bu bilgisayarda çalışır: iki telefon ay
 
 **Teknolojiler:** .NET 10 (SDK 10.0.402), ASP.NET Core minimal API, Npgsql 10.0.4, Microsoft.IdentityModel.JsonWebTokens ve .Protocols.OpenIdConnect 8.19.2, PostgreSQL 17. Test: xunit.v3 4.0.4, Testcontainers.PostgreSql 4.17.0, Microsoft.AspNetCore.Mvc.Testing 10.0.16, Microsoft.Extensions.TimeProvider.Testing 10.11.1. ORM yoktur; SQL elle yazılır.
 
-**Bu planda yok:** davet ve ortak alan (9b); bildirim, `ulasti` ve bildirim adresi (Dilim 10); Omvila’daki Caddy PR’ı, sunucuya kurulum, gecelik yedek (ayrı plan, her adımı onay ister); telefon tarafı ([telefon denemesinden](../hesaplar.md) sonra yazılacak ayrı plan). Hepsi `/v1`’e ekleme olarak gelir, burada yazılan bozulmaz.
+**Bu planda yok:** davet ve ortak alan (9b); bildirim, `ulasti` ve bildirim adresi (Dilim 10); Omvila’daki Caddy PR’ı, sunucuya kurulum, gecelik yedek (ayrı plan, her adımı onay ister); telefon tarafı ([ayrı plan](dilim-09a-telefon.md)). Hepsi `/v1`’e ekleme olarak gelir, burada yazılan bozulmaz.
 
 ## Her görevde geçerli kurallar
 
@@ -70,7 +70,7 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
 | 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
 | 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, **bütün “eşitlendi” işaretlerini kaldırır**, önce sıfırdan okur, sonra elindeki her şeyi gönderir |
-| 409 | `saat_ileri` | Telefonun saati 5 dakikadan çok ileri, hiçbir şey yazılmadı: bekleyenlerden yanıttaki `simdi`’den ileri olanları `simdi`’ye çeker, **saklar** ve yeniden gönderir |
+| 409 | `saat_ileri` | Telefonun saati 5 dakikadan çok ileri, hiçbir şey yazılmadı: bekleyenlerden yanıttaki `simdi`’den 5 dakikadan çok ileri olanları tam o sınıra çeker, **saklar** ve yeniden gönderir. `simdi`’ye çekilseydi, saati biraz ileri bir telefonun görülmüş değişikliğinden geriye düşebilirdi |
 | 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
 | 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
 | 503 | `ulasilamadi` | Google, Apple veya veritabanı yanıt vermiyor ya da gövde yarıda kaldı; biraz sonra yeniden dener |
@@ -275,7 +275,7 @@ Yazma tek işlemdedir ve önce `select … from alan where id = $1 for update` i
 Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silinir. Telefonundaki görevler kalır.” · “Apple ile girdiysen: Mim’de Ayarlar, Hesap, Hesabı sil.” · girişten sonra “Google ile girdin. Silinen hesap geri gelmez.” ve “Hesabı sil” düğmesi, tek dokunuşla silinmesin diye · sonunda “Hesabın silindi.”
 
 - [x] Test yaz: `SayfaAcilir`: Türkçe, `Content-Security-Policy` yalnız kendisi ve `https://accounts.google.com/gsi/`; sayı sayfaya gömülü, `Cache-Control: no-store`
-- [x] Test yaz: `GecerliBelgeHesabiSiler`; hesabı olmayan kişi de 204 alır ve hesap **açılmaz**
+- [x] Test yaz: `GecerliBelgeHesabiSiler`; hesabı olmayan kişi 404 alır ve hesap **açılmaz** (inceleme sonrası değişti, eskiden 204’tü)
 - [x] Test yaz: `MIM_GOOGLE_WEB_ISTEMCISI` yokken düğme yerine Mim içindeki yol yazar
 - [x] Düştüğünü gör, yaz, geçtiğini gör: `dotnet test --filter-class "*SilmeSayfasiTestleri"`
 - [x] Commit: `feat(sunucu): hesap silme sayfası`
@@ -294,10 +294,10 @@ Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silin
 - [x] `Dockerfile`: iki aşama, kök olmayan kullanıcı, `/saglik` denetimi; taban imajlar özetle sabit
 - [x] `compose.yml`: yalnız bu bilgisayar için; `mim-api` ve `mim-db` 384 MB, veritabanı dışarı kapalı, örnek ortam dosyasında değerler boş
 - [x] 384 MB sınırıyla çalışırken 10.000 değer gönder ve al; süreç ayakta kalır. En yüksek bellek ve süreyi bu belgeye yaz: yazma 0,3 saniye, okuma 0,1 saniye; dört telefon birden 41 MB’lık alanı okurken sunucu en çok 100 MB, veritabanı 194 MB (27 Aralık 2026, bu bilgisayarda)
-- [x] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. GitHub denetimi ödeme uyarısı yüzünden çalışmıyorsa bunu yaz, geçti sayma. 27 Aralık 2026: iş yazıldı, GitHub’da hiç çalışmadı
+- [x] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. 28 Aralık 2026’da GitHub’da geçti
 - [x] `sunucu/README.md`: çalıştırma, ortam değişkenleri, `nesil-yenile`
 - [x] `AGENTS.md` ve `README.md`: `sunucu/` klasörü, komutları ve kuralları
-- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir. Kurulumdan önce kapatılacak iki küçük bulgu kaldı: reddedilen tek bir silme çok büyük yanıt döndürebiliyor; jeton sorgusu hız sınırından önce çalışıyor ve `/saglik` sınırsız
 - [x] Bütün testler: `dotnet test` ve `fvm flutter test`
 - [x] Commit: `chore(sunucu): imaj, denetim ve belgeler`
-- [ ] Sana göster. Sunucuya kurulum ayrı plandır ve ayrıca onay ister
+- [x] Sana göster. Sunucuya kurulum ayrı plandır ve ayrıca onay ister
