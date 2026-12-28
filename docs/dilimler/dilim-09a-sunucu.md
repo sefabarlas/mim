@@ -37,7 +37,7 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | `kayit` | 16 bayt. Kaydın kimliği; türü sunucu bilmez |
 | `etiket` | 16 bayt. Alan adının anahtarla karıştırılmış hâli |
 | `zaman` | Değişiklik anı, UTC milisaniye |
-| `veri` | Şifreli değer, 1 bayt–64 KB |
+| `veri` | Şifreli değer, 1 bayt–64 KB; bir kayıtta en çok 64 alan |
 
 **Kalıcı silme:** `{"kayit","zaman","silindi":true}`; `etiket` ve `veri` yoktur.
 
@@ -297,7 +297,7 @@ Metin: “Mim hesabını sil” · “Google ile girince sunucudaki kopyan silin
 - [x] `ci.yml`: `sunucu` işi; `dotnet format --verify-no-changes`, `dotnet test`, imaj derlemesi. 28 Aralık 2026’da GitHub’da geçti
 - [x] `sunucu/README.md`: çalıştırma, ortam değişkenleri, `nesil-yenile`
 - [x] `AGENTS.md` ve `README.md`: `sunucu/` klasörü, komutları ve kuralları
-- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir. Kurulumdan önce kapatılacak iki küçük bulgu kaldı: reddedilen tek bir silme çok büyük yanıt döndürebiliyor; jeton sorgusu hız sınırından önce çalışıyor ve `/saglik` sınırsız
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir. Kalan iki küçük bulgu 29 Aralık 2026’da kapandı: bir kayıt en çok 64 alan taşır, böylece reddedilen tek bir silmenin yanıtı sınırsız büyüyemez; bir adresin bütün istekleri (`/saglik` de) veritabanına sorulmadan önce sayılır, dakikada 1.200
 - [x] Bütün testler: `dotnet test` ve `fvm flutter test`
 - [x] Commit: `chore(sunucu): imaj, denetim ve belgeler`
 - [x] Sana göster. Sunucuya kurulum ayrı plandır ve ayrıca onay ister

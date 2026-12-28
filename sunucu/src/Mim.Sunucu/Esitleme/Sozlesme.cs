@@ -39,6 +39,9 @@ internal static class Sinir
     public const int KimlikBayt = 16;
     public const int IzBayt = 32;
 
+    /// <summary>Bir kaydın taşıyabileceği alan; uygulamanınkinin birkaç katı.</summary>
+    public const int KayitBasinaAlan = 64;
+
     /// <summary>JSON’da base64url üçte bir büyür; yanıt 1 MB’ın altında kalır.</summary>
     public const int YanitBayt = 700_000;
 
