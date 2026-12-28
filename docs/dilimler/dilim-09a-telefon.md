@@ -409,8 +409,24 @@ Denetlendi: yayın APK’sında `INTERNET` var, parmak izi izinleri yok, düz ht
 
 Bilgisayarda:
 
-- [ ] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test`
-- [ ] Emülatör ve simülatör, deneme sunucusuyla: iki yönde eşitleme, uçak modu, 0.8 verisinin üstüne kurulum. 1.000 görevlik ilk eşitlemenin süresini ve ekranın takılıp takılmadığını buraya yaz
+- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test` (29 Aralık 2026: Dart 1.514, sunucu 134, Swift 9 test; Kotlin ve gerçek sunucuyla rastgele deneme de geçti)
+- [x] Emülatör ve simülatör, deneme sunucusuyla: iki yönde eşitleme, uçak modu, 0.8 verisinin üstüne kurulum. 1.000 görevlik ilk eşitlemenin süresini ve ekranın takılıp takılmadığını buraya yaz
+
+  Denendi (29 Aralık 2026). Android 15 emülatöründe yayın derlemesi, iOS 27 simülatöründe hata ayıklama derlemesi; gerçek sunucu kodu ve PostgreSQL bu bilgisayarda. Google penceresi ve Drive sahteydi, gerisi Mim’in kendisi (`tool/deneme-sunucusu.sh`, `test_sunucu/deneme_uygulamasi.dart`).
+
+  | Deneme | Sonuç |
+  | --- | --- |
+  | 1.000 işin ilk gönderimi (emülatör) | 0,46 saniye |
+  | 1.002 işin ilk inişi, telefondaki 5 işle birleşerek (emülatör) | 0,23 saniye; 16 kare, en uzunu 7 ms, takılma yok |
+  | İki telefondaki sayı | İkisinde de 1.007 |
+  | Android’de yazılan iş iPhone’a | Yazınca 2 saniyede gider; açık duran iPhone en geç 1 dakikada alır |
+  | iPhone’da tamamlanan iş Android’e | 45 saniyede kalktı, alarmı da iptal oldu |
+  | Uçak modu | İş telefonda durur, “1 değişiklik bekliyor” yazar; bağlantı dönünce 1 dakika içinde gitti |
+  | 0.8.0 üstüne kurulum | 5 iş, haftalık tekrar ve kurulu alarmlar yerinde |
+
+  Süreler bu bilgisayarın içinde ölçüldü; gerçek telefonda ve internette daha uzun olur. Denenmeyenler: gerçek Google ve Apple girişi, Drive, iCloud, bildirimle hemen gelme (9b).
+
+  Denemede bulunup düzeltilenler: Ayarlar’da “Sürüm 0.8.0” yazıyordu. Hesap ekranı internetsiz açılırsa telefonların listesi bağlantı dönünce de yenilenmiyordu.
 - [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
 
 Telefonlarda, sırayla; her kurulumdan önce sorulur:

@@ -300,6 +300,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('açık dururken internet dönünce telefonlar bir kez yenilenir', (
+      tester,
+    ) async {
+      hesap.is_ = () async => throw const Ulasilamadi(internetYok: true);
+      await ac(
+        tester,
+        bilgi: ornekGirilmis(
+          hal: const Bekliyor(1, internetYok: true),
+          bekleyen: 1,
+        ),
+      );
+      expect(hesap.istenenler, ['tazele']);
+      hesap
+        ..is_ = (() async {})
+        ..goster(ornekGirilmis());
+      await tester.pumpAndSettle();
+      expect(hesap.istenenler, ['tazele', 'tazele']);
+      hesap.goster(ornekGirilmis(hal: Esitlendi(simdi)));
+      await tester.pumpAndSettle();
+      expect(hesap.istenenler, ['tazele', 'tazele']);
+    });
+
     testWidgets('öbür telefon sorularak çıkarılır', (tester) async {
       await ac(tester, bilgi: ornekGirilmis());
       await bas(tester, 'iPhone');

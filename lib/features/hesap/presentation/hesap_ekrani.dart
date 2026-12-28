@@ -38,13 +38,22 @@ class _HesapEkraniState extends ConsumerState<HesapEkrani> {
   /// Çıkılınca ekran kapanana kadar giriş ekranına dönmesin diye.
   Girilmis? _ayrilan;
 
+  /// Telefonların listesi istenirken sunucuya ulaşılamadı.
+  bool _tazelenemedi = false;
+
   @override
   void initState() {
     super.initState();
-    // Telefonların listesi yalnız bu ekran açılınca yenilenir.
-    ref.listenManual(hesaptaSaglayici, (_, hesapta) {
-      if (hesapta) unawaited(_tazele());
-    }, fireImmediately: true);
+    // Telefonların listesi bu ekran açılınca yenilenir; o sırada sunucuya
+    // ulaşılamadıysa bir sonraki eşitlemede yeniden denenir.
+    ref
+      ..listenManual(hesaptaSaglayici, (_, hesapta) {
+        if (hesapta) unawaited(_tazele());
+      }, fireImmediately: true)
+      ..listenManual(hesapBilgisiSaglayici, (_, yeni) {
+        if (!_tazelenemedi) return;
+        if (yeni.value case Girilmis(hal: Esitlendi())) unawaited(_tazele());
+      });
   }
 
   Hesap get _hesap => ref.read(hesapSaglayici)!;
@@ -52,10 +61,12 @@ class _HesapEkraniState extends ConsumerState<HesapEkrani> {
 
   /// İnternet yoksa bilinenler görünür.
   Future<void> _tazele() async {
+    _tazelenemedi = false;
     try {
       await _hesap.tazele();
     } on SunucuHatasi {
       // Durum satırı zaten söylüyor.
+      _tazelenemedi = true;
     } on Object catch (hata, iz) {
       hatayiBildir(hata, iz);
     }

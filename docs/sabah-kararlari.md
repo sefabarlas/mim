@@ -1,6 +1,6 @@
 # Sabah kararları
 
-Gece, sorulmadan seçilen yollar. **Hepsini 25 Aralık 2026’da okuyup kabul ettin.** Her satır yine geri alınabilir; istemediğini söylemen yeter.
+Sorulmadan seçilen yollar. **Dilim 2–7’dekilerin hepsini 25 Aralık 2026’da okuyup kabul ettin**; Dilim 9a bölümü yeni ve seni bekliyor. Her satır yine geri alınabilir; istemediğini söylemen yeter.
 
 Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 
@@ -117,9 +117,25 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 | Klasörün adı? | Telefondaki adıyla, “Documents/Mim” | Dosyalar uygulamasında aynı adı bulasın | “Belgeler/Mim” diye çevirmek | Küçük |
 | iPhone’da denensin mi? | Yalnız testler ve imzasız derleme | Simülatör aracı izin istiyor; gece onay beklenemezdi | Sabah denemek | Yok |
 
+## Dilim 9a, Hesap ve eşitleme
+
+28–29 Aralık 2026 gecesi. Yalnız senin göreceğin veya ileride işini etkileyecek olanlar; hepsi [planda](dilimler/dilim-09a-telefon.md).
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Onayladığın ekranlarda olmayan hatalar ne yazsın? | Dört kısa yazı eklendi: yer dolu, eski sürüm, telefonun kasası açılamadı, anahtar yine yok. Metinleri planda, Görev 11’de | Bu hâller denenirken ortaya çıktı | Senin yazacağın metin | Küçük |
+| Çıkarken “görevleri sil” denirse? | Önce hesabın sunucuda durduğu sorulur; hesap silinmişse telefondaki kopya silinmez | Son kopya kaybolmasın | Sormadan silmek | Küçük |
+| Mim arkadayken eşitlensin mi? | Hayır; öne gelince hemen, açıkken dakikada bir | Bildirimle hemen gelmesi 9b’nin işi | Arkada da denemek | Orta |
+| İnternetsiz çıkılırsa? | Telefon öbür telefonun listesinde kalır, oradan çıkarılır | Sunucuya haber verilemez | Çıkışı internete bağlamak | Küçük |
+| Uzun not? | 20.000 harfte durur; daha uzun eski not kısaltılmaz | Sunucudaki kaydın sınırı | Notu bölmek | Orta |
+| Yayın derlemesi ayarsız çalışsın mı? | Hayır, düşer | Hesapsız bir sürüm sessizce telefonlara gitmesin | Hesapsız çıkmak | Küçük |
+
 ## Senden cevap bekleyen
 
-Karar bekleyen satır kalmadı. Kalan telefon denemeleri planların sonundadır.
+- Yukarıdaki Dilim 9a satırları.
+- Dalın gönderilmesi ve PR.
+- Sunucunun adresi ve kurulumu. Mim’in hesabı onsuz hiçbir telefonda açılmaz.
+- Sunucu kurulunca GitHub’a `MIM_HESAP_AYARI` gizli değeri. O gelene kadar yayın derlemeleri düşer; iPhone’un kendiliğinden yüklemesi iki ayda bir, ayın 1’inde çalışır.
 
 ## Kapananlar
 
