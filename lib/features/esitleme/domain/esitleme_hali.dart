@@ -14,8 +14,8 @@ enum HesapDurumu {
   /// Hesabın yeri doldu.
   dolu;
 
-  /// [ad]ı bu olan durum.
-  static HesapDurumu? oku(String? ad) => ad == null ? null : values.byName(ad);
+  /// [ad]ı bu olan durum; tanınmıyorsa `null`.
+  static HesapDurumu? oku(String? ad) => values.asNameMap()[ad];
 
   /// Kişi bir şey yapmadan yeniden denemek boşuna mı.
   bool get bekler => this == cikarildi || this == acilamadi;

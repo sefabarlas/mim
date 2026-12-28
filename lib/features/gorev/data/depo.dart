@@ -63,8 +63,9 @@ abstract class Depo {
 
   /// Kaydın kalıcı silindiğini işaretler. Yalnız işlem içinden çağrılır.
   @protected
-  Future<void> kaldirildi(String tur, String kayit) =>
-      vt.batch((b) => b.kaldirildi(tur, kayit, simdi()));
+  Future<void> kaldirildi(String tur, String kayit, {DateTime? an}) => vt.batch(
+    (b) => b.kaldirildi(tur, kayit, an ?? simdi(), sureDoldu: an != null),
+  );
 
   /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
   /// işlem içinden çağrılır.
@@ -94,7 +95,7 @@ abstract class Depo {
   /// kutusuna düşmez. Değişiklik kaydında yalnız silindi işareti kalır. Yalnız
   /// işlem içinden çağrılır.
   @protected
-  Future<void> gorevKaldir(String kimlik) async {
+  Future<void> gorevKaldir(String kimlik, {DateTime? an}) async {
     final altlar = await (vt.select(
       vt.altGorevler,
     )..where((a) => a.gorev.equals(kimlik))).get();
@@ -109,9 +110,9 @@ abstract class Depo {
     )..where((a) => a.gorev.equals(kimlik))).go();
     await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
     for (final a in altlar) {
-      await kaldirildi('alt_gorev', a.kimlik);
+      await kaldirildi('alt_gorev', a.kimlik, an: an);
     }
-    await kaldirildi('gorev', kimlik);
+    await kaldirildi('gorev', kimlik, an: an);
   }
 }
 

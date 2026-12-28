@@ -55,13 +55,17 @@ class CopDeposu extends Depo {
   });
 
   /// [copGunu] gündür çöpte duranları kalıcı siler.
+  ///
+  /// Kişinin değil sürenin silmesidir: anı, çöpe atıldığı andır. Görev bu
+  /// arada başka telefonda geri getirildiyse geri getirme daha yenidir ve
+  /// kazanır; yoksa uzun kapalı kalan telefon kullanılan işi silerdi.
   Future<void> suresiDolanlariSil() => islem(() async {
     final an = simdi();
     final silinenler = await (vt.select(
       vt.gorevler,
     )..where((g) => g.silinme.isNotNull())).get();
     for (final g in silinenler) {
-      if (_kalan(g, an) == 0) await gorevKaldir(g.kimlik);
+      if (_kalan(g, an) == 0) await gorevKaldir(g.kimlik, an: g.silinme);
     }
   });
 

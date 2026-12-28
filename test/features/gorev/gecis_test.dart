@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -7,7 +9,9 @@ import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
+import 'package:sqlite3/sqlite3.dart' show sqlite3;
 
+import '../../yardimci/deneme_telefonu.dart';
 import '../../yardimci/uygulama.dart';
 import 'semalar/schema.dart';
 
@@ -22,6 +26,61 @@ void main() {
       await denetci.migrateAndValidate(vt, 5);
     });
   }
+
+  group('0.8.0’dan geçiş', () {
+    /// İçinde bir görev olan 4. sürüm dosyası.
+    Future<File> dosya4() async {
+      final klasor = Directory.systemTemp.createTempSync('mim_gecis');
+      addTearDown(() => klasor.deleteSync(recursive: true));
+      final sema = await denetci.schemaAt(4);
+      sema.rawDatabase
+        ..execute(
+          'INSERT INTO gorev (kimlik, ad, oncelik, sira) '
+          "VALUES ('g1', 'süt', 'yok', 1)",
+        )
+        ..execute(
+          'INSERT INTO degisiklik (tur, kayit, alan, an) VALUES '
+          "('gorev', 'g1', 'ad', '2026-12-24T12:00:00.000Z')",
+        )
+        ..execute("VACUUM INTO '${klasor.path}/mim.sqlite'");
+      return File('${klasor.path}/mim.sqlite');
+    }
+
+    test('yarıda kalırsa bir sonraki açılışta baştan yapılır', () async {
+      final dosya = await dosya4();
+      // Eski günlük kaldırıldıktan sonraki bir adım düşer.
+      sqlite3.open(dosya.path)
+        ..execute('CREATE INDEX yabanci ON gorev (ad)')
+        ..close();
+      final yarim = dosyaVeritabani(dosya);
+      await expectLater(yarim.select(yarim.gorevler).get(), throwsA(anything));
+      await yarim.close();
+      sqlite3.open(dosya.path)
+        ..execute('DROP INDEX yabanci')
+        ..close();
+
+      final vt = dosyaVeritabani(dosya);
+      addTearDown(vt.close);
+      expect((await vt.select(vt.gorevler).getSingle()).ad, 'süt');
+      expect((await vt.select(vt.degisiklikler).getSingle()).alan, 'ad');
+    });
+
+    test('Mim ile arka plan aynı anda açarsa ikisi de çalışır', () async {
+      for (var i = 0; i < 12; i++) {
+        final dosya = await dosya4();
+        final ikisi = [dosyaVeritabani(dosya), dosyaVeritabani(dosya)];
+        final gelen = await Future.wait([
+          for (final (n, vt) in ikisi.indexed)
+            Future<void>.delayed(Duration(milliseconds: n * i))
+                .then((_) => vt.select(vt.gorevler).getSingle()),
+        ]);
+        expect([for (final g in gelen) g.ad], ['süt', 'süt']);
+        for (final vt in ikisi) {
+          await vt.close();
+        }
+      }
+    });
+  });
 
   test('0.1.0’daki kayıtlar geçişten aynen çıkar', () async {
     final sema = await denetci.schemaAt(1);

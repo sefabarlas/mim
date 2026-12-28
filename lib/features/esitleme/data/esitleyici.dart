@@ -106,7 +106,7 @@ class Esitleyici {
       } on Geride {
         await _birlestirici.hesabaYaz(const HesaplarCompanion(sira: Value(0)));
       } on SaatIleri catch (h) {
-        await _birlestirici.saatiDuzelt(h.simdi);
+        await _birlestirici.saatiDuzelt(h.enIleri);
       } on CokBuyuk {
         if (enCok == 1) rethrow;
         enCok = max(1, enCok ~/ 4);
@@ -136,6 +136,7 @@ class Esitleyici {
         sonra: sonra,
         tam: tam,
       );
+      if (o.kalan > 0 && o.son <= sonra) throw const Ulasilamadi();
       gelen.addAll(o.degerler);
       (sonra, tam) = (o.son, o.tam);
       if (o.kalan == 0) break;

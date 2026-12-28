@@ -102,6 +102,9 @@ class SahteBaglanti implements Sunucu {
   /// Okuma yanıtından hemen önce çalışır.
   Future<void> Function()? okurken;
 
+  /// Bozuk sunucu: okuma hep "devamı var" der, sıra ilerlemez.
+  bool takilanOkuma = false;
+
   /// Bundan çok değer taşıyan istek `cok_buyuk` olur.
   int enCokDeger = 500;
 
@@ -242,6 +245,11 @@ class SahteBaglanti implements Sunucu {
       tam: sonra == 0 ? h._son : tam,
     );
     await okurken?.call();
+    if (takilanOkuma) {
+      // Sınırsız dönen testi durdurur.
+      if (istekler.length > 50) throw const Yok();
+      return (degerler: <SunucuDegeri>[], son: sonra, kalan: 1, tam: tam);
+    }
     return yanit;
   }
 

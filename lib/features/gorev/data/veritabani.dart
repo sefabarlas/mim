@@ -368,7 +368,14 @@ class Veritabani extends _$Veritabani {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, eski, _) async {
+    // Tek işlemdir: yarıda kalırsa hiçbir şey değişmez. Güncellemeden hemen
+    // sonra arka plan da veritabanını açabilir; geçişi ikincisi yinelemesin
+    // diye sürüm, yazma sırası alındıktan sonra yeniden okunur.
+    onUpgrade: (m, _, yeni) => transaction(() async {
+      final eski = (await customSelect(
+        'PRAGMA user_version',
+      ).getSingle()).read<int>('user_version');
+      if (eski >= yeni) return;
       // 2: hatırlatmalar (0.2.0).
       if (eski < 2) {
         await m.createTable(hatirlatmalar);
@@ -395,7 +402,8 @@ class Veritabani extends _$Veritabani {
         await m.createTable(cihazlar);
         await m.createTable(hesaplar);
       }
-    },
+      await customStatement('PRAGMA user_version = $yeni');
+    }),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 

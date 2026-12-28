@@ -117,7 +117,9 @@ class Birlestirme {
     required this.butun,
     this.tamKopya = false,
     this.ayarAl = false,
-  }) : _onceden = {..._d.esitlenen};
+    Set<String>? vazgecilen,
+  }) : vazgecilen = vazgecilen ?? {},
+       _onceden = {..._d.esitlenen};
 
   final Defter _d;
 
@@ -137,7 +139,12 @@ class Birlestirme {
   /// sıfırdan okunmalı.
   bool eksik = false;
 
+  /// Silinmesinden vazgeçilen kayıtlar. [eksik] yüzünden yeniden okununca alt
+  /// görevleri tanımak için sonraki [Birlestirme]ye verilir.
+  final Set<String> vazgecilen;
+
   final Set<String> _onceden;
+  var _geriGetirilen = const <String>{};
   final _ham = <(String, String), Yabanci>{};
   final _dokunulan = <String>{};
 
@@ -147,13 +154,15 @@ class Birlestirme {
 
   /// [gelenler]i sırasıyla işler, sonra kuralları uygular.
   void isle(List<Gelen> gelenler) {
-    _yenidenAcilanlariTut(gelenler);
+    _silmedenVazgec(gelenler);
+    _geriGetirilen = _geriGetirilenler(gelenler);
     if (tamKopya) {
       _d.esitlenen.clear();
       _d.yabancilar.clear();
     }
     for (final g in gelenler) {
-      if (_dokunulan.add(g.kimlik) && tamKopya) {
+      // Silinen kaydın başka değeri gelmez; geri dönerse eldekiyle döner.
+      if (_dokunulan.add(g.kimlik) && tamKopya && g is! GelenSilindi) {
         _beklemeyenleriBirak(g.kimlik);
       }
       switch (g) {
@@ -178,24 +187,79 @@ class Birlestirme {
     if (butun) _serileriDuzelt();
   }
 
-  /// Sonraki seferi bu telefon kaldırmış (Tamamla, geri al), öbürü ondan sonra
-  /// habersizce yeniden açmış. Bekleyen silme onu da silerse seri sessizce
-  /// biterdi; silmeden vazgeçilir. Yeniden açılan kaydın adı ve zamanı birlikte
-  /// yazılır, düzenlenenden böyle ayrılır.
-  void _yenidenAcilanlariTut(List<Gelen> gelenler) {
+  /// Bu telefonun bekleyen silmesi, ondan sonra yeniden açılmış veya geri
+  /// getirilmiş kaydı silmesin; silmeden vazgeçilir:
+  ///
+  /// - Sunucuda canlanmış kayıt.
+  /// - Çöpten geri getirilmiş görev.
+  /// - Hesaplanan kimlikli sonraki sefer: burada “Tamamla, geri al” yapılmış,
+  ///   öbür telefon habersizce aynısını açmış. Silinseydi seri sessizce
+  ///   biterdi. Yeniden açılan kaydın adı ve bağı birlikte yazılır, düzenlenen
+  ///   kayıttan böyle ayrılır.
+  void _silmedenVazgec(List<Gelen> gelenler) {
     final yeniler = <String, Set<String>>{};
     for (final g in gelenler) {
-      if (g is! GelenAlan || g.tur != 'gorev') continue;
-      if (!hesaplanmisKimlik(g.kimlik) || !_silmesiBekliyor(g.kimlik)) continue;
-      if (g.zaman <= _isaret(g.kimlik)!.zaman) continue;
-      (yeniler[g.kimlik] ??= {}).add(g.alan);
+      final k = g.kimlik;
+      if (!_silmesiBekliyor(k) || g.zaman <= _isaret(k)!.zaman) continue;
+      switch (g) {
+        case GelenCanlandi():
+          // Bütün alanları arkasından gelir.
+          _d.izler.remove(k);
+        case GelenAlan(tur: 'gorev', alan: 'silinme', deger: null):
+          _vazgec(k);
+        case GelenAlan(:final alan) when hesaplanmisKimlik(k):
+          final gelen = (yeniler[k] ??= {})..add(alan);
+          if (gelen.contains('ad') &&
+              (gelen.contains('zaman') || gelen.contains('gorev'))) {
+            _vazgec(k);
+          }
+        case _:
+      }
     }
-    for (final MapEntry(key: k, value: alanlar) in yeniler.entries) {
-      if (!alanlar.containsAll(const ['ad', 'zaman'])) continue;
-      _d.izler.remove(k);
-      eksik = eksik || !tamKopya;
+    // Görevle birlikte silinmiş alt görevler onunla döner.
+    for (final g in gelenler) {
+      if (g is GelenAlan &&
+          g.tur == 'alt_gorev' &&
+          g.alan == 'gorev' &&
+          vazgecilen.contains(g.deger) &&
+          _silmesiBekliyor(g.kimlik)) {
+        _vazgec(g.kimlik);
+      }
     }
   }
+
+  void _vazgec(String kimlik) {
+    _d.izler.remove(kimlik);
+    vazgecilen.add(kimlik);
+    eksik = eksik || !tamKopya;
+  }
+
+  /// Çöpten geri getirilmiş ama daha gönderilmemiş görevler; öbür telefonun
+  /// daha eski silmesi onları ve alt görevlerini silmez.
+  Set<String> _geriGetirilenler(List<Gelen> gelenler) {
+    final silinenler = {
+      for (final g in gelenler)
+        if (g is GelenSilindi) g.kimlik: g.zaman,
+      if (tamKopya)
+        for (final k in _onceden.difference({
+          for (final g in gelenler) g.kimlik,
+        }))
+          k: 0,
+    };
+    return {
+      for (final MapEntry(key: k, value: silme) in silinenler.entries)
+        if (_d.kayitlar['gorev']![k] case final gorev?
+            when gorev['silinme'] == null)
+          if (_d.izler[k]?['silinme'] case final i?
+              when i.bekliyor && i.zaman > silme)
+            k,
+    };
+  }
+
+  bool _geriGetirildi(String tur, String kimlik) =>
+      _geriGetirilen.contains(kimlik) ||
+      tur == 'alt_gorev' &&
+          _geriGetirilen.contains(_d.kayitlar[tur]![kimlik]!['gorev']);
 
   Map<String, Iz> _izleri(String kimlik) => _d.izler[kimlik] ??= {};
 
@@ -217,9 +281,9 @@ class Birlestirme {
     // Bu telefonun sunucuya ulaştığını bilmediği iş, başka telefonda silinmiş
     // olsa da durur.
     final tur = _d.turu(k);
-    if (tur != null &&
-        !_onceden.contains(k) &&
-        _izleri(k).values.any((i) => i.bekliyor)) {
+    final hicGitmedi =
+        !_onceden.contains(k) && _izleri(k).values.any((i) => i.bekliyor);
+    if (tur != null && (hicGitmedi || _geriGetirildi(tur, k))) {
       _canlandir(tur, k, g.zaman);
       return;
     }
@@ -355,8 +419,11 @@ class Birlestirme {
   void _gelmeyenleriBirak() {
     for (final k in _onceden.difference(_d.esitlenen)) {
       if (_dokunulan.contains(k) || (_isaret(k)?.bekliyor ?? false)) continue;
+      final tur = _d.turu(k);
       if (k == ayarKaydi) {
         _d.izler.remove(k);
+      } else if (tur != null && _geriGetirildi(tur, k)) {
+        _canlandir(tur, k, 0);
       } else {
         _birak(k, _enYeni(k));
       }

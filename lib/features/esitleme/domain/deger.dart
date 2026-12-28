@@ -68,7 +68,10 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'not' || 'liste' => deger is String?,
   'sira' => deger is int,
   'oncelik' => Oncelik.values.any((o) => o.name == deger),
-  'etiketler' => deger is List && deger.every((e) => e is String),
+  'etiketler' =>
+    deger is List &&
+        deger.every((e) => e is String) &&
+        deger.toSet().length == deger.length,
   'tamamlanma' || 'silinme' => deger == null || _anMi(deger),
   'zaman' => deger is Map<String, Object?> && _zamanGecerli(deger),
   'tercihler' =>
@@ -98,7 +101,10 @@ bool _bosVeya(Object? deger, bool Function(String) gecerli) =>
 
 bool _saatMi(String s) => GunSaati.dene(s) != null;
 bool _gunMu(String s) => _olur(() => Gun.coz(s).iso == s);
-bool _tekrarMi(String s) => _olur(() => Tekrar.coz(s).kod == s);
+bool _tekrarMi(String s) => _olur(() {
+  final t = Tekrar.coz(s);
+  return t.kod == s && t.aralik <= Tekrar.enCokAralik;
+});
 
 bool _olur(bool Function() dene) {
   try {

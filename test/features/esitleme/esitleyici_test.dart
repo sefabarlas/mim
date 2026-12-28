@@ -261,6 +261,18 @@ void main() {
     });
   });
 
+  test('ilerlemeyen okuma sonsuza kadar sürmez', () async {
+    await ekle(a, 'süt');
+    await a.esitle();
+    final son = sunucu.hesaplar.single.alan.son;
+    a.baglanti.takilanOkuma = true;
+    await a.vt.customStatement('UPDATE hesap SET sira = $son');
+    a.baglanti.istekler.clear();
+    await a.esitleyici.esitle();
+    expect(a.baglanti.istekler, hasLength(1));
+    expect(a.esitleyici.etkinlik.value, isA<Ulasamadi>());
+  });
+
   test('okurken yazılan iş kaybolmaz', () async {
     final g = await ekle(a, 'süt');
     await a.esitle();

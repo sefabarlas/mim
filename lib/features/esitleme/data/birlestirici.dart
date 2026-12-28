@@ -54,6 +54,9 @@ class Birlestirici {
   /// kalan tur ve yeni sürümün artık tanıdığı değerler böyle toplanır.
   var _denetlenecek = true;
 
+  /// Yeniden okuma bitene kadar, silinmesinden vazgeçilen kayıtlar.
+  final _vazgecilen = <String>{};
+
   /// Anahtarın parmak izi.
   Uint8List get iz => sifreleme.iz;
 
@@ -134,6 +137,7 @@ class Birlestirici {
       return eksik;
     });
     _denetlenecek = eksik;
+    if (!eksik) _vazgecilen.clear();
     return eksik;
   }
 
@@ -144,11 +148,12 @@ class Birlestirici {
     int enCok = 500,
     int enCokBayt = 200000,
     bool yalnizSilme = false,
+    Set<String> atla = const {},
   }) async {
     final h = await _hesap();
     final secilen = await _islem(() async {
       await _ayarlariDenetle(h);
-      return await _sec(enCok, yalnizSilme: yalnizSilme);
+      return await _sec(enCok, yalnizSilme: yalnizSilme, atla: atla);
     });
 
     final canlandir = <SunucuDegeri>[];
@@ -210,7 +215,16 @@ class Birlestirici {
         if (yeni) yeniHazir.add((giden, deger.veri!));
       }
     }
-    if (gidenler.isEmpty) return null;
+    if (gidenler.isEmpty) {
+      // Seçilenlerin hepsi sığmayan değerlerse arkalarındakilere geçilir.
+      if (secilen.isEmpty) return null;
+      return await bekleyenler(
+        enCok: enCok,
+        enCokBayt: enCokBayt,
+        yalnizSilme: yalnizSilme,
+        atla: {...atla, for (final s in secilen) s.kimlik},
+      );
+    }
 
     // Yanıt kaybolursa aynı baytlar yeniden gider.
     if (yeniHazir.isNotEmpty) {
@@ -304,13 +318,15 @@ class Birlestirici {
         _denetlenecek = true;
       });
 
-  /// Bekleyenlerden sunucunun saatinden ileri olanları ona çeker. Saklanır:
-  /// yineleyince aynı zaman gider, arada yapılan değişikliği ezmez.
-  Future<void> saatiDuzelt(int simdi) => _islem(
+  /// Bekleyenlerden sunucunun kabul etmeyeceği kadar ileri olanları
+  /// [enIleri]ye çeker. Sunucunun şimdisine çekilmez: saati biraz ileri bir
+  /// telefonun görülmüş değişikliğinden geriye düşer, sonraki düzenleme
+  /// kaybolurdu. Saklanır: yineleyince aynı zaman gider.
+  Future<void> saatiDuzelt(int enIleri) => _islem(
     () => _vt.customUpdate(
       'UPDATE degisiklik SET zaman = ?1, hazir = NULL '
       'WHERE bekliyor = 1 AND zaman > ?1',
-      variables: [Variable(simdi)],
+      variables: [Variable(enIleri)],
       updates: {_vt.degisiklikler},
     ),
   );
@@ -398,6 +414,7 @@ class Birlestirici {
       butun: butun,
       tamKopya: tamKopya,
       ayarAl: ayarAl,
+      vazgecilen: _vazgecilen,
     )..isle(gelen);
     await _yaz(once, sonra);
     if (ayarAl && gelen.any((g) => g.kimlik == ayarKaydi)) {
@@ -430,7 +447,11 @@ class Birlestirici {
   Future<
     List<({String tur, String kimlik, Alanlar? alanlar, Map<String, Iz> izler})>
   >
-  _sec(int enCok, {required bool yalnizSilme}) async {
+  _sec(
+    int enCok, {
+    required bool yalnizSilme,
+    required Set<String> atla,
+  }) async {
     final sira = [
       for (final (i, t) in esitlenenTurler.indexed) "WHEN '$t' THEN $i",
     ].join(' ');
@@ -439,9 +460,13 @@ class Birlestirici {
         .customSelect(
           'SELECT * FROM degisiklik WHERE bekliyor = 1 '
           '${yalnizSilme ? 'AND silindi = 1 ' : ''}'
+          'AND kayit NOT IN (SELECT value FROM json_each(?)) '
           'ORDER BY silindi IS 1, CASE tur $sira ELSE 9 END, kayit '
           'LIMIT ?',
-          variables: [Variable(enCok + 30)],
+          variables: [
+            Variable(jsonEncode([...atla])),
+            Variable(enCok + 30),
+          ],
         )
         .get();
     final gruplar = <String, ({String tur, Map<String, Iz> izler})>{};

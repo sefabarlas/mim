@@ -197,13 +197,34 @@ Future<void> rastgeleDeneme(
     for (final (i, t) in telefonlar.indexed) _Oyuncu(t, Random(tohum * 7 + i)),
   ];
 
-  /// Bir telefonda kişinin kendisinin kaldırdığı işler; ötekiler kaybolamaz.
-  final kaldirilan = <String>{};
+  /// Kişinin kaldırdığı işler ve alt görevler, kaldırdığı telefonla; ötekiler
+  /// kaybolamaz.
+  final kaldirilan = <(String, DenemeTelefonu)>{};
   final gorulen = <String>{};
-  Future<Set<String>> isler(DenemeTelefonu t) async => {
-    for (final s in await t.vt.customSelect('SELECT kimlik FROM gorev').get())
+
+  /// Bir ara kalkmış her şey; geri gelen işin alt görevleri eksik olabilir,
+  /// çünkü yedekte veya geri almada yoktur.
+  final birAraYok = <String>{};
+
+  /// Görülen alt görevler ve bağlı oldukları iş.
+  final altGorevler = <String, String>{};
+
+  /// Kişinin çöpe atıp geri getirmediği işler; süresi dolunca gidebilir.
+  final copte = <String>{};
+  Future<Set<String>> satirlar(DenemeTelefonu t, String sorgu) async => {
+    for (final s in await t.vt.customSelect(sorgu).get())
       s.read<String>('kimlik'),
   };
+  Future<Set<String>> isler(DenemeTelefonu t) => satirlar(
+    t,
+    'SELECT kimlik FROM gorev UNION SELECT kimlik FROM alt_gorev',
+  );
+  Future<Set<String>> atilanlar(DenemeTelefonu t) =>
+      satirlar(t, 'SELECT kimlik FROM gorev WHERE silinme IS NOT NULL');
+
+  // Saatler yanlışken "sonra geri getirdi" bilinemez; tek tohumlarda saatler
+  // doğrudur ve geri getirilen işin kalması beklenir.
+  final saatlerDogru = tohum.isOdd;
 
   Future<void> ilerle(Duration sure) async {
     simdi = simdi.add(sure);
@@ -216,17 +237,51 @@ Future<void> rastgeleDeneme(
     switch (zar.nextInt(20)) {
       case < 13:
         final once = await isler(t);
+        final atilanOnce = await atilanlar(t);
         await o.adim();
         final sonra = await isler(t);
+        final atilanSonra = await atilanlar(t);
+        copte.addAll(atilanSonra.difference(atilanOnce));
+        if (saatlerDogru) {
+          copte.removeAll(
+            atilanOnce.difference(atilanSonra).intersection(sonra),
+          );
+        }
         gorulen.addAll(sonra);
-        kaldirilan
-          ..addAll(once.difference(sonra))
-          ..removeAll(sonra.difference(once));
+        for (final a in await t.vt.select(t.vt.altGorevler).get()) {
+          altGorevler[a.kimlik] = a.gorev;
+        }
+        birAraYok.addAll(once.difference(sonra));
+        kaldirilan.addAll([for (final k in once.difference(sonra)) (k, t)]);
+        final gelenler = sonra.difference(once);
+        if (gelenler.isNotEmpty) {
+          // Başka telefonun daha göndermediği silme, geri getirmeyi de siler.
+          final bekleyen = {
+            for (final d in telefonlar)
+              if (d != t)
+                for (final k in await satirlar(
+                  d,
+                  'SELECT kayit AS kimlik FROM degisiklik '
+                  'WHERE silindi = 1 AND bekliyor = 1',
+                ))
+                  (k, d),
+          };
+          kaldirilan.removeWhere(
+            (k) => gelenler.contains(k.$1) && !bekleyen.contains(k),
+          );
+        }
       case < 18:
+        // Uygulama her açılışta süresi dolanları siler.
+        if (zar.nextBool()) {
+          final once = await isler(t);
+          await t.cop.suresiDolanlariSil();
+          birAraYok.addAll(once.difference(await isler(t)));
+        }
         if (zar.nextInt(4) == 0) ortam.yanitiKaybet(t);
         await t.esitleyici.esitle();
       case 18:
-        t.saatFarki = switch (zar.nextInt(4)) {
+        final fark = zar.nextInt(4);
+        t.saatFarki = switch (saatlerDogru ? 3 : fark) {
           0 => Duration(minutes: zar.nextInt(300)),
           1 => -Duration(minutes: zar.nextInt(300)),
           _ => Duration.zero,
@@ -289,9 +344,21 @@ Future<void> rastgeleDeneme(
     ];
     expect(adlar.toSet(), hasLength(adlar.length), reason: 'aynı adlı $tur');
   }
+  final duran = await isler(telefonlar.first);
+  final kayip = gorulen
+      .difference({for (final (k, _) in kaldirilan) k})
+      .difference(duran);
   expect(
-    gorulen.difference(kaldirilan).difference(await isler(telefonlar.first)),
+    kayip.difference(copte).difference(altGorevler.keys.toSet()),
     isEmpty,
     reason: 'kimsenin silmediği iş kayboldu',
+  );
+  expect(
+    [
+      for (final k in kayip)
+        if (duran.difference(birAraYok).contains(altGorevler[k])) k,
+    ],
+    isEmpty,
+    reason: 'duran işin alt görevi kayboldu',
   );
 }

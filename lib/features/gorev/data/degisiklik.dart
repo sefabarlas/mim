@@ -46,13 +46,22 @@ extension DegisiklikYazma on Batch {
   }
 
   /// Kayıt kalıcı silindi; ondan yalnız silindi işareti kalır.
-  void kaldirildi(String tur, String kayit, DateTime an) {
+  ///
+  /// [sureDoldu] çöpteki sürenin dolduğunu söyler; o zaman [an] çöpe atıldığı
+  /// andır ve sonraki geri getirme işaretten yeni kalır.
+  void kaldirildi(
+    String tur,
+    String kayit,
+    DateTime an, {
+    bool sureDoldu = false,
+  }) {
     // İşaret, alanların hepsinden yenidir; yeniden açılan kayıt da ondan.
     customStatement(
       'INSERT OR REPLACE INTO degisiklik '
       '(tur, kayit, alan, zaman, bekliyor, silindi) '
       "SELECT ?, ?, '$isaretAlani', max(?, coalesce(max(zaman), 0) + 1), 1, 1 "
-      'FROM degisiklik WHERE kayit = ?',
+      'FROM degisiklik WHERE kayit = ?'
+      "${sureDoldu ? " AND alan IN ('$isaretAlani', 'silinme')" : ''}",
       [tur, kayit, an.millisecondsSinceEpoch, kayit],
     );
     customStatement(

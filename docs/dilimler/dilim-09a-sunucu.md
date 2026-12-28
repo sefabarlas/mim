@@ -70,7 +70,7 @@ Telefon tarafı bu bölüme göre yazılır. Bütün gövdeler JSON’dur; ikili
 | 404 | `yok` | Alan yok veya üyesi değil; ikisi ayırt edilmez |
 | 409 | `giris_kullaniliyor` | Bu Google hesabı başka bir Mim hesabında |
 | 409 | `bastan` | Sunucudaki kopya yenilenmiş veya eksik: yanıttaki `alan`’ı alır, sırasını sıfırlar, **bütün “eşitlendi” işaretlerini kaldırır**, önce sıfırdan okur, sonra elindeki her şeyi gönderir |
-| 409 | `saat_ileri` | Telefonun saati 5 dakikadan çok ileri, hiçbir şey yazılmadı: bekleyenlerden yanıttaki `simdi`’den ileri olanları `simdi`’ye çeker, **saklar** ve yeniden gönderir |
+| 409 | `saat_ileri` | Telefonun saati 5 dakikadan çok ileri, hiçbir şey yazılmadı: bekleyenlerden yanıttaki `simdi`’den 5 dakikadan çok ileri olanları tam o sınıra çeker, **saklar** ve yeniden gönderir. `simdi`’ye çekilseydi, saati biraz ileri bir telefonun görülmüş değişikliğinden geriye düşebilirdi |
 | 409 | `geride` | Uzun süre kapalı kalmış: sıfırdan okur; yeni kayıtlarını ve duranlardaki değişikliklerini sonra gönderir |
 | 409 | `anahtar_farkli` | Yanıttaki `iz`’e uyan anahtarı Drive veya iCloud’da arar |
 | 503 | `ulasilamadi` | Google, Apple veya veritabanı yanıt vermiyor ya da gövde yarıda kaldı; biraz sonra yeniden dener |

@@ -44,6 +44,11 @@ void main() {
     expect(hal(etkinlik: const Ulasamadi(internetYok: false)), isA<Bekliyor>());
   });
 
+  test('tanınmayan durum yok sayılır', () {
+    expect(HesapDurumu.oku('dolu'), HesapDurumu.dolu);
+    expect(HesapDurumu.oku('yeni sürümün'), isNull);
+  });
+
   test('duran hesabın nedeni her şeyden önce gelir', () {
     for (final (durum, tur) in [
       (HesapDurumu.cikarildi, isA<Cikarildi>()),

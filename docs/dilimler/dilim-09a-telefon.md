@@ -239,6 +239,27 @@ Sıra: oku (bitene kadar biriktir), işle, gönder (bekleyen bitene kadar), `onc
 - [x] `ci.yml`: `sunucu` işine eklendi; normal `flutter test` ve `dotnet test` bunu çalıştırmaz
 - [x] Commit: `test(esitleme): gerçek sunucuyla rastgele deneme`
 
+## Bağımsız inceleme (28 Aralık 2026)
+
+Görev 1–7 yeni bir gözle incelendi. Hepsi önce düşen bir testle gösterildi, sonra düzeltildi:
+
+- **Şema geçişi yarıda kesilirse Mim bir daha açılmıyordu**; güncellemeden sonra arka plan ile uygulama aynı anda açınca da çakışıyordu. Geçiş artık tek işlemdir ve sürümü yazma sırası alındıktan sonra okur.
+- **Uzun kapalı kalan telefonun çöp temizliği, başka telefonda geri getirilmiş işi siliyordu.** Süre dolunca yapılan silmenin anı artık çöpe atıldığı andır; geri getirme ondan yenidir ve kazanır. Çöpü elle boşaltmak eskisi gibi her düzenlemeyi yener.
+- “Tamamla, geri al” sonrasında öbür telefonda açılan seferin alt görevleri siliniyordu.
+- Silinip geri getirilen işe veya listeye eklenenler, silmesi bekleyen telefon yüzünden kayboluyordu.
+- Saat düzeltmesi, görülmüş bir değişikliğin üstüne yazılanı ondan eskiye çekebiliyordu; sözleşmenin `saat_ileri` satırı da düzeltildi.
+- Aynı etiketi iki kez taşıyan veya aralığı 999’u aşan tekrar içeren değer artık kabul edilmez, saklanır.
+- İlerlemeyen okuma durur; küçük pakette sığmayan not arkasındakileri durdurmaz; tanınmayan hesap durumu eşitlemeyi düşürmez.
+
+Rastgele deneme artık çöp temizliğini de yapıyor, alt görevlerin ve geri getirilen işlerin kalmasını da denetliyor: 760 tur, gerçek sunucuyla 50 tur.
+
+Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımda görülmez:
+
+- [ ] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
+- [ ] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
+- [ ] Görev 13’te: çok yavaş bağlantıda ilk indirme 20 saniyelik sınıra takılıp baştan başlıyor mu; 5.000 kayıtla birleştirme telefonda ne kadar sürüyor
+- [ ] Adı açılamayan işin alt görevleri: şimdi siliniyor, saklanmalı
+
 ## Görev 8: Kasa, kimlik ve anahtar yeri
 
 **Verdiği:** `Kasa` (`oku`, `yaz`, `sil`; içeriği `{cihaz, jeton, anahtar, googleHesabi}`), `Kimlik` (`google(String sayi)`, `apple(String sayi)` → `Belge?`; vazgeçilirse `null`), `AnahtarYeri` (`bul(iz)`, `koy(anahtar)`, `sil()`; Drive ve iCloud için iki tane). Hepsinin sahtesi `test/yardimci/sahte_hesap.dart` içinde.

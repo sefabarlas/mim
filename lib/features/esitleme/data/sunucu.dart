@@ -465,6 +465,9 @@ final class SaatIleri extends SunucuHatasi {
 
   /// Sunucunun saati, UTC milisaniye.
   final int simdi;
+
+  /// Sunucunun kabul edeceği en ileri zaman.
+  int get enIleri => simdi + const Duration(minutes: 5).inMilliseconds;
 }
 
 /// İstek veya yanıtı çok büyük; bölünür.
