@@ -86,6 +86,9 @@ String girisSorunuMetni(
 ) => switch (neden) {
   GirisSorunu.baglanamadi =>
     'Mim’in sunucusuna ulaşılamadı. Biraz sonra yeniden dene.',
+  GirisSorunu.saglayici =>
+    '${saglayici == Saglayici.apple ? 'Apple’a' : 'Google’a'} ulaşılamadı. '
+        'Biraz sonra yeniden dene.',
   GirisSorunu.kayitKapali => 'Mim şu an yeni hesap açmıyor.',
   GirisSorunu.izinYok =>
     'Drive izni verilmedi. Görevlerini açan anahtar orada durur; o olmadan '

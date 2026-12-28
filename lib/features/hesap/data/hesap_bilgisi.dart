@@ -38,8 +38,11 @@ final class Girilemedi extends GirisSonucu {
 
 /// Girişin neden başlamadığı.
 enum GirisSorunu {
-  /// Sunucuya, Google'a veya Apple'a ulaşılamadı.
+  /// Mim'in sunucusuna ulaşılamadı.
   baglanamadi,
+
+  /// Google'a, Apple'a veya anahtarın durduğu yere ulaşılamadı.
+  saglayici,
 
   /// Sunucu yeni hesap açmıyor.
   kayitKapali,
@@ -61,6 +64,19 @@ enum GirisSorunu {
 
   /// Telefon oturumu saklayamadı.
   telefon,
+}
+
+/// Silerek çıkılmadı: telefonda, kişinin kabul ettiğinden çok gönderilmemiş
+/// değişiklik var.
+class GonderilmemisVar implements Exception {
+  /// Hata.
+  const new(this.bekleyen);
+
+  /// Şu an gönderilmeyi bekleyen kayıt sayısı.
+  final int bekleyen;
+
+  @override
+  String toString() => 'GonderilmemisVar';
 }
 
 /// Ekranların gördüğü hesap.

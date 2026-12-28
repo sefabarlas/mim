@@ -64,8 +64,8 @@ class SahteEkranHesabi implements Hesap {
   Future<void> tazele() => _yap('tazele');
 
   @override
-  Future<void> cik({required bool sil}) async {
-    await _yap(sil ? 'cik sil' : 'cik');
+  Future<void> cik({required bool sil, int bekleyen = 0}) async {
+    await _yap(sil ? 'cik sil${bekleyen == 0 ? '' : ' $bekleyen'}' : 'cik');
     goster(const Girilmemis());
   }
 

@@ -134,6 +134,7 @@ class Hesap {
       if (h case Yavasla(:final sure)) _aramaBeklemesi.baslat(_simdi(), sure);
       _aranacak = const {
         GirisSorunu.baglanamadi,
+        GirisSorunu.saglayici,
         GirisSorunu.telefon,
       }.contains(neden);
       return _aranacak
@@ -372,21 +373,28 @@ class Hesap {
   /// Bu telefonu hesaptan çıkarır; internet gerekmez. [sil] ise görevler
   /// telefondan da silinir. Bu bir silme değildir: hesaba bildirilmez, görevler
   /// orada ve öbür telefonlarda durur. Hesap bu telefonu artık tanımıyorsa
-  /// buradaki son kopya olabilir: [GirisGerekli] atar ve silmez.
-  Future<void> cik({required bool sil}) => _sirada(() async {
+  /// buradaki son kopya olabilir: [GirisGerekli] atar ve silmez. [bekleyen],
+  /// kişinin kaybolacağını bilerek kabul ettiği gönderilmemiş kayıt sayısıdır;
+  /// silinirken daha çoğu varsa [GonderilmemisVar] atar ve silmez.
+  Future<void> cik({required bool sil, int bekleyen = 0}) => _sirada(() async {
     final oturum = await _oturumVarsa();
     if (sil && oturum != null) await _hesapDuruyor(oturum);
-    await _ayril(sil: sil);
+    await _ayril(silinecek: sil ? bekleyen : null);
     if (oturum != null) _sunucudanCik(oturum.kasa);
     _googledanCik();
     if (sil) await _silindi();
   });
 
-  /// İnternet yoksa en son bilinene güvenilir.
+  /// Hesaptaki kopya bu arada yenilenmişse telefondakiler orada olmayabilir;
+  /// hepsi gönderilmemiş sayılır. İnternet yoksa en son bilinene güvenilir.
   Future<void> _hesapDuruyor(_Oturum oturum) async {
     if (await _durum() == HesapDurumu.cikarildi) throw const GirisGerekli();
     try {
-      await _sunucuda(oturum, (s) => s.ben());
+      final alan = (await _sunucuda(oturum, (s) => s.ben())).alan;
+      final h = await _satir();
+      if (h != null && (alan.nesil != h.nesil || alan.son < h.sira)) {
+        await oturum.birlestirici?.hepsiBeklesin();
+      }
     } on GirisGerekli {
       rethrow;
     } on SunucuHatasi {
@@ -403,7 +411,7 @@ class Hesap {
       await s.hesapSil();
       return ben;
     });
-    await _ayril(sil: false);
+    await _ayril();
     final iz = ben.alan.iz ?? oturum.birlestirici?.iz;
     for (final dolap in _dolaplar(oturum.kasa, ben.girisler, sor: false)) {
       try {
@@ -415,11 +423,21 @@ class Hesap {
     _googledanCik();
   });
 
-  /// Oturumu telefondan kaldırır.
-  Future<void> _ayril({required bool sil}) async {
+  /// Oturumu telefondan kaldırır. [silinecek] verilirse görevleri de siler;
+  /// ondan çok gönderilmemiş kayıt varsa hiçbir şeye dokunmaz.
+  Future<void> _ayril({int? silinecek}) async {
+    int? kalan;
     await kayitIslemi(_vt, () async {
+      if (silinecek != null) {
+        // Aynı işlemde sayılır ki arada yazılan iş gözden kaçmasın.
+        final n = await Birlestirici.bekleyenlerinSayisi(_vt);
+        if (n > silinecek) {
+          kalan = n;
+          return;
+        }
+      }
       await _hesabiBosalt();
-      if (!sil) return;
+      if (silinecek == null) return;
       for (final t in <TableInfo<Table, Object?>>[
         _vt.hatirlatmalar,
         _vt.gorevEtiketleri,
@@ -432,6 +450,7 @@ class Hesap {
         await _vt.delete(t).go();
       }
     });
+    if (kalan case final n?) throw GonderilmemisVar(n);
     _acikYap(null);
     try {
       await _kasa.sil();
@@ -789,9 +808,8 @@ class Hesap {
     IcloudKapali() => GirisSorunu.icloudKapali,
     YerDolu() => GirisSorunu.yerDolu,
     KasaHatasi() => GirisSorunu.telefon,
-    SunucuHatasi() ||
-    KimlikHatasi() ||
-    AnahtarYerineUlasilamadi() => GirisSorunu.baglanamadi,
+    SunucuHatasi() => GirisSorunu.baglanamadi,
+    KimlikHatasi() || AnahtarYerineUlasilamadi() => GirisSorunu.saglayici,
     _ => null,
   };
 }

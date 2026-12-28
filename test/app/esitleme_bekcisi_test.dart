@@ -343,6 +343,18 @@ void main() {
     expect(hesap.bakislar, 2);
   });
 
+  dene('uzunca arkada kalıp açılınca anahtara yeniden bakar', (tester) async {
+    // Öbür telefon “Mim’i bir kez aç” der; Mim bellekte duruyor olabilir.
+    await arkaya(tester);
+    an = an.add(const Duration(minutes: 9));
+    await one(tester);
+    expect(hesap.bakislar, 1);
+    await arkaya(tester);
+    an = an.add(const Duration(minutes: 1));
+    await one(tester);
+    expect(hesap.bakislar, 2);
+  });
+
   dene('anahtar konamazsa sonraki açılışta yeniden bakar', (tester) async {
     hesap.anahtarYerinde = false;
     an = DateTime(2026, 12, 29, 0, 1);

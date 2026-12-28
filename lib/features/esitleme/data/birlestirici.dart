@@ -65,7 +65,11 @@ class Birlestirici {
       _bekleyenSorgusu(vt).watchSingle().distinct();
 
   /// Şu an gönderilmeyi bekleyen kayıt sayısı.
-  Future<int> bekleyenKac() => _bekleyenSorgusu(_vt).getSingle();
+  Future<int> bekleyenKac() => bekleyenlerinSayisi(_vt);
+
+  /// [bekleyenKac], oturum olmadan.
+  static Future<int> bekleyenlerinSayisi(Veritabani vt) =>
+      _bekleyenSorgusu(vt).getSingle();
 
   /// Gönderilecek bir şey var mı; ayarlar ve telefonun adı da sayılır.
   /// Eşitleme sürerken de sorulabilir.
@@ -328,7 +332,18 @@ class Birlestirici {
         }
         sonra.esitlenen.clear();
         await _yaz(d, sonra);
-        await hesabaYaz(HesaplarCompanion(sira: const Value(0), nesil: nesil));
+        final h = await _hesap();
+        await hesabaYaz(
+          HesaplarCompanion(
+            sira: const Value(0),
+            nesil: nesil,
+            // Daha hiç eşitlenmemişse hesabın ayarları da daha alınmamıştır:
+            // ilk okunan, açılamayan bir kopya olabilir.
+            ilk: h.sonEsitleme == null
+                ? const Value(true)
+                : const Value.absent(),
+          ),
+        );
         _denetlenecek = true;
       });
 

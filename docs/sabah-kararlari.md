@@ -123,7 +123,7 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 
 | Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
 | --- | --- | --- | --- | --- |
-| Onayladığın ekranlarda olmayan hatalar ne yazsın? | Dört kısa yazı eklendi: yer dolu, eski sürüm, telefonun kasası açılamadı, anahtar yine yok. Metinleri planda, Görev 11’de | Bu hâller denenirken ortaya çıktı | Senin yazacağın metin | Küçük |
+| Onayladığın ekranlarda olmayan hatalar ne yazsın? | Altı kısa yazı eklendi: yer dolu, eski sürüm, telefonun kasası açılamadı, anahtar yine yok (metinleri planda, Görev 11’de); “Google’a ulaşılamadı. Biraz sonra yeniden dene.”; “Çıkış yapılmadı. 1 değişiklik henüz gönderilmedi.” | Bu hâller denenirken ortaya çıktı | Senin yazacağın metin | Küçük |
 | Çıkarken “görevleri sil” denirse? | Önce hesabın sunucuda durduğu sorulur; hesap silinmişse telefondaki kopya silinmez | Son kopya kaybolmasın | Sormadan silmek | Küçük |
 | Mim arkadayken eşitlensin mi? | Hayır; öne gelince hemen, açıkken dakikada bir | Bildirimle hemen gelmesi 9b’nin işi | Arkada da denemek | Orta |
 | İnternetsiz çıkılırsa? | Telefon öbür telefonun listesinde kalır, oradan çıkarılır | Sunucuya haber verilemez | Çıkışı internete bağlamak | Küçük |
@@ -133,6 +133,8 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 ## Senden cevap bekleyen
 
 - Yukarıdaki Dilim 9a satırları.
+- “Bu telefondan sil” yedek dosyalarını silmiyor, bunu da söylemiyor. Önerim: soruya “Yedek dosyaların klasöründe kalır.” cümlesini eklemek.
+- Telefonun giriş bilgisi kalıcı olarak açılamazsa (çok nadir) eşitleme durur, Hesap ekranı bunu söylemez. Görev kaybolmaz. Önerim: durum satırına “Telefonun giriş bilgisine ulaşılamadı. Çıkıp yeniden gir.” yazmak.
 - Dalın gönderilmesi ve PR.
 - Sunucunun adresi ve kurulumu. Mim’in hesabı onsuz hiçbir telefonda açılmaz.
 - Sunucu kurulunca GitHub’a `MIM_HESAP_AYARI` gizli değeri. O gelene kadar yayın derlemeleri düşer; iPhone’un kendiliğinden yüklemesi iki ayda bir, ayın 1’inde çalışır.

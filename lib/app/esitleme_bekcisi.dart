@@ -55,6 +55,9 @@ class _Bekci {
 
   static const _yazinca = Duration(seconds: 2);
   static const _acikken = Duration(minutes: 1);
+
+  /// Öne gelince anahtara yeniden bakmak için geçmesi gereken süre.
+  static const _bakma = Duration(minutes: 10);
   static const _olmayinca = [
     Duration(seconds: 5),
     Duration(seconds: 15),
@@ -86,8 +89,8 @@ class _Bekci {
   /// Üst üste kaç kez olmadı.
   var _olmayan = 0;
 
-  /// Anahtara en son bakılan gün.
-  Gun? _bakilanGun;
+  /// Anahtara en son bakılan an.
+  DateTime? _bakilan;
 
   void kapat() {
     _kapali = true;
@@ -107,7 +110,12 @@ class _Bekci {
   void _one() {
     _arkada = false;
     _olmayan = 0;
-    if (!_hesap.anahtarYerinde) _bakilanGun = null;
+    // Anahtarı bulamayan telefon "eski telefonunda Mim'i bir kez aç" der.
+    if (_bakilan case final an?) {
+      if (!_hesap.anahtarYerinde || _simdi().difference(an) >= _bakma) {
+        _bakilan = null;
+      }
+    }
     _esitle();
   }
 
@@ -179,9 +187,9 @@ class _Bekci {
   }
 
   Future<void> _anahtaraBak() async {
-    final bugun = Gun.an(_simdi());
-    if (_bakilanGun == bugun) return;
-    _bakilanGun = bugun;
+    final an = _simdi();
+    if (_bakilan case final eski? when Gun.an(eski) == Gun.an(an)) return;
+    _bakilan = an;
     await _hesap.anahtariKoru();
   }
 

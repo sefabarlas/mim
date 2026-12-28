@@ -77,6 +77,16 @@ void main() {
     expect(await t.bilgi(), isA<Girilmemis>());
   }
 
+  /// Silerek çıkmanın durduğu yer.
+  Future<GonderilmemisVar> gonderilmemis(HesapTelefonu t) async {
+    try {
+      await t.hesap.cik(sil: true);
+    } on GonderilmemisVar catch (h) {
+      return h;
+    }
+    fail('Sormadan sildi');
+  }
+
   int telefonKaydi() =>
       sunucu.hesaplar.fold(0, (t, h) => t + h.cihazlar.length);
 
@@ -136,7 +146,7 @@ void main() {
       await dene(() => a.kimlik.driveOnayi = false, neden(GirisSorunu.izinYok));
       await dene(
         () => a.kimlik.hata = const KimlikHatasi(),
-        neden(GirisSorunu.baglanamadi),
+        neden(GirisSorunu.saglayici),
       );
       await dene(() => a.internet(var_: false), neden(GirisSorunu.baglanamadi));
       await dene(
@@ -145,7 +155,7 @@ void main() {
       );
       await dene(
         () => drive.hata = const AnahtarYerineUlasilamadi(),
-        neden(GirisSorunu.baglanamadi),
+        neden(GirisSorunu.saglayici),
       );
       await dene(
         () => sunucu.kayitAcik = false,
@@ -451,7 +461,9 @@ void main() {
             ),
           );
 
-      await b.hesap.cik(sil: true);
+      final Girilmis(:bekleyen) = (await b.bilgi()) as Girilmis;
+      expect(bekleyen, greaterThan(0));
+      await b.hesap.cik(sil: true, bekleyen: bekleyen);
       await pumpEventQueue();
       await girilmedi(b);
       expect(b.silindi, 1);
@@ -488,6 +500,40 @@ void main() {
       expect(await a.adlar(), ['süt']);
       await a.hesap.cik(sil: false);
       expect(await a.adlar(), ['süt']);
+    });
+
+    test('hesaptaki kopya sıfırlandıysa sorulmadan silinmez', () async {
+      await a.ekle('süt');
+      await gir(a);
+      await gir(b);
+      drive.dosyalar.clear();
+      await b.hesap.sifirla();
+      // Öbür telefon daha göndermedi; buradaki tek kopya olabilir.
+      final h = await gonderilmemis(a);
+      expect(h.bekleyen, greaterThan(0));
+      expect(await a.adlar(), ['süt']);
+      expect(await a.bilgi(), isA<Girilmis>());
+      await a.hesap.cik(sil: true, bekleyen: h.bekleyen);
+      expect(await a.adlar(), isEmpty);
+    });
+
+    test('silinirken yazılan iş sorulmadan silinmez', () async {
+      await a.ekle('süt');
+      await gir(a);
+      final baglanti = a.baglantilar.last;
+      baglanti.benden = () async {
+        baglanti.benden = null;
+        await a.ekle('ekmek');
+      };
+      final h = await gonderilmemis(a);
+      expect(h.bekleyen, 1);
+      expect(await a.adlar(), ['ekmek', 'süt']);
+      expect(await a.bilgi(), isA<Girilmis>());
+      expect(a.silindi, 0);
+      // Kabul edilen sayı geçilmedikçe silinir.
+      await a.hesap.cik(sil: true, bekleyen: h.bekleyen);
+      expect(await a.adlar(), isEmpty);
+      await girilmedi(a);
     });
 
     test('internetsiz de silerek çıkılır', () async {
@@ -1045,6 +1091,23 @@ void main() {
       await pumpEventQueue();
       expect(yazilan, 0);
       await dinleme.cancel();
+    });
+
+    test('aynı anda ilk kez girilip anahtar değişse de ayar gelir', () async {
+      await AyarDeposu(a.vt).yaz(Ayar.sabahOzeti, acik: false);
+      await a.hesap.gir(Saglayici.google);
+      // Drive’ın listesi gecikince öbür telefon da anahtar üretir.
+      final ilk = [...drive.dosyalar];
+      drive.dosyalar.clear();
+      await b.hesap.gir(Saglayici.google);
+      drive.dosyalar
+        ..clear()
+        ..addAll(ilk);
+      await a.hesap.esitle();
+      ilerle();
+      await b.hesap.esitle();
+      expect(b.kasa.icerik!.anahtar, a.kasa.icerik!.anahtar);
+      expect(await AyarDeposu(b.vt).acik(Ayar.sabahOzeti), isFalse);
     });
 
     test('ilk eşitlemede gelen ayar, bakılınca değişmiş sayılmaz', () async {

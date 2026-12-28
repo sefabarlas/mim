@@ -387,7 +387,40 @@ void main() {
       expect(hesap.istenenler, ['tazele']);
       await bas(tester, 'Çıkış yap');
       await bas(tester, 'Yine de sil');
-      expect(hesap.istenenler.last, 'cik sil');
+      expect(hesap.istenenler.last, 'cik sil 3');
+    });
+
+    testWidgets('silinirken gönderilmemiş iş doğarsa yeniden sorar', (
+      tester,
+    ) async {
+      await ac(tester, bilgi: ornekGirilmis());
+      hesap.is_ = () async => throw const GonderilmemisVar(2);
+      await bas(tester, 'Çıkış yap');
+      await bas(tester, 'Bu telefondan sil');
+      expect(find.text('2 değişiklik henüz gönderilmedi'), findsOneWidget);
+      hesap.is_ = () async {};
+      await bas(tester, 'Yine de sil');
+      expect(hesap.istenenler.last, 'cik sil 2');
+      ayarlarda();
+    });
+
+    testWidgets('silinirken ekrandan çıkılmışsa silinmediği söylenir', (
+      tester,
+    ) async {
+      await ac(tester, bilgi: ornekGirilmis());
+      final yanit = Completer<void>();
+      hesap.is_ = () => yanit.future;
+      await bas(tester, 'Çıkış yap');
+      await bas(tester, 'Bu telefondan sil');
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      yanit.completeError(const GonderilmemisVar(1));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Çıkış yapılmadı. 1 değişiklik henüz gönderilmedi.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('soru açıkken gönderilmemiş iş doğarsa silmeden uyarır', (

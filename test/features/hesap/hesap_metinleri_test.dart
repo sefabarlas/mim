@@ -143,6 +143,16 @@ void main() {
         'Mim’in sunucusuna ulaşılamadı. Biraz sonra yeniden dene.',
       ),
       (
+        GirisSorunu.saglayici,
+        Saglayici.google,
+        'Google’a ulaşılamadı. Biraz sonra yeniden dene.',
+      ),
+      (
+        GirisSorunu.saglayici,
+        Saglayici.apple,
+        'Apple’a ulaşılamadı. Biraz sonra yeniden dene.',
+      ),
+      (
         GirisSorunu.kayitKapali,
         Saglayici.google,
         'Mim şu an yeni hesap açmıyor.',

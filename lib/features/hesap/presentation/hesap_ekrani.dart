@@ -200,8 +200,9 @@ class _HesapEkraniState extends ConsumerState<HesapEkrani> {
     if (await _sor(sifirlaOnayi())) await _hesap.sifirla();
   }
 
-  Future<void> _cik() async {
-    final bekleyen = _bekleyen;
+  Future<void> _cik([int? kalan]) async {
+    final mesajlar = ScaffoldMessenger.of(context);
+    final bekleyen = kalan ?? _bekleyen;
     final secim = await _denetim.sor(
       () => secimSayfasiAc<CikisSecimi>(context, (_) => cikisSorusu(bekleyen)),
     );
@@ -210,7 +211,18 @@ class _HesapEkraniState extends ConsumerState<HesapEkrani> {
     if (secim == CikisSecimi.sil && bekleyen == 0 && _bekleyen > 0) {
       return await _cik();
     }
-    await _ayril(() => _hesap.cik(sil: secim == CikisSecimi.sil));
+    try {
+      await _ayril(
+        () => _hesap.cik(sil: secim == CikisSecimi.sil, bekleyen: bekleyen),
+      );
+    } on GonderilmemisVar catch (h) {
+      if (mounted) return await _cik(h.bekleyen);
+      soyle(
+        mesajlar,
+        'Çıkış yapılmadı. ${gonderilmediMetni(h.bekleyen)}.',
+        hata: true,
+      );
+    }
   }
 
   int get _bekleyen => switch (ref.read(hesapBilgisiSaglayici).value) {

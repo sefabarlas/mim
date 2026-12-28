@@ -409,7 +409,7 @@ Denetlendi: yayın APK’sında `INTERNET` var, parmak izi izinleri yok, düz ht
 
 Bilgisayarda:
 
-- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test` (29 Aralık 2026: Dart 1.514, sunucu 134, Swift 9 test; Kotlin ve gerçek sunucuyla rastgele deneme de geçti)
+- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test` (29 Aralık 2026: Dart 1.520, sunucu 136, Swift 9 test; Kotlin ve gerçek sunucuyla rastgele deneme de geçti)
 - [x] Emülatör ve simülatör, deneme sunucusuyla: iki yönde eşitleme, uçak modu, 0.8 verisinin üstüne kurulum. 1.000 görevlik ilk eşitlemenin süresini ve ekranın takılıp takılmadığını buraya yaz
 
   Denendi (29 Aralık 2026). Android 15 emülatöründe yayın derlemesi, iOS 27 simülatöründe hata ayıklama derlemesi; gerçek sunucu kodu ve PostgreSQL bu bilgisayarda. Google penceresi ve Drive sahteydi, gerisi Mim’in kendisi (`tool/deneme-sunucusu.sh`, `test_sunucu/deneme_uygulamasi.dart`).
@@ -427,7 +427,17 @@ Bilgisayarda:
   Süreler bu bilgisayarın içinde ölçüldü; gerçek telefonda ve internette daha uzun olur. Denenmeyenler: gerçek Google ve Apple girişi, Drive, iCloud, bildirimle hemen gelme (9b).
 
   Denemede bulunup düzeltilenler: Ayarlar’da “Sürüm 0.8.0” yazıyordu. Hesap ekranı internetsiz açılırsa telefonların listesi bağlantı dönünce de yenilenmiyordu.
-- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+
+  29 Aralık 2026: kritik bulgu yok; iki önemli, beş küçük. Beşi önce düşen testle düzeltildi:
+
+  - **Önemli.** Silerek çıkarken hesaptaki kopyanın bu arada başka telefonda sıfırlandığına bakılmıyordu; son kopya sorulmadan gidebilirdi. Artık hepsi gönderilmemiş sayılır ve yeniden sorulur.
+  - **Önemli.** Yavaş internette, silme onaylandıktan sonra yazılan iş sorulmadan siliniyordu. Artık silinirken yeniden sayılır; çoğalmışsa hiçbir şey silinmez ve yeniden sorulur.
+  - “Eski telefonunda Mim’i bir kez aç” o gün bakılmışsa işe yaramıyordu. Son bakıştan 10 dakika sonra öne gelince yine bakılır.
+  - Google’a veya Apple’a ulaşılamayınca Mim’in sunucusu suçlanıyordu.
+  - İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisine hesabın ayarları gelmiyordu.
+
+  Kalan iki küçük bulgu ekrana yeni yazı ister, [sabah kararlarında](../sabah-kararlari.md#senden-cevap-bekleyen) bekliyor.
 
 Telefonlarda, sırayla; her kurulumdan önce sorulur:
 
