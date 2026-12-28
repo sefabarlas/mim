@@ -22,10 +22,10 @@ extension DegisiklikYazma on Batch {
       );
     }
     customStatement(
-      'UPDATE degisiklik SET silindi = 0, bekliyor = 1, '
+      'UPDATE degisiklik SET tur = ?, silindi = 0, bekliyor = 1, '
       'zaman = max(?, zaman + 1) '
       "WHERE kayit = ? AND alan = '$isaretAlani' AND silindi = 1",
-      [an.millisecondsSinceEpoch, kayit],
+      [tur, an.millisecondsSinceEpoch, kayit],
     );
   }
 

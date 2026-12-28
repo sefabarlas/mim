@@ -4,6 +4,17 @@ import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/geri_alma.dart';
 
+/// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
+/// değerleri de taşır; görev metni günlüğe düşmesin diye yerine [KayitHatasi]
+/// atılır.
+Future<T> kayitIslemi<T>(Veritabani vt, Future<T> Function() yap) async {
+  try {
+    return await vt.transaction(yap);
+  } on Object catch (e, iz) {
+    Error.throwWithStackTrace(KayitHatasi(e), iz);
+  }
+}
+
 /// Depoların ortak tabanı: tek işlem ve değişiklik kaydı.
 ///
 /// Her yazma, değişen alanları aynı işlemde `degisiklik` tablosunda işaretler.
@@ -23,17 +34,9 @@ abstract class Depo {
   @protected
   final String Function() kimlikUret;
 
-  /// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
-  /// değerleri de taşır; görev metni günlüğe düşmesin diye yerine
-  /// [KayitHatasi] atılır.
+  /// [kayitIslemi], bu deponun veritabanında.
   @protected
-  Future<T> islem<T>(Future<T> Function() yap) async {
-    try {
-      return await vt.transaction(yap);
-    } on Object catch (e, iz) {
-      Error.throwWithStackTrace(KayitHatasi(e), iz);
-    }
-  }
+  Future<T> islem<T>(Future<T> Function() yap) => kayitIslemi(vt, yap);
 
   /// [yap] işlevini tek işlemde ve en çok bir kez çalıştıran geri alma;
   /// başaramazsa yeniden denenebilir.

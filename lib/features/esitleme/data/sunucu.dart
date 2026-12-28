@@ -159,7 +159,7 @@ abstract interface class Sunucu {
 
 /// Ağdan konuşan [Sunucu].
 class HttpSunucu implements Sunucu {
-  /// [adres] https olmalıdır; yalnız denemede `localhost` için http geçer.
+  /// Adres https olmalıdır; yalnız denemede `localhost` için http geçer.
   new(
     this._adres, {
     this.jeton,

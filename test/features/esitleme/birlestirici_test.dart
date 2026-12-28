@@ -1,0 +1,527 @@
+import 'package:drift/drift.dart' hide isNotNull, isNull;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/esitleme/data/birlestirici.dart';
+import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/oncelik.dart';
+import 'package:mim/shared/renk.dart';
+import 'package:mim/shared/tekrar/tekrar.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
+
+import '../../yardimci/deneme_telefonu.dart';
+import '../../yardimci/sahte_sunucu.dart';
+
+void main() {
+  late DateTime simdi;
+  late SahteSunucu sunucu;
+  late DenemeTelefonu a;
+  late DenemeTelefonu b;
+
+  setUp(() async {
+    simdi = DateTime(2026, 12, 28, 12);
+    sunucu = SahteSunucu(() => simdi);
+    a = await DenemeTelefonu.gir(sunucu, () => simdi);
+    b = await DenemeTelefonu.gir(sunucu, () => simdi, tohum: 2);
+  });
+  tearDown(() async {
+    await a.kapat();
+    await b.kapat();
+  });
+
+  void ilerle([Duration sure = const Duration(minutes: 1)]) =>
+      simdi = simdi.add(sure);
+
+  /// İkisi de durulunca aynı veriyi gösterir, bekleyen kalmaz.
+  Future<void> esitle() async {
+    for (final t in [a, b, a, b]) {
+      await t.esitle();
+      ilerle();
+    }
+    expect(await b.veri(), await a.veri());
+    expect((await a.bekleyen(), await b.bekleyen()), (0, 0));
+    final once = sunucu.hesaplar.single.alan.son;
+    await a.esitle();
+    await b.esitle();
+    expect(sunucu.hesaplar.single.alan.son, once, reason: 'durulmadı');
+  }
+
+  Future<List<GorevKaydi>> acik(DenemeTelefonu t) async => [
+    for (final g in await t.vt.select(t.vt.gorevler).get())
+      if (g.tamamlanma == null && g.silinme == null) g,
+  ];
+  Future<List<String>> listeAdlari(DenemeTelefonu t) async => [
+    for (final (:liste, acik: _) in await t.listeler.listeler().first) liste.ad,
+  ];
+
+  test('her türün her alanı aynen geçer', () async {
+    final ev = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+    final g = await a.gorevler.ekle(
+      Cozum(
+        ad: 'Haftalık “plan” 🌙',
+        tarih: const Gun(2026, 12, 29),
+        saat: const GunSaati(9, 0),
+        oncelik: Oncelik.yuksek,
+        liste: ev,
+        tekrar: HaftalikTekrar(const [1, 3], 2),
+        etiketler: const ['iş', 'ığdır'],
+      ),
+    );
+    await a.gorevler.guncelle(g.kimlik, not: 'bir\niki "üç" \\');
+    final alt = (await a.altlar.ekle(g.kimlik, 'Takvime bak'))!;
+    await a.altlar.ekle(g.kimlik, 'Üç iş seç');
+    await a.altlar.isaretle(alt, tamam: true);
+    await a.gorevler.birSaatErtele(g.kimlik);
+    final biten = await a.gorevler.ekle(const Cozum(ad: 'biten'));
+    await a.gorevler.tamamla(biten.kimlik);
+    final cop = await a.gorevler.ekle(const Cozum(ad: 'çöpteki'));
+    await a.gorevler.sil(cop.kimlik);
+    await esitle();
+    expect((await b.veri())['gorev'], hasLength(3));
+    expect((await b.veri())['alt_gorev'], hasLength(2));
+
+    // Boşaltılan alan boş gelir.
+    await a.gorevler.guncelle(g.kimlik, not: '');
+    await a.gorevler.tekrarla(g.kimlik, null);
+    await a.gorevler.listeyeTasi(g.kimlik, null);
+    await a.gorevler.etiketle(g.kimlik, []);
+    await a.altlar.isaretle(alt, tamam: false);
+    await esitle();
+    final gelen = (await b.gorevler.gorev(g.kimlik).first)!;
+    expect(
+      (gelen.not, gelen.tekrar, gelen.liste, gelen.etiketler.length),
+      (null, null, null, 0),
+    );
+  });
+
+  test('ayrı alanlar birleşir, aynı alanda son yazan kalır', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+    await esitle();
+    await a.gorevler.guncelle(g, ad: 'yoğurt');
+    await b.gorevler.guncelle(g, not: 'iki tane');
+    ilerle();
+    await b.gorevler.oncelikVer(g, Oncelik.orta);
+    ilerle();
+    await a.gorevler.oncelikVer(g, Oncelik.yuksek);
+    await esitle();
+    final son = (await b.gorevler.gorev(g).first)!;
+    expect(
+      (son.ad, son.not, son.oncelik),
+      ('yoğurt', 'iki tane', Oncelik.yuksek),
+    );
+  });
+
+  test('silme düzenlemeyi yener; geri alınan silme işi getirir', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt', etiketler: ['ev'])))
+        .kimlik;
+    await a.altlar.ekle(g, 'yarım yağlı');
+    await esitle();
+    await a.gorevler.sil(g);
+    await a.cop.bosalt([g]);
+    ilerle();
+    await b.gorevler.guncelle(g, ad: 'yoğurt');
+    await b.altlar.ekle(g, 'büyük boy');
+    await esitle();
+    expect((await a.veri())['gorev'], isEmpty);
+    expect((await a.veri())['alt_gorev'], isEmpty);
+
+    final ev = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+    final is1 = (await a.gorevler.ekle(Cozum(ad: 'x', liste: ev))).kimlik;
+    await esitle();
+    final geri = (await a.listeler.listeSil(ev))!;
+    await esitle();
+    expect(await listeAdlari(b), isEmpty);
+    await geri();
+    await esitle();
+    expect(await listeAdlari(b), ['Ev']);
+    expect((await b.gorevler.gorev(is1).first)!.liste?.ad, 'Ev');
+  });
+
+  group('kurallar', () {
+    test('aynı adlı liste ve etiketler birleşir', () async {
+      final evA = (await a.listeler.listeAc('İş', Renk.cam))!.kimlik;
+      await a.gorevler.ekle(
+        Cozum(ad: 'a', liste: evA, etiketler: const ['fatura', 'ısı']),
+      );
+      ilerle();
+      final evB = (await b.listeler.listeAc('iş', Renk.mor))!.kimlik;
+      await b.gorevler.ekle(
+        Cozum(ad: 'b', liste: evB, etiketler: const ['Isı', 'FATURA']),
+      );
+      await esitle();
+      expect(await listeAdlari(a), ['İş']);
+      expect(await a.vt.select(a.vt.etiketler).get(), hasLength(2));
+      for (final g in await b.gorevler.hepsi().first) {
+        expect(g.liste?.kimlik, evA, reason: g.ad);
+        expect(g.etiketler, hasLength(2), reason: g.ad);
+      }
+    });
+
+    test('birleşen listeye çevrimdışı konan iş, kalan listeye geçer', () async {
+      final evA = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+      ilerle();
+      final evB = (await b.listeler.listeAc('ev', Renk.mor))!.kimlik;
+      await b.esitle();
+      final g = (await b.gorevler.ekle(const Cozum(ad: 'sonra'))).kimlik;
+      ilerle();
+      await a.esitle();
+      // a birleştirdi; b henüz görmeden silinen listesine iş koyuyor.
+      await b.gorevler.listeyeTasi(g, evB);
+      await esitle();
+      expect((await a.gorevler.gorev(g).first)!.liste?.kimlik, evA);
+    });
+
+    test('silinen listenin işi listesiz, silinen etiket düşer', () async {
+      final ev = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+      await a.gorevler.ekle(const Cozum(ad: 'ilk', etiketler: ['x']));
+      await esitle();
+      final x = (await a.vt.select(a.vt.etiketler).getSingle()).kimlik;
+      await a.listeler.listeSil(ev);
+      await a.listeler.etiketSil(x);
+      ilerle();
+      final g = await b.gorevler.ekle(
+        Cozum(ad: 'süt', liste: ev, etiketler: const ['x', 'y']),
+      );
+      await esitle();
+      final son = (await a.gorevler.gorev(g.kimlik).first)!;
+      expect(son.liste, isNull);
+      expect([for (final e in son.etiketler) e.ad], ['y']);
+    });
+
+    test('iki telefonda biten tekrarlayan iş tek sonraki sefer açar', () async {
+      final g = (await a.gorevler.ekle(
+        const Cozum(
+          ad: 'ilaç',
+          tarih: Gun(2026, 12, 28),
+          tekrar: GunlukTekrar(),
+        ),
+      )).kimlik;
+      await a.altlar.ekle(g, 'su');
+      await esitle();
+      await a.gorevler.tamamla(g);
+      ilerle(const Duration(days: 1));
+      await b.gorevler.tamamla(g);
+      await esitle();
+      final kalan = (await acik(a)).single;
+      expect(kalan.tarih, const Gun(2026, 12, 30));
+      expect((await a.veri())['alt_gorev'], hasLength(2));
+    });
+
+    test('iki açık sefer kalırsa ileridekisi seride kalır', () async {
+      final g = (await a.gorevler.ekle(
+        const Cozum(
+          ad: 'ilaç',
+          tarih: Gun(2026, 12, 28),
+          tekrar: GunlukTekrar(),
+        ),
+      )).kimlik;
+      await a.gorevler.tamamla(g);
+      await esitle();
+      // a son seferi yeniden açar; b aynı anda sonrakini bitirir.
+      final sonraki = (await acik(b)).single.kimlik;
+      await a.gorevler.yenidenAc(g);
+      ilerle(const Duration(days: 1));
+      await b.gorevler.guncelle(sonraki, not: 'tok karnına');
+      await b.gorevler.tamamla(sonraki);
+      await esitle();
+      final acikler = await acik(a);
+      expect([
+        for (final g in acikler)
+          if (g.seri != null) g.seriTarih,
+      ], hasLength(1));
+      expect({for (final g in acikler) g.ad}, {'ilaç'});
+    });
+
+    test('biri geri alırken öteki bitirince seri ölmez', () async {
+      final g = (await a.gorevler.ekle(
+        const Cozum(
+          ad: 'ilaç',
+          tarih: Gun(2026, 12, 28),
+          tekrar: GunlukTekrar(),
+        ),
+      )).kimlik;
+      await esitle();
+      final geri = (await a.gorevler.tamamla(g))!;
+      await a.esitle();
+      await geri();
+      await a.esitle();
+      ilerle();
+      // b bunların hiçbirini görmeden aynı işi bitirir.
+      await b.gorevler.tamamla(g);
+      await esitle();
+      expect((await acik(a)).single.seriTarih, const Gun(2026, 12, 29));
+    });
+  });
+
+  group('tam kopya', () {
+    test('orada olmayan eşitlenmiş iş gider, eşitlenmemiş durur', () async {
+      final eski = (await a.gorevler.ekle(const Cozum(ad: 'eski'))).kimlik;
+      final duran = (await a.gorevler.ekle(const Cozum(ad: 'duran'))).kimlik;
+      await esitle();
+      await a.gorevler.sil(eski);
+      await a.cop.bosalt([eski]);
+      await a.esitle();
+      ilerle(const Duration(days: 100));
+      sunucu.bakim();
+      await b.gorevler.guncelle(eski, ad: 'geç kaldı');
+      await b.gorevler.guncelle(duran, not: 'yeni not');
+      await b.gorevler.ekle(const Cozum(ad: 'yeni'));
+      await expectLater(b.al(), throwsA(isA<Geride>()));
+      await b.vt.customStatement('UPDATE hesap SET sira = 0');
+      await esitle();
+      final adlar = [
+        for (final g in await a.gorevler.hepsi().first) (g.ad, g.not),
+      ];
+      expect(adlar, [('duran', 'yeni not'), ('yeni', null)]);
+    });
+
+    test(
+      'ilk okumada silinmiş görünen iş, telefonda duruyorsa döner',
+      () async {
+        final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+        await esitle();
+        // b çıkıp görevleri tutuyor; a o arada kalıcı siliyor.
+        await b.vt.customStatement('DELETE FROM esitlenen');
+        await a.gorevler.sil(g);
+        await a.cop.bosalt([g]);
+        await a.esitle();
+        ilerle();
+        await b.birlestirici.hepsiBeklesin();
+        await esitle();
+        expect((await a.gorevler.hepsi().first).single.ad, 'süt');
+      },
+    );
+  });
+
+  test('tanınmayan etiket saklanır, tanıyınca işlenir', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+    await esitle();
+    // Yeni sürümün alanı ve bu sürümün çözemediği öncelik.
+    final s = a.birlestirici.sifreleme;
+    final h = await a.hesap();
+    Future<void> yaz(Uint8List etiket, Object? deger, int zaman) async {
+      final yer = (
+        alan: kimlikBaytlari(h.alan),
+        kayit: s.kayit('gorev', g),
+        etiket: etiket,
+        zaman: zaman,
+      );
+      await a.baglanti.yaz(
+        h.alan,
+        nesil: h.nesil,
+        iz: s.iz,
+        sonra: h.sira,
+        canlandir: const [],
+        degerler: [
+          SunucuDegeri(
+            kayit: yer.kayit,
+            etiket: etiket,
+            zaman: zaman,
+            veri: await s.sifrele(yer, deger),
+          ),
+        ],
+      );
+    }
+
+    final an = simdi.millisecondsSinceEpoch;
+    await yaz(Uint8List(16), 'bilinmeyen', an);
+    await yaz(s.etiket('gorev', 'oncelik'), 'acil', an + 1);
+    await b.esitle();
+    expect(await b.vt.select(b.vt.yabancilar).get(), hasLength(2));
+    expect((await b.gorevler.gorev(g).first)!.oncelik, Oncelik.yok);
+
+    // Tanıdığı bir değer sonradan gelince öbürü yerinde kalır.
+    await yaz(s.etiket('gorev', 'oncelik'), 'orta', an + 2);
+    await b.esitle();
+    expect((await b.gorevler.gorev(g).first)!.oncelik, Oncelik.orta);
+    expect(await b.vt.select(b.vt.yabancilar).get(), hasLength(1));
+
+    // Eski sürümde saklanmış, bu sürümün tanıdığı değer.
+    final yer = (
+      alan: kimlikBaytlari(h.alan),
+      kayit: s.kayit('gorev', g),
+      etiket: s.etiket('gorev', 'not'),
+      zaman: an + 3,
+    );
+    await b.vt
+        .into(b.vt.yabancilar)
+        .insert(
+          YabanciKaydi(
+            kayit: yer.kayit,
+            etiket: yer.etiket,
+            zaman: yer.zaman,
+            veri: await s.sifrele(yer, 'eski sürümden'),
+          ),
+        );
+    await Birlestirici(
+      b.vt,
+      s,
+      simdi: () => simdi,
+    ).isle(const [], tamKopya: false, sira: (await b.hesap()).sira);
+    expect((await b.gorevler.gorev(g).first)!.not, 'eski sürümden');
+    expect(await b.vt.select(b.vt.yabancilar).get(), hasLength(1));
+  });
+
+  test('adı gelmemiş kayıt yazılmaz, tamamlanınca yazılır', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+    await a.gorevler.guncelle(g, not: 'yarım yağlı');
+    await a.esitle();
+    final h = await b.hesap();
+    final hepsi = (await b.baglanti.oku(
+      h.alan,
+      nesil: h.nesil,
+      sonra: 0,
+    )).degerler;
+    final ad = b.birlestirici.sifreleme.etiket('gorev', 'ad');
+    bool adMi(SunucuDegeri d) => '${d.etiket}' == '$ad';
+    await b.birlestirici.isle(
+      [...hepsi.where((d) => !adMi(d))],
+      tamKopya: true,
+      sira: 1,
+    );
+    expect(await b.gorevler.hepsi().first, isEmpty);
+    await b.birlestirici.isle([...hepsi.where(adMi)], tamKopya: false, sira: 2);
+    expect((await b.gorevler.hepsi().first).single.not, 'yarım yağlı');
+  });
+
+  group('paket', () {
+    test('bir kaydın değerleri bölünmez, sınırlar aşılmaz', () async {
+      for (var i = 0; i < 40; i++) {
+        await a.gorevler.ekle(
+          Cozum(ad: 'iş $i', oncelik: Oncelik.orta, etiketler: const ['e']),
+        );
+      }
+      final gorulen = <String>{};
+      var kac = 0;
+      while (true) {
+        final p = await a.birlestirici.bekleyenler(enCok: 30);
+        if (p == null) break;
+        kac++;
+        expect(p.degerler.length, lessThanOrEqualTo(30));
+        final kayitlar = {for (final d in p.degerler) '${d.kayit}'};
+        expect(kayitlar.intersection(gorulen), isEmpty);
+        gorulen.addAll(kayitlar);
+        await a.birlestirici.gonderildi(p, const []);
+      }
+      expect(gorulen, hasLength(41));
+      expect(kac, greaterThan(5));
+    });
+
+    test('yinelenince aynı baytlar gider', () async {
+      final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+      final p1 = (await a.birlestirici.bekleyenler())!;
+      final p2 = (await a.birlestirici.bekleyenler())!;
+      expect(
+        [for (final d in p2.degerler) '${d.veri}'],
+        [for (final d in p1.degerler) '${d.veri}'],
+      );
+      ilerle();
+      await a.gorevler.guncelle(g, ad: 'yoğurt');
+      final p3 = (await a.birlestirici.bekleyenler())!;
+      expect(
+        {for (final d in p3.degerler) '${d.veri}'}
+            .intersection({for (final d in p1.degerler) '${d.veri}'}),
+        hasLength(1),
+        reason: 'yalnız sıra aynı kalır',
+      );
+    });
+
+    test('gönderirken yeniden değişen alan bekler', () async {
+      final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+      await a.al();
+      a.baglanti.yazarken = () async {
+        a.baglanti.yazarken = null;
+        expect(await a.bekleyen(), 1);
+        await a.gorevler.guncelle(g, ad: 'yoğurt');
+      };
+      await a.gonder();
+      expect(a.baglanti.yazilanlar, hasLength(2));
+      expect(a.baglanti.yazilanlar.last.degerler, hasLength(1));
+      await esitle();
+      expect((await b.gorevler.hepsi().first).single.ad, 'yoğurt');
+    });
+
+    test('sunucunun alamayacağı kadar uzun not ötekileri durdurmaz', () async {
+      final uzun = (await a.gorevler.ekle(const Cozum(ad: 'uzun'))).kimlik;
+      await a.gorevler.guncelle(uzun, not: 'ş' * 40000);
+      await a.gorevler.ekle(const Cozum(ad: 'kısa'));
+      await a.esitle();
+      await b.esitle();
+      expect(
+        [for (final g in await b.gorevler.hepsi().first) (g.ad, g.not)],
+        [('uzun', null), ('kısa', null)],
+      );
+      expect(await a.bekleyen(), 1);
+      expect((await a.gorevler.gorev(uzun).first)!.not, hasLength(40000));
+
+      // Sınırdaki not gider.
+      await a.gorevler.guncelle(uzun, not: '€' * 20000);
+      await esitle();
+    });
+  });
+
+  test('ileri saatin zamanı bir kez düzeltilir', () async {
+    a.saatFarki = const Duration(hours: 3);
+    await a.gorevler.ekle(const Cozum(ad: 'süt'));
+    await a.al();
+    try {
+      await a.gonder();
+      fail('geçti');
+    } on SaatIleri catch (h) {
+      await a.birlestirici.saatiDuzelt(h.simdi);
+    }
+    await esitle();
+    expect((await b.gorevler.hepsi().first).single.ad, 'süt');
+  });
+
+  test('zamanı bilinmeyen alan, kaydın oluştuğu anı alır', () async {
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+    final alt = (await a.altlar.ekle(g, 'büyük'))!;
+    final olusma = simdi.millisecondsSinceEpoch;
+    ilerle(const Duration(days: 30));
+    // 0.8'den gelen alt görevin ana görevi için kayıt yoktur.
+    await a.vt.customStatement(
+      "DELETE FROM degisiklik WHERE kayit = '$alt' AND alan = 'gorev'",
+    );
+    await a.birlestirici.hepsiBeklesin();
+    final satir = (await a.vt.select(a.vt.degisiklikler).get()).singleWhere(
+      (d) => d.kayit == alt && d.alan == 'gorev',
+    );
+    expect((satir.zaman, satir.bekliyor), (olusma, true));
+  });
+
+  test('ayarlar yalnız yeni telefona, dokunulmamış olanlara gelir', () async {
+    await a.ayarlar.temaYaz(TemaSecimi.koyu);
+    await a.ayarlar.saatYaz(SaatAyari.sabah, const GunSaati(7, 15));
+    await a.ayarlar.yaz(Ayar.widgetIpucuKapandi, acik: true);
+    await a.esitle();
+    await b.ayarlar.saatYaz(SaatAyari.sabah, const GunSaati(10, 0));
+    await b.esitle();
+    var gelen = await b.ayarlar.oku();
+    expect(gelen.tema, TemaSecimi.koyu);
+    expect(gelen.bolumler.sabah, const GunSaati(10, 0));
+    expect(await b.ayarlar.acik(Ayar.widgetIpucuKapandi), isFalse);
+
+    ilerle();
+    await a.ayarlar.temaYaz(TemaSecimi.acik);
+    await a.esitle();
+    await b.esitle();
+    gelen = await b.ayarlar.oku();
+    expect(gelen.tema, TemaSecimi.koyu, reason: 'sonradan değişmez');
+    expect(await a.bekleyen(), 0);
+  });
+
+  test('bekleyen sayısı kayıt sayar', () async {
+    expect(await a.bekleyen(), 0);
+    final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+    await a.gorevler.guncelle(g, not: 'x');
+    await a.ayarlar.temaYaz(TemaSecimi.koyu);
+    expect(await a.bekleyen(), 1);
+    await a.esitle();
+    expect(await a.bekleyen(), 0);
+  });
+}
