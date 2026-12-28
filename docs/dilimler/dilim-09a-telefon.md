@@ -268,13 +268,21 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 - **Google:** paketin üst katmanı tek kullanımlık sayıyı uygulama ömründe bir kez alıyor; sunucu her girişte yenisini ister. Bu yüzden platform arayüzü doğrudan kullanılır, `init` her girişten önce yeni sayıyla çağrılır. Sürümler sabittir.
 - **Drive:** gizli uygulama alanında anahtar başına bir dosya; adı `iz`’in başını taşır. Yazınca geri okunup karşılaştırılır. Hesapta veri yokken birden çok anahtar varsa en eskisi alınır.
 - **iCloud:** kişiye özel CloudKit veritabanında, `encryptedValues` içinde. Yetki dosyasında ortam Production’dır: geliştirme ortamına konan anahtar mağaza sürümünde bulunamazdı.
+- **iPhone’da Google:** paket Drive’ı hesaba göre seçmez, telefonda açık olan oturumu kullanır; ağ yokken de izin yokmuş gibi yanıt verir. Mim önce açık oturuma bakar: başka hesabınsa kullanmaz, bakamıyorsa “ulaşılamadı” der.
+- **Keychain uygulama silinince boşalmaz.** Yeniden kurulan Mim’de kasa dolu, `hesap` satırı boş olur; Görev 9’daki “ikisi tutmuyorsa temizlenir” kuralı bunu da kapsar.
 - E-posta yalnız kasada durur; Drive’ı doğru hesapla sessizce açmak için gerekir, hiçbir yere gönderilmez.
 
-- [ ] Test yaz: iki dosyadan `iz`’e uyanı bulunur; hiçbiri uymuyorsa `null`; bozuk dosya atlanır; aynı anda koyan iki telefon tek anahtarda anlaşır
-- [ ] Test yaz: Drive izni verilmezse sonuç “izin yok”, ağ koparsa “ulaşılamadı”; ikisi karışmaz
-- [ ] Kotlin ve Swift testleri: kasa yazıp okur, bozuk kasa boş sayılır
-- [ ] Emülatör ve simülatör: kasa, uygulama yeniden açılınca durur. Google ve iCloud gerçek hesap ister, Görev 13’tedir
-- [ ] Commit: `feat(hesap): kasa, Google ve Apple girişi, anahtar yeri`
+- [x] Test yaz: iki dosyadan `iz`’e uyanı bulunur; hiçbiri uymuyorsa `null`; bozuk dosya atlanır; aynı anda koyan iki telefon tek anahtarda anlaşır
+- [x] Test yaz: Drive izni verilmezse sonuç “izin yok”, ağ koparsa “ulaşılamadı”; ikisi karışmaz
+- [x] Kotlin ve Swift testleri: kasa yazıp okur, bozuk kasa boş sayılır
+- [x] Emülatör ve simülatör: kasa, uygulama yeniden açılınca durur (28 Aralık 2026). Google ve iCloud gerçek hesap ister, Görev 13’tedir
+- [x] Commit: `feat(hesap): kasa, Google ve Apple girişi, anahtar yeri`
+
+**Bağımsız inceleme (28 Aralık 2026):** yedi bulgu, hepsi düşen testle gösterilip düzeltildi; ikisi yalnız yerel kodda, gerçek hesapla Görev 13’te denenir (iCloud’un 20 saniye sınırı, Android’de Drive penceresini kapatmak). Öne çıkanlar:
+
+- Google paketi aynı anda tek istek kaldırıyor; üst üste gelince giriş hiç bitmiyordu. İstekler artık sıraya girer.
+- iPhone, geri alınmış izinden sonra da bir saate kadar eski jetonu veriyordu. Drive jetonu geri çevirince oturum kapanır, izin yeniden sorulur.
+- Android’de kasanın anahtarı yenilenirken yazma yarıda kalırsa eldeki oturum açılamaz oluyordu. Anahtarın artık iki yeri var; eskisi, yeni dosya durana kadar silinmez.
 
 ## Görev 9: Hesap işlemleri
 
@@ -288,7 +296,7 @@ Giriş sırası: sayı → Google veya Apple penceresi → Drive izni → `POST 
 - [ ] Test yaz: hesapta veri var, anahtar yok: `Acilamadi`; yeni anahtar üretilmez, hiçbir şey gönderilmez
 - [ ] Test yaz: `cik(sil: true)`: telefonda görev, hatırlatma ve değişiklik işareti kalmaz, **sunucuya hiçbir silme gitmez**, öbür telefonda görevler durur, yeniden girince hepsi gelir
 - [ ] Test yaz: `cik(sil: false)` sonra düzenle, sil, yeniden gir: değişiklikler ve silme gider, kaybolan yok; internetsizken de çıkılır
-- [ ] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur
+- [ ] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur. `hesap` satırı hiç yokken dolu kasa da böyledir (iPhone’da silinip yeniden kurulan Mim). Telefon kasayı o an açamıyorsa (`KasaHatasi`) hiçbir şey temizlenmez
 - [ ] Test yaz: `hesapSil` sunucuda başarılı olmadan telefonda bir şey değişmez; sonra anahtar Drive ve iCloud’dan da silinir
 - [ ] Test yaz: `googleEkle`: önce bağlanır, sonra anahtar konur; bağlanamazsa Drive’a yazılmaz. Anahtar konamazsa sonraki açılışta konur
 - [ ] Test yaz: `sifirla` sonrası telefondaki görevler yeni anahtarla gider; öbür telefon `bastan` alıp yeni anahtarı bulur
@@ -326,7 +334,7 @@ Giriş sırası: sayı → Google veya Apple penceresi → Drive izni → `POST 
 
 - [ ] Sunucu adresi ve Google istemci kimlikleri derlemede verilir: `--dart-define-from-file`, iPhone’un geri dönüş adresi için depoya girmeyen `ios/Flutter/Hesap.xcconfig`. İkisini de `tool/hesap-ayari.sh`, `~/Mim-imza/uygulama.json` dosyasından üretir. Dosya yoksa Mim hesapsız derlenir
 - [ ] `apk.yml` ve `ios.yml`: aynı dosya GitHub gizli değerinden gelir; eklemeden önce sorulur. Ayar eksikse yayın derlemesi düşer, sessizce hesapsız çıkmaz
-- [ ] Android’e `INTERNET` izni, düz `http` kapalı; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
+- [ ] Android’e `INTERNET` izni, düz `http` kapalı; Google paketinin getirdiği `USE_BIOMETRIC` ve `USE_FINGERPRINT` izinleri kaldırılır, giriş onlarsız denenir; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
 - [ ] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `docs/urun/birlikte.md`; “internet yoktur” kuralı “girilmeden internete bağlanmaz” olur. Sürüm 0.9.0
 - [ ] Commit: `chore(hesap): derleme ayarları ve belgeler`
 
@@ -340,7 +348,7 @@ Bilgisayarda:
 
 Telefonlarda, sırayla; her kurulumdan önce sorulur:
 
-- [ ] Önkoşul: sunucu kurulu; Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema))
+- [ ] Önkoşul: sunucu kurulu; Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması (`Anahtar` türü, şifreli bayt alanı `icerik`; `Mim` bölgesini uygulama kurar) geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema))
 - [ ] **Anahtar denemesi, boş Mim ile:** Redmi’de Google ile giren hesabın anahtarı iPhone’da Google ile gelir. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor**
 - [ ] iPhone’dan iPhone’a Apple ile (ikinci iPhone yoksa Mim silinip yeniden kurularak); Apple’ın belgeye koyduğu sayı sunucudan geçer
 - [ ] Redmi’deki gerçek görevler: önce yedek dosyası alınır ve başka yere kopyalanır; sonra 0.9.0, giriş, iPhone’da girince sayılar ve rastgele 10 iş karşılaştırılır

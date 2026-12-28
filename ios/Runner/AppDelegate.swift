@@ -26,6 +26,7 @@ import flutter_local_notifications
     HizliErisim.ortak.bagla(haberci)
     YedekDosyasi.ortak.bagla(haberci)
     SesKanali.ortak.bagla(haberci)
+    HesapKanali.ortak.bagla(haberci)
   }
 
   override func userNotificationCenter(

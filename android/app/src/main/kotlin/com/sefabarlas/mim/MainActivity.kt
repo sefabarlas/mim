@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
     private var hizliKanal: MethodChannel? = null
     private var yedek: YedekKlasoru? = null
     private var ses: SesKanali? = null
+    private var hesap: HesapKanali? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Son uygulamalardan dönülünce Android eski niyeti yeniden verir; istek yinelenmesin.
@@ -36,6 +37,7 @@ class MainActivity : FlutterActivity() {
         TelefonKanali(applicationContext).bagla(flutterEngine)
         yedek = YedekKlasoru(this).apply { bagla(flutterEngine) }
         ses = SesKanali(this).apply { bagla(flutterEngine) }
+        hesap = HesapKanali(applicationContext).apply { bagla(flutterEngine) }
         hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
             setMethodCallHandler { cagri, sonuc ->
                 when (cagri.method) {
@@ -70,6 +72,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         yedek?.birak()
         ses?.birak()
+        hesap?.birak()
         super.onDestroy()
     }
 
