@@ -1,6 +1,6 @@
 # Dilim 9 için hesaplar
 
-27 Ara 2026 · Durum: 1, 2 ve 3. bölümler **yapıldı**; Google giriş ekranının yayımlanması, 4 ve 5. bölümler duruyor. Bildirim ve Google girişi henüz denenmedi. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
+27 Ara 2026 · Durum: 1, 2 ve 3. bölümler **yapıldı**; Google giriş ekranının yayımlanması, 4 ve 5. bölümler duruyor. Bildirim simülatör ve emülatörde denendi, telefonda denenmedi; Google girişi henüz denenmedi. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
 
 Bildirim denemesi için gerekenler önce gelir. Depo herkese açıktır: hiçbir anahtar dosyası depoya, sohbete veya e-postaya girmez; yeri `~/Mim-imza` klasörüdür.
 
@@ -8,7 +8,7 @@ Bildirim denemesi için gerekenler önce gelir. Depo herkese açıktır: hiçbir
 
 Deneme gerçek Mim’de yapılmaz. Yanına ayrı bir uygulama kurulur: “Mim Deneme”, kimliği `com.sefabarlas.mim.deneme`. Görevlerine dokunmaz, deneme bitince silinir.
 
-Simülatör yetmedi (27 Aralık 2026, iOS 27.2): bilgisayardan gönderilen bildirim göründü ama eklenti çalışmadı. Soru Apple’ın gerçek bildirimiyle yanıtlanacak.
+Bilgisayardan taklit edilen bildirim eklentiyi çalıştırmıyordu; Firebase’den gönderilen gerçek bildirim simülatörde ve emülatörde çalıştırdı (28 Aralık 2026). Sırada iki telefon var.
 
 ## 1. Firebase projesi
 

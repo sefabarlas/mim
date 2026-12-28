@@ -172,7 +172,7 @@ Kendi sunucumuzu Omvila’nın makinesinde kurmayı ürün sahibi 27 Aralık 202
 - **iPhone:** görünen bildirim geldiğinde Mim’in küçük bir eklentisi en çok [30 saniye](https://developer.apple.com/documentation/usernotifications/unnotificationserviceextension/didreceive(_:withcontenthandler:)) çalışabilir; şifreyi o çözer. Aynı sürede saatli hatırlatmayı da kurabildiği kesin değil, denenecek.
 - **Android:** öncelikli bildirim telefon uykudayken de [hemen iletilmeye çalışılır](https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-priority). Redmi’nin pil kısıtlamasıyla denenecek; “Durmaya zorla” ile kapatılan Mim’e, yeniden açılana kadar ulaşmaz.
 - İkisi de Firebase üzerinden gönderilir. Deneme için sunucu gerekmez.
-- **Simülatör yanıt vermedi** (27 Aralık 2026): eklenti bilgisayardan gönderilen bildirimle çalışmıyor. Gerekenler [hesaplar.md](../hesaplar.md) içindedir.
+- **Simülatör ve emülatörde oluyor** (28 Aralık 2026): Firebase’den gerçek bildirim gönderilince kapalı uygulama iki platformda da şifreyi açtı, hatırlatmayı kurdu, saatinde hatırlattı ve iptal etti. Android’de “Durmaya zorla” denmişse uygulama açılana kadar gelmiyor. **Kesin yanıt telefonlardadır:** Redmi’nin pil kısıtlaması, kilitli iPhone ve sessiz bildirim orada denenecek.
 
 **Kurulamazsa B planı:** saati gelen işi sunucu bir kez daha haber verir. Bunun için sunucu işin adını değil ama saatini bilir; gizlilik değiştiği için **önce ürün sahibine sorulur.**
 
