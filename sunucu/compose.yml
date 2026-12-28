@@ -1,0 +1,26 @@
+# Yalnız bu bilgisayarda denemek içindir. Sunucudaki kurulum ayrı plandır.
+name: mim
+services:
+  mim-api:
+    build: .
+    env_file: mim.env
+    environment:
+      MIM_DB: Host=mim-db;Database=mim;Username=mim;Password=${MIM_DB_PAROLASI:?mim.env içinde tanımla};Gss Encryption Mode=Disable
+    ports: ["127.0.0.1:8090:8080"]
+    depends_on:
+      mim-db: { condition: service_healthy }
+    mem_limit: 384m
+  mim-db:
+    image: postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c
+    environment:
+      POSTGRES_DB: mim
+      POSTGRES_USER: mim
+      POSTGRES_PASSWORD: ${MIM_DB_PAROLASI:?mim.env içinde tanımla}
+    volumes: ["mim-veri:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mim -d mim -h 127.0.0.1"]
+      interval: 2s
+      retries: 30
+    mem_limit: 384m
+volumes:
+  mim-veri:

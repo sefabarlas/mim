@@ -18,7 +18,7 @@ export interface SectionHeaderProps { ad: string; sayi?: number; geciken?: boole
 export interface AppBarProps { ad: string; alt?: string; ince?: boolean; geri?: boolean; eylemler?: IconButtonProps[] }
 export interface TabBarProps { secili: 'bugun' | 'gelen' | 'yaklasan' | 'listeler'; rozet?: Record<string, number> }
 export interface SwitchProps { ad: string; acik?: boolean }
-export interface SettingRowProps { ad: string; alt?: string; ikon?: string; deger?: string; anahtar?: boolean; tehlike?: boolean }
+export interface SettingRowProps { ad: string; alt?: string; ikon?: string; deger?: string; anahtar?: boolean; tehlike?: boolean; sabit?: boolean }
 export interface SettingGroupProps { satirlar: SettingRowProps[] }
 export interface TextFieldProps { etiket?: string; deger?: string; ipucu?: string; yardim?: string; hata?: string; odak?: boolean; arama?: boolean }
 export interface BottomSheetProps { ad: string; icerik?: string }

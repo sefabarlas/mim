@@ -15,7 +15,7 @@ Bu dilimin sonunda aklına geleni tek satırda yazar, Bugün ve Gelen kutusu’n
 Ekranlar, bu plan ve aşağıdaki iki karar 24 Ara 2026 tarihinde onaylandı.
 
 - **Uygulama kimliği:** `com.sefabarlas.mim`. Mağazada ve telefonda uygulamayı bu ad tanıtır; ilk yayından sonra değişmez.
-- **Depo:** `sefabarlas/mim`, gizli GitHub deposu. Kod yazımı Omvila yayını oturduktan sonra başlar.
+- **Depo:** `sefabarlas/mim` (27 Aralık 2026’da herkese açıldı). Kod yazımı Omvila yayını oturduktan sonra başlar.
 
 ## Her görevde geçerli kurallar
 

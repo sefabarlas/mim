@@ -9,7 +9,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | Dosya | Ekran | Dilim |
 | --- | --- | --- |
 | [Acilis](Acilis.png) | Açılış | 1 |
-| [BugunIlk](BugunIlk.png) | Bugün · ilk açılış | 1, örnekler 8 |
+| [BugunIlk](BugunIlk.png) | Bugün · ilk açılış | 1, örnekler 8, giriş cümlesi 9a |
 
 - Hesap, tanıtım turu ve izin isteği yok; uygulama doğrudan Bugün ekranına gelir.
 - İzinler ilk saatli görev kaydedilirken istenir, çünkü nedeni o an bellidir.
@@ -150,6 +150,34 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 - Yedek dosyası iki platformda aynıdır.
 - Rahatsız Etmeyin ve Odak ayarları Hatırlatma kontrolü içindedir.
 
+## Hesap ve eşitleme
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Giris](Giris.png) | Giriş · Android | 9a |
+| [GirisIphone](GirisIphone.png) | Giriş · iPhone | 9a |
+| [GirisIzin](GirisIzin.png) | Giriş · Google izni verilmedi | 9a |
+| [GirisBirles](GirisBirles.png) | Bu telefonda görev varsa (alt sayfa) | 9a |
+| [HesapGidiyor](HesapGidiyor.png) | Hesap · ilk eşitleme | 9a |
+| [BugunGeliyor](BugunGeliyor.png) | Bugün · yeni telefonda | 9a |
+| [Hesap](Hesap.png) | Hesap | 9a |
+| [HesapIphone](HesapIphone.png) | Hesap · yalnız Apple ile girilmiş | 9a |
+| [HesapBekliyor](HesapBekliyor.png) | Hesap · internet yok | 9a |
+| [HesapTelefon](HesapTelefon.png) | Telefonu çıkar (alt sayfa) | 9a |
+| [HesapCikis](HesapCikis.png) | Çıkış (alt sayfa) | 9a |
+| [HesapCikisBekliyor](HesapCikisBekliyor.png) | Çıkış · gönderilmemiş değişiklik (alt sayfa) | 9a |
+| [HesapSil](HesapSil.png) | Hesabı sil (alt sayfa) | 9a |
+| [HesapAcilmadi](HesapAcilmadi.png) | Hesap · anahtar bulunamadı | 9a |
+| [HesapSifirla](HesapSifirla.png) | Sıfırdan başla (alt sayfa) | 9a |
+| [YedekYukleHesap](YedekYukleHesap.png) | Yedekten yükle · girilmişken (alt sayfa) | 9a |
+
+- Giriş yalnız Ayarlar’dan açılır; girmeyen için hiçbir ekran değişmez.
+- Google ve Apple düğmeleri kendi kurallarındaki görünümde kalır, Mim’in rengine uymaz.
+- Drive iznini Google kendi penceresinde sorar.
+- Eşitleme sürerken Mim kullanılır; bittiğinde bildirim göndermez.
+- Hesap ekranı bir şey istemez: yalnız durum, telefonlar ve çıkış.
+- Ayarlar’daki Hesap satırında girilince “Eşitlendi”, internet yokken “3 bekliyor” yazar.
+
 ## Hızlı erişim
 
 | Dosya | Ekran | Dilim |
@@ -163,6 +191,8 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 - Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var.
 
 ## Durum
+
+Dilim 9a’nın ekranları onaylandı (27 Aralık 2026), kodda henüz yoktur ([birlikte.md](../../docs/urun/birlikte.md)). 9b ve 10’un ekranları daha çizilmedi.
 
 Dilim 8 kapandı (27 Aralık 2026); tuvalden farkları [dilim-08-tasarim-karsilastirma.md](../../docs/dilimler/dilim-08-tasarim-karsilastirma.md) içindedir ([soyle.md](../../docs/urun/soyle.md)).
 

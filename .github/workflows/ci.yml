@@ -91,3 +91,23 @@ jobs:
       - run: flutter build ios --no-codesign
       - name: Widget'ın Swift testleri
         run: swift test --package-path ios/Ozet
+
+  sunucu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sunucu
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: sunucu/global.json
+      - name: Bağımlılıklar
+        run: dotnet restore --locked-mode
+      - name: Biçim
+        run: dotnet format --no-restore --verify-no-changes
+      - name: Testler
+        run: dotnet test --no-restore
+      - name: İmaj
+        run: docker build .

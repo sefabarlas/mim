@@ -2,13 +2,15 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026).
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9, Birlikte: tasarım onaylandı, ekranlar çiziliyor.
 
 | Yer | Ne |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Kod yazan ajanın kuralları; Claude Code kendiliğinden okur |
 | [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md) | İlk sürümün davranışı ve kararları |
 | [docs/urun/soyle.md](docs/urun/soyle.md) | Dilim 8’in tasarımı: sesle ekleme ve ilk ekran |
+| [docs/urun/birlikte.md](docs/urun/birlikte.md) | Dilim 9 ve 10’un tasarımı: iki kişilik ortak liste ve “Aldım” |
+| [docs/sunucu.md](docs/sunucu.md) | Mim sunucusunun tasarımı |
 | [docs/dilimler/dilim-08-soyle.md](docs/dilimler/dilim-08-soyle.md) | Sekizinci dilimin planı; kapanışta denenmemiş durumlar sonundadır |
 | [docs/dilimler/dilim-01-yakala-ve-gor.md](docs/dilimler/dilim-01-yakala-ve-gor.md) | Biten ilk dilimin görev görev planı |
 | [docs/dilimler/dilim-02-hatirlat.md](docs/dilimler/dilim-02-hatirlat.md) | Biten ikinci dilimin planı |
@@ -19,6 +21,9 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/dilimler/dilim-07-koru.md](docs/dilimler/dilim-07-koru.md) | Yedinci dilimin planı, kalan telefon denemeleri ve kabul ölçütlerinin durumu |
 | [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; 25 Aralık 2026’da kabul edildi |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
+| [docs/dilimler/dilim-09a-sunucu.md](docs/dilimler/dilim-09a-sunucu.md) | Dilim 9a’nın sunucu planı ve telefonla sözleşmesi |
+| [sunucu/](sunucu/README.md) | Mim’in sunucusu; hiçbir yere kurulmadı |
+| [docs/hesaplar.md](docs/hesaplar.md) | Dilim 9’un Firebase, Google ve Apple kayıtları |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |

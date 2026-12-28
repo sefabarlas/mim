@@ -1,0 +1,57 @@
+using System.Net;
+using Mim.Sunucu.Veri;
+using Npgsql;
+
+namespace Mim.Sunucu.Testleri;
+
+public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
+{
+    [Fact]
+    public async Task SaglikIyiyken200()
+    {
+        var yanit = await Ortam.CreateClient().GetAsync("/saglik", Iptal);
+        Assert.Equal(HttpStatusCode.OK, yanit.StatusCode);
+    }
+
+    [Fact]
+    public async Task VeritabaniKapaliyken503()
+    {
+        var istemci = Ortam.CreateClient();
+        await Kap.CalistirAsync($"drop database {Ortam.VeritabaniAdi} with (force)");
+        var yanit = await istemci.GetAsync("/saglik", Iptal);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, yanit.StatusCode);
+        Assert.Equal("""{"kod":"ulasilamadi"}""", await yanit.Content.ReadAsStringAsync(Iptal));
+    }
+
+    [Fact]
+    public async Task IkiSurecAyniAndaAcilinca_GocBirKezUygulanir()
+    {
+        var ad = await Kap.YeniAsync("template1");
+        await using var kaynak = NpgsqlDataSource.Create(Kap.Baglanti(ad));
+        await Task.WhenAll(Goc.UygulaAsync(kaynak, Iptal), Goc.UygulaAsync(kaynak, Iptal));
+        await Goc.UygulaAsync(kaynak, Iptal);
+        await using var komut = kaynak.CreateCommand("select count(*) from goc");
+        Assert.Equal(1L, await komut.ExecuteScalarAsync(Iptal));
+    }
+
+    [Theory]
+    [InlineData("MIM_OZET_ANAHTARI", null)]
+    [InlineData("MIM_OZET_ANAHTARI", "a2lzYQ==")]
+    [InlineData("MIM_OZET_ANAHTARI", "base64 degil")]
+    [InlineData("MIM_DB", null)]
+    [InlineData("MIM_GOOGLE_ISTEMCILERI", null)]
+    [InlineData("MIM_YENI_KAYIT", "belki")]
+    [InlineData("MIM_GOOGLE_WEB_ISTEMCISI", "listede-olmayan")]
+    [InlineData("MIM_VEKIL_AGI", "caddy")]
+    [InlineData("MIM_EN_AZ_SURUM", "bir")]
+    public void EksikAyarlaAcilmaz(string ad, string? deger)
+    {
+        Ortam.Ayar[ad] = deger;
+        var hata = Assert.ThrowsAny<Exception>(() => Ortam.CreateClient());
+        Assert.Contains(ad, hata.Message, StringComparison.Ordinal);
+        if (deger is not null)
+        {
+            Assert.DoesNotContain(deger, hata.ToString(), StringComparison.Ordinal);
+        }
+    }
+}
