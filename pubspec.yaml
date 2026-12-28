@@ -27,6 +27,8 @@ dependencies:
   sqlite3: ^3.9.4
   timezone: ^0.11.2
   uuid: ^4.7.0
+  # Şifreleme; biçimi telefonlarda durduğu için sabit.
+  webcrypto: 0.6.4
 
 dev_dependencies:
   alchemist: ^0.15.0

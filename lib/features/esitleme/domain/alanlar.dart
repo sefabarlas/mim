@@ -1,6 +1,9 @@
 /// Kaydın kendi satırı: kalıcı silindiği veya silindikten sonra geri geldiği.
 const isaretAlani = '';
 
+/// Bütün tercihlerin tek kaydı.
+const ayarKaydi = 'ayar';
+
 /// Eşitlenen türler, gönderilme sırasıyla: bağlanılan kayıt önce gider.
 const esitlenenTurler = [
   'liste',

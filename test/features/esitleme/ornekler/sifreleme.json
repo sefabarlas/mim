@@ -1,0 +1,60 @@
+{
+  "anahtar": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "iz": "_hKu3BbKZ7L7Hc3q13zckGEfI2S6RbYGenWdzaqJA2U",
+  "alan": "0193f5a0-0000-7000-8000-000000000001",
+  "ornekler": [
+    {
+      "tur": "gorev",
+      "alan": "ad",
+      "kimlik": "0193f5a0-1111-7000-8000-00000000000a",
+      "zaman": 1798113900000,
+      "deger": "Ayşe’ye ığdır çayı götür 🫖",
+      "iv": "AQIDBAUGBwgJCgsM",
+      "kayit": "AZP1oBERcACAAAAAAAAACg",
+      "etiket": "LK774oHflWPB7-8u60ZJXA",
+      "veri": "AQECAwQFBgcICQoLDIZx-hzpy9KrM4Aqhc7OacC72rSSplG-5coh9ZQURIDEZIfUPoP2c0I8Sa3UD-_TzUwe7j44PEDjFA"
+    },
+    {
+      "tur": "gorev",
+      "alan": "zaman",
+      "kimlik": "0193f5a0-1111-7000-8000-00000000000a",
+      "zaman": 1798113900001,
+      "deger": {
+        "tarih": "2026-12-29",
+        "saat": "09:00",
+        "tekrar": "gun/1",
+        "seri": "0193f5a0-2222-7000-8000-00000000000b",
+        "seri_tarih": "2026-12-29",
+        "seri_saat": "09:00"
+      },
+      "iv": "KCkqKywtLi8wMTIz",
+      "kayit": "AZP1oBERcACAAAAAAAAACg",
+      "etiket": "Rl3iyxlpSY_XtL4UQJrxZg",
+      "veri": "ASgpKissLS4vMDEyM_s3MzfZatjfJqTWfxl5T3yixGa5KS-WPdih8B8ZIfRa6FiMwc3H56atOSGbYPCcB6a0g_-Gu59FiNVht2B8OXn1SlmqqmijaWJsl-JbQHgFXt-CyPpDwj482fRhLqwFeciPRDGzRXsuUpWZ1kuc9YlhLRr8R1z1IYHvk0o1n9EP1pkuwrqXnI4ohlQmU4J8hXH-GstB4YWsyTwybebT4rkt0g"
+    },
+    {
+      "tur": "gorev",
+      "alan": "not",
+      "kimlik": "0193f5a0-1111-7000-8000-00000000000a",
+      "zaman": 1,
+      "deger": null,
+      "iv": "UFFSU1RVVldYWVpb",
+      "kayit": "AZP1oBERcACAAAAAAAAACg",
+      "etiket": "HimSXsXVCjP3pBx0xIKrgQ",
+      "veri": "AVBRUlNUVVZXWFlaW7_1AJCtgBHmUTQFmWeb4v-ZGoJV"
+    },
+    {
+      "tur": "ayar",
+      "alan": "tercihler",
+      "kimlik": "ayar",
+      "zaman": 1798113900002,
+      "deger": {
+        "tema": "koyu"
+      },
+      "iv": "eHl6e3x9fn-AgYKD",
+      "kayit": "-F6h3N2jGlayGKDCslvozg",
+      "etiket": "26-PT8KHR1UehxRFUC_bYw",
+      "veri": "AXh5ent8fX5_gIGCg8w4cJe5RuZ-tx5OqrnwnPktqBcOx8bLE6zB4HhmLME"
+    }
+  ]
+}
