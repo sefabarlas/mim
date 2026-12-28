@@ -475,14 +475,7 @@ void main() {
       expect(
         await degisiklikler(),
         unorderedEquals([
-          for (final alan in [
-            'ad',
-            'sira',
-            'tarih',
-            'saat',
-            'oncelik',
-            'etiketler',
-          ])
+          for (final alan in ['ad', 'sira', 'zaman', 'oncelik', 'etiketler'])
             'gorev ${g.kimlik} $alan',
           'etiket $e ad',
         ]),
@@ -498,11 +491,10 @@ void main() {
         ad: 'ara',
         zaman: (yarin, const GunSaati(18, 0)),
       );
-      expect(await degisiklikler(), ['gorev ${g.kimlik} tarih']);
+      expect(await degisiklikler(), ['gorev ${g.kimlik} zaman']);
 
       final satir = await vt.select(vt.degisiklikler).getSingle();
-      expect(satir.an, simdi.toUtc());
-      expect(satir.an.isUtc, isTrue);
+      expect(satir.zaman, simdi.millisecondsSinceEpoch);
     });
 
     test('kayıt yazılamazsa görev de yazılmaz', () async {

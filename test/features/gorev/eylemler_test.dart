@@ -8,6 +8,8 @@ import 'package:mim/shared/geri_alma.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
+import '../../yardimci/degisiklik_izi.dart';
+
 void main() {
   const dun = Gun(2026, 12, 23);
   const bugun = Gun(2026, 12, 24);
@@ -47,14 +49,9 @@ void main() {
   }
 
   /// Son çağrıdan beri yazılan alanlar.
-  var okunan = 0;
-  setUp(() => okunan = 0);
-  Future<List<String>> yeniAlanlar() async {
-    final hepsi = await vt.select(vt.degisiklikler).get();
-    final yeni = [for (final d in hepsi.skip(okunan)) d.alan];
-    okunan = hepsi.length;
-    return yeni;
-  }
+  late DegisiklikIzi iz;
+  setUp(() => iz = DegisiklikIzi(vt));
+  Future<Set<String>> yeniAlanlar() => iz.yeni();
 
   group('tamamla', () {
     test('görev listeden çıkar, geri alınca aynı yerine döner', () async {
@@ -78,7 +75,7 @@ void main() {
       final sonuclar = await Future.wait([depo.tamamla(k), depo.tamamla(k)]);
       expect(sonuclar.whereType<GeriAlma>(), hasLength(1));
       expect(await depo.tamamla(k), isNull);
-      expect(await yeniAlanlar(), ['tamamlanma']);
+      expect(await yeniAlanlar(), {'gorev tamamlanma'});
     });
 
     test('gelen kutusundaki görev de tamamlanır', () async {
@@ -133,11 +130,11 @@ void main() {
       await yeniAlanlar();
       final geriAl = await depo.yarinaAl(k);
       expect(await zaman(k), ('2026-12-25', '09:00'));
-      expect(await yeniAlanlar(), ['tarih']);
+      expect(await yeniAlanlar(), {'gorev zaman'});
 
       await geriAl!();
       expect(await zaman(k), ('2026-12-20', '09:00'));
-      expect(await yeniAlanlar(), ['tarih']);
+      expect(await yeniAlanlar(), {'gorev zaman'});
     });
 
     test('tarihsiz görev yarına saatsiz yazılır, geri alınınca gelen '
@@ -203,7 +200,7 @@ void main() {
       await yeniAlanlar();
 
       await Future.wait([geriAl(), geriAl()]);
-      expect(await yeniAlanlar(), ['tamamlanma']);
+      expect(await yeniAlanlar(), {'gorev tamamlanma'});
 
       // Yeniden tamamlanan görevi eski geri al açmaz.
       await depo.tamamla(k);

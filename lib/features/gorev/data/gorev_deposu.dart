@@ -57,7 +57,7 @@ class GorevDeposu extends Depo {
     await _etiketleriYaz(g.kimlik, etiketler);
     await kaydet('gorev', g.kimlik, [
       'ad',
-      if (g.notMetni != null) 'not',
+      if (g.notMetni != null) 'not_metni',
       'sira',
       if (g.tarih != null) 'tarih',
       if (g.saat != null) 'saat',
@@ -69,7 +69,7 @@ class GorevDeposu extends Depo {
     ]);
     for (final a in altlar) {
       await vt.into(vt.altGorevler).insert(a);
-      await kaydet('alt_gorev', a.kimlik, ['ad', 'sira']);
+      await kaydet('alt_gorev', a.kimlik, ['gorev', 'ad', 'sira']);
     }
   }
 

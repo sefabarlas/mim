@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9a, telefon tarafı
 
-28 Ara 2026 · @Sefa Barlas · **Onay bekliyor**
+28 Ara 2026 · @Sefa Barlas · **28 Aralık 2026’da onaylandı, yapılıyor**
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 
@@ -97,6 +97,7 @@ Google veya Apple penceresini kapatmak hata sayılmaz, yazı çıkmaz.
 ```
 degisiklik (tur, kayit, alan, zaman ms, bekliyor, silindi null, hazir blob null)  anahtar: kayit + alan
 esitlenen  (kayit)                      sunucuya ulaştığı bilinen kayıtlar
+cihaz      (kimlik, ad)                 hesaptaki telefonların adları
 yabanci    (kayit, etiket, zaman, veri) bu sürümün tanımadığı alanlar
 hesap      (tek satır: cihaz, alan, nesil, iz, sira, durum, son_esitleme, girisler)
 ```
@@ -144,18 +145,18 @@ Gelenler tek işlemde, şu sırayla işlenir:
 
 **Verdiği:** `Depo.kaydet(String tur, String kayit, List<String> sutunlar)` (sütunu alana çevirir), `Depo.kaldirildi(String tur, String kayit)`; `alanlar.dart` içinde `alanAdi(tur, sutun)`.
 
-- [ ] `birlikte.md`: onaylanan kararlar; “sonraki seferin kimliği”, “şifreleme” ve “yedek biçimi” satırları
-- [ ] Test yaz: 1–4. sürümden geçiş; `degisiklik` satırları alan başına en yeni zamana iner; satırı kalmamış kaydın `silinme`’si silindi işareti olur; görev, liste, etiket ve alt görevler birebir aynı
-- [ ] Test yaz: aynı alana iki yazma tek satır; ikincinin zamanı, saat geri alınsa bile en az birincininki + 1
-- [ ] Test yaz: `gorevKaldir`, `listeSil`, `etiketSil` ve alt görev silme yalnız silindi işareti bırakır; geri alınca işaret canlandı olur ve bütün dolu alanlar bekler
-- [ ] Test yaz: şemadaki her sütun ya `alanlar.dart` içindedir ya da eşitlenmeyenler listesindedir; yeni sütun unutulursa test düşer
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev test/features/cop test/features/yedek`. `degisiklik` satırlarını sayan eski testler yeni anlama uydurulur, silinmez
-- [ ] `fvm dart run drift_dev schema dump`, geçiş test şemaları
-- [ ] Commit: `feat(veri): şema 5, alan başına değişiklik işareti`
+- [x] `birlikte.md`: onaylanan kararlar; “sonraki seferin kimliği”, “şifreleme” ve “yedek biçimi” satırları
+- [x] Test yaz: 1–4. sürümden geçiş; `degisiklik` satırları alan başına en yeni zamana iner; satırı kalmamış kaydın `silinme`’si silindi işareti olur; görev, liste, etiket ve alt görevler birebir aynı
+- [x] Test yaz: aynı alana iki yazma tek satır; ikincinin zamanı, saat geri alınsa bile en az birincininki + 1
+- [x] Test yaz: `gorevKaldir`, `listeSil`, `etiketSil` ve alt görev silme yalnız silindi işareti bırakır; geri alınca işaret canlandı olur ve bütün dolu alanlar bekler
+- [x] Test yaz: şemadaki her sütun ya `alanlar.dart` içindedir ya da eşitlenmeyenler listesindedir; yeni sütun unutulursa test düşer
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev test/features/cop test/features/yedek`. `degisiklik` satırlarını sayan eski testler yeni anlama uydurulur, silinmez
+- [x] `fvm dart run drift_dev schema dump`, geçiş test şemaları
+- [x] Commit: `feat(veri): şema 5, alan başına değişiklik işareti`
 
 ## Görev 2: İki telefonda aynı çıkan kimlik ve sıra
 
-**Verdiği:** `sonrakiKimlik(String seri, String bitenKimlik)` = UUID v5(`seri`, `bitenKimlik`). Alt görevde de aynı seri, biten alt görevin kimliğiyle.
+**Verdiği:** `sonrakiKimlik(String seri, String bitenKimlik)` = UUID v5(`seri/bitenKimlik`). Alt görevde de aynı seri, biten alt görevin kimliğiyle.
 
 `seri` sunucuya yalnız şifreli gider; sunucu iki seferin aynı işin devamı olduğunu hesaplayamaz.
 

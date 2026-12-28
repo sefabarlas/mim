@@ -1,6 +1,7 @@
 import 'dart:io' show sleep;
 
 import 'package:drift/drift.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -153,27 +154,132 @@ class GorevEtiketleri extends Table {
   Set<Column<Object>> get primaryKey => {gorev, etiket};
 }
 
-/// Hangi kaydın hangi alanı ne zaman değişti. Senkron sonradan buna dayanır.
-/// Alanın değeri yazılmaz.
+/// Hangi kaydın hangi alanı en son ne zaman değişti ve gönderilecek mi. Alan
+/// başına tek satırdır; değer yazılmaz. Alanı boş satır kaydın kendisini
+/// anlatır: kalıcı silindi veya geri geldi.
 @DataClassName('DegisiklikKaydi')
 class Degisiklikler extends Table {
   @override
   String get tableName => 'degisiklik';
 
-  /// Yazılma sırası.
-  IntColumn get no => integer().autoIncrement()();
-
-  /// Kaydın tablosu: `gorev`, `alt_gorev`, `liste` veya `etiket`.
+  /// Kaydın türü: `gorev`, `alt_gorev`, `liste`, `etiket`, `cihaz`, `ayar`.
   TextColumn get tur => text()();
 
   /// Kaydın kimliği.
   TextColumn get kayit => text()();
 
-  /// Değişen alan.
+  /// Eşitlenen alan; `alanlar.dart`.
   TextColumn get alan => text()();
 
-  /// Değiştiği an.
-  DateTimeColumn get an => dateTime()();
+  /// Değiştiği an, UTC milisaniye.
+  IntColumn get zaman => integer()();
+
+  /// Sunucuya gönderilecek mi.
+  BoolColumn get bekliyor => boolean().withDefault(const Constant(true))();
+
+  /// Yalnız alanı boş satırda: silindi mi, canlandı mı.
+  BoolColumn get silindi => boolean().nullable()();
+
+  /// Gönderilmiş, yanıtı beklenen şifreli değer; yineleyince aynısı gider.
+  BlobColumn get hazir => blob().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kayit, alan};
+}
+
+/// Sunucuya ulaştığı bilinen kayıtlar.
+@DataClassName('EsitlenenKaydi')
+class Esitlenenler extends Table {
+  @override
+  String get tableName => 'esitlenen';
+
+  /// Kaydın kimliği.
+  TextColumn get kayit => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kayit};
+}
+
+/// Bu sürümün tanımadığı veya henüz yazamadığı değerler; atılmaz, saklanır.
+@DataClassName('YabanciKaydi')
+class Yabancilar extends Table {
+  @override
+  String get tableName => 'yabanci';
+
+  /// Kaydın sunucudaki kimliği.
+  BlobColumn get kayit => blob()();
+
+  /// Alanın sunucudaki etiketi.
+  BlobColumn get etiket => blob()();
+
+  /// Değiştiği an, UTC milisaniye.
+  IntColumn get zaman => integer()();
+
+  /// Şifreli değer.
+  BlobColumn get veri => blob()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kayit, etiket};
+}
+
+/// Hesaptaki telefonların adları.
+@DataClassName('CihazKaydi')
+class Cihazlar extends Table {
+  @override
+  String get tableName => 'cihaz';
+
+  /// Sunucunun verdiği kimlik.
+  TextColumn get kimlik => text()();
+
+  /// "Redmi Note 15".
+  TextColumn get ad => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kimlik};
+}
+
+/// Girilen hesap ve eşitlemenin kaldığı yer; girilmediyse satır yoktur. Jeton
+/// ve anahtar burada değil, telefonun kasasındadır.
+@DataClassName('HesapKaydi')
+class Hesaplar extends Table {
+  @override
+  String get tableName => 'hesap';
+
+  /// Hep 1; tek satır olsun diye.
+  IntColumn get tek => integer().withDefault(const Constant(1))();
+
+  /// Bu telefonun sunucudaki kimliği; kasadakiyle aynı olmalıdır.
+  TextColumn get cihaz => text()();
+
+  /// Kişisel alanın kimliği.
+  TextColumn get alan => text()();
+
+  /// Alanın nesli.
+  TextColumn get nesil => text()();
+
+  /// Son okunan sıra.
+  IntColumn get sira => integer().withDefault(const Constant(0))();
+
+  /// Girişten sonraki ilk okuma bitmedi mi.
+  BoolColumn get ilk => boolean().withDefault(const Constant(true))();
+
+  /// Eşitlemeyi durduran durum; `HesapDurumu` adı.
+  TextColumn get durum => text().nullable()();
+
+  /// Son başarılı eşitleme.
+  DateTimeColumn get sonEsitleme => dateTime().nullable()();
+
+  /// Bağlı girişler, virgülle: `google,apple`.
+  TextColumn get girisler => text().withDefault(const Constant(''))();
+
+  /// Hesaba son gönderilen veya oradan alınan ayarlar.
+  TextColumn get ayarlar => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {tek};
+
+  @override
+  List<String> get customConstraints => ['CHECK (tek = 1)'];
 }
 
 /// Bu telefona kurulan görev hatırlatmaları. Anı geçen satır, hatırlatmanın
@@ -247,6 +353,10 @@ void kilidiBekle(CommonDatabase vt) {
     Degisiklikler,
     Hatirlatmalar,
     Ayarlar,
+    Esitlenenler,
+    Yabancilar,
+    Cihazlar,
+    Hesaplar,
   ],
 )
 class Veritabani extends _$Veritabani {
@@ -254,7 +364,7 @@ class Veritabani extends _$Veritabani {
   new(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -277,9 +387,65 @@ class Veritabani extends _$Veritabani {
         await m.createTable(altGorevler);
         await m.addColumn(gorevler, gorevler.liste);
       }
+      // 5: hesap ve eşitleme (0.9.0).
+      if (eski < 5) {
+        await _degisiklikleriTopla(m);
+        await m.createTable(esitlenenler);
+        await m.createTable(yabancilar);
+        await m.createTable(cihazlar);
+        await m.createTable(hesaplar);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// 0.8'e kadar her değişiklik yeni bir satırdı; alan başına en yenisi kalır.
+  Future<void> _degisiklikleriTopla(Migrator m) async {
+    final gunluk = await customSelect(
+      'SELECT tur, kayit, alan, an FROM degisiklik ORDER BY no',
+    ).get();
+    final duran = {
+      for (final t in ['gorev', 'alt_gorev', 'liste', 'etiket'])
+        for (final s in await customSelect('SELECT kimlik FROM $t').get())
+          (t, s.read<String>('kimlik')),
+    };
+    final son = <(String, String, String), int>{};
+    for (final s in gunluk) {
+      final tur = s.read<String>('tur');
+      final kayit = s.read<String>('kayit');
+      final eskiAlan = s.read<String>('alan');
+      final String alan;
+      if (!duran.contains((tur, kayit))) {
+        if (eskiAlan != 'silinme') continue;
+        alan = isaretAlani;
+      } else {
+        // Geri alınmış silme hiçbir yere gitmedi; yalnız görevin çöpü alandır.
+        final adi =
+            esitlenenAlanlar[tur]![eskiAlan == 'not' ? 'not_metni' : eskiAlan];
+        if (adi == null) continue;
+        alan = adi;
+      }
+      final an = DateTime.parse(s.read<String>('an')).millisecondsSinceEpoch;
+      final eski = son[(tur, kayit, alan)];
+      if (eski == null || an > eski) son[(tur, kayit, alan)] = an;
+    }
+    await m.deleteTable('degisiklik');
+    await m.createTable(degisiklikler);
+    await batch(
+      (b) => b.insertAll(degisiklikler, [
+        for (final MapEntry(key: (tur, kayit, alan), value: zaman)
+            in son.entries)
+          DegisiklikKaydi(
+            tur: tur,
+            kayit: kayit,
+            alan: alan,
+            zaman: zaman,
+            bekliyor: true,
+            silindi: alan == isaretAlani ? true : null,
+          ),
+      ]),
+    );
+  }
 }
 
 /// [Gun] ile `YYYY-MM-DD` arasında çevirir.

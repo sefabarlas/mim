@@ -9,6 +9,7 @@ import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
+import '../../yardimci/degisiklik_izi.dart';
 import '../../yardimci/uygulama.dart';
 
 void main() {
@@ -104,17 +105,7 @@ void main() {
         for (final d in await vt.select(vt.degisiklikler).get())
           if (d.kayit == yeni) d.alan,
       ];
-      expect(alanlar, [
-        'ad',
-        'sira',
-        'tarih',
-        'saat',
-        'tekrar',
-        'seri',
-        'seri_tarih',
-        'seri_saat',
-        'etiketler',
-      ]);
+      expect(alanlar, ['ad', 'sira', 'zaman', 'etiketler']);
     });
   });
 
@@ -303,15 +294,7 @@ void main() {
       expect(await hepsi(), once);
       expect(await vt.select(vt.gorevEtiketleri).get(), hasLength(1));
       expect(await vt.select(vt.hatirlatmalar).get(), isEmpty);
-      final son = (await vt.select(vt.degisiklikler).get()).last;
-      expect(
-        [for (final d in await vt.select(vt.degisiklikler).get()) d]
-            .where((d) => d.kayit == yeni)
-            .last
-            .alan,
-        'silinme',
-      );
-      expect(son.kayit, anyOf(k, yeni));
+      expect(await DegisiklikIzi(vt).yeni(yeni), {'gorev silindi'});
     });
 
     test('yeni sefere dokunulduysa hiçbir şey değişmez', () async {

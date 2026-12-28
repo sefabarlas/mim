@@ -120,7 +120,7 @@ class ListeDeposu extends Depo {
     final gorevler = await _gorevKimlikleri(vt.gorevler.liste.equals(kimlik));
     await _listele(gorevler, null);
     await (vt.delete(vt.listeler)..where((l) => l.kimlik.equals(kimlik))).go();
-    await kaydet('liste', kimlik, ['silinme']);
+    await kaldirildi('liste', kimlik);
     return birKez(() async {
       // Bu arada aynı adla yenisi açıldıysa görevler ona döner.
       var hedef = await _adli(_listeAdlari, eski.ad);
@@ -170,7 +170,7 @@ class ListeDeposu extends Depo {
       vt.gorevEtiketleri,
     )..where((b) => b.etiket.equals(kimlik))).go();
     await (vt.delete(vt.etiketler)..where((e) => e.kimlik.equals(kimlik))).go();
-    await kaydet('etiket', kimlik, ['silinme']);
+    await kaldirildi('etiket', kimlik);
     for (final b in baglar) {
       await kaydet('gorev', b.gorev, ['etiketler']);
     }

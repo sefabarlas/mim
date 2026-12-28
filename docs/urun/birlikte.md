@@ -181,10 +181,15 @@ Diğerleri:
 - **Aynı ada düşen kayıtlar:** iki telefonda ayrı açılmış “Ev” listeleri tek listede birleşir, etiketler de böyle; kural bugünkü Türkçe ad karşılaştırmasıdır. Sıra numarası çakışırsa kimliğe bakılır, iki telefon aynı sırayı gösterir.
 - **Kapalı duran kendi telefonun** değişiklikleri sessiz bildirimle alır. iPhone bunu her zaman hemen yapmaz; açılınca tamamlanır.
 - **Temel hazır:** kalıcı kimlik, silindi bilgisi ve alan başına değişiklik zamanı ilk günden yazılıyor. Eklenecek olan, değişikliği gönderip alan parça.
-- **Sonraki seferin kimliği** bugün rastgele üretiliyor. Serinin kimliğinden ve gününden hesaplanır olmalı; yoksa iki telefon iki sefer açar. Alt görevleri için de böyle.
+- **Sonraki seferin kimliği** serinin ve biten seferin kimliğinden hesaplanır; rastgele olsaydı iki telefon iki sefer açardı, günden hesaplansaydı ayrı günlerde bitirince yine öyle olurdu. Alt görevleri için de böyle. Yine de iki açık sefer kalırsa günü ileride olan seride kalır, öbürü tek seferlik iş olur.
+- **Tarih, saat ve tekrar tek alandır;** ayrı birleşselerdi tarihi olmayan ama tekrarlayan iş çıkabilirdi.
+- **Ne zaman gider:** yazdıktan 2 saniye sonra, Mim’den çıkarken beklemeden. Mim açılınca hemen, açıkken dakikada bir alır. Mim kapalıyken bildirimden bitirilen iş Mim açılınca gider; Dilim 10’da hemen.
+- **Çıkıp yeniden girince** arada öbür telefonda kalıcı silinmiş iş, bu telefonda duruyorsa geri gelir.
+- **Yeni telefona ayarlardan** yalnız orada dokunulmamış olanlar gelir.
+- **Not** en çok 20.000 harftir; daha uzun eski not kısaltılmaz.
 - **Saat farkı:** telefonun saati yanlışsa “son değiştiren” şaşar. Sıralama yalnız telefonun saatine bırakılmaz: görülen değişikliğin üstüne yazılan her zaman sonradır, ileri giden saati sunucu düzeltir.
-- **Şifreleme** bilinen bir yöntemle (AES-256-GCM) ve platformların kendi kitaplıklarıyla yapılır; anahtar Keychain ve Keystore’da durur. Kendi yöntemimiz yazılmaz.
-- **Şema 5, yedek biçimi 2.** Eski yedekler yüklenmeye devam eder.
+- **Şifreleme** bilinen bir yöntemle (AES-256-GCM) ve iki telefonda da Google’ın BoringSSL kitaplığıyla yapılır; anahtar Keychain ve Keystore’da durur. Kendi yöntemimiz yazılmaz.
+- **Şema 5** Dilim 9a ile, **yedek biçimi 2** ortak listelerle (9b) gelir. Eski yedekler yüklenmeye devam eder.
 - **İlk eşitleme** parça parça gider, yarıda kalırsa kaldığı yerden sürer. Bitene kadar Ayarlar’da “340 görevden 120’si gönderildi” gibi yazar; Mim o sırada kullanılır.
 - **Bütün telefonlarda uyumlu sürüm gerekir.** Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
 - **Android’e `INTERNET` izni**, iPhone’a anlık bildirim yetkisi ve yeni bir uygulama eklentisi eklenir.

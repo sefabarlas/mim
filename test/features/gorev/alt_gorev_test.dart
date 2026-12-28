@@ -9,6 +9,7 @@ import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
+import '../../yardimci/degisiklik_izi.dart';
 import '../../yardimci/uygulama.dart';
 
 void main() {
@@ -55,10 +56,8 @@ void main() {
         .kimlik;
   }
 
-  Future<List<String>> degisenler(String kayit) async => [
-    for (final d in await vt.select(vt.degisiklikler).get())
-      if (d.kayit == kayit) '${d.tur} ${d.alan}',
-  ];
+  late DegisiklikIzi iz;
+  setUp(() => iz = DegisiklikIzi(vt));
 
   group('düzenleme', () {
     test('eklenir, işaretlenir ve ilerleme görünür', () async {
@@ -68,11 +67,12 @@ void main() {
       await altlar.isaretle('a1', tamam: true);
       await altlar.isaretle('a2', tamam: false);
       expect(await yazili(k), ['+süt', 'yumurta', 'ekmek']);
-      expect(await degisenler('a1'), [
+      expect(await iz.yeni('a1'), {
+        'alt_gorev gorev',
         'alt_gorev ad',
         'alt_gorev sira',
         'alt_gorev tamamlanma',
-      ]);
+      });
     });
 
     test('alt görevi olmayanın ilerlemesi yoktur', () async {
@@ -91,10 +91,11 @@ void main() {
 
     test('taşınır; yalnız yeri değişenler yazılır', () async {
       final k = await ekle(['a', 'b', 'c', 'd']);
-      final once = (await degisenler('a4')).length;
+      await iz.yeni();
       await altlar.tasi('a3', 0);
       expect(await yazili(k), ['c', 'a', 'b', 'd']);
-      expect(await degisenler('a4'), hasLength(once));
+      expect(await iz.yeni('a4'), isEmpty);
+      expect(await iz.yeni('a3'), {'alt_gorev sira'});
       await altlar.tasi('a3', 3);
       expect(await yazili(k), ['a', 'b', 'd', 'c']);
     });
@@ -125,9 +126,10 @@ void main() {
     test('açıklar da tamamlanır, geri alınca yalnız onlar açılır', () async {
       final k = await ekle(['+a', 'b', 'c']);
       simdi = simdi.add(const Duration(minutes: 5));
+      await iz.yeni();
       final geriAl = await depo.tamamla(k);
       expect(await yazili(k), ['+a', '+b', '+c']);
-      expect((await degisenler('a2')).last, 'alt_gorev tamamlanma');
+      expect(await iz.yeni('a2'), {'alt_gorev tamamlanma'});
       await geriAl!();
       expect(await yazili(k), ['+a', 'b', 'c']);
     });
@@ -162,10 +164,9 @@ void main() {
       await geriAl!();
       expect(await vt.select(vt.altGorevler).get(), once);
       expect(await acik(), k);
-      expect(
-        (await degisenler(yeni.altGorevler.first.kimlik)).last,
-        'alt_gorev silinme',
-      );
+      expect(await iz.yeni(yeni.altGorevler.first.kimlik), {
+        'alt_gorev silindi',
+      });
     });
 
     for (final (ad, dokun) in <(String, Future<void> Function(String))>[

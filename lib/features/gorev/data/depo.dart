@@ -1,11 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:meta/meta.dart';
+import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/geri_alma.dart';
 
 /// Depoların ortak tabanı: tek işlem ve değişiklik kaydı.
 ///
-/// Her yazma, değişen alanları aynı işlemde `degisiklik` tablosuna da yazar.
+/// Her yazma, değişen alanları aynı işlemde `degisiklik` tablosunda işaretler.
 abstract class Depo {
   /// `simdi` şu anki yerel zamanı, `kimlikUret` yeni bir UUID v7 verir.
   new(this.vt, {required this.simdi, required this.kimlikUret});
@@ -51,23 +52,16 @@ abstract class Depo {
     };
   }
 
-  /// Değişen [alanlar]ı yazar. Yalnız işlem içinden çağrılır.
+  /// Değişen [sutunlar]ı eşitlenmek üzere işaretler. Yalnız işlem içinden
+  /// çağrılır.
   @protected
-  Future<void> kaydet(String tur, String kayit, List<String> alanlar) async {
-    final an = simdi().toUtc();
-    for (final alan in alanlar) {
-      await vt
-          .into(vt.degisiklikler)
-          .insert(
-            DegisikliklerCompanion.insert(
-              tur: tur,
-              kayit: kayit,
-              alan: alan,
-              an: an,
-            ),
-          );
-    }
-  }
+  Future<void> kaydet(String tur, String kayit, List<String> sutunlar) =>
+      vt.batch((b) => b.degisti(tur, kayit, sutunlar, simdi()));
+
+  /// Kaydın kalıcı silindiğini işaretler. Yalnız işlem içinden çağrılır.
+  @protected
+  Future<void> kaldirildi(String tur, String kayit) =>
+      vt.batch((b) => b.kaldirildi(tur, kayit, simdi()));
 
   /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
   /// işlem içinden çağrılır.
@@ -75,7 +69,7 @@ abstract class Depo {
   Future<bool> gorevDegistir(GorevKaydi eski, GorevKaydi yeni) async {
     final alanlar = [
       if (yeni.ad != eski.ad) 'ad',
-      if (yeni.notMetni != eski.notMetni) 'not',
+      if (yeni.notMetni != eski.notMetni) 'not_metni',
       if (yeni.tarih != eski.tarih) 'tarih',
       if (yeni.saat != eski.saat) 'saat',
       if (yeni.oncelik != eski.oncelik) 'oncelik',
@@ -94,7 +88,7 @@ abstract class Depo {
   }
 
   /// Görevi alt görevleri, etiket bağları ve hatırlatmalarıyla kaldırır; çöp
-  /// kutusuna düşmez. Değişiklik kaydında yalnız silindi bilgisi kalır. Yalnız
+  /// kutusuna düşmez. Değişiklik kaydında yalnız silindi işareti kalır. Yalnız
   /// işlem içinden çağrılır.
   @protected
   Future<void> gorevKaldir(String kimlik) async {
@@ -111,15 +105,10 @@ abstract class Depo {
       vt.altGorevler,
     )..where((a) => a.gorev.equals(kimlik))).go();
     await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
-    for (final (tur, kayit) in [
-      for (final a in altlar) ('alt_gorev', a.kimlik),
-      ('gorev', kimlik),
-    ]) {
-      await (vt.delete(
-        vt.degisiklikler,
-      )..where((d) => d.kayit.equals(kayit))).go();
-      await kaydet(tur, kayit, ['silinme']);
+    for (final a in altlar) {
+      await kaldirildi('alt_gorev', a.kimlik);
     }
+    await kaldirildi('gorev', kimlik);
   }
 }
 
