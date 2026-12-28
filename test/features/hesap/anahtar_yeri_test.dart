@@ -110,13 +110,17 @@ void main() {
     );
   });
 
-  test('silince Mim’in bütün anahtarları gider, başka dosya durur', () async {
+  test('yalnız verilen izin anahtarı silinir', () async {
+    // Aynı iCloud'da başka birinin anahtarı da durabilir.
     await yer.koy(ornekAnahtar(1));
     await yer.koy(ornekAnahtar(2));
     dolap.ekle('baska-bir-dosya', [1]);
-    await yer.sil();
-    expect([for (final (d, _) in dolap.dosyalar) d.ad], ['baska-bir-dosya']);
-    await yer.sil();
+    final iz = (await Sifreleme.kur(ornekAnahtar(1))).iz;
+    await yer.sil(iz);
+    expect(await yer.bul(iz), isNull);
+    expect(dolap.dosyalar, hasLength(2));
+    await yer.sil(iz);
+    expect(dolap.dosyalar, hasLength(2));
   });
 
   test('yerin hatası olduğu gibi çıkar, anahtar yok sanılmaz', () async {

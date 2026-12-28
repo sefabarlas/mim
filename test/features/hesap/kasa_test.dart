@@ -37,6 +37,7 @@ void main() {
     jeton: 'gizli-jeton',
     anahtar: anahtar,
     googleHesabi: hesap,
+    icloud: hesap == null,
   );
 
   test('yazılan aynen okunur, silinince boştur', () async {
@@ -49,8 +50,8 @@ void main() {
       await kasa.yaz(yazilan);
       final k = (await kasa.oku())!;
       expect(
-        (k.cihaz, k.jeton, k.googleHesabi),
-        ('c1', 'gizli-jeton', yazilan.googleHesabi),
+        (k.cihaz, k.jeton, k.googleHesabi, k.icloud),
+        ('c1', 'gizli-jeton', yazilan.googleHesabi, yazilan.icloud),
       );
       expect(k.anahtar, yazilan.anahtar);
     }

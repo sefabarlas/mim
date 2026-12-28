@@ -93,7 +93,7 @@ class SahteBaglanti implements Sunucu {
   /// Atılacak hata; boşalana kadar her istekte atılır.
   SunucuHatasi? hata;
 
-  /// Bu kadar yazma sunucuya ulaşır ama yanıtı gelmez.
+  /// Bu kadar yazma veya giriş ekleme sunucuya ulaşır ama yanıtı gelmez.
   int kaybolacakYanit = 0;
 
   /// Yazma yanıtından hemen önce çalışır.
@@ -101,6 +101,9 @@ class SahteBaglanti implements Sunucu {
 
   /// Okuma yanıtından hemen önce çalışır.
   Future<void> Function()? okurken;
+
+  /// Hesap yanıtından hemen önce çalışır.
+  Future<void> Function()? benden;
 
   /// Bozuk sunucu: okuma hep "devamı var" der, sıra ilerlemez.
   bool takilanOkuma = false;
@@ -114,6 +117,19 @@ class SahteBaglanti implements Sunucu {
   /// Giden yazma istekleri.
   final List<({List<SunucuDegeri> canlandir, List<SunucuDegeri> degerler})>
   yazilanlar = [];
+
+  void _kaybet() {
+    if (kaybolacakYanit == 0) return;
+    kaybolacakYanit--;
+    throw const Ulasilamadi();
+  }
+
+  /// Belgenin sahibi. İçinde sayı taşıyan belge yalnız o sayıyla geçer.
+  static String _kisi(String belge, String sayi) {
+    if (!belge.contains(':')) return belge;
+    if (!belge.endsWith(':$sayi')) throw const BelgeGecersiz();
+    return belge.substring(0, belge.length - sayi.length - 1);
+  }
 
   (SahteHesap, String) _oturum(String ne) {
     istekler.add(ne);
@@ -140,13 +156,14 @@ class SahteBaglanti implements Sunucu {
     istekler.add('gir');
     if (hata case final h?) throw h;
     if (!_s._sayilar.remove(sayi)) throw const BelgeGecersiz();
+    final kisi = _kisi(belge, sayi);
     var h = _s._hesaplar
-        .where((h) => h._girisler[saglayici] == belge)
+        .where((h) => h._girisler[saglayici] == kisi)
         .firstOrNull;
     final yeni = h == null;
     if (h == null) {
       if (!_s.kayitAcik) throw const KayitKapali();
-      h = SahteHesap().._girisler[saglayici] = belge;
+      h = SahteHesap().._girisler[saglayici] = kisi;
       _s._hesaplar.add(h);
     }
     final cihaz = const Uuid().v4();
@@ -159,7 +176,7 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<Ben> ben() async {
     final (h, bu) = _oturum('ben');
-    return (
+    final yanit = (
       girisler: {...h._girisler.keys},
       cihazlar: [
         for (final MapEntry(key: c, value: b) in h._cihazlar.entries)
@@ -167,6 +184,8 @@ class SahteBaglanti implements Sunucu {
       ],
       alan: h.alan,
     );
+    await benden?.call();
+    return yanit;
   }
 
   @override
@@ -177,12 +196,14 @@ class SahteBaglanti implements Sunucu {
   }) async {
     final (h, _) = _oturum('girisEkle');
     if (!_s._sayilar.remove(sayi)) throw const BelgeGecersiz();
+    final kisi = _kisi(belge, sayi);
     for (final o in _s._hesaplar) {
-      if (o != h && o._girisler[saglayici] == belge) {
+      if (o != h && o._girisler[saglayici] == kisi) {
         throw const GirisKullaniliyor();
       }
     }
-    h._girisler[saglayici] = belge;
+    h._girisler[saglayici] = kisi;
+    _kaybet();
   }
 
   @override
@@ -353,10 +374,7 @@ class SahteBaglanti implements Sunucu {
       ],
     );
     await yazarken?.call();
-    if (kaybolacakYanit > 0) {
-      kaybolacakYanit--;
-      throw const Ulasilamadi();
-    }
+    _kaybet();
     return yanit;
   }
 

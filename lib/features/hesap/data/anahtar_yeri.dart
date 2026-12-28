@@ -112,10 +112,12 @@ class AnahtarYeri {
     return await bul(null) ?? (throw const AnahtarYerineUlasilamadi());
   }
 
-  /// Mim'in koyduğu bütün anahtarları siler.
-  Future<void> sil() async {
+  /// İzi [iz] olan anahtarı siler. Aynı yerde başka bir Mim hesabınınki de
+  /// durabilir; ona dokunulmaz.
+  Future<void> sil(Uint8List iz) async {
+    final ad = _ad(iz);
     for (final d in await _dolap.listele()) {
-      if (d.ad.startsWith(_onEk)) await _dolap.sil(d);
+      if (d.ad == ad) await _dolap.sil(d);
     }
   }
 

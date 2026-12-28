@@ -12,6 +12,7 @@ class KasaIcerigi {
     required this.jeton,
     this.anahtar,
     this.googleHesabi,
+    this.icloud = false,
   });
 
   /// Sunucunun bu telefona verdiği ad.
@@ -26,6 +27,28 @@ class KasaIcerigi {
   /// Anahtarın durduğu Drive'ın e-postası. Yalnız burada durur, hiçbir yere
   /// gönderilmez.
   final String? googleHesabi;
+
+  /// Bu telefonda Apple ile mi girildi. Yalnız o zaman telefonun iCloud'u
+  /// hesabın sahibinindir.
+  final bool icloud;
+
+  /// Aynı oturum, [anahtar] ile.
+  KasaIcerigi anahtarla(Uint8List anahtar) => KasaIcerigi(
+    cihaz: cihaz,
+    jeton: jeton,
+    anahtar: anahtar,
+    googleHesabi: googleHesabi,
+    icloud: icloud,
+  );
+
+  /// Aynı oturum; anahtar [hesap]ın Drive'ında da durur.
+  KasaIcerigi googleIle(String hesap) => KasaIcerigi(
+    cihaz: cihaz,
+    jeton: jeton,
+    anahtar: anahtar,
+    googleHesabi: hesap,
+    icloud: icloud,
+  );
 }
 
 /// Oturumun telefonda durduğu yer. Telefonun yedeğine girmez.
@@ -70,6 +93,7 @@ class TelefonKasasi implements Kasa {
         'jeton': yeni.jeton,
         if (yeni.anahtar case final a?) 'anahtar': base64Url.encode(a),
         'googleHesabi': ?yeni.googleHesabi,
+        if (yeni.icloud) 'icloud': true,
       }),
     ),
   );
@@ -99,6 +123,7 @@ class TelefonKasasi implements Kasa {
           jeton: jeton,
           anahtar: anahtar,
           googleHesabi: j['googleHesabi'] as String?,
+          icloud: j['icloud'] == true,
         );
       }
       return null;

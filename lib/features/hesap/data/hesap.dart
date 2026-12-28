@@ -1,0 +1,764 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+import 'package:mim/features/esitleme/data/birlestirici.dart';
+import 'package:mim/features/esitleme/data/esitleyici.dart';
+import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
+import 'package:mim/features/gorev/data/degisiklik.dart';
+import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/hesap/data/anahtar_yeri.dart';
+import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
+import 'package:mim/features/hesap/data/kasa.dart';
+import 'package:mim/features/hesap/data/kimlik.dart';
+
+/// Kişinin Google hesabındaki dolap; izin yoksa pencere ancak `sor` ile açılır.
+typedef DriveAc = Dolap Function(String hesap, {required bool sor});
+
+/// Bu telefonun hesabı: giriş, çıkış, telefonlar, anahtar ve eşitleme.
+///
+/// Oturum iki yerdedir: jeton ve anahtar [Kasa]da, eşitlemenin kaldığı yer
+/// `hesap` satırında. İkisi aynı girişten değilse telefon girilmemiş sayılır.
+/// Giriş ve çıkış dışında hiçbir işlem görevlere dokunmaz; girilmemişken ağa
+/// yalnız [gir] çıkar.
+class Hesap {
+  /// `baglan` verilen jetonla konuşan sunucuyu açar. `icloud` yalnız
+  /// iPhone'da vardır. `silindi`, görevler telefondan silinince çağrılır.
+  new(
+    this._vt, {
+    required this._kasa,
+    required this._kimlik,
+    required this._baglan,
+    required this._drive,
+    required this._icloud,
+    required this._telefonAdi,
+    required this._simdi,
+    required this._silindi,
+  });
+
+  final Veritabani _vt;
+  final Kasa _kasa;
+  final Kimlik _kimlik;
+  final Sunucu Function(String? jeton) _baglan;
+  final DriveAc _drive;
+  final Dolap? _icloud;
+  final Future<String> Function() _telefonAdi;
+  final DateTime Function() _simdi;
+  final Future<void> Function() _silindi;
+
+  /// Açık oturum. [_bakildi] olana kadar bilinmez.
+  _Oturum? _acik;
+  var _bakildi = false;
+  Future<void>? _acilis;
+
+  /// Birleşme sorusunun yanıtını bekleyen giriş.
+  _Giris? _soru;
+
+  /// Bulunamayan anahtar kendiliğinden aranacak mı: Mim açılınca bir kez,
+  /// ulaşılamadıysa yeniden.
+  var _aranacak = true;
+
+  Etkinlik _etkinlik = const Duruyor();
+  final _haber = StreamController<void>.broadcast();
+
+  /// Hesaptaki telefonlar; sunucudan son öğrenildiği gibi.
+  var _cihazlar = const <String, CihazOzeti>{};
+
+  Future<void> _sira = Future.value();
+
+  // --- Eşitleme ---
+
+  /// Eşitler; girilmediyse bir şey yapmaz. Anahtarın değiştiği bu sırada
+  /// öğrenilirse yenisi bir kez, pencere açmadan aranır. O an ulaşılamadıysa
+  /// sonraki eşitlemede yeniden denenir.
+  Future<void> esitle() async {
+    final oturum = await _oturumVarsa();
+    if (oturum == null) return;
+    final once = await _satir();
+    if (HesapDurumu.oku(once?.durum) != HesapDurumu.acilamadi) {
+      await oturum.esitleyici?.esitle();
+      final sonra = await _satir();
+      if (sonra == null) return;
+      if (HesapDurumu.oku(sonra.durum) != HesapDurumu.acilamadi) {
+        // Hesap başka telefonda sıfırlanmış, ilk yazan bu telefon olmuş
+        // olabilir; o zaman öbürü bu anahtarı arar.
+        if (sonra.nesil != once?.nesil) await anahtariKoru();
+        return;
+      }
+      _aranacak = true;
+      try {
+        // Hesaptaki kopya artık bu telefonun gönderdiği değildir.
+        await oturum.birlestirici?.hepsiBeklesin();
+      } on HesapDegisti {
+        return;
+      }
+    }
+    if (!_aranacak) return;
+    _aranacak = false;
+    try {
+      if (!await anahtariYenidenAra(sor: false)) return;
+    } on Object catch (h) {
+      final neden = _sorunu(h);
+      if (neden == null) rethrow;
+      _aranacak = const {
+        GirisSorunu.baglanamadi,
+        GirisSorunu.telefon,
+      }.contains(neden);
+      return;
+    }
+    await _acik?.esitleyici?.esitle();
+  }
+
+  /// Ekranların gördüğü; değiştikçe yenilenir.
+  Stream<HesapBilgisi> izle() => Stream.multi((dinleyen) {
+    var calisiyor = false;
+    var yeniden = false;
+    Future<void> bak([Object? _]) async {
+      yeniden = true;
+      if (calisiyor) return;
+      calisiyor = true;
+      try {
+        while (yeniden && !dinleyen.isClosed) {
+          yeniden = false;
+          dinleyen.add(await _bilgi());
+        }
+      } on Object catch (h, iz) {
+        dinleyen.addError(h, iz);
+      } finally {
+        calisiyor = false;
+      }
+    }
+
+    final dinlenenler = [
+      _haber.stream.listen(bak),
+      _vt
+          .tableUpdates(
+            TableUpdateQuery.onAllTables([
+              _vt.hesaplar,
+              _vt.degisiklikler,
+              _vt.cihazlar,
+            ]),
+          )
+          .listen(bak),
+    ];
+    dinleyen.onCancel = () => [for (final d in dinlenenler) d.cancel()].wait;
+    unawaited(bak());
+  });
+
+  Future<HesapBilgisi> _bilgi() async {
+    await _oturumVarsa();
+    final h = await _satir();
+    if (h == null) return const Girilmemis();
+    final adlar = {
+      for (final c in await _vt.select(_vt.cihazlar).get()) c.kimlik: c.ad,
+    };
+    final bekleyen = await Birlestirici.bekleyenSayisi(_vt).first;
+    return Girilmis(
+      hal: esitlemeHali(
+        durum: HesapDurumu.oku(h.durum),
+        sonEsitleme: h.sonEsitleme,
+        bekleyen: bekleyen,
+        etkinlik: _etkinlik,
+      ),
+      bekleyen: bekleyen,
+      girisler: _girisleri(h),
+      telefonlar: [
+        for (final c in {h.cihaz, ..._cihazlar.keys, ...adlar.keys})
+          (
+            cihaz: c,
+            ad: adlar[c],
+            platform: _cihazlar[c]?.platform,
+            sonEsitleme: _cihazlar[c]?.sonEsitleme,
+            bu: c == h.cihaz,
+          ),
+      ],
+    );
+  }
+
+  // --- Giriş ---
+
+  /// Girer. Drive izni ve iCloud, sunucuda hesap açılmadan denenir; yarıda
+  /// kalan girişten geriye bir şey kalmaz.
+  Future<GirisSonucu> gir(Saglayici saglayici) => _giris(() async {
+    await _sorudanVazgec();
+    final eski = await _oturum();
+    if (eski != null && await _durum() != HesapDurumu.cikarildi) {
+      throw StateError('Zaten girilmiş');
+    }
+    final kapi = _baglan(null);
+    final sayi = await kapi.girisBasla();
+    final (String? belge, String? google) = switch (saglayici) {
+      Saglayici.google => await _googlePenceresi(sayi),
+      Saglayici.apple => (await _kimlik.apple(sayi), null),
+    };
+    if (belge == null) return const Vazgecildi();
+    final dolap = google == null ? _icloud! : _drive(google, sor: false);
+    await dolap.listele();
+
+    final o = await kapi.gir(
+      saglayici,
+      belge: belge,
+      sayi: sayi,
+      platform: _icloud == null ? 'android' : 'ios',
+    );
+    var kasa = KasaIcerigi(
+      cihaz: o.cihaz,
+      jeton: o.jeton,
+      googleHesabi: google,
+      icloud: google == null,
+    );
+    try {
+      // Mim burada kapanırsa kasa hesapsız kalır, açılışta boşaltılır.
+      await _kasa.yaz(kasa);
+      if (await _anahtarBul(dolap, o.alan.iz) case final anahtar?) {
+        kasa = kasa.anahtarla(anahtar);
+        await _kasa.yaz(kasa);
+      }
+      final giris = _Giris(saglayici, o.alan, kasa, eski);
+      final gorev = o.alan.iz == null ? 0 : await _acikGorev();
+      if (gorev > 0) {
+        _soru = giris;
+        return Birlesecek(gorev);
+      }
+      await _yerles(giris);
+      return const Girdi();
+    } on Object {
+      await _geriAl(kasa, eski);
+      rethrow;
+    }
+  });
+
+  /// [Birlesecek] sorusuna "Birleştir" dendi.
+  Future<GirisSonucu> birlestir() => _giris(() async {
+    final giris = _soru ?? (throw StateError('Bekleyen giriş yok'));
+    _soru = null;
+    try {
+      await _yerles(giris);
+      return const Girdi();
+    } on Object {
+      await _geriAl(giris.kasa, giris.eski);
+      rethrow;
+    }
+  });
+
+  /// [Birlesecek] sorusundan vazgeçildi; telefon hesaptan çıkar.
+  Future<void> vazgec() => _sirada(_sorudanVazgec);
+
+  Future<void> _sorudanVazgec() async {
+    final giris = _soru;
+    if (giris == null) return;
+    _soru = null;
+    await _geriAl(giris.kasa, giris.eski);
+  }
+
+  /// Apple ile girilmiş hesaba Google'ı da bağlar ve anahtarı oraya da koyar.
+  /// Anahtar konamazsa [anahtariKoru] sonra yeniden dener.
+  Future<GirisSonucu> googleEkle() => _giris(() async {
+    final oturum = await _gerekenOturum();
+    final sayi = await oturum.sunucu.girisBasla();
+    final (belge, google) = await _googlePenceresi(sayi);
+    if (belge == null) return const Vazgecildi();
+    // Adres önce yazılır: yanıt kaybolursa bağlandığı sonradan öğrenilir ve
+    // anahtar yine konur. Bağlanana kadar Drive'a dokunulmaz.
+    final eski = oturum.kasa;
+    oturum.kasa = eski.googleIle(google!);
+    await _kasa.yaz(oturum.kasa);
+    try {
+      await _sunucuda(
+        oturum,
+        (s) => s.girisEkle(Saglayici.google, belge: belge, sayi: sayi),
+      );
+    } on SunucuHatasi catch (h) {
+      if (h is! Ulasilamadi) {
+        oturum.kasa = eski;
+        await _kasa.yaz(eski);
+      }
+      rethrow;
+    }
+    await _girisleriYaz({..._girisleri((await _satir())!), Saglayici.google});
+    await anahtariKoru();
+    return const Girdi();
+  });
+
+  Future<(String?, String?)> _googlePenceresi(String sayi) async {
+    final giris = await _kimlik.google(sayi);
+    if (giris == null) return (null, null);
+    if (await _kimlik.driveJetonu(giris.hesap, sor: true) == null) {
+      throw const IzinYok();
+    }
+    return (giris.belge, giris.hesap);
+  }
+
+  /// Telefonu hesaba yerleştirir; telefondaki her şey gönderilecek olur.
+  Future<void> _yerles(_Giris g) async {
+    final oturum = await _oturumKur(g.kasa);
+    // İşaretlemek anahtar istemez; o gelene kadar her şey gönderilmemiştir.
+    final isaretleyen =
+        oturum.birlestirici ?? await _birlestirici(g.kasa.cihaz, Uint8List(32));
+    final ad = await _telefonAdi();
+    await kayitIslemi(_vt, () async {
+      await _hesabiBosalt();
+      await _vt
+          .into(_vt.hesaplar)
+          .insert(
+            HesaplarCompanion.insert(
+              cihaz: g.kasa.cihaz,
+              alan: g.alan.id,
+              nesil: g.alan.nesil,
+              girisler: Value(g.saglayici.name),
+              durum: Value(
+                g.kasa.anahtar == null ? HesapDurumu.acilamadi.name : null,
+              ),
+            ),
+          );
+      await _adYaz(g.kasa.cihaz, ad);
+      await isaretleyen.hepsiBeklesin();
+    });
+    _acikYap(oturum);
+  }
+
+  /// Sunucudaki telefon kaydını siler, kasayı girişten önceki hâline getirir.
+  Future<void> _geriAl(KasaIcerigi kasa, _Oturum? eski) async {
+    _sunucudanCik(kasa);
+    try {
+      if (eski == null) {
+        await _kasa.sil();
+      } else {
+        await _kasa.yaz(eski.kasa);
+      }
+    } on KasaHatasi {
+      // Hesap satırıyla tutmayan kasa sonraki açılışta boşaltılır.
+    }
+  }
+
+  // --- Çıkış ve silme ---
+
+  /// Bu telefonu hesaptan çıkarır; internet gerekmez. [sil] ise görevler
+  /// telefondan da silinir. Bu bir silme değildir: hesaba bildirilmez, görevler
+  /// orada ve öbür telefonlarda durur.
+  Future<void> cik({required bool sil}) => _sirada(() async {
+    final oturum = await _oturumVarsa();
+    await _ayril(sil: sil);
+    if (oturum != null) _sunucudanCik(oturum.kasa);
+    _googledanCik();
+    if (sil) await _silindi();
+  });
+
+  /// Hesabı ve sunucudaki kopyayı siler. Görevler telefonlarda kalır. Sunucu
+  /// silmeden telefonda bir şey değişmez.
+  Future<void> hesapSil() => _sirada(() async {
+    final oturum = await _gerekenOturum();
+    final ben = await _sunucuda(oturum, (s) async {
+      final ben = await s.ben();
+      await s.hesapSil();
+      return ben;
+    });
+    await _ayril(sil: false);
+    final iz = ben.alan.iz ?? oturum.birlestirici?.iz;
+    for (final dolap in _dolaplar(oturum.kasa, ben.girisler, sor: false)) {
+      try {
+        if (iz != null) await AnahtarYeri(dolap).sil(iz);
+      } on AnahtarYeriHatasi {
+        // Açtığı bir şey kalmadı; durması görevleri göstermez.
+      }
+    }
+    _googledanCik();
+  });
+
+  /// Oturumu telefondan kaldırır.
+  Future<void> _ayril({required bool sil}) async {
+    await kayitIslemi(_vt, () async {
+      await _hesabiBosalt();
+      if (!sil) return;
+      for (final t in <TableInfo<Table, Object?>>[
+        _vt.hatirlatmalar,
+        _vt.gorevEtiketleri,
+        _vt.altGorevler,
+        _vt.gorevler,
+        _vt.etiketler,
+        _vt.listeler,
+        _vt.degisiklikler,
+      ]) {
+        await _vt.delete(t).go();
+      }
+    });
+    _acikYap(null);
+    try {
+      await _kasa.sil();
+    } on KasaHatasi {
+      // Hesap satırı olmayan kasa sonraki açılışta boşaltılır.
+    }
+  }
+
+  /// Sonraki girişte hesap yeniden seçilebilsin diye.
+  void _googledanCik() => unawaited(
+    _kimlik.googledanCik().catchError((_) {}, test: (h) => h is KimlikHatasi),
+  );
+
+  /// Hesaba ait satırları kaldırır; görevler ve gönderilmemiş değişiklikler
+  /// durur. Başka hesaba girilebileceği için o anahtarla şifreli hiçbir şey ve
+  /// o hesabın telefonları kalmaz.
+  Future<void> _hesabiBosalt() async {
+    for (final t in <TableInfo<Table, Object?>>[
+      _vt.hesaplar,
+      _vt.cihazlar,
+      _vt.esitlenenler,
+      _vt.yabancilar,
+    ]) {
+      await _vt.delete(t).go();
+    }
+    await (_vt.delete(
+      _vt.degisiklikler,
+    )..where((d) => d.tur.equals('cihaz'))).go();
+    await _hazirlariBirak();
+  }
+
+  Future<void> _hazirlariBirak() => _vt
+      .update(_vt.degisiklikler)
+      .write(const DegisikliklerCompanion(hazir: Value(null)));
+
+  /// İnternet yoksa kayıt orada kalır; öbür telefondan çıkarılabilir.
+  void _sunucudanCik(KasaIcerigi kasa) => unawaited(
+    _baglan(kasa.jeton)
+        .cihazSil(kasa.cihaz)
+        .catchError((_) {}, test: (h) => h is SunucuHatasi),
+  );
+
+  // --- Telefonlar ---
+
+  /// Girişleri ve telefonları sunucudan yeniler; hesaptan çıkmış telefonların
+  /// adını kaldırır.
+  Future<void> tazele() async {
+    final oturum = await _oturumVarsa();
+    if (oturum == null) return;
+    // Yeni giren telefonun adı ancak sunucuda kaydı varken gelir; bu yüzden
+    // önce adlara, sonra kayıtlara bakılır.
+    final once = {
+      for (final c in await _vt.select(_vt.cihazlar).get()) c.kimlik,
+    };
+    final ben = await _sunucuda(oturum, (s) => s.ben());
+    final cihazlar = {for (final c in ben.cihazlar) c.cihaz: c};
+    await kayitIslemi(_vt, () async {
+      // Arada çıkılmışsa yazılacak hesap da yoktur.
+      if ((await _satir())?.cihaz != oturum.kasa.cihaz) return;
+      _cihazlar = cihazlar;
+      await _girisleriYaz(ben.girisler);
+      await _adlariKaldir(
+        once.difference({oturum.kasa.cihaz, ...cihazlar.keys}),
+      );
+    });
+    _haber.add(null);
+  }
+
+  /// Öbür telefonu hesaptan çıkarır. Orada eşitleme durur, görevler kalır.
+  Future<void> telefonCikar(String cihaz) => _sirada(() async {
+    final oturum = await _gerekenOturum();
+    try {
+      await _sunucuda(oturum, (s) => s.cihazSil(cihaz));
+    } on Yok {
+      // Zaten çıkmış.
+    }
+    _cihazlar = {..._cihazlar}..remove(cihaz);
+    await _adlariKaldir({cihaz});
+    _haber.add(null);
+  });
+
+  Future<void> _adYaz(String cihaz, String ad) async {
+    await _vt
+        .into(_vt.cihazlar)
+        .insertOnConflictUpdate(
+          CihazlarCompanion.insert(kimlik: cihaz, ad: ad),
+        );
+    await _vt.batch((b) => b.degisti('cihaz', cihaz, ['ad'], _simdi()));
+  }
+
+  Future<void> _adlariKaldir(Set<String> cihazlar) async {
+    if (cihazlar.isEmpty) return;
+    await kayitIslemi(_vt, () async {
+      await (_vt.delete(
+        _vt.cihazlar,
+      )..where((c) => c.kimlik.isIn(cihazlar))).go();
+      await _vt.batch((b) {
+        for (final c in cihazlar) {
+          b.kaldirildi('cihaz', c, _simdi());
+        }
+      });
+    });
+  }
+
+  Future<void> _girisleriYaz(Set<Saglayici> girisler) => _vt
+      .update(_vt.hesaplar)
+      .write(
+        HesaplarCompanion(
+          girisler: Value([for (final g in girisler) g.name].join(',')),
+        ),
+      );
+
+  static Set<Saglayici> _girisleri(HesapKaydi h) => {
+    for (final ad in h.girisler.split(',')) ?Saglayici.values.asNameMap()[ad],
+  };
+
+  // --- Anahtar ---
+
+  /// Hesaptaki görevleri açan anahtarı yeniden arar; bulursa `true`. Yeni
+  /// anahtar yalnız hesapta veri yoksa üretilir.
+  Future<bool> anahtariYenidenAra({bool sor = true}) => _sirada(() async {
+    final oturum = await _oturum();
+    if (oturum == null) return false;
+    final ben = await _sunucuda(oturum, (s) => s.ben());
+    AnahtarYeriHatasi? hata;
+    for (final dolap in _dolaplar(oturum.kasa, ben.girisler, sor: sor)) {
+      try {
+        if (await _anahtarBul(dolap, ben.alan.iz) case final anahtar?) {
+          await _anahtarla(oturum, anahtar, ben.alan.nesil);
+          return true;
+        }
+      } on AnahtarYeriHatasi catch (h) {
+        hata ??= h;
+      }
+    }
+    if (hata != null) throw hata;
+    return false;
+  });
+
+  /// Sunucudaki açılamayan kopyayı siler; telefondaki görevler yeni anahtarla
+  /// gider. Yeni anahtar yerine konmadan hiçbir şey silinmez. Eski anahtar bu
+  /// arada geri gelmişse de silinmez, kopya onunla açılır.
+  Future<void> sifirla() => _sirada(() async {
+    final oturum = await _gerekenOturum();
+    final ben = await _sunucuda(oturum, (s) => s.ben());
+    final dolaplar = _dolaplar(oturum.kasa, ben.girisler, sor: true);
+    if (dolaplar.isEmpty) throw const AnahtarYerineUlasilamadi();
+    if (ben.alan.iz case final iz?) {
+      for (final dolap in dolaplar) {
+        if (await AnahtarYeri(dolap).bul(iz) case final duran?) {
+          await _anahtarla(oturum, duran, ben.alan.nesil);
+          return;
+        }
+      }
+    }
+    final anahtar = await AnahtarYeri(dolaplar.first).bulVeyaKoy(_yeniAnahtar);
+    final alan = await _sunucuda(
+      oturum,
+      (s) => s.sifirla(ben.alan.id, nesil: ben.alan.nesil),
+    );
+    await _anahtarla(oturum, anahtar, alan.nesil);
+  });
+
+  /// Anahtarın Drive'da ve iCloud'da durduğuna bakar, yoksa koyar. Sessizdir:
+  /// pencere açmaz, olmazsa hata vermez.
+  Future<void> anahtariKoru() async {
+    final oturum = await _oturumVarsa();
+    final h = await _satir();
+    final anahtar = oturum?.kasa.anahtar;
+    if (oturum == null || h == null || anahtar == null) return;
+    if (HesapDurumu.oku(h.durum)?.bekler ?? false) return;
+    for (final dolap in _dolaplar(oturum.kasa, _girisleri(h), sor: false)) {
+      try {
+        await AnahtarYeri(dolap).koy(anahtar);
+      } on AnahtarYeriHatasi {
+        // Sonra yeniden denenir.
+      }
+    }
+  }
+
+  static Future<Uint8List?> _anahtarBul(Dolap dolap, Uint8List? iz) =>
+      iz == null
+      ? AnahtarYeri(dolap).bulVeyaKoy(_yeniAnahtar)
+      : AnahtarYeri(dolap).bul(iz);
+
+  static Uint8List _yeniAnahtar() {
+    final zar = Random.secure();
+    return Uint8List.fromList([for (var i = 0; i < 32; i++) zar.nextInt(256)]);
+  }
+
+  /// Oturumu [anahtar]la yeniden açar: her şey sıfırdan okunur ve gönderilir.
+  Future<void> _anahtarla(
+    _Oturum oturum,
+    Uint8List anahtar,
+    String nesil,
+  ) async {
+    final kasa = oturum.kasa.anahtarla(anahtar);
+    final yeni = await _oturumKur(kasa);
+    await _kasa.yaz(kasa);
+    await kayitIslemi(_vt, () async {
+      await _hazirlariBirak();
+      await yeni.birlestirici!.bastan(nesil);
+      await yeni.birlestirici!.hesabaYaz(
+        const HesaplarCompanion(durum: Value(null)),
+      );
+    });
+    _acikYap(yeni);
+  }
+
+  /// Bu telefonun ulaşabildiği anahtar yerleri.
+  List<Dolap> _dolaplar(
+    KasaIcerigi kasa,
+    Set<Saglayici> girisler, {
+    required bool sor,
+  }) => [
+    if (girisler.contains(Saglayici.google))
+      if (kasa.googleHesabi case final h?) _drive(h, sor: sor),
+    if (kasa.icloud) ?_icloud,
+  ];
+
+  // --- Oturum ---
+
+  /// Açık oturum; girilmediyse `null`. İlk seferde kasa ile `hesap` satırını
+  /// karşılaştırır: telefon yedeğinden dönen Mim'de kasa, silinip yeniden
+  /// kurulan iPhone'da satır yoktur. Kasa açılamıyorsa [KasaHatasi] atar ve
+  /// hiçbir şeyi temizlemez.
+  Future<_Oturum?> _oturum() async {
+    if (!_bakildi) {
+      await (_acilis ??= _bak().whenComplete(() => _acilis = null));
+    }
+    return _acik;
+  }
+
+  Future<_Oturum?> _oturumVarsa() async {
+    try {
+      return await _oturum();
+    } on KasaHatasi {
+      return null;
+    }
+  }
+
+  Future<_Oturum> _gerekenOturum() async =>
+      await _oturum() ?? (throw StateError('Girilmemiş'));
+
+  Future<void> _bak() async {
+    final h = await _satir();
+    final kasa = await _kasa.oku();
+    if (h?.cihaz != kasa?.cihaz) {
+      if (h != null) await kayitIslemi(_vt, _hesabiBosalt);
+      if (kasa != null) await _kasa.sil();
+    } else if (h != null && kasa != null) {
+      final oturum = await _oturumKur(kasa);
+      final ad = await _telefonAdi();
+      final duran = await (_vt.select(
+        _vt.cihazlar,
+      )..where((c) => c.kimlik.equals(kasa.cihaz))).getSingleOrNull();
+      if (duran?.ad != ad) {
+        await kayitIslemi(_vt, () => _adYaz(kasa.cihaz, ad));
+      }
+      _acikYap(oturum);
+    }
+    _bakildi = true;
+  }
+
+  Future<_Oturum> _oturumKur(KasaIcerigi kasa) async {
+    final sunucu = _baglan(kasa.jeton);
+    final anahtar = kasa.anahtar;
+    if (anahtar == null) return _Oturum(sunucu, kasa);
+    final birlestirici = await _birlestirici(kasa.cihaz, anahtar);
+    return _Oturum(
+      sunucu,
+      kasa,
+      birlestirici: birlestirici,
+      esitleyici: Esitleyici(sunucu, birlestirici, simdi: _simdi),
+    );
+  }
+
+  Future<Birlestirici> _birlestirici(String cihaz, Uint8List anahtar) async =>
+      Birlestirici(
+        _vt,
+        await Sifreleme.kur(anahtar),
+        cihaz: cihaz,
+        simdi: _simdi,
+      );
+
+  void _acikYap(_Oturum? yeni) {
+    _acik = yeni;
+    if (yeni == null) {
+      _cihazlar = const {};
+      _aranacak = true;
+    }
+    _etkinligeBak();
+    yeni?.esitleyici?.etkinlik.addListener(() {
+      if (_acik == yeni) _etkinligeBak();
+    });
+  }
+
+  void _etkinligeBak() {
+    _etkinlik = _acik?.esitleyici?.etkinlik.value ?? const Duruyor();
+    _haber.add(null);
+  }
+
+  Future<HesapKaydi?> _satir() => _vt.select(_vt.hesaplar).getSingleOrNull();
+
+  Future<HesapDurumu?> _durum() async =>
+      HesapDurumu.oku((await _satir())?.durum);
+
+  /// Yedek özetindeki gibi: bitmemiş ve çöpte olmayan görevler.
+  Future<int> _acikGorev() => _vt.gorevler
+      .count(where: (g) => g.tamamlanma.isNull() & g.silinme.isNull())
+      .getSingle();
+
+  /// Sunucu bu telefonu tanımıyorsa çıkarılmış demektir.
+  Future<T> _sunucuda<T>(_Oturum oturum, Future<T> Function(Sunucu) is_) async {
+    try {
+      return await is_(oturum.sunucu);
+    } on GirisGerekli {
+      await (_vt.update(_vt.hesaplar)
+            ..where((h) => h.cihaz.equals(oturum.kasa.cihaz)))
+          .write(HesaplarCompanion(durum: Value(HesapDurumu.cikarildi.name)));
+      rethrow;
+    }
+  }
+
+  /// Oturumu değiştiren işler üst üste binmez.
+  Future<T> _sirada<T>(Future<T> Function() is_) {
+    final sonuc = _sira.then((_) => is_());
+    _sira = sonuc.then((_) {}, onError: (_) {});
+    return sonuc;
+  }
+
+  Future<GirisSonucu> _giris(Future<GirisSonucu> Function() is_) =>
+      _sirada(() async {
+        try {
+          return await is_();
+        } on Object catch (h) {
+          if (_sorunu(h) case final neden?) return Girilemedi(neden);
+          rethrow;
+        }
+      });
+
+  /// Beklenen hataların kişiye söylenecek karşılığı; öbürleri `null`.
+  static GirisSorunu? _sorunu(Object hata) => switch (hata) {
+    KayitKapali() => GirisSorunu.kayitKapali,
+    GirisKullaniliyor() => GirisSorunu.kullaniliyor,
+    Guncelle() => GirisSorunu.guncelle,
+    IzinYok() => GirisSorunu.izinYok,
+    IcloudKapali() => GirisSorunu.icloudKapali,
+    YerDolu() => GirisSorunu.yerDolu,
+    KasaHatasi() => GirisSorunu.telefon,
+    SunucuHatasi() ||
+    KimlikHatasi() ||
+    AnahtarYerineUlasilamadi() => GirisSorunu.baglanamadi,
+    _ => null,
+  };
+}
+
+/// Açık oturum; anahtar yoksa eşitleyicisi de yoktur.
+class _Oturum {
+  new(this.sunucu, this.kasa, {this.birlestirici, this.esitleyici});
+
+  final Sunucu sunucu;
+  KasaIcerigi kasa;
+  final Birlestirici? birlestirici;
+  final Esitleyici? esitleyici;
+}
+
+/// Sunucudan alınmış, telefona daha yerleşmemiş giriş. [eski], çıkarılmış
+/// telefonun önceki oturumudur.
+class _Giris {
+  const new(this.saglayici, this.alan, this.kasa, this.eski);
+
+  final Saglayici saglayici;
+  final Alan alan;
+  final KasaIcerigi kasa;
+  final _Oturum? eski;
+}

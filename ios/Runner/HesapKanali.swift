@@ -58,6 +58,7 @@ final class HesapKanali: NSObject {
         try await dolap.sil(ad)
         return nil
       }
+    case "telefonAdi": sonuc(UIDevice.current.name)
     default: sonuc(FlutterMethodNotImplemented)
     }
   }

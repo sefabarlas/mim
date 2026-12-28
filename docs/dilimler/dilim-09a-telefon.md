@@ -290,18 +290,36 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 
 Giriş sırası: sayı → Google veya Apple penceresi → Drive izni → `POST /v1/giris` → anahtarı bul → gerekiyorsa “Görevlerin birleşecek” → eşitle. İzin, sunucuda hesap açılmadan alınır; vazgeçen veya izin vermeyen kişiden geriye hiçbir şey kalmaz.
 
-- [ ] Test yaz: izin yok, vazgeç, ağ koptu, kayıt kapalı: her birinde kasa ve `hesap` boş; sunucuda telefon kaydı yok
-- [ ] Test yaz: birleşme sorusu yalnız telefonda açık görev ve hesapta veri varken çıkar; sayı, yedek özetindeki açık görev sayımıdır
-- [ ] Test yaz: girişten sonraki ilk okumada hesapta kalıcı silinmiş görünen, ama bu telefonda duran iş canlandırılır ve öbür telefona da döner
-- [ ] Test yaz: hesapta veri var, anahtar yok: `Acilamadi`; yeni anahtar üretilmez, hiçbir şey gönderilmez
-- [ ] Test yaz: `cik(sil: true)`: telefonda görev, hatırlatma ve değişiklik işareti kalmaz, **sunucuya hiçbir silme gitmez**, öbür telefonda görevler durur, yeniden girince hepsi gelir
-- [ ] Test yaz: `cik(sil: false)` sonra düzenle, sil, yeniden gir: değişiklikler ve silme gider, kaybolan yok; internetsizken de çıkılır
-- [ ] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur. `hesap` satırı hiç yokken dolu kasa da böyledir (iPhone’da silinip yeniden kurulan Mim). Telefon kasayı o an açamıyorsa (`KasaHatasi`) hiçbir şey temizlenmez
-- [ ] Test yaz: `hesapSil` sunucuda başarılı olmadan telefonda bir şey değişmez; sonra anahtar Drive ve iCloud’dan da silinir
-- [ ] Test yaz: `googleEkle`: önce bağlanır, sonra anahtar konur; bağlanamazsa Drive’a yazılmaz. Anahtar konamazsa sonraki açılışta konur
-- [ ] Test yaz: `sifirla` sonrası telefondaki görevler yeni anahtarla gider; öbür telefon `bastan` alıp yeni anahtarı bulur
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap`
-- [ ] Commit: `feat(hesap): giriş, çıkış, silme ve sıfırlama`
+- [x] Test yaz: izin yok, vazgeç, ağ koptu, kayıt kapalı: her birinde kasa ve `hesap` boş; sunucuda telefon kaydı yok
+- [x] Test yaz: birleşme sorusu yalnız telefonda açık görev ve hesapta veri varken çıkar; sayı, yedek özetindeki açık görev sayımıdır
+- [x] Test yaz: girişten sonraki ilk okumada hesapta kalıcı silinmiş görünen, ama bu telefonda duran iş canlandırılır ve öbür telefona da döner
+- [x] Test yaz: hesapta veri var, anahtar yok: `Acilamadi`; yeni anahtar üretilmez, hiçbir şey gönderilmez
+- [x] Test yaz: `cik(sil: true)`: telefonda görev, hatırlatma ve değişiklik işareti kalmaz, **sunucuya hiçbir silme gitmez**, öbür telefonda görevler durur, yeniden girince hepsi gelir
+- [x] Test yaz: `cik(sil: false)` sonra düzenle, sil, yeniden gir: değişiklikler ve silme gider, kaybolan yok; internetsizken de çıkılır
+- [x] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur. `hesap` satırı hiç yokken dolu kasa da böyledir (iPhone’da silinip yeniden kurulan Mim). Telefon kasayı o an açamıyorsa (`KasaHatasi`) hiçbir şey temizlenmez
+- [x] Test yaz: `hesapSil` sunucuda başarılı olmadan telefonda bir şey değişmez; sonra anahtar Drive ve iCloud’dan da silinir
+- [x] Test yaz: `googleEkle`: önce bağlanır, sonra anahtar konur; bağlanamazsa Drive’a yazılmaz. Anahtar konamazsa sonraki açılışta konur
+- [x] Test yaz: `sifirla` sonrası telefondaki görevler yeni anahtarla gider; öbür telefon `bastan` alıp yeni anahtarı bulur
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap`
+- [x] Commit: `feat(hesap): giriş, çıkış, silme ve sıfırlama`
+
+**Planda yazmayan, yaparken seçilenler:**
+
+- Drive’a ve iCloud’a girişten önce bir kez bakılır; kapalı veya ulaşılamıyorsa sunucuda hesap hiç açılmaz. Sunucudan sonra bir şey ters giderse yalnız bu telefonun kaydı silinir, hesap silinmez: o arada başka telefon girmiş olabilir.
+- Anahtar bulunamasa da “Görevlerin birleşecek” önce sorulur; anahtar sonra gelince ayrıca sorulmaz.
+- Birleşme sorusu açıkken Mim kapanırsa girilmemiş sayılır.
+- Bulunamayan anahtar Mim açılınca ve değiştiği eşitlerken öğrenilince bir kez, pencere açmadan aranır (`esitle`); o an ulaşılamadıysa sonraki eşitlemede yeniden.
+- Eklenen üç işlem: `esitle()`, `tazele()` (telefonları ve girişleri yeniler, çıkmış telefonların adını kaldırır), `anahtariKoru()` (anahtar yerinde yoksa sessizce koyar; Görev 10 günde bir çağırır).
+- Telefonun adı Android’de ayarlardaki cihaz adı, iPhone’da “iPhone”dur.
+- `Girilmis.bekleyen`, hâl ne olursa olsun gönderilmemiş kayıt sayısıdır; anahtar yokken her şey gönderilmemiş sayılır. Çıkış uyarısı (Görev 11) buna bakar.
+- İnternetsiz çıkan telefonun kaydı sunucuda kalır; öbür telefondan çıkarılabilir.
+- Apple ile giren telefon, hesaba başka telefonda eklenen Google’ın adresini bilmez. Hesap oradan silinirse Drive’daki anahtar durur; açtığı bir şey kalmamıştır.
+
+**Bağımsız inceleme (28 Aralık 2026):** yedi bulgu, hepsi düşen testle gösterilip düzeltildi. Öne çıkanlar:
+
+- **Sıfırdan başla**, anahtar o arada Drive’a dönmüşse açılabilecek kopyayı silerdi. Artık önce anahtar yeniden aranır; bulunursa hiçbir şey silinmez.
+- iPhone’da Google ile girilince, hesapta Apple da varsa anahtar o telefonun iCloud’una da konurdu; telefon başkasınınsa onun iCloud’una. Artık yalnız Apple ile girilen telefonda iCloud’a bakılır ve yalnız hesabın kendi anahtarı silinir.
+- **Google’ı da ekle** derken yanıt kaybolursa hesap bağlanır ama anahtar Drive’a hiç konmazdı.
 
 ## Görev 10: Bekçi ve yedek
 

@@ -47,6 +47,9 @@ class SahteDolap implements Dolap {
   /// Bir sonraki yazmadan hemen önce çalışır.
   Future<void> Function()? yazmadanOnce;
 
+  /// Bir sonraki silmeden hemen önce çalışır.
+  Future<void> Function()? silmedenOnce;
+
   /// Açıkken yazılan hiçbir yere gitmez.
   bool yazilaniYut = false;
 
@@ -92,6 +95,9 @@ class SahteDolap implements Dolap {
 
   @override
   Future<void> sil(DolapDosyasi dosya) async {
+    final once = silmedenOnce;
+    silmedenOnce = null;
+    await once?.call();
     _denetle();
     dosyalar.removeWhere((d) => d.$1.kimlik == dosya.kimlik);
   }

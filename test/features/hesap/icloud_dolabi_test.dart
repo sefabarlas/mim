@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
 import 'package:mim/features/hesap/data/hesap_kanali.dart';
 import 'package:mim/features/hesap/data/icloud_dolabi.dart';
@@ -47,7 +48,7 @@ void main() {
       (await dolap.listele()).single.olusma,
       DateTime.fromMillisecondsSinceEpoch(1798448400000, isUtc: true),
     );
-    await yer.sil();
+    await yer.sil((await Sifreleme.kur(ornekAnahtar())).iz);
     expect(kayitlar, isEmpty);
   });
 
