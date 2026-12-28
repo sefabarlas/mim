@@ -232,8 +232,10 @@ void main() {
   });
 
   test('adres bulunamayınca internet yok sayılır', () async {
+    // Ad 63 harfi aştığı için telefon ağa hiç sormaz; bazı ağlar olmayan
+    // adrese de yanıt verir.
     await expectLater(
-      HttpSunucu(Uri.parse('https://yok.invalid')).girisBasla(),
+      HttpSunucu(Uri.parse('https://${'a' * 64}.invalid')).girisBasla(),
       throwsA(isA<Ulasilamadi>().having((h) => h.internetYok, 'yok', isTrue)),
     );
     // Adres var, kapı kapalı: sunucu yanıt vermiyor.
