@@ -209,13 +209,13 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 **Sonuç:** Bağlantı Mim’de açılır; Mim yoksa onaylı DavetSayfasi görünür.
 
-- [ ] Test yaz: `GET /davet/{no}` var olan ve olmayan numarada aynı baytları döner, veritabanına sormaz, daveti harcamaz
-- [ ] Test yaz: sayfada dış kaynak yok; CSP `default-src 'none'`, `Referrer-Policy: no-referrer`, `no-store`
-- [ ] Test yaz: iki `.well-known` dosyası `application/json`; yalnız `/davet/*` yolu Mim’e bağlı; ayar yoksa 404
-- [ ] Test yaz: istek günlüğünde davet numarası yok
-- [ ] Düştüğünü gör, yaz, geçtiğini gör. “Mim’de aç” gizliyi adres satırındaki `#`ten alır: Android’de `intent://` (yalnız `com.sefabarlas.mim` paketine), iPhone’da `com.sefabarlas.mim://davet/…`. Yeni ortam değişkenleri `MIM_APPLE_UYGULAMASI` ve `MIM_ANDROID_IMZASI`, `ornek.env` ve `compose.yml`’de açıklamasıyla, boş
-- [ ] Sayfa tuvaldeki DavetSayfasi ile açık ve koyu karşılaştırılır
-- [ ] Commit: `feat(sunucu): davet sayfası`
+- [x] Test yaz: `GET /davet/{no}` var olan ve olmayan numarada aynı baytları döner, veritabanına sormaz, daveti harcamaz
+- [x] Test yaz: sayfada dış kaynak yok; CSP `default-src 'none'`, `Referrer-Policy: no-referrer`, `no-store`
+- [x] Test yaz: iki `.well-known` dosyası `application/json`; yalnız `/davet/*` yolu Mim’e bağlı; ayar yoksa 404
+- [x] Test yaz: istek günlüğünde davet numarası yok
+- [x] Düştüğünü gör, yaz, geçtiğini gör. “Mim’de aç” gizliyi adres satırındaki `#`ten alır: Android’de `intent://` (yalnız `com.sefabarlas.mim` paketine), iPhone’da `com.sefabarlas.mim://`. İkisinde de yol `davet/<no>/<gizli>`’dir: `intent://` adresinde `#` başka iş görür, bu şema da ağa çıkmaz. Bağlantı eksikse yalnız `davet` gider, Mim “davet geçmiyor” der. Yeni ortam değişkenleri `MIM_APPLE_UYGULAMASI` ve `MIM_ANDROID_IMZASI`, `ornek.env` ve `compose.yml`’de açıklamasıyla, boş
+- [x] Sayfa tuvaldeki DavetSayfasi ile açık ve koyu karşılaştırılır
+- [x] Commit: `feat(sunucu): davet sayfası`
 
 ## Görev 3: Şema 6 ve yedek biçimi 2
 
@@ -305,7 +305,7 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 ## Görev 10: Bağlantı ve paylaşma penceresi
 
-**Verdiği:** `Paylasim.ac(String metin)`; `DisaridanAcici.istek('davet/<no>#<gizli>')`.
+**Verdiği:** `Paylasim.ac(String metin)`; `DisaridanAcici.istek('davet/<no>#<gizli>')`; sayfadaki düğmeden gelen `davet/<no>/<gizli>` de aynı isteğe çevrilir.
 
 - [ ] Test yaz: bağlantı Mim kapalıyken, arkadayken ve açıkken aynı ekrana gider; yazılmakta olan görev taslağı durur
 - [ ] Test yaz: girilmemişken önce giriş, sonra Katıl; girişten vazgeçilirse davet unutulur, tek istek gitmez

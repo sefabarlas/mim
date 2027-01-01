@@ -44,6 +44,8 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     [InlineData("MIM_YENI_KAYIT", "belki")]
     [InlineData("MIM_GOOGLE_WEB_ISTEMCISI", "listede-olmayan")]
     [InlineData("MIM_VEKIL_AGI", "caddy")]
+    [InlineData("MIM_APPLE_UYGULAMASI", "com.sefabarlas.mim")]
+    [InlineData("MIM_ANDROID_IMZASI", "AB:CD")]
     [InlineData("MIM_EN_AZ_SURUM", "bir")]
     public void EksikAyarlaAcilmaz(string ad, string? deger)
     {

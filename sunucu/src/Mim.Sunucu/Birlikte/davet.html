@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<title>Mim: bir listeye davet edildin</title>
+<style>
+  @font-face { font-family: Onest; font-weight: 100 900; src: url(data:font/woff2;base64,{{onest-latin.woff2}}) format("woff2"); unicode-range: U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face { font-family: Onest; font-weight: 100 900; src: url(data:font/woff2;base64,{{onest-latin-ext.woff2}}) format("woff2"); unicode-range: U+100-130,U+132-151,U+154-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  :root {
+    color-scheme: light dark;
+    --zemin: #f6f6f4; --metin: #171c36; --metin-ikincil: #5a5f7d; --isaret: #f0a72b;
+    --marka: #232a4d; --marka-basili: #171c36; --marka-ustu: #fbf8f2; --odak: #4f5685;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #10131f; --metin: #f3efe6; --metin-ikincil: #a9aec6;
+      --marka: #c4c8e0; --marka-basili: #e1e3f0; --marka-ustu: #0f1326; --odak: #f6c052;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--zemin); color: var(--metin); font: 1rem/1.5 Onest, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main {
+    display: flex; flex-direction: column; max-width: 30rem; min-height: 100vh; min-height: 100dvh; margin: 0 auto;
+    padding: 48px max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  }
+  .logo { display: block; align-self: flex-start; fill: var(--metin); }
+  .nokta { fill: var(--isaret); }
+  h1 { margin: 32px 0 12px; font-size: 2.125rem; line-height: 1.18; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+  p { color: var(--metin-ikincil); }
+  .alt { margin-top: auto; padding-top: 32px; }
+  .alt p { margin-top: 16px; font-size: .875rem; line-height: 1.43; }
+  .ac {
+    display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px 24px; border-radius: 999px;
+    background: var(--marka); color: var(--marka-ustu); font-weight: 600; line-height: 1.25; text-decoration: none;
+  }
+  .ac:active { background: var(--marka-basili); }
+  .ac:focus-visible { outline: 2px solid var(--odak); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<svg class="logo" height="40" viewBox="0 0 217.54 98" role="img" aria-label="Mim"><path d="M0 96V32.99H14.76L16.04 40.05Q18.48 36.71 21.38 34.98Q24.29 33.26 27.29 32.63Q30.29 32 32.81 32Q38.51 32 42.81 34.21Q47.11 36.41 49.68 41.23Q52.17 37.8 55.18 35.79Q58.19 33.79 61.52 32.89Q64.84 32 68.34 32Q75.68 32 80.16 35.06Q84.64 38.11 86.72 43.5Q88.8 48.88 88.8 55.95V96H72.48V60.42Q72.48 58.25 72.24 55.9Q72.01 53.54 71.08 51.46Q70.16 49.39 68.39 48.06Q66.63 46.73 63.45 46.73Q60.31 46.73 58.25 48.08Q56.2 49.43 54.96 51.67Q53.72 53.91 53.2 56.56Q52.69 59.22 52.69 61.88V96H36.36V60.31Q36.36 58.25 36.1 55.93Q35.83 53.6 34.98 51.5Q34.14 49.39 32.27 48.06Q30.41 46.73 27.15 46.73Q22.55 46.73 20.19 49.31Q17.83 51.9 17.08 55.52Q16.32 59.13 16.32 62.27V96ZM100.61 96V32.99H116.93V96ZM128.74 96V32.99H143.5L144.79 40.05Q147.22 36.71 150.13 34.98Q153.03 33.26 156.03 32.63Q159.03 32 161.55 32Q167.26 32 171.56 34.21Q175.86 36.41 178.42 41.23Q180.91 37.8 183.92 35.79Q186.93 33.79 190.26 32.89Q193.59 32 197.09 32Q204.42 32 208.9 35.06Q213.38 38.11 215.46 43.5Q217.54 48.88 217.54 55.95V96H201.22V60.42Q201.22 58.25 200.99 55.9Q200.76 53.54 199.83 51.46Q198.9 49.39 197.14 48.06Q195.37 46.73 192.19 46.73Q189.05 46.73 187 48.08Q184.94 49.43 183.7 51.67Q182.47 53.91 181.95 56.56Q181.43 59.22 181.43 61.88V96H165.11V60.31Q165.11 58.25 164.84 55.93Q164.58 53.6 163.73 51.5Q162.88 49.39 161.02 48.06Q159.15 46.73 155.89 46.73Q151.29 46.73 148.93 49.31Q146.57 51.9 145.82 55.52Q145.07 59.13 145.07 62.27V96Z"></path><circle cx="108.77" cy="13.90" r="11.10" class="nokta"></circle></svg>
+<h1>Bir listeye davet edildin</h1>
+<p>Bu davet Mim’de açılır. Mim telefonunda yoksa önce onu kur, sonra bağlantıya yeniden dokun.</p>
+<div class="alt">
+<a class="ac" id="ac" href="#">Mim’de aç</a>
+<p>Davet bir kez kullanılır ve 24 saat geçerlidir.</p>
+</div>
+</main>
+<script>
+  // Gizli adresin # sonrasındadır: tarayıcı onu sunucuya göndermez, bu sayfa da yalnız Mim’e verir.
+  const no = location.pathname.split("/").pop(), gizli = location.hash.slice(1);
+  const gecerli = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(no) && /^[\w-]{43}$/.test(gizli);
+  const yol = "davet" + (gecerli ? "/" + no + "/" + gizli : "");
+  document.getElementById("ac").href = /Android/i.test(navigator.userAgent)
+    ? "intent://" + yol + "#Intent;scheme=com.sefabarlas.mim;package=com.sefabarlas.mim;end"
+    : "com.sefabarlas.mim://" + yol;
+</script>
+</body>
+</html>

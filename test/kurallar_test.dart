@@ -21,6 +21,20 @@ void main() {
     );
   });
 
+  test('davet sayfasının yazı tipi Mobil Sistem’dekiyle aynıdır', () {
+    const sayfa = 'sunucu/src/Mim.Sunucu/Birlikte';
+    const sistem = 'design/sistem/mobil/fonts';
+    for (final (kopya, asil) in [
+      ('onest-latin', 'Onest-Latin-Variable'),
+      ('onest-latin-ext', 'Onest-LatinExt-Variable'),
+    ]) {
+      expect(
+        File('$sayfa/$kopya.woff2').readAsBytesSync(),
+        File('$sistem/$asil.woff2').readAsBytesSync(),
+      );
+    }
+  });
+
   test('renk yalnız temadan gelir', () {
     expect(gecenler(RegExp(r'\bColor\(0x|\bColors\.'), haric: tema), isEmpty);
   });

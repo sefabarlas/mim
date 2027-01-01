@@ -73,6 +73,7 @@ app.MapGet("/saglik", async (NpgsqlDataSource kaynak, CancellationToken iptal) =
     }
 }).DisableRateLimiting();
 app.SilmeSayfasiniEkle(ayarlar.GoogleWebIstemcisi);
+app.DavetSayfasiniEkle(ayarlar);
 
 var v1 = app.MapGroup("/v1");
 v1.GirisUclariniEkle();

@@ -1,10 +1,11 @@
 using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 
 namespace Mim.Sunucu;
 
 /// <summary>Ortam değişkenleri. Eksik veya bozuksa sunucu açılmaz; hata yalnız değişkenin adını söyler.</summary>
-internal sealed record Ayarlar(
+internal sealed partial record Ayarlar(
     string Db,
     byte[] OzetAnahtari,
     IReadOnlyList<string> GoogleIstemcileri,
@@ -12,7 +13,9 @@ internal sealed record Ayarlar(
     string? GoogleWebIstemcisi,
     bool YeniKayit,
     IPNetwork? VekilAgi,
-    int EnAzSurum)
+    int EnAzSurum,
+    string? AppleUygulamasi,
+    IReadOnlyList<string>? AndroidImzalari)
 {
     public static Ayarlar Oku(IConfiguration kaynak)
     {
@@ -45,7 +48,23 @@ internal sealed record Ayarlar(
         {
             null => 1,
             var metin => int.TryParse(metin, NumberStyles.None, CultureInfo.InvariantCulture, out var surum) ? surum : throw Bozuk("MIM_EN_AZ_SURUM"),
-        });
+        },
+        Istege(kaynak, "MIM_APPLE_UYGULAMASI") switch
+        {
+            null => null,
+            var metin => AppleUygulamasiKalibi.IsMatch(metin) ? metin : throw Bozuk("MIM_APPLE_UYGULAMASI"),
+        },
+        Istege(kaynak, "MIM_ANDROID_IMZASI") is null ? null
+        : Liste(kaynak, "MIM_ANDROID_IMZASI") is var imzalar && Array.TrueForAll(imzalar, ImzaKalibi.IsMatch) ? imzalar
+        : throw Bozuk("MIM_ANDROID_IMZASI"));
+
+    /// <summary>Takım kimliği ve uygulama kimliği.</summary>
+    [GeneratedRegex(@"^[A-Z0-9]{10}\.[A-Za-z0-9.-]+$")]
+    private static partial Regex AppleUygulamasiKalibi { get; }
+
+    /// <summary>İmza belgesinin SHA-256 özeti.</summary>
+    [GeneratedRegex("^[0-9A-F]{2}(:[0-9A-F]{2}){31}$")]
+    private static partial Regex ImzaKalibi { get; }
 
     private static string? Istege(IConfiguration kaynak, string ad) =>
         string.IsNullOrWhiteSpace(kaynak[ad]) ? null : kaynak[ad]!.Trim();

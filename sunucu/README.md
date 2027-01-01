@@ -45,7 +45,8 @@ docker compose --env-file mim.env run --rm mim-api nesil-yenile
 | `Program.cs`, `Ayarlar.cs` | Kurulum, yollar, ortam değişkenleri |
 | `Giris/`, `Ben/` | Google ve Apple belgesi, cihaz jetonu, telefonlar, hesap silme |
 | `Esitleme/` | Değişiklik yazma, okuma, sıfırlama ve sınırlar |
-| `Bakim.cs` | 90 günü dolan silindi bilgisi, yedekten dönüş |
+| `Birlikte/` | İki kişinin ortak alanı, davet ve davet sayfası |
+| `Bakim.cs` | 90 günü dolan silindi bilgisi, süresi dolan davet, yedekten dönüş |
 | `Ortak/` | Hata gövdesi, istek günlüğü, hız sınırı |
 | `HesapSilme/` | Google Play’in istediği sayfa |
 | `kurulum/` | Sunucudaki yığın, dağıtım, yedek ve geri yükleme betikleri ([kullanımı](../docs/kurulum.md#sunucu)) |
