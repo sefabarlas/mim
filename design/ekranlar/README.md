@@ -260,7 +260,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 ## Durum
 
-Dilim 9a’nın ekranları kodda (29 Aralık 2026), telefonda denenmedi; tuvalden farkları [dilim-09a-tasarim-karsilastirma.md](../../docs/dilimler/dilim-09a-tasarim-karsilastirma.md) içindedir ([birlikte.md](../../docs/urun/birlikte.md)). 9b’nin ekranları çizildi (1 Ocak 2027), onay bekliyor; kodu yazılmadı. 10’un ekranları daha çizilmedi.
+Dilim 9a’nın ekranları kodda (29 Aralık 2026), telefonda denenmedi; tuvalden farkları [dilim-09a-tasarim-karsilastirma.md](../../docs/dilimler/dilim-09a-tasarim-karsilastirma.md) içindedir ([birlikte.md](../../docs/urun/birlikte.md)). 9b’nin ekranları onaylandı (1 Ocak 2027); kodu yazılmadı. 10’un ekranları daha çizilmedi.
 
 Dilim 8 kapandı (27 Aralık 2026); tuvalden farkları [dilim-08-tasarim-karsilastirma.md](../../docs/dilimler/dilim-08-tasarim-karsilastirma.md) içindedir ([soyle.md](../../docs/urun/soyle.md)).
 

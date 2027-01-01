@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b’nin ekranları 1 Ocak 2027’de çizildi, onay bekliyor; planı ve 10’un ekranları ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b’nin ekranları da onaylandı (1 Ocak 2027); planı ve 10’un ekranları ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 
@@ -111,7 +111,7 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 **Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucudaki şifreli kopya silinir. Tek bir listeyi paylaşmaktan çıkarmak da böyledir.
 
-**Ortak listeyi silmek** listeyi iki telefondan da kaldırır. İçindeki görevler silinmez, ikisinde de listesiz ve kişisel kalır. Mim bunu silmeden önce söyler ve **Yalnız ortaklıktan çıkar** seçeneğini de verir. (Ekranlar çizilirken seçildi, onay bekliyor.)
+**Ortak listeyi silmek** listeyi iki telefondan da kaldırır. İçindeki görevler silinmez, ikisinde de listesiz ve kişisel kalır. Mim bunu silmeden önce söyler ve **Yalnız ortaklıktan çıkar** seçeneğini de verir. (Ürün sahibi ekranlarla birlikte onayladı, 1 Ocak 2027.)
 
 ## Neler paylaşılır
 
