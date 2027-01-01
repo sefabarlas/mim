@@ -292,6 +292,47 @@ void main() {
       expect(etiketAdlari(await bul(s1, g)), ['market', 'pazar']);
     });
 
+    test('taşıyan telefon gönderirken ulaşmış değişiklik de geçer', () async {
+      final ev = await liste(s1, 'Ev');
+      final g = await ekle(s1, 'süt', liste: ev);
+      await durul();
+      await s1.listeler.ortakYap(ev);
+      await s2.gorevler.guncelle(g, not: 'iki tane');
+      await s2.gorevler.etiketle(g, ['market']);
+      await s2.ikisiniEsitle();
+      await durul();
+      for (final t in hepsi) {
+        expect((await bul(t, g)).not, 'iki tane');
+      }
+      expect(etiketAdlari(await bul(s1, g)), ['market']);
+
+      await s1.gorevler.listeyeTasi(g, null);
+      await y1.gorevler.guncelle(g, ad: 'yoğurt');
+      await y1.ikisiniEsitle();
+      await durul();
+      expect((await aciklar(s2)).single.ad, 'yoğurt');
+      expect(await isler(y1), isEmpty);
+    });
+
+    for (final once in ['ekleyen', 'taşıyan']) {
+      test('paylaşıp vazgeçilen işin alt görevi, önce $once', () async {
+        final ev = await liste(s1, 'Ev');
+        final g = await ekle(s1, 'süt', liste: ev);
+        await durul();
+        await s2.gorevler.guncelle(g, not: 'iki tane');
+        await s2.altlar.ekle(g, 'light');
+        await s1.listeler.ortakYap(ev);
+        await s1.listeler.ortakliktanCikar(ev);
+        if (once == 'ekleyen') await s2.ikisiniEsitle();
+        await durul();
+        for (final t in [s1, s2]) {
+          final tek = (await aciklar(t)).single;
+          expect(altAdlari(tek), ['light']);
+          expect(tek.not, 'iki tane');
+        }
+      });
+    }
+
     test('okuduktan sonra taşınmışsa iş bir an bile kaybolmaz', () async {
       final ev = await liste(s1, 'Ev', ortak: true);
       final g = await ekle(s1, 'süt', liste: ev);
@@ -506,22 +547,48 @@ void main() {
       }
     });
 
-    test('karşı taraf silerken öbür telefon daha okumamışsa da', () async {
+    for (final bastan in [false, true]) {
+      test('karşı taraf silerken öbürü okumamışsa da: $bastan', () async {
+        await s1.listeler.ortakliktanCikar(ev);
+        await s1.ikisiniAl();
+        final g = await ekle(s2, 'ekmek', liste: ev);
+        await s2.altlar.ekle(g, 'tam buğday');
+        await s2.ikisiniEsitle();
+        while (await s1.ikisiniGonder()) {}
+        await y1.ikisiniEsitle();
+        if (bastan) await s2.birlestirici.sifirdanOku(Yer.kisisel);
+        await durul();
+        for (final t in hepsi) {
+          expect(await isler(t), contains(('ekmek', false, 'Ev')));
+        }
+        expect(
+          altAdlari(await bul(s1, kisiselKimlik((await s1.hesap()).alan, g))),
+          ['tam buğday'],
+        );
+      });
+    }
+
+    test('çıkaranın sonradan gelen alt görevi karşıdan silinmez', () async {
+      await s2.altlar.ekle(acik, 'light');
       await s1.listeler.ortakliktanCikar(ev);
-      await s1.ikisiniAl();
-      final g = await ekle(s2, 'ekmek', liste: ev);
-      await s2.altlar.ekle(g, 'tam buğday');
+      await s1.ikisiniEsitle();
+      await s2.ikisiniGonder();
+      await s1.ikisiniEsitle();
+      await durul();
+      for (final t in hepsi) {
+        expect(altAdlari(await bul(t, acik)), ['yarım', 'light']);
+      }
+    });
+
+    test('çıkaran aylarca internetsiz kalmışsa da', () async {
+      await s1.listeler.ortakliktanCikar(ev);
+      ilerle(const Duration(days: 100));
+      await ekle(s2, 'ekmek', liste: ev);
       await s2.ikisiniEsitle();
-      while (await s1.ikisiniGonder()) {}
-      await y1.ikisiniEsitle();
       await durul();
       for (final t in hepsi) {
         expect(await isler(t), contains(('ekmek', false, 'Ev')));
       }
-      expect(
-        altAdlari(await bul(s1, kisiselKimlik((await s1.hesap()).alan, g))),
-        ['tam buğday'],
-      );
     });
 
     test('karşının o sırada bu listeye koyduğu iş de alınır', () async {
@@ -632,22 +699,26 @@ void main() {
       }
     });
 
-    test('yeni gelen telefon kapanmış listeyi yeniden almaz', () async {
-      await s1.listeler.ortakliktanCikar(ev);
-      await s1.ikisiniEsitle();
-      await s1.gorevler.sil(g);
-      await s1.cop.bosalt([g]);
-      await s1.ikisiniEsitle();
-      final s3 = await gir('sefa', 5);
-      addTearDown(s3.kapat);
-      final ben = (await s3.baglanti.ben()).ortaklar.single.alan;
-      await s3.ortakOl(ben, _ortakAnahtar);
-      await s3.ikisiniEsitle();
-      expect(await isler(s3), isEmpty);
-      expect(await s3.veri(), await s1.veri());
-      await durul();
-      expect(await isler(y1), [('süt', false, 'Ev')]);
-    });
+    for (final gun in [0, 100]) {
+      test('$gun gün sonra gelen telefon kapanmış listeyi almaz', () async {
+        await s1.listeler.ortakliktanCikar(ev);
+        await s1.ikisiniEsitle();
+        await s1.gorevler.sil(g);
+        await s1.cop.bosalt([g]);
+        await s1.ikisiniEsitle();
+        ilerle(Duration(days: gun));
+        sunucu.bakim();
+        final s3 = await gir('sefa', 5);
+        addTearDown(s3.kapat);
+        final ben = (await s3.baglanti.ben()).ortaklar.single.alan;
+        await s3.ortakOl(ben, _ortakAnahtar);
+        await s3.ikisiniEsitle();
+        expect(await isler(s3), isEmpty);
+        expect(await s3.veri(), await s1.veri());
+        await durul();
+        expect(await isler(y1), [('süt', false, 'Ev')]);
+      });
+    }
   });
 
   test('ikimizde de “Ev” varken ikisi ayrı durur', () async {
@@ -699,7 +770,326 @@ void main() {
     expect(await isler(s1), [('yoğurt', true, 'Ev')]);
   });
 
+  test('kapattığın liste karşıda aynı adlısıyla birleşince ayrışmaz', () async {
+    final evY = await liste(y1, 'Yol', ortak: true);
+    await ekle(y1, 'harita', liste: evY);
+    await liste(s1, 'Yol', ortak: true);
+    await y1.ikisiniEsitle();
+    await y1.listeler.ortakListeSil(evY);
+    await s1.ikisiniEsitle();
+    await durul();
+    expect(await isler(y2), contains(('harita', false, null)));
+  });
+
+  for (var kopma = 1; kopma < 8; kopma++) {
+    test('kapatıp yeniden paylaşırken $kopma. yazmada kopunca', () async {
+      final yol = await liste(y1, 'Yol', ortak: true);
+      await ekle(y1, 'harita', liste: yol);
+      await durul();
+      final yeni = (await y1.listeler.ortakliktanCikar(yol))!;
+      await y1.listeler.ortakYap(yeni);
+      await y1.ikisiniAl();
+      await y1.ikisiniGonder(enCok: kopma);
+      await s1.ikisiniEsitle();
+      await durul();
+      for (final t in hepsi) {
+        expect({for (final (ad, _, _) in await isler(t)) ad}, {'harita'});
+      }
+    });
+  }
+
+  for (final bosaltilmis in [false, true]) {
+    test('yeni kimliğe dönmüş işi listeden çıkarınca: $bosaltilmis', () async {
+      final ev = await liste(s1, 'Ev');
+      final g = await ekle(s1, 'süt', liste: ev);
+      await durul();
+      await s1.listeler.ortakYap(ev);
+      await s1.ikisiniEsitle();
+      await y1.ikisiniEsitle();
+      final yeni = (await s1.listeler.ortakliktanCikar(ev))!;
+      await s1.ikisiniEsitle();
+      await s1.listeler.ortakYap(yeni);
+      await s1.ikisiniEsitle();
+      // Karşı taraf eski kaydı ortak alandan kaldırmış da olabilir.
+      if (bosaltilmis) await y1.ikisiniEsitle();
+      ilerle();
+      await s2.gorevler.listeyeTasi(g, null);
+      await durul();
+      expect(await isler(s1), [('süt', false, null)]);
+    });
+  }
+
+  for (final (once, gun) in [
+    ('karşı taraf kapatır', 0),
+    ('kendin kapatırsın', 0),
+    ('karşı taraf kapatır', 50),
+  ]) {
+    test('iki telefonun ayrı ayrı paylaştığı liste: $once, $gun', () async {
+      final ev = await liste(s1, 'Ev');
+      await ekle(s1, 'süt', liste: ev);
+      await durul();
+      await s1.listeler.ortakYap(ev);
+      await s1.ikisiniEsitle();
+      await y1.ikisiniEsitle();
+      await s1.listeler.ortakliktanCikar(ev);
+      await s1.ikisiniEsitle();
+      await y1.ikisiniEsitle();
+      // Hiçbirini görmeyen ikinci telefon aynı listeyi yeniden paylaşır.
+      ilerle(Duration(days: gun, minutes: 1));
+      await ekle(s2, 'un', liste: ev);
+      await s2.listeler.ortakYap(ev);
+      await durul();
+      expect(await isler(y1), contains(('un', true, 'Ev')));
+      ilerle(Duration(days: gun));
+      await (once == 'kendin kapatırsın' ? s1 : y1).listeler.ortakListeSil(ev);
+      await durul();
+      for (final t in hepsi) {
+        expect([
+          for (final (ad, ortak, _) in await isler(t)) (ad, ortak),
+        ], contains(('un', false)));
+      }
+    });
+  }
+
+  test('saati geride olan telefon, yeniden paylaşılanı da çıkarır', () async {
+    final ev = await liste(s1, 'Ev');
+    await durul();
+    await s1.listeler.ortakYap(ev);
+    await s1.ikisiniEsitle();
+    await y1.ikisiniEsitle();
+    await s1.listeler.ortakliktanCikar(ev);
+    await s1.ikisiniEsitle();
+    await y1.ikisiniEsitle();
+    s2.saatFarki = const Duration(minutes: 4);
+    await ekle(s2, 'un', liste: ev);
+    await s2.listeler.ortakYap(ev);
+    for (final t in [s2, s1, y1]) {
+      await t.ikisiniEsitle();
+    }
+    await s1.listeler.ortakliktanCikar(ev);
+    for (final t in [s1, s1, s2]) {
+      await t.ikisiniEsitle();
+    }
+    await durul();
+    expect(await isler(y1), [('un', false, 'Ev')]);
+  });
+
+  test('yeniden paylaşılan işin silinen alt görevi geri gelmez', () async {
+    final ev = await liste(s1, 'Ev', ortak: true);
+    final g = await ekle(s1, 'süt', liste: ev);
+    await s1.altlar.ekle(g, 'sade');
+    await durul();
+    final yeni = (await s1.listeler.ortakliktanCikar(ev))!;
+    final alt = await s1.vt.select(s1.vt.altGorevler).getSingle();
+    await s1.altlar.sil(alt.kimlik);
+    await s1.listeler.ortakYap(yeni);
+    await s1.ikisiniEsitle();
+    await s2.ikisiniEsitle();
+    await durul();
+    final sut = (await kayitlar(s2)).single.kimlik;
+    expect(altAdlari(await bul(s2, sut)), isEmpty);
+  });
+
+  test('önceki ortaklıkta da çıkarılmış listenin işi kaybolmaz', () async {
+    final ev = await liste(s1, 'Ev');
+    await s1.vt.batch(
+      (b) => b.degisti(Yer.kisisel, 'tasindi', tasindiKimligi(ev), const [
+        'an',
+      ], simdi),
+    );
+    ilerle(const Duration(days: 100));
+    await ekle(s1, 'süt', liste: ev);
+    await s1.listeler.ortakYap(ev);
+    await durul();
+    await y1.listeler.ortakliktanCikar(ev);
+    await durul();
+    for (final t in hepsi) {
+      expect(await isler(t), [('süt', false, 'Ev')]);
+    }
+  });
+
+  test('paylaşılırken öbür telefonda çöpten dönen iş tek kalır', () async {
+    final ev = await liste(s1, 'Ev');
+    final g = await ekle(s1, 'süt', liste: ev);
+    await durul();
+    await s1.listeler.ortakYap(ev);
+    ilerle();
+    await s2.gorevler.sil(g);
+    ilerle();
+    await s2.cop.geriGetir(g);
+    await s2.ikisiniEsitle();
+    await durul();
+    for (final t in hepsi) {
+      expect(await isler(t), [('süt', true, 'Ev')]);
+    }
+  });
+
+  test(
+    'paylaşıldığı bilinmeden kapanan listeye konan iş karşıda durur',
+    () async {
+      final ev = await liste(s1, 'Ev');
+      final yol = await liste(s1, 'Yol', ortak: true);
+      final g = await ekle(s1, 'süt', liste: ev);
+      await durul();
+      await s2.listeler.ortakYap(ev);
+      await s2.ikisiniEsitle();
+      await y1.ikisiniEsitle();
+      await y1.listeler.ortakListeSil(yol);
+      await y1.ikisiniEsitle();
+      ilerle();
+      await s1.gorevler.listeyeTasi(g, yol);
+      await s1.ikisiniEsitle();
+      await durul();
+      for (final t in hepsi) {
+        expect((await isler(t)).map((i) => i.$1), contains('süt'));
+      }
+      expect(await isler(s1), await isler(s2));
+    },
+  );
+
+  test('kapatıldığı bilinmeden paylaşılan liste açık kalır', () async {
+    final ev = await liste(s1, 'Ev');
+    await ekle(s1, 'süt', liste: ev);
+    await durul();
+    await s1.listeler.ortakYap(ev);
+    await s1.ikisiniEsitle();
+    await y1.ikisiniEsitle();
+    await s1.listeler.ortakListeSil(ev);
+    ilerle();
+    await s2.listeler.ortakYap(ev);
+    ilerle();
+    for (final t in [s2, y1, s1, s2]) {
+      await t.ikisiniEsitle();
+    }
+    await durul();
+    for (final t in [y1, y2]) {
+      expect(await isler(t), [('süt', true, 'Ev')]);
+    }
+    expect(await isler(s1), contains(('süt', true, 'Ev')));
+  });
+
+  test('yazarken kapanan listeye taşındığı öğrenilen iş durur', () async {
+    final ev = await liste(s1, 'Ev', ortak: true);
+    final yol = await liste(s1, 'Yol', ortak: true);
+    final g = await ekle(s1, 'süt', liste: ev);
+    await durul();
+    await s1.listeler.ortakliktanCikar(yol);
+    await s1.gorevler.guncelle(g, ad: 'yoğurt');
+    ilerle();
+    await s2.gorevler.listeyeTasi(g, yol);
+    await s1.gorevler.listeyeTasi(g, await liste(s1, 'Yeni', ortak: true));
+    await s1.vt.customStatement(
+      "UPDATE degisiklik SET zaman = zaman - 30000 WHERE alan = 'liste'",
+    );
+    s1.baglanti.yazarken = () async {
+      s1.baglanti.yazarken = null;
+      await s2.ikisiniEsitle();
+    };
+    await s1.ikisiniEsitle();
+    await durul();
+    for (final t in hepsi) {
+      expect((await isler(t)).map((i) => i.$1), contains('yoğurt'));
+    }
+  });
+
+  for (final kapatan in ['taşıyan', 'karşı taraf']) {
+    test('kapanan listeye taşındığı bilinmeyen iş durur: $kapatan', () async {
+      final yol = await liste(s1, 'Yol', ortak: true);
+      final ev = await liste(s1, 'Ev', ortak: true);
+      final g = await ekle(s1, 'süt', liste: yol);
+      await durul();
+      await y1.gorevler.listeyeTasi(g, ev);
+      await (kapatan == 'taşıyan' ? y1 : s1).listeler.ortakliktanCikar(ev);
+      if (kapatan != 'taşıyan') await s1.ikisiniEsitle();
+      await durul();
+      expect(await isler(s1), contains(('süt', true, 'Yol')));
+      expect(await isler(y1), contains(('süt', false, 'Ev')));
+    });
+  }
+
+  test('çoktan kalkmış listeye taşınan iş karşıdan silinmez', () async {
+    final yol = await liste(s1, 'Yol', ortak: true);
+    final ev = await liste(s1, 'Ev', ortak: true);
+    final g = await ekle(s1, 'süt', liste: yol);
+    await durul();
+    await s2.gorevler.listeyeTasi(g, ev);
+    await s1.listeler.ortakliktanCikar(ev);
+    for (final t in [s1, y1, s1]) {
+      await t.ikisiniEsitle();
+    }
+    await durul();
+    expect(await isler(y1), [('süt', true, 'Yol')]);
+    expect(await isler(s1), contains(('süt', true, 'Yol')));
+  });
+
+  test('çıkaranın kopyası öbür telefonun değişikliğini alır', () async {
+    final ev = await liste(s1, 'Ev', ortak: true);
+    final g = await ekle(s1, 'süt', liste: ev);
+    await durul();
+    await s1.listeler.ortakliktanCikar(ev);
+    await s2.gorevler.guncelle(g, ad: 'yoğurt');
+    await s2.altlar.ekle(g, 'sade');
+    await s2.ikisiniEsitle();
+    // Karşı taraf ortak alanı, değişikliği yapan telefondan önce boşaltır.
+    await s1.ikisiniEsitle();
+    await y1.ikisiniEsitle();
+    await durul();
+    for (final t in hepsi) {
+      expect(await isler(t), [('yoğurt', false, 'Ev')]);
+      expect(altAdlari(await bul(t, g)), ['sade']);
+    }
+  });
+
+  test('yeniden paylaşılan işe, çıkaranın görmediği alt görev geçer', () async {
+    final ev = await liste(s1, 'Ev', ortak: true);
+    final g = await ekle(s1, 'süt', liste: ev);
+    await durul();
+    final yeni = (await s1.listeler.ortakliktanCikar(ev))!;
+    await s2.altlar.ekle(g, 'sade');
+    await s2.ikisiniEsitle();
+    await s1.gonder();
+    await s2.al();
+    await s2.listeler.ortakYap(yeni);
+    await s2.birlestirici.isle(
+      kisisel: (
+        gelen: const [],
+        tamKopya: false,
+        sira: (await s2.hesap()).sira,
+      ),
+      ortakBitti: true,
+    );
+    final sut = (await kayitlar(s2)).single.kimlik;
+    expect(altAdlari(await bul(s2, sut)), ['sade']);
+  });
+
   group('9. listesi kalkmış ortak iş', () {
+    test('bir telefonda birleşip kalkan listenin işi, görende durur', () async {
+      final yol = await liste(y1, 'Yol');
+      ilerle();
+      final ev = await liste(s1, 'Ev', ortak: true);
+      await durul();
+      await s1.listeler.listeDegistir(ev, ad: 'Yol', renk: Renk.cam);
+      await s1.ikisiniEsitle();
+      await y1.listeler.ortakYap(yol);
+      await y1.ikisiniAl();
+      await s2.ikisiniEsitle();
+      ilerle();
+      await s2.listeler.listeDegistir(ev, ad: 'Ev', renk: Renk.cam);
+      await ekle(s2, 'un', liste: ev);
+      await s2.ikisiniEsitle();
+      await y2.ikisiniEsitle();
+      expect(await isler(y2), [('un', true, 'Ev')]);
+      while (await y1.ikisiniGonder()) {}
+      for (final t in [s2, s1, y2]) {
+        await t.ikisiniEsitle();
+      }
+      await durul();
+      for (final t in [s1, s2, y2]) {
+        // Birleştiren telefon işi yeni listeye bağlamışsa o da görünür.
+        expect({for (final (ad, _, _) in await isler(t)) ad}, {'un'});
+      }
+    });
+
     test('internetsiz ekleyende listesiz kalır', () async {
       final ev = await liste(s1, 'Ev', ortak: true);
       await durul();
@@ -841,6 +1231,35 @@ void main() {
   });
 
   group('ortak alan okunamazken', () {
+    test('taşınan işe öbür telefonun eklediği alt görev durur', () async {
+      final ev = await liste(s1, 'Ev');
+      final g = await ekle(s1, 'süt', liste: ev);
+      await durul();
+      await s2.altlar.ekle(g, 'light');
+      await s2.ikisiniEsitle();
+      await s1.listeler.ortakYap(ev);
+      await s1.al();
+      await s1.gonder();
+      await durul();
+      for (final t in hepsi) {
+        expect(altAdlari(await bul(t, g)), ['light']);
+      }
+    });
+
+    test('burada kapanan listeye öbür telefonun eklediği iş durur', () async {
+      final ev = await liste(s1, 'Ev');
+      await durul();
+      await s1.listeler.ortakYap(ev);
+      await s1.ikisiniEsitle();
+      await s1.listeler.ortakliktanCikar(ev);
+      await ekle(s2, 'un', liste: ev);
+      await s2.gonder();
+      await s1.al();
+      expect(await isler(s1), [('un', false, null)]);
+      await durul();
+      expect(await isler(s1), [('un', false, 'Ev')]);
+    });
+
     test('taşınan iş kaybolmaz, okununca tek olur', () async {
       final ev = await liste(s1, 'Ev');
       final g = await ekle(s1, 'süt', liste: ev);

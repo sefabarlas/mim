@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
@@ -165,7 +167,10 @@ extension Tasima on Veritabani {
           'kayit',
           'sira',
         ], an)
-        ..kaldirildi(Yer.kisisel, 'liste', l.kimlik, an);
+        ..kaldirildi(Yer.kisisel, 'liste', l.kimlik, an)
+        ..acildi(Yer.ortak, 'liste', l.kimlik, an)
+        // Öbür telefonda paylaşılıp kapatıldığı daha bilinmiyor olabilir.
+        ..degisti(Yer.ortak, 'liste', l.kimlik, const ['son'], an);
     });
     for (final g in await _listedekiler(l.kimlik)) {
       if (g.tamamlanma == null && g.silinme == null) await ortagaAl(g, an);
@@ -189,6 +194,10 @@ extension Tasima on Veritabani {
       yeni = await _bos('liste', await _kisiselAlan() ?? '', l.kimlik);
       await into(listeler).insert(l.copyWith(kimlik: yeni, ortak: false));
     }
+    if (birlikte && await _tasindigiBilinmeyenVar(l.kimlik)) {
+      await update(ortakliklar)
+          .write(const OrtakliklarCompanion(sira: Value(0)));
+    }
     for (final g in await _listedekiler(l.kimlik)) {
       if (g.ortak) {
         await kisiseleAl(g, an, liste: yeni, kopya: birlikte);
@@ -208,6 +217,18 @@ extension Tasima on Veritabani {
         ),
       );
     }
+    // Saat geride olsa da işaret ve `son`, listenin son açılışından yenidir.
+    final acilis = await customSelect(
+      'SELECT max(zaman) AS zaman FROM degisiklik '
+      "WHERE ortak = 1 AND kayit = ? AND alan IN ('$isaretAlani', 'son')",
+      variables: [Variable(l.kimlik)],
+    ).getSingle();
+    final kapanis = DateTime.fromMillisecondsSinceEpoch(
+      max(
+        an.millisecondsSinceEpoch,
+        (acilis.readNullable<int>('zaman') ?? 0) + 1,
+      ),
+    );
     await batch((b) {
       if (yeni != null) {
         b
@@ -224,17 +245,29 @@ extension Tasima on Veritabani {
       if (birlikte) {
         b
           ..unutuldu(Yer.ortak, l.kimlik)
-          ..degisti(Yer.ortak, 'liste', l.kimlik, const ['son'], an);
+          ..degisti(Yer.ortak, 'liste', l.kimlik, const ['son'], kapanis);
       } else {
         b.kaldirildi(Yer.ortak, 'liste', l.kimlik, an);
       }
       b.degisti(Yer.kisisel, 'tasindi', tasindiKimligi(l.kimlik), const [
         'an',
-      ], an);
+      ], kapanis);
     });
     await ekiKaldir(l.kimlik, an);
     return yeni;
   }
+
+  /// [liste]ye burada taşınmış, karşı tarafta hâlâ eski ortak listesinde duran
+  /// iş var mı. Alan baştan okununca o iş burada da yeniden görünür.
+  Future<bool> _tasindigiBilinmeyenVar(String liste) async =>
+      (await customSelect(
+        'SELECT 1 FROM gorev g '
+        'JOIN degisiklik d ON d.ortak = 1 AND d.kayit = g.kimlik '
+        "AND d.alan = 'liste' AND d.bekliyor = 1 "
+        'JOIN esitlenen e ON e.ortak = 1 AND e.kayit = g.kimlik '
+        'WHERE g.liste = ? LIMIT 1',
+        variables: [Variable(liste)],
+      ).get()).isNotEmpty;
 
   /// Ortak kaydın kişisel eki varsa kaldırır.
   Future<void> ekiKaldir(String kayit, DateTime an) async {

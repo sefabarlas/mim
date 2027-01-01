@@ -180,6 +180,11 @@ class Birlestirme {
 
   /// Başka telefonda kalkanlar; iş taşındıysa bekleyenleri yeni yerine geçer.
   final Map<String, Dusen> dusenler = {};
+
+  /// Bu telefonun kaldırdığı, silmesi daha gitmemiş kayda gelen değerler;
+  /// kaydın bütünü değildir. İş taşındıysa yeni yerine geçer, silindiyse
+  /// bırakılır.
+  final Map<String, Dusen> gecKalanlar = {};
   var _geriGetirilen = const <String>{};
   final _ham = <(String, String), Yabanci>{};
   final _dokunulan = <String>{};
@@ -250,6 +255,8 @@ class Birlestirme {
     for (final g in gelenler) {
       final k = g.kimlik;
       if (!_silmesiBekliyor(k) || g.zaman <= isaret(k)!.zaman) continue;
+      // Ortağa geçen kaydın kişiseldeki silmesi, silinmesi değil taşınmasıdır.
+      if (_oteki?.turu(k) != null) continue;
       switch (g) {
         case GelenCanlandi():
           // Bütün alanları arkasından gelir.
@@ -431,10 +438,18 @@ class Birlestirme {
   void _alan(GelenAlan g) {
     final k = g.kimlik;
     _canliSay(k);
-    if (_silmesiBekliyor(k)) return;
+    if (_silmesiBekliyor(k)) {
+      final gec = gecKalanlar[k] ??= (tur: g.tur, alanlar: {}, izler: {});
+      gec.alanlar[g.alan] = g.deger;
+      gec.izler[g.alan] = bekleyen(g.zaman);
+      return;
+    }
     final izler = izleri(k);
     final eski = izler[g.alan];
-    if (g.saklanan && eski != null && g.zaman <= eski.zaman) return;
+    if (g.saklanan && eski != null && g.zaman <= eski.zaman) {
+      _d.yabancilar.remove(_anahtar(k, g.ham));
+      return;
+    }
     if (eski != null && eski.bekliyor) {
       final ayni = g.zaman == eski.zaman && _ayni(_d.kayitlar[g.tur]![k], g);
       // Bekleyen daha yeniyse veya eşitlik sunucuda bozulacaksa o durur.
@@ -551,9 +566,21 @@ class Birlestirme {
           if (iz != null) izleri(k)[alan] = iz;
         }
       }
-      if (zorunluAlanlar(tur).every(alanlar.containsKey)) continue;
+      // Ortak işin listesi, ortak listenin rengi hep gelir; yoksa bu, burada
+      // unutulmuş kaydın bir parçasıdır.
+      final parca =
+          _d.yer == Yer.ortak &&
+          !tamKopya &&
+          switch (tur) {
+            'gorev' => !alanlar.containsKey('liste'),
+            'liste' => !alanlar.containsKey('renk'),
+            _ => false,
+          };
+      if (!parca && zorunluAlanlar(tur).every(alanlar.containsKey)) continue;
       // Kapanan listeden yalnız kapandığı bilgisi kalmış olabilir.
       if (alanlar['son'] != null) continue;
+      // Kapattığı listenin işini unutmuş telefona yalnız değişen alan gelir.
+      if (_d.yer == Yer.ortak && !tamKopya) eksik = true;
       butunuSakla(tur, k);
     }
   }
@@ -625,8 +652,7 @@ class Birlestirme {
 
     for (final MapEntry(key: k, value: g) in _d.kayitlar['gorev']!.entries) {
       if (g['liste'] case final String l
-          when !_d.kayitlar['liste']!.containsKey(l) &&
-              !(_oteki?.kayitlar['liste']!.containsKey(l) ?? false)) {
+          when !_duruyor(_d, l) && !_duruyor(_oteki, l)) {
         // Listesi olmayan ortak işe burada karar verilmez; Tasima verir.
         final karar = _d.yer == Yer.kisisel && !_otekiBelirsiz && yok(l);
         final ayni = ayniAdli('liste', l);
@@ -651,13 +677,30 @@ class Birlestirme {
         in _d.kayitlar['alt_gorev']!.entries.toList()) {
       final gorev = a['gorev']! as String;
       if (_d.kayitlar['gorev']!.containsKey(gorev)) continue;
-      if (yok(gorev)) {
+      if (_d.yer == Yer.ortak &&
+          butun &&
+          !tamKopya &&
+          !(isaret(gorev)?.silindi ?? false)) {
+        // Görevi burada bırakılmış ama karşı tarafta duruyor; baştan okunur.
+        eksik = true;
+        butunuSakla('alt_gorev', k);
+        continue;
+      }
+      // Görevi ortağa geçmiş olabilir; orası okununca karar verilir.
+      if (yok(gorev) && !_otekiBelirsiz) {
         birak(k, enYeni(k) + 1, bekliyor: true);
       } else {
         butunuSakla('alt_gorev', k);
       }
     }
   }
+
+  /// [liste] [alan]da duruyor mu; ortaklıktan çıkan artık durmaz.
+  static bool _duruyor(Defter? alan, String liste) =>
+      switch (alan?.kayitlar['liste']![liste]) {
+        final l? => l['son'] == null,
+        null => false,
+      };
 
   void _etiketleriDuzelt(bool Function(String) yok) {
     for (final (k, g) in _etiketliler()) {

@@ -148,7 +148,17 @@ class DenemeTelefonu {
   late final CopDeposu cop = CopDeposu(vt, simdi: simdi, kimlikUret: _kimlik);
   late final AyarDeposu ayarlar = AyarDeposu(vt);
   late final Birlestirici birlestirici = yeniBirlestirici();
-  late final Esitleyici esitleyici = yeniEsitleyici();
+  late final Birlestirici _esitleyen = yeniBirlestirici();
+  late final Esitleyici esitleyici = Esitleyici(
+    sunucu,
+    _esitleyen,
+    simdi: simdi,
+  );
+
+  /// Bu telefondaki ortak anahtar; açılamıyorsa boştur.
+  Sifreleme? get ortakSifreleme => _ortakSifreleme;
+  set ortakSifreleme(Sifreleme? s) => _ortakSifreleme =
+      birlestirici.ortakSifreleme = _esitleyen.ortakSifreleme = s;
 
   /// Mim yeniden açılmış gibi.
   Birlestirici yeniBirlestirici() =>
@@ -196,8 +206,9 @@ class DenemeTelefonu {
   }) async {
     await vt
         .into(vt.ortakliklar)
-        .insert(
+        .insertOnConflictUpdate(
           OrtakliklarCompanion.insert(
+            tek: const Value(1),
             kisisel: (await hesap()).alan,
             alan: Value(alan.id),
             nesil: Value(alan.nesil),
@@ -205,10 +216,7 @@ class DenemeTelefonu {
             karsiUye: Value(karsiUye),
           ),
         );
-    birlestirici.ortakSifreleme = _ortakSifreleme = await Sifreleme.kur(
-      anahtar,
-      yer: Yer.ortak,
-    );
+    ortakSifreleme = await Sifreleme.kur(anahtar, yer: Yer.ortak);
   }
 
   /// Silindi bilgileri kalkmışsa sıfırdan okur.

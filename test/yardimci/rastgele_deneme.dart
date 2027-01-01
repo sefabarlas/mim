@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
@@ -17,14 +18,28 @@ import 'deneme_telefonu.dart';
 
 /// Denemenin sunucu tarafı; sahtesi ve gerçeği aynı adımları görür.
 abstract interface class DenemeOrtami {
-  /// Aynı hesaba giren boş telefon.
-  Future<DenemeTelefonu> telefon(DateTime Function() saat, int tohum);
+  /// [kisi]nin hesabına giren boş telefon.
+  Future<DenemeTelefonu> telefon(
+    DateTime Function() saat,
+    int tohum, {
+    String kisi = '',
+    Uint8List? anahtar,
+  });
 
   /// Saat [sure] ilerledi; silindi bilgilerinin bakımı yapılır.
   Future<void> bakim(Duration sure);
 
   /// [t]nin bir sonraki yazmasının yanıtını kaybettirir.
   void yanitiKaybet(DenemeTelefonu t);
+
+  /// [t]nin interneti [istek] istekten sonra kesilir; boşsa geri gelir.
+  void kopar(DenemeTelefonu t, int? istek);
+
+  /// [t]nin [alan]a giden istekleri hata verir; boşsa düzelir.
+  void bozuk(DenemeTelefonu t, String? alan);
+
+  /// Sunucu yedekten döner: bütün alanlar boş ve yeni nesildedir.
+  Future<void> yedektenDon();
 }
 
 /// Bir telefonun yaptığı rastgele adımlar.

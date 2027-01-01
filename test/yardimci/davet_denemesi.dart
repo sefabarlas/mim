@@ -9,13 +9,17 @@ import 'package:uuid/uuid.dart';
 /// Hazır bir davet ve onu açan gizli.
 typedef OrnekDavet = ({DavetGizlisi gizli, DavetIstegi istek});
 
-/// [anahtar]ı taşıyan yeni bir davet.
-Future<OrnekDavet> ornekDavet(Uint8List anahtar) async {
+/// [anahtar]ı taşıyan yeni bir davet; önizlemesinde [ad] ve [liste] yazar.
+Future<OrnekDavet> ornekDavet(
+  Uint8List anahtar, {
+  String ad = 'Ayşe',
+  String liste = 'Ev',
+}) async {
   final gizli = await DavetGizlisi.yeni();
   final no = const Uuid().v4();
   final s = await gizli.sar(no, anahtar, (
-    ad: 'Ayşe',
-    liste: 'Ev',
+    ad: ad,
+    liste: liste,
     renk: 'cam',
     sayi: 3,
   ));

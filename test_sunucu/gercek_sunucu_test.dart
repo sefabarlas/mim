@@ -4,17 +4,55 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/renk.dart';
+import 'package:uuid/uuid.dart';
 
 import '../test/yardimci/davet_denemesi.dart';
 import '../test/yardimci/deneme_telefonu.dart';
+import '../test/yardimci/ortak_deneme.dart';
 import '../test/yardimci/rastgele_deneme.dart';
 
-/// Yanıtı yolda kaybolabilen gerçek bağlantı.
+/// Kopabilen, yanıtı yolda kaybolabilen gerçek bağlantı.
 class _Baglanti extends HttpSunucu {
   new(super._adres, {super.jeton});
 
   bool kaybolsun = false;
+  int? kalanIstek;
+  String? bozukAlan;
+
+  void _gec([String? alan]) {
+    if (kalanIstek case final k?) {
+      if (k == 0) throw const Ulasilamadi(internetYok: true);
+      kalanIstek = k - 1;
+    }
+    if (alan != null && alan == bozukAlan) throw const Ulasilamadi();
+  }
+
+  @override
+  Future<Ben> ben() async {
+    _gec();
+    return await super.ben();
+  }
+
+  @override
+  Future<void> alanSil(String alan) async {
+    _gec(alan);
+    await super.alanSil(alan);
+  }
+
+  @override
+  Future<Okuma> oku(
+    String alan, {
+    required String nesil,
+    required int sonra,
+    int tam = 0,
+  }) async {
+    _gec(alan);
+    return await super.oku(alan, nesil: nesil, sonra: sonra, tam: tam);
+  }
 
   @override
   Future<Yazma> yaz(
@@ -25,6 +63,7 @@ class _Baglanti extends HttpSunucu {
     required List<SunucuDegeri> canlandir,
     required List<SunucuDegeri> degerler,
   }) async {
+    _gec(alan);
     final y = await super.yaz(
       alan,
       nesil: nesil,
@@ -64,12 +103,12 @@ class _GercekOrtam implements DenemeOrtami {
     return b;
   }
 
-  Future<Oturum> _gir() async {
+  Future<Oturum> _gir([String kim = '']) async {
     final kapi = _baglan();
     final sayi = await kapi.girisBasla();
     return await kapi.gir(
       Saglayici.google,
-      belge: await _sor('/deneme/belge', {'kim': _kisi, 'sayi': sayi}),
+      belge: await _sor('/deneme/belge', {'kim': '$_kisi$kim', 'sayi': sayi}),
       sayi: sayi,
       platform: 'android',
     );
@@ -79,13 +118,19 @@ class _GercekOrtam implements DenemeOrtami {
   Future<Sunucu> baglan() async => _baglan((await _gir()).jeton);
 
   @override
-  Future<DenemeTelefonu> telefon(DateTime Function() saat, int tohum) async {
-    final oturum = await _gir();
+  Future<DenemeTelefonu> telefon(
+    DateTime Function() saat,
+    int tohum, {
+    String kisi = '',
+    Uint8List? anahtar,
+  }) async {
+    final oturum = await _gir(kisi);
     return await DenemeTelefonu.kur(
       oturum,
       _baglan(oturum.jeton),
       saat,
       tohum: tohum,
+      anahtar: anahtar,
     );
   }
 
@@ -96,6 +141,22 @@ class _GercekOrtam implements DenemeOrtami {
   @override
   void yanitiKaybet(DenemeTelefonu t) =>
       (t.sunucu as _Baglanti).kaybolsun = true;
+
+  @override
+  void kopar(DenemeTelefonu t, int? istek) => (t.sunucu as _Baglanti)
+    ..kalanIstek = istek
+    ..kaybolsun = false;
+
+  @override
+  void bozuk(DenemeTelefonu t, String? alan) =>
+      (t.sunucu as _Baglanti).bozukAlan = alan;
+
+  @override
+  Future<void> yedektenDon() => _sor('/deneme/yedek', const {});
+
+  /// Sunucuda [alan]a ait satır sayısı.
+  Future<int> satir(String alan) async =>
+      int.parse(await _sor('/deneme/satir', {'alan': alan}));
 
   Future<DateTime> saat() async => DateTime.fromMillisecondsSinceEpoch(
     int.parse(await _sor('/deneme/ilerle', {'ms': '0'})),
@@ -146,6 +207,56 @@ void main() {
     await davetDenemesi((kisi) => ortam('davet-$kisi').baglan());
   });
 
+  for (final bitsin in [false, true]) {
+    test(
+      'ortak adlar şifrelidir, ${bitsin ? 'bırakınca silinir' : 'okunur'}',
+      () async {
+        final o = ortam('ortak$bitsin');
+        var simdi = await o.saat();
+        final ad = cevre['MIM_DENEME_ADI']!;
+        final a = await o.telefon(() => simdi, 1, kisi: 'a');
+        final b = await o.telefon(
+          () => simdi,
+          2,
+          kisi: 'b',
+          anahtar: baskaAnahtar,
+        );
+        addTearDown(a.kapat);
+        addTearDown(b.kapat);
+        final anahtar = Sifreleme.yeniAnahtar();
+        final davet = await ornekDavet(anahtar, ad: ad, liste: ad);
+        final alan = await a.sunucu.alanAc(
+          const Uuid().v4(),
+          iz: (await Sifreleme.kur(anahtar, yer: Yer.ortak)).iz,
+          davet: davet.istek,
+        );
+        await b.sunucu.davetKatil(davet.istek.no, kanit: davet.gizli.kanit);
+        for (final t in [a, b]) {
+          await t.ortakOl(alan, anahtar);
+        }
+        final l = (await a.listeler.listeAc(ad, Renk.cam))!.kimlik;
+        await a.listeler.ortakYap(l);
+        final g = await a.gorevler.ekle(Cozum(ad: ad, liste: l));
+        await a.gorevler.guncelle(g.kimlik, not: ad);
+        await a.altlar.ekle(g.kimlik, ad);
+        await a.esitle();
+        simdi = simdi.add(const Duration(seconds: 1));
+        await b.esitle();
+        final gelen = (await b.gorevler.hepsi().first).single;
+        expect((gelen.ad, gelen.not), (ad, ad));
+        expect(await o.satir(alan.id), greaterThan(10));
+        if (!bitsin) return;
+        await b.sunucu.alanSil(alan.id);
+        expect(await o.satir(alan.id), 0);
+        for (final t in [a, b]) {
+          await t.esitle();
+          expect(await t.ortakVeri(), isEmpty);
+          expect(await t.gorevler.hepsi().first, hasLength(1));
+        }
+      },
+    );
+  }
+
   final ilk = int.parse(cevre['MIM_TOHUM'] ?? '1');
   final kac = int.parse(cevre['MIM_TUR'] ?? '12');
   for (var tohum = ilk; tohum < ilk + kac; tohum++) {
@@ -157,6 +268,15 @@ void main() {
         tohum: tohum,
         basla: await o.saat(),
         sifirlama: sifirlama,
+      );
+    });
+    test('ortak tohum $tohum${sifirlama ? ', yedekli' : ''}', () async {
+      final o = ortam('ortak$tohum');
+      await ortakDeneme(
+        o,
+        tohum: tohum,
+        basla: await o.saat(),
+        yedek: sifirlama,
       );
     });
   }

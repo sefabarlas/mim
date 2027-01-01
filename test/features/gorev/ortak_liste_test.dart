@@ -56,7 +56,7 @@ void main() {
 
   Future<void> hepsiBekliyor(Yer yer, String tur, String kayit) async {
     final i = await izler(yer, kayit);
-    final alanlar = {...yer.alanlar(tur).values}..remove('son');
+    final alanlar = {...yer.alanlar(tur).values};
     expect(i.keys.toSet()..remove(isaretAlani), alanlar, reason: kayit);
     expect(i.values.every((d) => d.bekliyor), isTrue);
     expect(i[isaretAlani]?.silindi, isNot(isTrue));
@@ -390,7 +390,12 @@ void main() {
       await hepsiGitti();
       ilerle();
       await listeler.listeTasi(ev, 1);
-      expect((await izler(Yer.ortak, ev)).keys, {'ad', 'renk'});
+      expect((await izler(Yer.ortak, ev)).keys, {
+        'ad',
+        'renk',
+        'son',
+        isaretAlani,
+      });
       expect((await izler(Yer.kisisel, ekKimligi(ev)))['sira']!.zaman, ms());
       await listeler.listeDegistir(ev, ad: 'Yuva', renk: Renk.cam);
       expect((await izler(Yer.ortak, ev))['ad']!.zaman, ms());

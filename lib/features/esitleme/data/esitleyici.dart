@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart' show Value;
@@ -9,9 +10,50 @@ import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 
-/// Hesaptaki kopya ile bu telefonu eşitler: önce okur ve birleştirir, sonra
-/// bekleyenleri gönderir. Ulaşılamayınca hata atmaz; [etkinlik] söyler ve
-/// değişiklikler sonraki denemeyi bekler.
+/// Ortak alanın artık olmadığı öğrenildi; ortak kayıtlar kişisel oldu.
+typedef OrtaklikBitti = ({String alan, String? karsiAd});
+
+/// Bir alana giden isteğin hatası.
+class _AlanHatasi implements Exception {
+  const new(this.yer, this.hata);
+
+  final Yer yer;
+  final SunucuHatasi hata;
+}
+
+/// Bir alanın süren eşitlemedeki hâli.
+class _Alan {
+  new(this.yer, {required this.yokla});
+
+  final Yer yer;
+
+  /// Bir istekte giden en çok değer; büyük gelirse küçülür.
+  int enCok = Esitleyici.enCokDeger;
+
+  /// Yer açılıp açılmadığı önce tek kayıtla denenecek.
+  bool yokla;
+
+  /// Dolu; önce yer açan silmeler gidecek.
+  bool onceSilme = false;
+
+  /// Bu eşitlemede bir daha okunmaz.
+  bool okunmaz = false;
+
+  /// Bu eşitlemede bir daha yazılmaz.
+  bool yazilmaz = false;
+
+  /// Sunucuda artık yok; sonraki okumada kayıtları kişisel olur.
+  bool bitti = false;
+
+  /// Alanı durduran hata; öbür alan bitince atılır.
+  SunucuHatasi? hata;
+}
+
+/// Hesaptaki ve ortak alandaki kopya ile bu telefonu eşitler: önce okur ve
+/// birleştirir, sonra bekleyenleri gönderir. Ulaşılamayınca hata atmaz;
+/// [etkinlik] söyler ve değişiklikler sonraki denemeyi bekler.
+///
+/// Sıra ve 12–14. kurallar `dilim-09b-ortak-liste.md`, "İki alanın kuralları".
 class Esitleyici {
   /// [_simdi] telefonun saatidir.
   new(this._sunucu, this._birlestirici, {required this._simdi});
@@ -32,7 +74,14 @@ class Esitleyici {
   final _bekleme = Bekleme();
 
   /// Sunucu paketi geri çevirdi; aynısı hemen yeniden gönderilmez.
-  final _gonderme = Bekleme();
+  final Map<Yer, Bekleme> _gonderme = {
+    for (final y in Yer.values) y: Bekleme(),
+  };
+
+  final _ortaklikBitti = StreamController<OrtaklikBitti>.broadcast(sync: true);
+
+  /// Ortaklığın bittiği, bir kez.
+  Stream<OrtaklikBitti> get ortaklikBitti => _ortaklikBitti.stream;
 
   /// Şu an ne yapıldığı.
   ValueListenable<Etkinlik> get etkinlik => _etkinlik;
@@ -102,118 +151,272 @@ class Esitleyici {
   }
 
   /// Okuyup gönderir; sunucuda görülmemiş bir şey kaldıysa yeniden başlar.
-  /// Hesap [dolu]ysa yer açılıp açılmadığı önce tek kayıtla denenir.
+  /// Hesap [dolu]ysa yer açılıp açılmadığı önce tek kayıtla denenir. Ortak
+  /// alanın hatası kişiseli durdurmaz, o bitince atılır.
   Future<void> _esitle({required bool dolu}) async {
-    var enCok = enCokDeger;
-    var yokla = dolu;
-    var yalnizSilme = false;
+    final kisisel = _Alan(Yer.kisisel, yokla: dolu);
+    final ortak = _Alan(Yer.ortak, yokla: dolu);
     for (var tur = 0; tur < _enCokTur; tur++) {
       try {
-        await _al();
-        if (_gonderme.kalan(_simdi()) != null) throw const GecersizIstek();
-        // Yer açan istek her zaman geçer.
-        if (yalnizSilme) await _gonder(enCok: enCok, yalnizSilme: true);
-        yalnizSilme = false;
-        if (yokla) await _gonder(enCok: 1, tek: true);
-        yokla = false;
-        if (!await _gonder(enCok: enCok)) return;
-      } on Bastan catch (h) {
-        final iz = h.alan.iz;
-        if (iz != null && !listEquals(iz, _birlestirici.iz)) {
-          throw AnahtarFarkli(h.alan);
+        await _al(ortak);
+        if (_gonderme[Yer.kisisel]!.kalan(_simdi()) != null) {
+          throw const GecersizIstek();
         }
-        await _birlestirici.bastan(Yer.kisisel, h.alan.nesil);
-      } on Geride {
-        await _birlestirici.hesabaYaz(const HesaplarCompanion(sira: Value(0)));
-      } on SaatIleri catch (h) {
-        await _birlestirici.saatiDuzelt(Yer.kisisel, h.enIleri);
-      } on CokBuyuk {
-        if (enCok == 1) rethrow;
-        enCok = max(1, enCok ~/ 4);
-      } on AlanDolu {
-        final silme = await _birlestirici.bekleyenler(
-          Yer.kisisel,
-          asama: Asama.silmeler,
-        );
-        if (silme == null) rethrow;
-        yalnizSilme = true;
+        if (_gonderme[Yer.ortak]!.kalan(_simdi()) != null) {
+          _durdur(ortak, const GecersizIstek(), yalnizYazma: true);
+        }
+        if (await _gonder(kisisel, ortak)) continue;
+        if (ortak.hata case final hata?) throw hata;
+        return;
+      } on _AlanHatasi catch (h) {
+        await _coz(h.yer == Yer.ortak ? ortak : kisisel, h.hata);
       }
     }
     throw const Ulasilamadi();
   }
 
+  /// [a]nın hatasını giderir ki yeniden denensin; gideremiyorsa kişisel alanda
+  /// atar, ortak alanı bu eşitlemenin dışında bırakır.
+  Future<void> _coz(_Alan a, SunucuHatasi hata) async {
+    final ortakta = a.yer == Yer.ortak;
+    switch (hata) {
+      // Bunlar bir alanın değil, telefonun hâlidir.
+      case GirisGerekli() || Guncelle() || Yavasla():
+        throw hata;
+      case Bastan(:final alan):
+        final iz = alan.iz;
+        final bizimki = ortakta
+            ? _birlestirici.ortakSifreleme!.iz
+            : _birlestirici.iz;
+        if (iz != null && !listEquals(iz, bizimki)) {
+          final farkli = AnahtarFarkli(alan);
+          return ortakta ? _durdur(a, farkli) : throw farkli;
+        }
+        if (!ortakta) {
+          await _bitmisleriSil();
+          // Ortak alan da yedekten dönmüştür; hiç okunamadan bitmiş olabilir.
+          await _birlestirici.hepsiBeklesin(Yer.ortak);
+        }
+        await _birlestirici.bastan(a.yer, alan.nesil);
+      case Geride():
+        await _birlestirici.sifirdanOku(a.yer);
+      case SaatIleri(:final enIleri):
+        await _birlestirici.saatiDuzelt(a.yer, enIleri);
+      case CokBuyuk() when a.enCok > 1:
+        a.enCok = max(1, a.enCok ~/ 4);
+      case AlanDolu() when await _silmeVar(a.yer):
+        a.onceSilme = true;
+      case Yok() when ortakta:
+        await _ortaklikSoruldu(a);
+      case _ when ortakta:
+        _durdur(
+          a,
+          hata,
+          yalnizYazma:
+              hata is CokBuyuk || hata is AlanDolu || hata is GecersizIstek,
+        );
+      case _:
+        throw hata;
+    }
+  }
+
+  void _durdur(_Alan a, SunucuHatasi hata, {bool yalnizYazma = false}) => a
+    ..okunmaz = a.okunmaz || !yalnizYazma
+    ..yazilmaz = true
+    // Ortak anahtarın tutmaması hesabı durdurmaz; ekran ayrıca söyler.
+    ..hata = hata is AnahtarFarkli ? null : hata;
+
+  Future<bool> _silmeVar(Yer yer) async =>
+      await _birlestirici.bekleyenler(yer, asama: Asama.silmeler) != null;
+
+  /// 12: ortak alan "yok" dedi. Hesap da onu tanımıyorsa ortaklık bitmiştir.
+  Future<void> _ortaklikSoruldu(_Alan a) async {
+    final o = await _birlestirici.ortaklik();
+    if (o == null) return;
+    final ben = await _sunucu.ben();
+    if (ben.ortaklar.any((b) => b.alan.id == o.alan)) {
+      return _durdur(a, const Ulasilamadi());
+    }
+    a.bitti = true;
+  }
+
+  /// 13: kişinin bitirdiği ortak alan yedekten geri gelmiş olabilir.
+  Future<void> _bitmisleriSil() async {
+    for (final (:alan, uye: _) in (await _sunucu.ben()).ortaklar) {
+      if (await _birlestirici.ortaklikBittiMi(alan.id)) {
+        await _sunucu.alanSil(alan.id);
+      }
+    }
+  }
+
   Future<HesapKaydi> _hesap() async =>
       await _birlestirici.hesap() ?? (throw const HesapDegisti());
 
-  /// Yarım okuma işlenmez: bağlanılan kayıt sonraki parçada olabilir.
-  Future<void> _al() async {
+  /// [yer]in sunucudaki kimliği, nesli, okunan sırası ve anahtarının izi.
+  Future<(String, String, int, Uint8List)> _yeri(Yer yer) async {
     final h = await _hesap();
+    if (yer == Yer.kisisel) return (h.alan, h.nesil, h.sira, _birlestirici.iz);
+    final o = (await _birlestirici.ortaklik())!;
+    return (o.alan!, o.nesil!, o.sira, _birlestirici.ortakSifreleme!.iz);
+  }
+
+  Future<T> _iste<T>(Yer yer, Future<T> Function() iste) async {
+    try {
+      return await iste();
+    } on SunucuHatasi catch (h) {
+      throw _AlanHatasi(yer, h);
+    }
+  }
+
+  /// 1: iki alan, ikisinde de yeni bir şey kalmayana kadar sırayla okunur ve
+  /// birlikte işlenir; taşınan işin iki yeri de görülmüş olur.
+  Future<void> _al(_Alan ortak) async {
+    final satir = await _birlestirici.ortaklik();
+    final okunur =
+        !ortak.okunmaz &&
+        !ortak.bitti &&
+        _birlestirici.ortakSifreleme != null &&
+        satir != null;
+    var k = await _oku(Yer.kisisel);
+    Okunan? o;
+    if (okunur) {
+      var ortaktan = await _oku(Yer.ortak);
+      var yeni = ortaktan;
+      for (var i = 0; yeni.gelen.isNotEmpty; i++) {
+        if (i == _enCokTur) throw const Ulasilamadi();
+        yeni = await _oku(Yer.kisisel, k);
+        k = _ekle(k, yeni);
+        if (yeni.gelen.isEmpty) break;
+        yeni = await _oku(Yer.ortak, ortaktan);
+        ortaktan = _ekle(ortaktan, yeni);
+      }
+      o = ortaktan;
+    }
+    final eksik = await _birlestirici.isle(
+      kisisel: k,
+      ortak: o,
+      ortakBitti: ortak.bitti,
+    );
+    if (ortak.bitti) {
+      ortak.bitti = false;
+      if (satir != null) {
+        _ortaklikBitti.add((alan: satir.alan!, karsiAd: satir.karsiAd));
+      }
+    }
+    if (eksik) await _al(ortak);
+  }
+
+  static Okunan _ekle(Okunan a, Okunan b) =>
+      (gelen: [...a.gelen, ...b.gelen], tamKopya: a.tamKopya, sira: b.sira);
+
+  /// [yer]deki yenileri sonuna kadar okur; [once] verilirse onun kaldığı
+  /// yerden. Yarım okuma işlenmez: bağlanılan kayıt sonraki parçada olabilir.
+  Future<Okunan> _oku(Yer yer, [Okunan? once]) async {
+    final (alan, nesil, sira, _) = await _yeri(yer);
     final gelen = <SunucuDegeri>[];
-    var (sonra, tam) = (h.sira, 0);
+    var (sonra, tam) = (once?.sira ?? sira, 0);
+    final bastan = sonra == 0;
     while (true) {
-      final o = await _sunucu.oku(
-        h.alan,
-        nesil: h.nesil,
-        sonra: sonra,
-        tam: tam,
+      final o = await _iste(
+        yer,
+        () => _sunucu.oku(alan, nesil: nesil, sonra: sonra, tam: tam),
       );
-      if (o.kalan > 0 && o.son <= sonra) throw const Ulasilamadi();
+      if (o.kalan > 0 && o.son <= sonra) {
+        throw _AlanHatasi(yer, const Ulasilamadi());
+      }
       gelen.addAll(o.degerler);
       (sonra, tam) = (o.son, o.tam);
       if (o.kalan == 0) break;
-      if (h.sira == 0) {
+      if (bastan && yer == Yer.kisisel) {
         _etkinlik.value = Aliyor(gelen.length / (gelen.length + o.kalan));
       }
     }
-    final eksik = await _birlestirici.isle(
-      kisisel: (gelen: gelen, tamKopya: h.sira == 0, sira: sonra),
-    );
-    if (eksik) await _al();
+    return (gelen: gelen, tamKopya: bastan, sira: sonra);
   }
 
-  /// Bekleyenleri bitene kadar gönderir. Yeniden okumak gerekiyorsa `true`.
-  /// [tek] ise yalnız ilk paket gider.
-  Future<bool> _gonder({
-    required int enCok,
-    bool yalnizSilme = false,
-    bool tek = false,
-  }) async {
+  /// 2: bekleyenleri sırasıyla gönderir. Yeniden okumak gerekiyorsa `true`.
+  Future<bool> _gonder(_Alan kisisel, _Alan ortak) async {
+    // Yer açan istek her zaman geçer.
+    if (kisisel.onceSilme) {
+      await _paketle(kisisel, asama: Asama.silmeler);
+      kisisel.onceSilme = false;
+    }
+    if (kisisel.yokla) await _paketle(kisisel, tek: true);
+    kisisel.yokla = false;
+    final o = await _birlestirici.ortaklik();
+    if (o == null) return await _paketle(kisisel);
+
+    final yazilir = !ortak.yazilmaz && _birlestirici.ortakSifreleme != null;
+    if (yazilir && ortak.onceSilme) {
+      // Ortaktan çıkan, kişisel kopyası gitmeden silinmez.
+      for (final asama in [Asama.degerler, Asama.isaretler]) {
+        if (await _paketle(kisisel, asama: asama)) return true;
+      }
+      await _paketle(ortak, asama: Asama.silmeler);
+      ortak.onceSilme = false;
+    }
+    if (yazilir && ortak.yokla) {
+      await _paketle(ortak, asama: Asama.degerler, tek: true);
+      ortak.yokla = false;
+    }
+    for (final asama in Asama.values) {
+      var yeniden = false;
+      for (final a in [kisisel, if (yazilir) ortak]) {
+        // `son` gidemiyorsa işareti de gitmez: öbür telefon ikisini birlikte
+        // görmelidir.
+        if (asama == Asama.isaretler && !yazilir) continue;
+        yeniden = await _paketle(a, asama: asama) || yeniden;
+      }
+      if (yeniden) return true;
+    }
+    return false;
+  }
+
+  /// [a]nın bekleyenlerini bitene kadar gönderir; [tek] ise yalnız ilk paketi.
+  /// Yeniden okumak gerekiyorsa `true`.
+  Future<bool> _paketle(_Alan a, {Asama? asama, bool tek = false}) async {
     var yeniden = false;
     while (true) {
       final p = await _birlestirici.bekleyenler(
-        Yer.kisisel,
-        enCok: enCok,
-        asama: yalnizSilme ? Asama.silmeler : null,
+        a.yer,
+        enCok: tek ? 1 : a.enCok,
+        asama: asama,
       );
       if (p == null) return yeniden;
       if (_etkinlik.value is! Gonderiyor) {
         _etkinlik.value = Gonderiyor(await _birlestirici.bekleyenKac());
       }
-      final h = await _hesap();
+      final (alan, nesil, sira, iz) = await _yeri(a.yer);
       final Yazma y;
       try {
-        y = await _sunucu.yaz(
-          h.alan,
-          nesil: h.nesil,
-          iz: _birlestirici.iz,
-          sonra: h.sira,
-          canlandir: p.canlandir,
-          degerler: p.degerler,
+        y = await _iste(
+          a.yer,
+          () => _sunucu.yaz(
+            alan,
+            nesil: nesil,
+            iz: iz,
+            sonra: sira,
+            canlandir: p.canlandir,
+            degerler: p.degerler,
+          ),
         );
-      } on GecersizIstek {
-        _gonderme.baslat(_simdi(), Bekleme.enCok);
+      } on _AlanHatasi catch (h) {
+        if (h.hata is GecersizIstek) {
+          _gonderme[a.yer]!.baslat(_simdi(), Bekleme.enCok);
+        }
         rethrow;
       }
       // Arada başka telefon yazdıysa sıra ilerlemez; onun yazdığı da okunur.
-      final arada = y.onceki != h.sira;
+      final arada = y.onceki != sira;
       await _birlestirici.gonderildi(
-        Yer.kisisel,
+        a.yer,
         p,
         y.gecersiz,
         sira: arada ? null : y.son,
       );
       yeniden = yeniden || arada || y.gecersiz.isNotEmpty;
-      if (tek) return yeniden;
+      // Silinmiş görünen iş taşınmış olabilir; nereye gittiği önce okunur.
+      if (tek || y.gecersiz.any((d) => d.silindi)) return yeniden;
     }
   }
 }

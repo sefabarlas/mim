@@ -274,15 +274,31 @@ Görev 7’ye kalanlar: `Esitleyici` şimdilik yalnız kişiseli eşitler. Sıra
 
 **Kullandığı:** Görev 4 ve 6. **Verdiği:** `Esitleyici` iki alanı 1. ve 2. kuraldaki sırayla eşitler; `OrtaklikBitti` olayı.
 
-- [ ] Test yaz: taşımanın her adımından sonra bağlantı kopar (değer gitti, silme gitmedi; yanıt kayboldu) ve o arada kişinin ikinci telefonu eşitler, iki yönde de; iş hiçbir an eksilmez, sonunda tektir
-- [ ] Test yaz: 404 `yok` ve `ben`’de alan yoksa ortaklık biter; yalnız biri öyle diyorsa, 5xx’te ve internetsizken bitmez
-- [ ] Test yaz: ortak alan dolu, açılamıyor veya sürekli hatalıyken kişisel değişiklikler gider
-- [ ] Test yaz: sunucu yedekten dönünce (`bastan`) iki alan da eksiksiz yeniden dolar; bitmiş ortak alan yeniden silinir
-- [ ] Rastgele deneme: Sefa’nın iki telefonu ve Ayşe’ninki. 9a’daki adımlara davet, katılma, liste paylaşma, çıkarma, silme, iş taşıma, bırakma ve yeniden bağlanma eklenir. Her tur sonunda: Sefa’nın ikisi aynı; Ayşe’ninki yalnız ortak listelerde aynı; kalıcı silinmeyen hiçbir iş kaybolmamış; kişisel hiçbir ad öbür kişinin veritabanında ve ortak alanda yok
-- [ ] Rastgele deneme ilk seferde geçerse 1., 5. ve 7. kuralı sırayla kapatıp düştüğünü gör, geri al
-- [ ] Aynı deneme gerçek sunucuya karşı: `tool/esitleme-denemesi.sh`. `pg_dump` çıktısında görev, not, liste ve kişi adı yok; bırakınca ortak alandan satır kalmamış
-- [ ] Normal `flutter test` içindeki payı 60 saniyenin altında; uzun koşu `MIM_TUR` ile en az 1.000 tur
-- [ ] Commit: `feat(esitleme): ortak alanı eşitleme`
+Rastgele denemenin gösterdiği, kurallara eklenenler:
+
+- Kapanan listeye başka telefonda yeni konmuş işi karşı taraf daha eski listesinde görüyorsa iş ortak alandan silinmez; yalnız bu telefonda kişisel olur ve ortak alan baştan okunur.
+- Kapatıldıktan sonra yeniden paylaşılan liste için eski `tasindi` işareti geçmez; listenin yeniden açıldığı an işaretten yenidir.
+- Kişiselde kalkan iş ortakta duruyorsa “silme” taşınmadır; kişisel tarafta o kayda yazılmış yeni bir değer onu geri getirmez.
+- Listesini veya bütün alanlarını bilmediği ortak işi gören telefon ortak alanı baştan okur.
+
+Bilinen sınırlar; hiçbirinde iş iki kişiden birden kaybolmaz:
+
+- 90 günden uzun kapalı kalan telefon, arada silinenleri öğrenemez; elindeki eski iş geri gelebilir.
+- İki kişi aynı listeyi aynı anda çıkarırsa ikisi de kopyasını alır, öbürünün son dakikadaki değişikliği karşıya geçmeyebilir.
+- Liste silinirken bir telefonun daha paylaşıldığını bilmediği iş, elle çıkarılmış gibi olur: sahibinde listesiz kalır, karşı taraftan kalkar.
+- Biten ortaklıkta aynı anda gelen kalıcı silme fazladan bir iş bırakabilir; birleşirken adı değişen listede iş iki kez görünebilir. Silinince biter.
+
+Görev 8’e kalanlar: kişiselde `ortaklik` kaydı ilk kez aynı okumada gelirse işlemeden önce ortak alan da okunur. Girişte `ben.ortaklar` ilk birleştirmeden önce öğrenilir. Listeyi çıkarmadan veya silmeden önce eşitlenir; `karsiUye` eski kalırsa karşı taraf işleri kaybeder. `davetEt` `zaten_birlikte` alırsa bitmiş alan silinip yeniden denenir. Ortak anahtar tutmuyorsa ekran `Acilamiyor` gösterir.
+
+- [x] Test yaz: taşımanın her adımından sonra bağlantı kopar (değer gitti, silme gitmedi; yanıt kayboldu) ve o arada kişinin ikinci telefonu eşitler, iki yönde de; iş hiçbir an eksilmez, sonunda tektir
+- [x] Test yaz: 404 `yok` ve `ben`’de alan yoksa ortaklık biter; yalnız biri öyle diyorsa, 5xx’te ve internetsizken bitmez
+- [x] Test yaz: ortak alan dolu, açılamıyor veya sürekli hatalıyken kişisel değişiklikler gider
+- [x] Test yaz: sunucu yedekten dönünce (`bastan`) iki alan da eksiksiz yeniden dolar; bitmiş ortak alan yeniden silinir
+- [x] Rastgele deneme: Sefa’nın iki telefonu ve Ayşe’ninki. 9a’daki adımlara davet, katılma, liste paylaşma, çıkarma, silme, iş taşıma, bırakma ve yeniden bağlanma eklenir. Her tur sonunda: Sefa’nın ikisi aynı; Ayşe’ninki yalnız ortak listelerde aynı; kalıcı silinmeyen hiçbir iş kaybolmamış; kişisel hiçbir ad öbür kişinin veritabanında ve ortak alanda yok
+- [x] Rastgele deneme ilk seferde geçerse 1., 5. ve 7. kuralı sırayla kapatıp düştüğünü gör, geri al
+- [x] Aynı deneme gerçek sunucuya karşı: `tool/esitleme-denemesi.sh`. `pg_dump` çıktısında görev, not, liste ve kişi adı yok; bırakınca ortak alandan satır kalmamış
+- [x] Normal `flutter test` içindeki payı 60 saniyenin altında; uzun koşu `MIM_TUR` ile en az 1.000 tur
+- [x] Commit: `feat(esitleme): ortak alanı eşitleme`
 
 ## Görev 8: Birlikte
 

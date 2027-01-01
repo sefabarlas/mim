@@ -26,12 +26,15 @@ extension DegisiklikYazma on Batch {
     // Sunucu silindiğini öğrenmemişse eski değerler orada durur. Canlanan
     // kaydın boş alanları da gider ki eskileri geri gelmesin.
     customStatement(
-      'INSERT OR IGNORE INTO degisiklik '
-      '(ortak, tur, kayit, alan, zaman, bekliyor) '
+      'INSERT INTO degisiklik (ortak, tur, kayit, alan, zaman, bekliyor) '
       'SELECT ortak, ?, kayit, a.value, max(?, zaman + 1), 1 '
       'FROM degisiklik, json_each(?) a '
       "WHERE ortak = ? AND kayit = ? AND alan = '$isaretAlani' "
-      'AND silindi = 1',
+      'AND silindi = 1 '
+      // Öbür telefonda kalkmış, burada duran kaydın değerleri de sunucudan
+      // gitmiştir; zamanlarıyla yeniden gider.
+      'ON CONFLICT (ortak, kayit, alan) DO UPDATE SET '
+      'bekliyor = 1, hazir = NULL',
       [
         tur,
         an.millisecondsSinceEpoch,
@@ -110,6 +113,17 @@ extension DegisiklikYazma on Batch {
     }
     _canlandir(yeni.yer, yeni.tur, yeni.kimlik, an);
   }
+
+  /// Hiç silinmemiş kaydın da açıldığı anı yazar: liste önceki paylaşılmasında
+  /// çıkarılmışsa o işaret bu anla bayatlar.
+  void acildi(Yer yer, String tur, String kayit, DateTime an) =>
+      customStatement(
+        'INSERT INTO degisiklik '
+        '(ortak, tur, kayit, alan, zaman, bekliyor, silindi) '
+        "VALUES (?, ?, ?, '$isaretAlani', ?, 1, 0) "
+        'ON CONFLICT (ortak, kayit, alan) DO NOTHING',
+        [yer.index, tur, kayit, an.millisecondsSinceEpoch],
+      );
 
   /// Kaydın bu alandaki izini siler; silindi işareti bırakmaz.
   void unutuldu(Yer yer, String kayit) {

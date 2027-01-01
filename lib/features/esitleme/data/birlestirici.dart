@@ -143,6 +143,26 @@ class Birlestirici {
     _vt.hesaplar,
   )..where((h) => h.cihaz.equals(_cihaz))).getSingleOrNull();
 
+  /// Sunucudaki ortak alan; yoksa `null`.
+  Future<OrtaklikKaydi?> ortaklik() async {
+    final o = await _ortaklik();
+    return o?.alan == null ? null : o;
+  }
+
+  /// [alan] bu kişi için bitmiş bir ortaklık mı.
+  Future<bool> ortaklikBittiMi(String alan) async =>
+      (await _vt
+              .customSelect(
+                'SELECT 1 FROM degisiklik WHERE ortak = 0 AND kayit = ? '
+                "AND alan = 'an'",
+                variables: [Variable(tasindiKimligi(alan))],
+              )
+              .get())
+          .isNotEmpty;
+
+  /// [yer] bir daha baştan okunur; eldekiler yerinde kalır.
+  Future<void> sifirdanOku(Yer yer) => _siraYaz(yer, 0);
+
   Future<OrtaklikKaydi?> _ortaklik() =>
       _vt.select(_vt.ortakliklar).getSingleOrNull();
 
@@ -229,7 +249,7 @@ class Birlestirici {
         tamKopya: ortak?.tamKopya ?? false,
         vazgecilen: _vazgecilen[Yer.ortak],
       );
-      if (ortak != null || ortakBitti) {
+      if (!okunmadi) {
         ob
           ..al(gelenler[Yer.ortak] ?? const [])
           ..adlariBirlestir();
@@ -238,7 +258,8 @@ class Birlestirici {
           ob,
           kisiselAlan: o?.kisisel ?? h.alan,
           simdi: simdi,
-          bitti: ortakBitti,
+          bitti: ortak == null,
+          simdiBitti: ortakBitti,
         )..uygula();
         kb
           ..adlariBirlestir()
@@ -254,6 +275,9 @@ class Birlestirici {
             ...sonra.ortak.esitlenen,
             for (final (k, _) in sonra.ortak.yabancilar.keys) k,
           }.forEach(sonra.ortak.unut);
+          if (o?.alan case final alan?) {
+            await _ortakligiBitir(sonra.kisisel, alan, simdi);
+          }
         }
       } else {
         kb
@@ -273,6 +297,7 @@ class Birlestirici {
       }
       return kb.eksik || ob.eksik;
     });
+    if (ortakBitti) ortakSifreleme = null;
     _denetlenecek = eksik || okunmadi;
     if (!eksik) {
       for (final v in _vazgecilen.values) {
@@ -280,6 +305,34 @@ class Birlestirici {
       }
     }
     return eksik;
+  }
+
+  /// Ortaklığın bittiğini öbür telefonlar ve sonradan geri gelen alan için
+  /// işaretler. Kişisel alanın kimliği durur: dönen kayıtlarınki ondan türer.
+  Future<void> _ortakligiBitir(Defter kisisel, String alan, int simdi) async {
+    final isaret = tasindiKimligi(alan);
+    if (!kisisel.kayitlar['tasindi']!.containsKey(isaret)) {
+      kisisel.kayitlar['tasindi']![isaret] = {'an': simdi};
+      kisisel.izler[isaret] = {'an': Birlestirme.bekleyen(simdi)};
+    }
+    await _vt
+        .update(_vt.ortakliklar)
+        .write(
+          const OrtakliklarCompanion(
+            alan: Value(null),
+            nesil: Value(null),
+            sira: Value(0),
+            ilk: Value(true),
+            anahtar: Value(null),
+            durum: Value(null),
+            davet: Value(null),
+            davetGizlisi: Value(null),
+            davetBitisi: Value(null),
+            uye: Value(null),
+            karsiUye: Value(null),
+            karsiAd: Value(null),
+          ),
+        );
   }
 
   Future<List<Gelen>> _gelenler(Yer yer, Okunan o) async {

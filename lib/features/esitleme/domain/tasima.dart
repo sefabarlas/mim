@@ -14,13 +14,15 @@ import 'package:mim/features/gorev/domain/seri.dart';
 /// telefonu aynı kayıtları aynı kimlik ve zamanla taşır.
 class Tasima {
   /// [kisiselAlan] kişisel alanın kimliği, [simdi] telefonun saatidir.
-  /// [bitti], ortak alanın artık olmadığını söyler.
+  /// [bitti] ortak alanın olmadığını, [simdiBitti] bu eşitlemede bittiğini
+  /// söyler.
   new(
     this._kb,
     this._ob, {
     required this.kisiselAlan,
     required this.simdi,
     this.bitti = false,
+    this.simdiBitti = false,
   });
 
   final Birlestirme _kb;
@@ -32,8 +34,11 @@ class Tasima {
   /// UTC milisaniye.
   final int simdi;
 
-  /// Ortak alan kapandı mı.
+  /// Ortak alan yok mu.
   final bool bitti;
+
+  /// Ortak alan bu eşitlemede mi bitti.
+  final bool simdiBitti;
 
   Defter get _k => _kb.defter;
   Defter get _o => _ob.defter;
@@ -57,6 +62,10 @@ class Tasima {
     _ekleriDuzelt();
     if (!bitti) _siraVer();
   }
+
+  /// Silindi bilgisinin sunucuda durduğu 90 günden, saat farkları için biraz
+  /// kısa.
+  static final int _yakin = const Duration(days: 85).inMilliseconds;
 
   // --- Kurallar ---
 
@@ -102,13 +111,30 @@ class Tasima {
 
   /// 4: başka telefonun taşıdığı işin burada bekleyen değişiklikleri.
   void _dusenler() {
-    for (final MapEntry(key: k, value: d) in _kb.dusenler.entries) {
+    for (final MapEntry(key: k, value: d) in _kb.dusenler.entries.toList()) {
       final bekleyenler = _bekleyenler(d.izler);
       if (d.tur == 'ek') {
         final kayit = d.alanlar['kayit']! as String;
         if (!_ortaktaVar(kayit)) _ekiKat(kayit, d.alanlar, bekleyenler);
       } else if (_o.kayitlar[d.tur]?.containsKey(k) ?? false) {
         _ortagaKat(d.tur, k, d.alanlar, bekleyenler);
+      } else if (!_o.kayitlar.containsKey(d.tur)) {
+        continue;
+      } else if (_bul(d.tur, k) case (final b, final y)) {
+        // Paylaşılıp kişisele dönmüş.
+        _kat(b, d.tur, y, _donustur(d.tur, d.alanlar), bekleyenler);
+      } else if (simdiBitti && d.tur == 'gorev') {
+        _gorulmedenBiten(k, d);
+      }
+    }
+    for (final b in [_kb, _ob]) {
+      for (final MapEntry(key: k, value: d) in b.gecKalanlar.entries) {
+        if (!_o.kayitlar.containsKey(d.tur)) continue;
+        if (b == _kb && _o.kayitlar[d.tur]!.containsKey(k)) {
+          _ortagaKat(d.tur, k, d.alanlar, d.izler);
+        } else if (_bul(d.tur, k) case (final yeri, final y)) {
+          _kat(yeri, d.tur, y, _donustur(d.tur, d.alanlar), d.izler);
+        }
       }
     }
     for (final tur in _o.kayitlar.keys) {
@@ -133,9 +159,41 @@ class Tasima {
     if (l is! String || d.alanlar['silinme'] != null) return;
     if (_o.kayitlar['liste']!.containsKey(l)) return;
     if (!_isaretli(l) || !_hepsiAlinir(l)) return;
-    final y = _kisisele('gorev', k, d.alanlar, d.izler, liste: _kopyasi(l));
+    _dusenKisisele(_ob, k, d, liste: _kopyasi(l));
+  }
+
+  /// Öbür telefon işi paylaşmış, ortaklık burada görülmeden bitmiş olabilir.
+  /// Silinmesinden ayırt edilemez; çöpte değilse durur. Kimliği, paylaşan
+  /// telefonun da bulacağı kimliktir.
+  void _gorulmedenBiten(String k, Dusen d) {
+    if (d.alanlar['silinme'] != null) return;
+    final l = d.alanlar['liste'];
+    _dusenKisisele(
+      _kb,
+      k,
+      d,
+      liste: switch (_kb.dusenler[l]) {
+        final liste? => _kisisele(
+          'liste',
+          l! as String,
+          liste.alanlar,
+          liste.izler,
+        ),
+        null => null,
+      },
+    );
+  }
+
+  /// Düşen işi alt görevleriyle yeni kimliğine alır.
+  void _dusenKisisele(
+    Birlestirme b,
+    String k,
+    Dusen d, {
+    required String? liste,
+  }) {
+    final y = _kisisele('gorev', k, d.alanlar, d.izler, liste: liste);
     if (y == null) return;
-    for (final MapEntry(key: a, value: alt) in _ob.dusenler.entries) {
+    for (final MapEntry(key: a, value: alt) in b.dusenler.entries) {
       if (alt.tur != 'alt_gorev' || alt.alanlar['gorev'] != k) continue;
       _kisisele('alt_gorev', a, alt.alanlar, alt.izler, gorev: y);
     }
@@ -147,7 +205,20 @@ class Tasima {
         in _k.kayitlar['alt_gorev']!.entries.toList()) {
       final g = alt['gorev']! as String;
       if (_k.kayitlar['gorev']!.containsKey(g)) continue;
-      if (_o.kayitlar['gorev']!.containsKey(g)) _ortaga('alt_gorev', a);
+      if (_o.kayitlar['gorev']!.containsKey(g)) {
+        _ortaga('alt_gorev', a);
+        continue;
+      }
+      if (_k.kayitlar['gorev']!.containsKey(g)) continue;
+      switch (_bul('gorev', g)) {
+        case (final b, final y) when b == _kb:
+          _kisisele('alt_gorev', a, alt, _kb.izleri(a), gorev: y);
+          _sil(_kb, a);
+        case (_, final y):
+          _kb.duzelt(a, alt, 'gorev', y);
+          _ortaga('alt_gorev', a);
+        case null:
+      }
     }
     for (final MapEntry(key: a, value: alt)
         in _o.kayitlar['alt_gorev']!.entries.toList()) {
@@ -156,7 +227,8 @@ class Tasima {
       switch (_bul('gorev', g)) {
         case (final b, final y) when b == _kb:
           _kisisele('alt_gorev', a, alt, _ob.izleri(a), gorev: y);
-          _sil(_ob, a);
+          // Görev orada duruyorsa karşı taraf alt görevi daha almamış olabilir.
+          _ob.isaret(g)?.silindi ?? false ? _sil(_ob, a) : _o.unut(a);
         case (_, final y):
           _ob.duzelt(a, alt, 'gorev', y);
         case null:
@@ -171,7 +243,7 @@ class Tasima {
         if (bitti || a['son'] != null) l,
     ];
     if (kapanan.isEmpty) return;
-    final altlar = _altlar();
+    var altlar = _altlar();
     for (final l in kapanan) {
       final a = _o.kayitlar['liste']![l]!;
       final ilkKez = !_isaretli(l);
@@ -184,11 +256,20 @@ class Tasima {
           in _o.kayitlar['gorev']!.entries.toList()) {
         if (g['liste'] != l) continue;
         final gorevAltlari = altlar[k] ?? const [];
-        _gorevKisisele(k, g, gorevAltlari, liste: yeni, hepsi: hepsi);
+        if (_gorevKisisele(k, g, gorevAltlari, liste: yeni, hepsi: hepsi)) {
+          altlar = _altlar();
+        }
+        // Bu listeye burada taşınmış, karşı taraf daha bilmiyorsa iş onda eski
+        // listesinde durur; yeniden okununca burada da görünür.
+        final bilinmiyor = _tasindigiBilinmiyor(k);
+        if (bilinmiyor) _ob.eksik = true;
         // Kapanışı ilk kez gören kişi karşı taraftır: `son`u koyan, işaretini
         // ondan önce gönderir. Ortak alanı karşı taraf boşaltır.
         for (final s in [k, ...gorevAltlari]) {
-          ilkKez && !bitti ? _sil(_ob, s) : _o.unut(s);
+          // Alt görev yeniden paylaşılmış göreve geçtiyse ortakta durur.
+          final gorev = _o.kayitlar['alt_gorev']![s]?['gorev'];
+          if (gorev != null && gorev != k) continue;
+          ilkKez && !bitti && !bilinmiyor ? _sil(_ob, s) : _o.unut(s);
         }
       }
       for (final MapEntry(key: k, value: g) in _k.kayitlar['gorev']!.entries) {
@@ -197,7 +278,9 @@ class Tasima {
       if (ilkKez) {
         final isaret = tasindiKimligi(l);
         _k.kayitlar['tasindi']![isaret] = {'an': simdi};
-        _kb.izleri(isaret)['an'] = Birlestirme.bekleyen(simdi);
+        _kb.izleri(isaret)['an'] = Birlestirme.bekleyen(
+          max(simdi, _canlanma(l)),
+        );
       }
       _ekiSil(l);
       if (bitti) {
@@ -212,30 +295,64 @@ class Tasima {
     }
   }
 
-  /// 9: listesi ortak alanda olmayan ortak iş.
+  /// [gorev] burada başka listeye taşınmış, karşı taraf daha bilmiyor mu.
+  bool _tasindigiBilinmiyor(String gorev) =>
+      !bitti &&
+      _o.esitlenen.contains(gorev) &&
+      (_ob.izleri(gorev)['liste']?.bekliyor ?? false);
+
+  /// 9: listesi ortak alanda olmayan ortak iş. Eski kimliğindeki değişiklik
+  /// yeni kaydın listesini de kaldırabilir; kalkan kalmayana kadar bakılır.
   void _kalkanlar() {
     final saklanan = _ob.saklananlar();
-    Map<String, List<String>>? altlar;
-    for (final MapEntry(key: k, value: g)
-        in _o.kayitlar['gorev']!.entries.toList()) {
-      final l = g['liste'] as String?;
-      if (l != null && _o.kayitlar['liste']!.containsKey(l)) continue;
-      // Listesi veya bir alanı bu sürümde okunamıyor olabilir.
-      if (!bitti && (saklanan.contains(k) || saklanan.contains(l))) continue;
-      final gorevAltlari = (altlar ??= _altlar())[k] ?? const [];
-      final duruyordu = _ob.duranlar.contains(k) || _kb.duranlar.contains(k);
-      if (duruyordu) {
-        _gorevKisisele(
-          k,
-          g,
-          gorevAltlari,
-          liste: l == null || _k.kayitlar['liste']!.containsKey(l)
-              ? l
-              : _kopyasi(l),
-        );
-      }
-      for (final s in [k, ...gorevAltlari]) {
-        duruyordu && !bitti ? _sil(_ob, s) : _o.unut(s);
+    bool kalkti(String k, Object? l) =>
+        (l == null || !_o.kayitlar['liste']!.containsKey(l)) &&
+        // Listesi veya bir alanı bu sürümde okunamıyor olabilir.
+        (bitti || !saklanan.contains(k) && !saklanan.contains(l));
+    while (true) {
+      final kalkanlar = [
+        for (final MapEntry(key: k, value: g) in _o.kayitlar['gorev']!.entries)
+          if (kalkti(k, g['liste'])) k,
+      ];
+      if (kalkanlar.isEmpty) return;
+      final altlar = _altlar();
+      for (final k in kalkanlar) {
+        final g = _o.kayitlar['gorev']![k]!;
+        final l = g['liste'] as String?;
+        final gorevAltlari = altlar[k] ?? const <String>[];
+        // Kişisel listeye elle konan iş ortaktan bilerek çıkarılmıştır.
+        final bilinmiyor =
+            l != null &&
+            _tasindigiBilinmiyor(k) &&
+            (_ob.onceden.contains(k) || !_k.kayitlar['liste']!.containsKey(l));
+        if (bilinmiyor) _ob.eksik = true;
+        final duruyordu =
+            _ob.duranlar.contains(k) ||
+            _kb.duranlar.contains(k) ||
+            // Listesinden burada çıkarıldı.
+            (_ob.izleri(k)['liste']?.bekliyor ?? false);
+        if (duruyordu) {
+          _gorevKisisele(
+            k,
+            g,
+            gorevAltlari,
+            liste: l == null || _k.kayitlar['liste']!.containsKey(l)
+                ? l
+                : _kopyasi(l),
+          );
+        }
+        final silinir =
+            duruyordu &&
+            !bitti &&
+            !bilinmiyor &&
+            (l == null || !_ob.onceden.contains(k));
+        for (final s in [k, ...gorevAltlari]) {
+          // Alt görev yeniden paylaşılmış göreve geçtiyse ortakta durur.
+          final gorev = _o.kayitlar['alt_gorev']![s]?['gorev'];
+          if (gorev != null && gorev != k) continue;
+          // Karşı tarafın da gördüğü iş silinmez; onu o da kişisele alır.
+          silinir ? _sil(_ob, s) : _o.unut(s);
+        }
       }
     }
   }
@@ -322,19 +439,27 @@ class Tasima {
   String? _kopyasi(String liste) =>
       _k.kayitlar['liste']!.containsKey(_yeni(liste)) ? _yeni(liste) : null;
 
-  /// Kişi bu listeyi kişisele almış mı.
-  bool _isaretli(String liste) =>
-      _k.kayitlar['tasindi']!.containsKey(tasindiKimligi(liste));
+  /// Kişi bu listeyi kişisele almış mı. Kapandıktan sonra, bunu görmeyen bir
+  /// telefondan yeniden paylaşılmış liste alınmış sayılmaz.
+  bool _isaretli(String liste) {
+    final isaret = tasindiKimligi(liste);
+    return _k.kayitlar['tasindi']!.containsKey(isaret) &&
+        _canlanma(liste) <= (_k.izler[isaret]?['an']?.zaman ?? 0);
+  }
 
-  /// 7: [liste]nin burada duran işleri yeniden alınabilir mi. Önceden alınmış
-  /// listede eksik iş, silinmiş iştir. Yalnız taşıyan telefon ve taşındığını
-  /// şimdi, arada hiçbir şey kaçırmadan öğrenen telefon, orada olmayan işin
-  /// hiç alınmadığını bilir.
+  /// Ortak listenin silindikten sonra yeniden açıldığı an; hiç silinmediyse 0.
+  int _canlanma(String liste) => switch (_ob.isaret(liste)) {
+    (silindi: false, :final zaman, bekliyor: _, hazir: _) => zaman,
+    _ => 0,
+  };
+
+  /// 7: [liste]nin burada duran işleri yeniden alınabilir mi. Kişisel kopyası
+  /// da silindi bilgisi de olmayan iş, ya hiç alınmamıştır ya da silineli 90
+  /// günü geçmiştir. Liste yakında alındıysa ilkidir.
   bool _hepsiAlinir(String liste) {
     final isaret = tasindiKimligi(liste);
     return !_isaretli(liste) ||
-        (_kb.izleri(isaret)['an']?.bekliyor ?? false) ||
-        !_kb.tamKopya && !_kb.duranlar.contains(isaret);
+        simdi - (_k.izler[isaret]?['an']?.zaman ?? 0) < _yakin;
   }
 
   /// Ortaktan çıkmış kaydın bugünkü yeri: kişisele dönmüş, oradan yeniden
@@ -347,6 +472,17 @@ class Tasima {
       if (_o.kayitlar[tur]!.containsKey(k)) return (_ob, k);
     }
     return null;
+  }
+
+  /// Ortaktan çıkan kaydın kopyası sonradan kalıcı silinmiş mi.
+  bool _kopyasiSilinmis(String kimlik) {
+    var k = kimlik;
+    for (var i = 0; i < 8; i++) {
+      k = _yeni(k);
+      if (_ob.isaret(k)?.silindi ?? false) return true;
+      if (_kb.isaret(k)?.silindi ?? false) return true;
+    }
+    return false;
   }
 
   /// Ortak kaydın kişiseldeki değerleri; [liste] ve [gorev] yeni bağıdır.
@@ -368,21 +504,52 @@ class Tasima {
         },
       },
     if (tur == 'alt_gorev')
-      'gorev': gorev ?? _bul('gorev', a['gorev']! as String)?.$2 ?? a['gorev'],
+      if (gorev ?? a['gorev'] case final String g)
+        'gorev': gorev ?? _bul('gorev', g)?.$2 ?? g,
   }..remove('son');
 
   bool _kapandi(String l) =>
       bitti && _o.kayitlar['liste']!.containsKey(l) ||
       _o.kayitlar['liste']![l]?['son'] != null;
 
-  /// Ortak görevi alt görevleri ve etiketleriyle kişisele alır.
-  void _gorevKisisele(
+  /// İş alınmış, sonra yeniden paylaşılmış: burada bekleyenler bugünkü yerine,
+  /// [b] alanındaki [y] kaydına geçer.
+  void _yenidenPaylasilana(
+    String k,
+    Alanlar g,
+    List<String> altlar,
+    Birlestirme b,
+    String y, {
+    required bool hepsi,
+  }) {
+    _kat(b, 'gorev', y, _donustur('gorev', g), _bekleyenler(_ob.izleri(k)));
+    for (final a in altlar) {
+      final alt = _o.kayitlar['alt_gorev']![a]!;
+      final izler = _bekleyenler(_ob.izleri(a));
+      if (_bul('alt_gorev', a) case (final yeri, final yeni)) {
+        _kat(yeri, 'alt_gorev', yeni, _donustur('alt_gorev', alt), izler);
+      } else if (!_kopyasiSilinmis(a) && (hepsi || !_ob.onceden.contains(a))) {
+        b == _kb
+            ? _kisisele('alt_gorev', a, alt, _ob.izleri(a), gorev: y)
+            : _ob.duzelt(a, alt, 'gorev', y);
+      }
+    }
+  }
+
+  /// Ortak görevi alt görevleri ve etiketleriyle kişisele alır. Alt görevleri
+  /// yeniden paylaşılmış göreve geçebildiyse `true`.
+  bool _gorevKisisele(
     String k,
     Alanlar g,
     List<String> altlar, {
     required String? liste,
     bool hepsi = true,
   }) {
+    if (_bul('gorev', k) case (final b, final y)
+        when b == _ob || y != _yeni(k)) {
+      _yenidenPaylasilana(k, g, altlar, b, y, hepsi: hepsi);
+      return b == _ob;
+    }
     final y = _kisisele(
       'gorev',
       k,
@@ -404,6 +571,7 @@ class Tasima {
       }
     }
     _ekiSil(k);
+    return false;
   }
 
   /// Ortak kaydın kişisel kopyasını açar; varsa yeni değerlerini alır. Kopya
@@ -426,7 +594,10 @@ class Tasima {
         : _kb.izleri(ekKimligi(k));
     if (!_k.kayitlar[tur]!.containsKey(y)) {
       if (_kb.isaret(y)?.silindi ?? false) return null;
-      if (!hepsi && _ob.onceden.contains(k)) return null;
+      // Baştan okunanın da alınıp alınmadığı bilinemez.
+      if (!hepsi && (_ob.tamKopya ? _o.esitlenen : _ob.onceden).contains(k)) {
+        return null;
+      }
       if (!zorunluAlanlar(tur).every(a.containsKey)) return null;
       _k.kayitlar[tur]![y] = yeni;
       _k.izler[y] = _hepsiBekler(Yer.kisisel, tur, izler);

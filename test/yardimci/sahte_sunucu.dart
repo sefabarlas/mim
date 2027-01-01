@@ -47,6 +47,20 @@ class SahteSunucu {
     _davetler.removeWhere((_, d) => d.alan == o);
   }
 
+  /// Sunucu yedekten döndü: bütün alanlar boş ve yeni nesildedir.
+  void yedektenDon() {
+    for (final a in [..._hesaplar, ..._ortaklar.values]) {
+      a.basaDon();
+    }
+  }
+
+  /// Açık ortak alanlar.
+  Iterable<String> get ortakAlanlar => _ortaklar.keys;
+
+  /// Silinmiş [id] alanı yedekte duruyormuş; iki üyesiyle geri gelir.
+  void ortakAlaniDirilt(String id) =>
+      _ortaklar[id] = _OrtakAlan(id, [..._hesaplar.take(2)]);
+
   /// Kimliği [id] olan ortak alan.
   SahteAlan ortakAlan(String id) => _ortaklar[id]!;
 
@@ -163,6 +177,15 @@ class SahteBaglanti implements Sunucu {
   /// yanıtı gelmez.
   int kaybolacakYanit = 0;
 
+  /// Bir alana giden isteğin, işlenmeden geri çevrileceği hata.
+  SunucuHatasi? Function(String ne, String alan)? alanHatasi;
+
+  /// Hesap isteğinin geri çevrileceği hata.
+  SunucuHatasi? benHatasi;
+
+  /// Bu kadar istekten sonra internet kesilir; boşsa kesilmez.
+  int? kalanIstek;
+
   /// Yazma isteğinin işlenmeden geri çevrileceği hata.
   SunucuHatasi? yazmaHatasi;
 
@@ -184,6 +207,9 @@ class SahteBaglanti implements Sunucu {
   /// Yapılan istekler: "oku", "yaz"…
   final List<String> istekler = [];
 
+  /// Giden yazma isteklerinin alanları.
+  final List<String> yazilanAlanlar = [];
+
   /// Giden yazma istekleri.
   final List<({List<SunucuDegeri> canlandir, List<SunucuDegeri> degerler})>
   yazilanlar = [];
@@ -204,6 +230,10 @@ class SahteBaglanti implements Sunucu {
   (SahteHesap, String) _oturum(String ne) {
     istekler.add(ne);
     if (hata case final h?) throw h;
+    if (kalanIstek case final k?) {
+      if (k == 0) throw const Ulasilamadi(internetYok: true);
+      kalanIstek = k - 1;
+    }
     return _s._jetonlar[_jeton] ?? (throw const GirisGerekli());
   }
 
@@ -246,6 +276,7 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<Ben> ben() async {
     final (h, bu) = _oturum('ben');
+    if (benHatasi case final h?) throw h;
     final yanit = (
       girisler: {...h._girisler.keys},
       cihazlar: [
@@ -433,6 +464,7 @@ class SahteBaglanti implements Sunucu {
     int tam = 0,
   }) {
     final (kisi, bu) = _oturum(ne);
+    if (alanHatasi?.call(ne, alan) case final h?) throw h;
     _surumDenetle(kisi);
     final ortak = _s._ortagi(kisi);
     final SahteAlan h;
@@ -501,6 +533,7 @@ class SahteBaglanti implements Sunucu {
   }) async {
     final h = _alan('yaz', alan, nesil, sonra, yazma: true);
     yazilanlar.add((canlandir: canlandir, degerler: degerler));
+    yazilanAlanlar.add(alan);
     if (yazmaHatasi case final h?) throw h;
     if (canlandir.length + degerler.length > enCokDeger) throw const CokBuyuk();
     _gecerli(iz, canlandir, degerler);
