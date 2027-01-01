@@ -228,14 +228,14 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 ## Görev 4: Davet gizlisi ve sunucu istemcisi
 
-**Verdiği:** `DavetGizlisi.yeni()`, `.sar(anahtar, onizleme)`, `.coz(sarili, onizleme)`, `.kanit`; `DavetBaglantisi.yaz(Uri sunucu, no, gizli)` ve `DavetBaglantisi? oku(Uri)`. `Sunucu`ya `alanAc`, `davetYenile`, `davetIptal`, `davetBak`, `davetKatil`, `alanSil`; `Ben.ortaklar`. Hatalar: `DavetYok`, `KendiDavetin`, `ZatenBirlikte`, `Katildi`. `SahteSunucu` aynı kuralları uygular.
+**Verdiği:** `DavetGizlisi.yeni()`, `.sar(no, anahtar, onizleme)`, `.coz(no, sarili, onizleme)`, `.kanit`, `.kanitOzeti`; `DavetBaglantisi(no, gizli).yaz(Uri sunucu)` ve `DavetBaglantisi? oku(Uri, sunucu)`. Sarılı değer davetin numarasına bağlıdır, başka davette açılmaz. `Sunucu`ya `alanAc`, `davetYenile`, `davetIptal`, `davetBak`, `davetKatil`, `alanSil`; `Ben.ortaklar`. Hatalar: `DavetYok`, `KendiDavetin`, `ZatenBirlikte`, `Katildi`. `SahteSunucu` aynı kuralları uygular.
 
-- [ ] Test yaz: sabit gizliyle sabit çıktılar `ornekler/davet.json` içinde; bir baytı değişen sarılı değer açılmaz
-- [ ] Test yaz: `oku` yalnız Mim’in kendi sunucu adresini ve kendi şemasını kabul eder; eksik, uzun veya bozuk gizli `null`
-- [ ] Test yaz: gizli hiçbir isteğin yolunda, başlığında ve gövdesinde, hiçbir hatanın metninde geçmez
-- [ ] Test yaz: yeni hata kodları doğru türe çevrilir; istekler `X-Mim-Surum: 2` taşır
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`
-- [ ] Commit: `feat(esitleme): davet gizlisi ve istekleri`
+- [x] Test yaz: sabit gizliyle sabit çıktılar `ornekler/davet.json` içinde; bir baytı değişen sarılı değer açılmaz
+- [x] Test yaz: `oku` yalnız Mim’in kendi sunucu adresini ve kendi şemasını kabul eder; eksik, uzun veya bozuk gizli `null`
+- [x] Test yaz: gizli hiçbir isteğin yolunda, başlığında ve gövdesinde, hiçbir hatanın metninde geçmez
+- [x] Test yaz: yeni hata kodları doğru türe çevrilir; istekler `X-Mim-Surum: 2` taşır
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`
+- [x] Commit: `feat(esitleme): davet gizlisi ve istekleri`
 
 ## Görev 5: Depolar ortak kaydı tanır
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 
+import '../test/yardimci/davet_denemesi.dart';
 import '../test/yardimci/deneme_telefonu.dart';
 import '../test/yardimci/rastgele_deneme.dart';
 
@@ -63,16 +64,23 @@ class _GercekOrtam implements DenemeOrtami {
     return b;
   }
 
-  @override
-  Future<DenemeTelefonu> telefon(DateTime Function() saat, int tohum) async {
+  Future<Oturum> _gir() async {
     final kapi = _baglan();
     final sayi = await kapi.girisBasla();
-    final oturum = await kapi.gir(
+    return await kapi.gir(
       Saglayici.google,
       belge: await _sor('/deneme/belge', {'kim': _kisi, 'sayi': sayi}),
       sayi: sayi,
       platform: 'android',
     );
+  }
+
+  /// Kişinin hesabına bağlı yeni bir telefon.
+  Future<Sunucu> baglan() async => _baglan((await _gir()).jeton);
+
+  @override
+  Future<DenemeTelefonu> telefon(DateTime Function() saat, int tohum) async {
+    final oturum = await _gir();
     return await DenemeTelefonu.kur(
       oturum,
       _baglan(oturum.jeton),
@@ -132,6 +140,10 @@ void main() {
     await b.esitle();
     final gelen = (await b.gorevler.hepsi().first).single;
     expect((gelen.ad, gelen.not, gelen.etiketler.single.ad), (ad, ad, ad));
+  });
+
+  test('davetin kuralları sahte sunucudakiyle aynıdır', () async {
+    await davetDenemesi((kisi) => ortam('davet-$kisi').baglan());
   });
 
   final ilk = int.parse(cevre['MIM_TOHUM'] ?? '1');
