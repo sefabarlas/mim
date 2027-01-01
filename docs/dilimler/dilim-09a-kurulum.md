@@ -68,7 +68,7 @@ Bu planın sonunda Mim’in sunucusu internette çalışır, her gece yedeklenir
 Sunucuda `/srv/mim` (sahibi root):
 
 ```
-compose.yml   mim.env (600)   imaj.env   onceki.env
+compose.yml   mim.env (600)   imaj.env   saglam.env   son-dagitim.log (600)
 bin/  dagit  yedekle  geri-yukle  durum
 caddy/mim.caddy
 yedek/mim-YYYYAAGG-SSDD.dump   (600, 14 gün)
@@ -88,13 +88,13 @@ yedek/mim-YYYYAAGG-SSDD.dump   (600, 14 gün)
 
 Ayrı oturumda, Omvila’nın kendi kurallarıyla, `origin/main`’den açılan dalda yapılır; oradaki yarım işlere dokunulmaz.
 
-- [ ] `deploy/staging/Caddyfile`: en sona `import /etc/caddy/ek/*.caddy`; genel ayarlara `log default { exclude http.log.error.ek }`
-- [ ] `deploy/staging/compose.yml`: Caddy’ye `${CADDY_EK_KLASORU:-./caddy-ek}:/etc/caddy/ek:ro`; `kenar` ağı (adı `omvila-kenar`, alt ağı `${KENAR_SUBNET:-172.30.1.0/24}`), ona yalnız Caddy katılır. `deploy/staging/caddy-ek/` içinde yalnız bir açıklama dosyası durur
-- [ ] `deploy/monitoring/otel-collector.yml`: `endpoint` yerine `endpoints: ${env:UPTIME_CHECK_URL}`. Tek adres bugünkü gibi çalışır, `[a, b]` biçiminde liste de yazılabilir
-- [ ] `env.example` ve `docs/mimari/test-ortami.md`: ek klasörün ne olduğu; sunucuda Omvila dışında, kendi verisini taşıyan ayrı bir yığın bulunabileceği ve “gerçek kişi verisi girilmez” kuralının Omvila’nın verisi için olduğu
-- [ ] Yerelde dene (`compose.local.yml`): klasör boşken bütün adresler açılır; `log ek { output discard }` yazan, arkası kapalı bir ek site 502 döner ve Caddy’nin günlüğüne satır düşmez; Omvila’nın kendi hatası düşmeye devam eder
-- [ ] Yerelde dene: izleme iki adresi de yoklar, düşen adresin uyarısında o adres yazar (`promtool test rules` geçer)
-- [ ] **Onay:** Omvila’da PR açmak. Birleştirmek senindir
+- [x] `deploy/staging/Caddyfile`: en sona `import /etc/caddy/ek/*.caddy`; genel ayarlara `log default { exclude http.log.error.ek }`
+- [x] `deploy/staging/compose.yml`: Caddy’ye `${CADDY_EK_KLASORU:-./caddy-ek}:/etc/caddy/ek:ro`; `kenar` ağı (adı `omvila-kenar`, alt ağı `${KENAR_SUBNET:-172.30.1.0/24}`), ona yalnız Caddy katılır. `deploy/staging/caddy-ek/` içinde yalnız bir açıklama dosyası durur
+- [x] `deploy/monitoring/otel-collector.yml`: `endpoint` yerine `endpoints: ${env:UPTIME_CHECK_URL}`. Tek adres bugünkü gibi çalışır, `[a, b]` biçiminde liste de yazılabilir
+- [x] `env.example` ve `docs/mimari/test-ortami.md`: ek klasörün ne olduğu; sunucuda Omvila dışında, kendi verisini taşıyan ayrı bir yığın bulunabileceği ve “gerçek kişi verisi girilmez” kuralının Omvila’nın verisi için olduğu
+- [x] Yerelde dene (`compose.local.yml`): klasör boşken bütün adresler açılır; `log ek { output discard }` yazan, arkası kapalı bir ek site 502 döner ve Caddy’nin günlüğüne satır düşmez; Omvila’nın kendi hatası düşmeye devam eder
+- [x] Yerelde dene: izleme iki adresi de yoklar, düşen adresin uyarısında o adres yazar (`promtool test rules` geçer)
+- [x] **Onay:** Omvila’da PR açmak. Birleştirmek senindir. 1 Ocak 2027’de birleşti ([omvila 710](https://github.com/sefabarlas/omvila/pull/710)); test sunucusuna henüz dağıtılmadı
 
 1 Ocak 2027’de bu bilgisayarda denendi: boş klasörde Caddy 2.11.9 yalnız uyarı yazıp açılıyor; bozuk ek dosyada `caddy validate` düşüyor; hata satırını ayıran ad `log ek` ile oluşuyor; izleme aracı hem tek adresi hem listeyi kabul ediyor.
 
@@ -134,11 +134,11 @@ ADRES {
 1. Biçimi denetler; tutmazsa 2 ile çıkar. Aynı anda ikinci dağıtımı kabul etmez (3).
 2. Commit’in ana dalda olduğuna GitHub’dan bakar (`compare/<commit>...main`: `ahead` veya `identical`); değilse 4.
 3. `ghcr.io/sefabarlas/mim-sunucu@<özet>` imajını çeker, `org.opencontainers.image.revision` etiketi commit ile aynı değilse durur.
-4. İlk kurulum değilse `yedekle` çağırır; düşerse dağıtmaz.
-5. `imaj.env`’i `onceki.env`’e kopyalar, yenisini yazar, `docker compose up -d --wait --wait-timeout 120`. Açılınca iki sürüm önceki imaj silinir.
-6. Açılmazsa `onceki.env`’i geri koyar, yeniden açar ve 1 ile çıkar. İlk kurulumda önceki yoktur; yalnız 1 ile çıkar.
+4. İlk kurulum değilse (`saglam.env` varsa) `yedekle` çağırır; düşerse dağıtmaz.
+5. `imaj.env`’i yazar, `docker compose up -d --wait --wait-timeout 120`. Açılınca `saglam.env` de bu sürüm olur ve eski imaj silinir. Buradan sonra bağlantı kopsa da komut sonuna kadar gider.
+6. Açılmazsa `saglam.env`’e döner, yeniden açar ve 1 ile çıkar. İlk kurulumda dönülecek sürüm yoktur; yalnız 1 ile çıkar.
 
-Çıktısı GitHub’ın herkese açık günlüğüne düştüğü için uygulamanın günlüğünü yazmaz.
+Çıktısı GitHub’ın herkese açık günlüğüne düştüğü için yalnız kendi cümlelerini yazar; compose’un ve Docker’ın yazdıkları sunucuda `son-dagitim.log` içinde kalır.
 
 Adımlar:
 
@@ -154,8 +154,8 @@ Adımlar:
 
 **Sonuç:** Gece yedeği alınır, 14 günden eskisi silinir; yedekten dönen sunucuda telefonlar değişiklik atlamaz.
 
-- `yedekle.sh`: `pg_dump -Fc` önce `.tmp` dosyasına, `pg_restore --list` ile okunabildiği görülünce asıl adına. Sonra 14 günden eski `mim-*.dump` silinir; yeni yedek alınamadıysa eskiye dokunulmaz.
-- `geri-yukle.sh <dosya> [--yedeksiz]`: `mim-api`’yi durdurur, bugünkü hâli de yedekler, dosyayı yan veritabanına yükler, **`nesil-yenile`’yi orada çalıştırır**, sonra adları değiştirip `mim-api`’yi açar. Her adımda düşebilir: ad değişene kadar eski veri olduğu gibi durur ve `mim-api` yine açılır. Böylece nesli yenilenmemiş bir yedek hiçbir zaman yayına çıkmaz; dosyanın üstüne yüklense arada çıkabilirdi.
+- `yedekle.sh`: `pg_dump -Fc` önce `.tmp` dosyasına, baştan sona okunabildiği görülünce asıl adına. 13 günü dolan yedekler ve yarım dosyalar ondan önce silinir: yedek düşse de silinen hesap 14 günde çıkar.
+- `geri-yukle.sh <dosya> [--yedeksiz]`: `mim-api`’yi durdurur, bugünkü hâli de yedekler, dosyayı yan veritabanına yükler, **`nesil-yenile`’yi orada çalıştırır**, sonra adları değiştirip `mim-api`’yi açar. Her adımda düşebilir veya kesilebilir: ad değişene kadar eski veri olduğu gibi durur, yan kopyalar silinir ve `mim-api` yine açılır. Böylece nesli yenilenmemiş bir yedek hiçbir zaman yayına çıkmaz; dosyanın üstüne yüklense arada çıkabilirdi.
 - `durum.sh`: çalışan commit, sağlık, son yedeğin yaşı (26 saatten eskiyse “ESKİ”), bellek ve disk.
 
 Adımlar:
@@ -177,8 +177,16 @@ Adımlar:
 
 - [x] `.github/workflows/sunucu.yml` yaz
 - [x] `docs/kurulum.md`’ye **Sunucu** bölümü: dağıtma, geri dönme (eski commit’i yeniden dağıtmak), yedekten dönme, `durum`, gizli değerin değiştirilmesi, yeni kaydı açıp kapatma
-- [x] `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `dotnet test` temiz (1 Ocak 2027: Dart 1.537, sunucu 136)
-- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [x] `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `dotnet test` temiz (1 Ocak 2027: Dart 1.547, sunucu 136)
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+
+  1 Ocak 2027: bir kritik, yedi önemli bulgu. Betiklerdekiler önce düşen testle düzeltildi, sonra gerçek yığında kesilerek denendi:
+
+  - **Kritik.** Kesilen geri yükleme sunucuyu yan kopyayla açmaya çalışıyordu.
+  - Dağıtımda bağlantı koparsa Mim kapalı kalıyordu; yarım kalan dağıtımdan sonra denenmemiş sürüme dönülebiliyordu.
+  - `mim.env`’deki bozuk bir satır ve sunucunun IP’si herkese açık günlüğe düşebiliyordu.
+  - Yedekler 14 günü aşabiliyordu; yarım yedek sağlam sayılabiliyordu.
+  - Belgede eksikti: ortak ağ değişince yapılacaklar, `mim` kullanıcısının kabuğu, yedekten dönünce silinen hesapların geri gelmesi, Redmi’nin gerçekten boş olduğuna bakmak.
 - [x] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
 - [ ] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
 
@@ -187,12 +195,12 @@ Adımlar:
 **Sonuç:** `https://ADRES/saglik` dünyadan 200 döner.
 
 - [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
-- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
+- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
 - [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
 - [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
 - [ ] **Onay:** sunucuda Mim’i kurmak:
   1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
-  2. `mim` kullanıcısı: parolası ve Docker yetkisi yok. Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
+  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarında `AllowUsers` varsa eklenir. Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
   3. Yedek zamanlayıcısı
 - [ ] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
 - [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur

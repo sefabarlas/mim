@@ -2,7 +2,12 @@
 Description=Mim gecelik veritabanı yedeği
 After=docker.service
 Requires=docker.service
+# Açılışta veritabanından önce davranırsa beş kez yeniden dener.
+StartLimitIntervalSec=3600
+StartLimitBurst=5
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartSec=60
 ExecStart=/srv/mim/bin/yedekle

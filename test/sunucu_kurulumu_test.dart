@@ -39,9 +39,13 @@ c="$*"; c="${c#compose -f $MIM_KOK/compose.yml --env-file $MIM_KOK/mim.env --env
 echo "docker $c${MIM_DB_ADI:+ [$MIM_DB_ADI]}" >> "$MIM_KOK/cagrilar"
 case "$c" in *up\ *) grep -h MIM_IMAJ "$MIM_KOK/imaj.env" >> "$MIM_KOK/acilan" ;; esac
 if [ -s "$MIM_KOK/dus" ]; then while read -r parca; do case "$c" in *"$parca"*)
-  # "bir" ile başlayan yalnız ilk seferde düşer.
-  [ -e "$MIM_KOK/bir" ] && rm "$MIM_KOK/bir" "$MIM_KOK/dus"
+  # `kez` varsa o kadar düşer, yoksa hep.
+  if [ -e "$MIM_KOK/kez" ]; then n=$(($(cat "$MIM_KOK/kez") - 1)); echo $n > "$MIM_KOK/kez"
+    [ $n -gt 0 ] || rm "$MIM_KOK/kez" "$MIM_KOK/dus"; fi
   exit 1 ;; esac; done < "$MIM_KOK/dus"; fi
+case "$c" in up\ *) echo "GIZLIDEGER" >&2; echo GIZLIDEGER ;; esac
+case "$c" in *"$(cat "$MIM_KOK/kes" 2>/dev/null || echo YOK)"*)
+  rm "$MIM_KOK/kes"; kill -HUP "$(cat "$MIM_KOK/pid")"; sleep 1 ;; esac
 case "$c" in
   "image inspect"*) cat "$MIM_KOK/etiket" ;;
   *pg_dump*) printf 'yedek' ;;
@@ -74,14 +78,31 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
     },
   );
 
-  void duser(String parca, {bool bir = false}) {
+  /// Sahte docker [parca] çağrısında betiğe, kopan bağlantı gibi, HUP yollar.
+  Future<int> kesilen(String betik, List<String> girdi, String parca) async {
+    dosya('kes').writeAsStringSync(parca);
+    final surec = await Process.start(
+      'bash',
+      ['${kok.path}/bin/$betik', ...girdi],
+      environment: {
+        'MIM_KOK': kok.path,
+        'PATH': '${kok.path}/sahte:${Platform.environment['PATH']}',
+      },
+    );
+    dosya('pid').writeAsStringSync('${surec.pid}');
+    final son = surec.exitCode;
+    await Future.wait([surec.stdout.drain<void>(), surec.stderr.drain<void>()]);
+    return await son;
+  }
+
+  void duser(String parca, {int? kez}) {
     dosya('dus').writeAsStringSync('$parca\n');
-    if (bir) dosya('bir').writeAsStringSync('');
+    if (kez != null) dosya('kez').writeAsStringSync('$kez');
   }
 
   void kurulu() {
     dosya('imaj.env').writeAsStringSync(ayar(eski));
-    dosya('onceki.env').writeAsStringSync(ayar(dahaEski));
+    dosya('saglam.env').writeAsStringSync(ayar(eski));
   }
 
   group('dağıtım', () {
@@ -134,7 +155,7 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
       expect(dosya('imaj.env').readAsStringSync(), ayar(eski));
     });
 
-    test('yeni sürüm: önce yedek, sonra açılış; iki sürüm önceki silinir', () {
+    test('yeni sürüm: önce yedek, sonra açılış, en son eski imaj silinir', () {
       kurulu();
       final r = calistir('dagit', ['$commit $ozet']);
       expect(r.exitCode, 0, reason: '${r.stderr}');
@@ -146,23 +167,21 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
           c.indexWhere((s) => s.contains('up -d')),
         ),
       );
-      expect(c, contains('docker image rm ${imaj(dahaEski)}'));
-      expect(c, isNot(contains('docker image rm ${imaj(eski)}')));
-      expect(
-        dosya('imaj.env').readAsStringSync(),
-        'MIM_COMMIT=$commit\nMIM_IMAJ=${imaj(ozet)}\n',
-      );
-      expect(dosya('onceki.env').readAsStringSync(), ayar(eski));
+      expect(c.last, 'docker image rm ${imaj(eski)}');
+      final yeni = 'MIM_COMMIT=$commit\nMIM_IMAJ=${imaj(ozet)}\n';
+      expect(dosya('imaj.env').readAsStringSync(), yeni);
+      expect(dosya('saglam.env').readAsStringSync(), yeni);
+      // Compose, bozuk bir mim.env satırını olduğu gibi yazar; çıktı ise
+      // herkese açık iş akışı günlüğüne düşer.
+      expect('${r.stdout}${r.stderr}', isNot(contains('GIZLIDEGER')));
     });
 
     test('açılmayan sürümde eskisi geri gelir', () {
       kurulu();
-      duser('up -d', bir: true);
+      duser('up -d', kez: 1);
       final r = calistir('dagit', ['$commit $ozet']);
       expect(r.exitCode, 1);
-      expect(r.stderr, contains('Önceki sürüm geri açıldı'));
-      // Çıktı herkese açık iş akışı günlüğüne düşer.
-      expect(cagrilar().where((c) => c.contains('logs')), isEmpty);
+      expect(r.stdout, contains('Önceki sürüm geri açıldı'));
       expect(dosya('acilan').readAsLinesSync(), [
         'MIM_IMAJ=${imaj(ozet)}',
         'MIM_IMAJ=${imaj(eski)}',
@@ -170,23 +189,57 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
       expect(dosya('imaj.env').readAsStringSync(), ayar(eski));
     });
 
+    test('geri dönüş ilkinde olmazsa bir kez daha denenir', () {
+      kurulu();
+      duser('up -d', kez: 2);
+      final r = calistir('dagit', ['$commit $ozet']);
+      expect(r.exitCode, 1);
+      expect(r.stdout, contains('Önceki sürüm geri açıldı'));
+    });
+
     test('eskisi de açılmazsa bunu söyler', () {
       kurulu();
       duser('up -d');
       final r = calistir('dagit', ['$commit $ozet']);
       expect(r.exitCode, 1);
-      expect(r.stderr, contains('Önceki sürüm de açılmadı'));
+      expect(r.stdout, contains('Önceki sürüm de açılmadı'));
     });
 
-    test('ilk kurulumda yedek ve önceki aranmaz', () {
+    test('aynı sürüm yeniden dağıtılınca imajı silinmez', () {
+      dosya('imaj.env').writeAsStringSync(ayar(ozet));
+      dosya('saglam.env').writeAsStringSync(ayar(ozet));
+      expect(calistir('dagit', ['$commit $ozet']).exitCode, 0);
+      expect(cagrilar().where((c) => c.contains('image rm')), isEmpty);
+    });
+
+    test('yarıda kalmış dağıtımdan sonra son sağlam sürüme dönülür', () {
+      kurulu();
+      dosya('imaj.env').writeAsStringSync(ayar(dahaEski));
+      duser('up -d', kez: 1);
+      expect(calistir('dagit', ['$commit $ozet']).exitCode, 1);
+      expect(dosya('imaj.env').readAsStringSync(), ayar(eski));
+    });
+
+    test('yarıda kalmış ilk kurulum yeniden denenebilir', () {
+      dosya('imaj.env').writeAsStringSync(ayar(eski));
+      duser('pg_dump');
+      expect(calistir('dagit', ['$commit $ozet']).exitCode, 0);
+    });
+
+    test('bağlantı koparsa dağıtım sürer', () async {
+      kurulu();
+      expect(await kesilen('dagit', ['$commit $ozet'], 'up -d'), 0);
+      expect(dosya('saglam.env').readAsStringSync(), contains(ozet));
+    });
+
+    test('ilk kurulumda yedek aranmaz', () {
       final r = calistir('dagit', ['$commit $ozet']);
       expect(r.exitCode, 0, reason: '${r.stderr}');
       expect(cagrilar().where((c) => c.contains('pg_dump')), isEmpty);
-      expect(dosya('onceki.env').existsSync(), isFalse);
     });
 
     test('açılmayan ilk kurulum yeniden denenebilir', () {
-      duser('up -d', bir: true);
+      duser('up -d', kez: 1);
       expect(calistir('dagit', ['$commit $ozet']).exitCode, 1);
       expect(dosya('imaj.env').existsSync(), isFalse);
       expect(calistir('dagit', ['$commit $ozet']).exitCode, 0);
@@ -208,28 +261,41 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
 
     setUp(kurulu);
 
-    test('alınamayan yedek eskileri silmez, yarım dosya bırakmaz', () {
-      yas('mim-eski.dump', 40);
-      for (final parca in ['pg_dump', 'pg_restore --list']) {
+    test('alınamayan yedek yarım dosya bırakmaz', () {
+      yas('mim-a.dump', 3);
+      for (final parca in ['pg_dump', 'pg_restore -f /dev/null']) {
         duser(parca);
         expect(calistir('yedekle', []).exitCode, isNot(0), reason: parca);
-        expect(yedekler(), ['mim-eski.dump'], reason: parca);
+        expect(yedekler(), ['mim-a.dump'], reason: parca);
       }
     });
 
-    test('14 günü dolan silinir, yenisi yalnız sahibine açıktır', () {
+    test('silinen hesap 14 günde çıkar: yedek düşse, yarım kalsa da', () {
       yas('mim-a.dump', 13);
-      yas('mim-b.dump', 14);
-      yas('baska.dump', 40);
-      final r = calistir('yedekle', []);
-      expect(r.exitCode, 0, reason: '${r.stderr}');
-      final y = yedekler();
-      expect(y, hasLength(3));
-      expect(y, containsAll(['baska.dump', 'mim-a.dump']));
-      final yeni = dosya('yedek/${y.firstWhere((a) => a.startsWith('mim-2'))}');
-      expect(yeni.readAsStringSync(), 'yedek');
-      expect(yeni.statSync().modeString(), 'rw-------');
+      yas('mim-b.dump.tmp', 1);
+      duser('pg_dump');
+      expect(calistir('yedekle', []).exitCode, isNot(0));
+      expect(yedekler(), isEmpty);
     });
+
+    test(
+      'yarın 14 günü dolacak olan silinir, yenisi yalnız sahibine açıktır',
+      () {
+        yas('mim-a.dump', 12);
+        yas('mim-b.dump', 13);
+        yas('baska.dump', 40);
+        final r = calistir('yedekle', []);
+        expect(r.exitCode, 0, reason: '${r.stderr}');
+        final y = yedekler();
+        expect(y, hasLength(3));
+        expect(y, containsAll(['baska.dump', 'mim-a.dump']));
+        final yeni = dosya(
+          'yedek/${y.firstWhere((a) => a.startsWith('mim-2'))}',
+        );
+        expect(yeni.readAsStringSync(), 'yedek');
+        expect(yeni.statSync().modeString(), 'rw-------');
+      },
+    );
   });
 
   group('geri yükleme', () {
@@ -244,7 +310,51 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
       return i;
     }
 
-    void apiAcildi() => expect(cagrilar().last, contains('up -d'));
+    void apiAcildi() => expect(
+      cagrilar().last,
+      allOf(contains('up -d'), isNot(contains('mim_yeni'))),
+    );
+
+    /// Silinen hesap yan kopyalarda yaşamaya devam etmesin.
+    void kopyaKalmadi() => expect(
+      cagrilar().reversed.skip(1).first,
+      allOf(contains('exists mim_yeni'), contains('exists mim_eski')),
+    );
+
+    test('bağlantı koparsa sunucu asıl veriyle açılır', () async {
+      for (final parca in ['nesil-yenile', 'rename to']) {
+        dosya('cagrilar').writeAsStringSync('');
+        final yol = '${kok.path}/yedek/mim-a.dump';
+        expect(await kesilen('geri-yukle', [yol], parca), isNot(0));
+        // Kopan bağlantı betiği durdurur, başlattığı kabı durdurmaz.
+        expect(cagrilar().reversed.skip(2).first, 'docker rm -f mim-nesil');
+        kopyaKalmadi();
+        apiAcildi();
+      }
+    });
+
+    test('en eski yedeğe de dönülür: önden alınan yedek onu silse bile', () {
+      final y = dosya('yedek/mim-a.dump')
+        ..setLastModifiedSync(
+          DateTime.timestamp().subtract(const Duration(days: 20)),
+        );
+      final r = calistir('geri-yukle', [y.path]);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+    });
+
+    test('açılış bir kez kesilirse yeniden denenir', () {
+      duser('up -d', kez: 1);
+      final r = calistir('geri-yukle', ['${kok.path}/yedek/mim-a.dump']);
+      expect(r.exitCode, 0, reason: '${r.stderr}');
+      expect(cagrilar().where((c) => c.contains('up -d')), hasLength(2));
+    });
+
+    test('sunucu açılmazsa başarılı sayılmaz', () {
+      duser('up -d');
+      final r = calistir('geri-yukle', ['${kok.path}/yedek/mim-a.dump']);
+      expect(r.exitCode, isNot(0));
+      expect(r.stderr, contains('Sunucu açılmadı'));
+    });
 
     test('nesil, veri yerine geçmeden yenilenir', () {
       final r = calistir('geri-yukle', ['${kok.path}/yedek/mim-a.dump']);
@@ -253,7 +363,7 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
         yer('stop mim-api'),
         yer('pg_dump'),
         yer('pg_restore -U mim -d mim_yeni'),
-        yer('run --rm -T mim-api nesil-yenile [mim_yeni]'),
+        yer('run --rm -T --name mim-nesil mim-api nesil-yenile [mim_yeni]'),
         yer('rename to mim_eski'),
         yer('up -d'),
       ];
@@ -272,8 +382,7 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
           isEmpty,
           reason: parca,
         );
-        // Yarım kopya kalmaz: silinen hesap onda yaşamaya devam ederdi.
-        expect(cagrilar().reversed.skip(1).first, contains('exists mim_yeni'));
+        kopyaKalmadi();
         apiAcildi();
       }
     });

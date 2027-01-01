@@ -103,9 +103,10 @@ Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir 
 | Yeni sürüm | Actions › **sunucu** › Run workflow, sonra **Approve**. Önce yedek alınır; yeni sürüm açılmazsa eskisi kendiliğinden geri gelir |
 | Önceki sürüme dönmek | Aynı iş akışı, `commit` kutusuna eski commit |
 | Bakmak | Sunucuda `sudo /srv/mim/bin/durum` |
+| Dağıtım neden düştü | Sunucuda `sudo cat /srv/mim/son-dagitim.log`. İş akışının günlüğü herkese açık olduğu için ayrıntı oraya yazılmaz |
 | Günlük | Sunucuda `sudo docker logs mim-mim-api-1`; içinde görev, kimlik ve IP yoktur |
-| Elle yedek | `sudo /srv/mim/bin/yedekle`. Her gece 03.45’te kendiliğinden alınır, 14 gün durur |
-| Yedeğe dönmek | `sudo /srv/mim/bin/geri-yukle /srv/mim/yedek/<dosya>`. Yarıda düşerse veri değişmez |
+| Elle yedek | `sudo /srv/mim/bin/yedekle`. Her gece 03.45’te kendiliğinden alınır, en çok 14 gün durur. Alınamazsa haber gelmez; `durum` “ESKİ” yazar |
+| Yedeğe dönmek | `sudo /srv/mim/bin/geri-yukle /srv/mim/yedek/<dosya>`. Yarıda düşerse veya bağlantı koparsa veri değişmez, Mim yeniden açılır. O yedekten sonra silinen hesap ve çıkarılan telefon geri gelir; biliniyorsa yeniden silinir |
 | Yeni kaydı açıp kapatmak | `mim.env` içinde `MIM_YENI_KAYIT`, sonra aşağıdaki yeniden açma komutu |
 
 Ayar değişince sunucuda, `/srv/mim` içinde:
@@ -115,6 +116,16 @@ sudo docker compose --env-file mim.env --env-file imaj.env up -d --wait
 ```
 
 `MIM_OZET_ANAHTARI` değiştirilmez: değişirse kimse eski hesabına giremez. Veritabanı parolası yalnız ilk açılışta uygulanır; sonradan değiştirmek için önce veritabanında değiştirilir.
+
+**Omvila `omvila-kenar` ağını değiştirecekse** önce Mim durdurulur, yoksa ağ silinemez ve Omvila’nın Caddy’si kapalı kalır. Omvila açılınca Mim yeni ağa yeniden kurularak bağlanır; alt ağ değiştiyse önce `mim.env` içindeki `MIM_VEKIL_AGI` de değişir:
+
+```bash
+sudo docker compose --env-file mim.env --env-file imaj.env stop mim-api
+```
+
+```bash
+sudo docker compose --env-file mim.env --env-file imaj.env up -d --wait --force-recreate mim-api
+```
 
 `compose.yml`, betikler ve Caddy dosyası dağıtımla yenilenmez; `sunucu/kurulum/` değişince sunucuya elle konur.
 
@@ -128,7 +139,7 @@ Omvila’nın Caddy’si ek klasörü okur ve `omvila-kenar` ağı açık olur. 
 | `/srv/mim/bin/` | `sunucu/kurulum/*.sh`, adlarının sonundaki `.sh` olmadan, izni 755 |
 | `/srv/mim/caddy/mim.caddy` | `kenar.caddy`, `ADRES` yerine gerçek adres. Yeri değişince önce Caddy’nin içinde `caddy validate`, sonra `caddy reload` |
 | `/etc/systemd/system/` | `mim-yedek.service` ve `.timer`; `systemctl enable --now mim-yedek.timer` |
-| `mim` kullanıcısı | Parolası ve Docker yetkisi yok |
+| `mim` kullanıcısı | Parolası ve Docker yetkisi yok. Kabuğu `/bin/sh`; `nologin` olursa dağıtım komutu da çalışmaz. Sunucunun SSH ayarında `AllowUsers` varsa `mim` eklenir |
 | `/home/mim/.ssh/authorized_keys` | `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\"" <açık anahtar>` |
 | `/etc/sudoers.d/mim` | `mim ALL=(root) NOPASSWD: /srv/mim/bin/dagit` |
 

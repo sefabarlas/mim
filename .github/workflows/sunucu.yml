@@ -90,6 +90,10 @@ jobs:
           trap 'rm -f "$RUNNER_TEMP/anahtar"' EXIT
           printf '%s\n' "$ANAHTAR" > "$RUNNER_TEMP/anahtar"
           printf '%s\n' "$BILINEN" > "$RUNNER_TEMP/bilinen"
+          # ssh kendi hatalarında sunucunun IP'sini yazar ve GitHub onu gizlemez.
+          kod=0
           ssh -i "$RUNNER_TEMP/anahtar" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/bilinen" \
-            "mim@$ADRES" "$ISTEK"
+            "mim@$ADRES" "$ISTEK" 2> /dev/null || kod=$?
+          [ "$kod" -eq 0 ] || echo "::error::Dağıtılmadı (çıkış $kod; 255 bağlantı). Sunucuda: /srv/mim/son-dagitim.log"
+          exit "$kod"
