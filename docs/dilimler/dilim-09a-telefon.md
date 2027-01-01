@@ -376,7 +376,7 @@ Yaparken seçilenler (sorulmadı, sen değiştirebilirsin):
 
 - **Onaylı listede olmayan yazılar.** Yer dolu: “Google hesabında (iPhone’da iCloud’da) yer kalmadı. Görevlerini açan anahtar orada durur; biraz yer açıp yeniden dene.” Eski sürüm: “Bu sürümle artık girilmiyor. Mim’i güncelleyip yeniden dene.” Kasa açılamadı: “Telefonun giriş bilgisine ulaşılamadı. Yeniden dene.” Anahtar yine yok: “Anahtar yine bulunamadı. Eski telefonunda Mim’i açıp yeniden dene.” Bir de “Son eşitleme bilinmiyor” ve adı gelmemiş telefon için “Android telefon”.
 - Hiç eşitlenememiş telefon Ayarlar’da “Bekliyor”, Hesap’ta “Görevlerin bekleniyor” yazar. Görevler ilk kez gelirken Hesap da “Görevlerin geliyor” der; çubuk gerçek oranı gösterir.
-- Giriş sürerken düğmeler solar ve “Giriş yapılıyor” yazar. Ekrandan çıkılırsa giriş sürer, ikincisi başlamaz; olmazsa nedeni altta söylenir. Birleşme sorusu gelecekken ekran kapalıysa giriş bırakılır.
+- Giriş sürerken basılan düğmede halka döner ve “Giriş yapılıyor” yazar, öbürü solar (1 Ocak 2027’de değişti; önce altta yazıyordu). Ekrandan çıkılırsa giriş sürer, ikincisi başlamaz; olmazsa nedeni altta söylenir. Birleşme sorusu gelecekken ekran kapalıysa giriş bırakılır.
 - Çıkış sorusu açıkken gönderilmemiş iş doğarsa ikinci uyarı çıkar. Görevleri silerek çıkmadan önce hesabın durduğu sunucuya sorulur; hesap silinmişse telefondaki kopya silinmez. İnternet yoksa en son bilinene güvenilir.
 - Çıkarılmış telefon hesapta sayılmaz: yedek yüklemek yalnız onu değiştirir.
 - Not sınırı yazılanı değil, sığmayanı keser: araya yapıştırınca notun sonu silinmez. Açıldığında daha uzun olan not o boya kadar düzenlenebilir.

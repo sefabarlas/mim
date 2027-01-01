@@ -1,17 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/shared/bilesenler/donen_halka.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 /// Google veya Apple ile giriş. Görünümü o şirketlerin kurallarındandır.
 class GirisDugmesi extends StatelessWidget {
   /// Düğmeyi kurar.
-  const new({required this.saglayici, required this.onBas, super.key});
+  const new({
+    required this.saglayici,
+    required this.onBas,
+    this.suruyor = false,
+    super.key,
+  });
 
   /// Hangisi.
   final Saglayici saglayici;
 
-  /// Dokununca; giriş sürerken boştur, düğme solar.
+  /// Dokununca; giriş sürerken boştur.
   final VoidCallback? onBas;
+
+  /// Giriş bununla mı sürüyor; öyleyse düğme solmaz, sürdüğünü söyler.
+  final bool suruyor;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +30,7 @@ class GirisDugmesi extends StatelessWidget {
       Saglayici.apple => MimGirisRenkleri.apple(b),
     };
     return Opacity(
-      opacity: onBas == null ? 0.5 : 1,
+      opacity: onBas == null && !suruyor ? 0.5 : 1,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
           backgroundColor: zemin,
@@ -32,28 +41,54 @@ class GirisDugmesi extends StatelessWidget {
           textStyle: MimYazi.gorevAdi.copyWith(letterSpacing: 0),
         ),
         onPressed: onBas,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: MimBosluk.b3,
+        // Görünmeyen yazı da yerini tutar; düğmenin boyu değişmez.
+        child: IndexedStack(
+          alignment: Alignment.center,
+          index: suruyor ? 1 : 0,
           children: [
-            CustomPaint(
-              size: const Size.square(20),
-              painter: switch (saglayici) {
-                Saglayici.google => const _Google(),
-                Saglayici.apple => _Apple(yazi),
-              },
-            ),
-            Flexible(
-              child: Text(switch (saglayici) {
+            _Icerik(
+              isaret: CustomPaint(
+                size: const Size.square(20),
+                painter: switch (saglayici) {
+                  Saglayici.google => const _Google(),
+                  Saglayici.apple => _Apple(yazi),
+                },
+              ),
+              yazi: switch (saglayici) {
                 Saglayici.google => 'Google ile giriş yap',
                 Saglayici.apple => 'Apple ile Giriş Yap',
-              }, textAlign: TextAlign.center),
+              },
             ),
+            if (suruyor)
+              Semantics(
+                liveRegion: true,
+                child: _Icerik(
+                  isaret: DonenHalka(renk: yazi),
+                  yazi: 'Giriş yapılıyor',
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+class _Icerik extends StatelessWidget {
+  const new({required this.isaret, required this.yazi});
+
+  final Widget isaret;
+  final String yazi;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: MimBosluk.b3,
+    children: [
+      isaret,
+      Flexible(child: Text(yazi, textAlign: TextAlign.center)),
+    ],
+  );
 }
 
 /// Google'ın dört renkli işareti; 48 birimlik karede çizilidir.

@@ -38,53 +38,70 @@ import '../yardimci/uygulama.dart';
 final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
-Widget _ekran(Widget ekran, HesapBilgisi bilgi, ThemeData tema, double yazi) =>
-    ProviderScope(
-      overrides: [
-        saatSaglayici.overrideWithValue(() => _simdi),
-        veritabaniSaglayici.overrideWithValue(bellekVeritabani()),
-        hesapSaglayici.overrideWithValue(SahteEkranHesabi(bilgi)),
-        hesapBilgisiSaglayici.overrideWithValue(AsyncData(bilgi)),
-        bugunSaglayici.overrideWithValue(
-          AsyncData(bugunListesi(const [], _simdi)),
-        ),
-        gelenKutusuSaglayici.overrideWithValue(const AsyncData([])),
-        gunOzetiSaglayici.overrideWithValue(
-          const AsyncData((ilk: true, biten: 0, yarin: 0)),
-        ),
-        uyariSaglayici.overrideWithValue(null),
-        yedekUyarisiSaglayici.overrideWithValue(false),
-        mikrofonVarSaglayici.overrideWithValue(true),
-        copSaglayici.overrideWithValue(const AsyncData([])),
-        yedekDurumuSaglayici.overrideWithValue(
-          AsyncData(
-            YedekDurumu(
-              gunluk: true,
-              secilir: true,
-              klasor: 'x',
-              klasorAdi: 'Documents/Mim',
-              son: DateTime(2026, 12, 24, 3, 10),
-            ),
-          ),
-        ),
-        ...telefonla(SahteTelefon()),
-      ],
-      child: Theme(
-        data: tema,
-        child: MediaQuery(
-          data: MediaQueryData(
-            size: const Size(390, 844),
-            padding: const EdgeInsets.only(top: 44),
-            textScaler: TextScaler.linear(yazi),
-          ),
-          child: SizedBox(
-            width: 390,
-            height: 844,
-            child: ScaffoldMessenger(child: ekran),
-          ),
+class _SurenGiris extends HesapIsiDenetimi {
+  new(this._neyle);
+
+  final Saglayici _neyle;
+
+  @override
+  Saglayici get giren => _neyle;
+
+  @override
+  HesapIsi build() => HesapIsi.suruyor;
+}
+
+Widget _ekran(
+  Widget ekran,
+  HesapBilgisi bilgi,
+  ThemeData tema,
+  double yazi, {
+  Saglayici? giren,
+}) => ProviderScope(
+  overrides: [
+    if (giren != null) hesapIsiSaglayici.overrideWith(() => _SurenGiris(giren)),
+    saatSaglayici.overrideWithValue(() => _simdi),
+    veritabaniSaglayici.overrideWithValue(bellekVeritabani()),
+    hesapSaglayici.overrideWithValue(SahteEkranHesabi(bilgi)),
+    hesapBilgisiSaglayici.overrideWithValue(AsyncData(bilgi)),
+    bugunSaglayici.overrideWithValue(AsyncData(bugunListesi(const [], _simdi))),
+    gelenKutusuSaglayici.overrideWithValue(const AsyncData([])),
+    gunOzetiSaglayici.overrideWithValue(
+      const AsyncData((ilk: true, biten: 0, yarin: 0)),
+    ),
+    uyariSaglayici.overrideWithValue(null),
+    yedekUyarisiSaglayici.overrideWithValue(false),
+    mikrofonVarSaglayici.overrideWithValue(true),
+    copSaglayici.overrideWithValue(const AsyncData([])),
+    yedekDurumuSaglayici.overrideWithValue(
+      AsyncData(
+        YedekDurumu(
+          gunluk: true,
+          secilir: true,
+          klasor: 'x',
+          klasorAdi: 'Documents/Mim',
+          son: DateTime(2026, 12, 24, 3, 10),
         ),
       ),
-    );
+    ),
+    ...telefonla(SahteTelefon()),
+  ],
+  child: Theme(
+    data: tema,
+    child: MediaQuery(
+      data: MediaQueryData(
+        size: const Size(390, 844),
+        padding: const EdgeInsets.only(top: 44),
+        textScaler: TextScaler.linear(yazi),
+        disableAnimations: giren != null,
+      ),
+      child: SizedBox(
+        width: 390,
+        height: 844,
+        child: ScaffoldMessenger(child: ekran),
+      ),
+    ),
+  ),
+);
 
 Future<void> _golden(
   String dosya,
@@ -92,6 +109,7 @@ Future<void> _golden(
   HesapBilgisi bilgi = const Girilmemis(),
   double yazi = 1,
   bool iphone = false,
+  Saglayici? giren,
 }) => goldenTest(
   dosya,
   fileName: dosya,
@@ -106,7 +124,7 @@ Future<void> _golden(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final tema in [MimTema.acik(), MimTema.koyu()])
-          _ekran(ekran, bilgi, tema, yazi),
+          _ekran(ekran, bilgi, tema, yazi, giren: giren),
       ],
     );
   },
@@ -164,6 +182,13 @@ Future<void> main() async {
       const GirisEkrani(),
       yazi: yazi,
       iphone: true,
+    );
+    await _golden(
+      'hesap_giris_suruyor$ek',
+      const GirisEkrani(),
+      yazi: yazi,
+      iphone: true,
+      giren: Saglayici.apple,
     );
     await _golden(
       'hesap_giris_izin$ek',
