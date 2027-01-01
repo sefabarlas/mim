@@ -20,7 +20,7 @@
    "radius": 28
   },
   "AcilisKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 0,
    "w": 390,
    "h": 844,
@@ -38,7 +38,7 @@
    "radius": 28
   },
   "BugunIlkKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 0,
    "w": 390,
    "h": 844,
@@ -56,7 +56,7 @@
    "radius": 28
   },
   "MainKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -74,7 +74,7 @@
    "radius": 28
   },
   "BugunGeriAlKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -92,7 +92,7 @@
    "radius": 28
   },
   "BugunYarinaKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -110,7 +110,7 @@
    "radius": 28
   },
   "BugunSilindiKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -128,7 +128,7 @@
    "radius": 28
   },
   "BugunUyariKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -146,7 +146,7 @@
    "radius": 28
   },
   "BugunBittiKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -164,7 +164,7 @@
    "radius": 28
   },
   "BugunIpucuKoyu.dc.html": {
-   "x": 11130,
+   "x": 12070,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -182,7 +182,7 @@
    "radius": 28
   },
   "BugunBuyukKoyu.dc.html": {
-   "x": 11600,
+   "x": 12540,
    "y": 1264,
    "w": 390,
    "h": 844,
@@ -200,7 +200,7 @@
    "radius": 28
   },
   "YazKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -218,7 +218,7 @@
    "radius": 28
   },
   "YazZamanKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -236,7 +236,7 @@
    "radius": 28
   },
   "YazTekrarKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -254,7 +254,7 @@
    "radius": 28
   },
   "YazEtiketKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -272,7 +272,7 @@
    "radius": 28
   },
   "YazTarihsizKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -290,7 +290,7 @@
    "radius": 28
   },
   "YazOrnekKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 2528,
    "w": 390,
    "h": 844,
@@ -308,7 +308,7 @@
    "radius": 28
   },
   "YazSesKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -326,7 +326,7 @@
    "radius": 28
   },
   "YazSesYaziKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -344,7 +344,7 @@
    "radius": 28
   },
   "YazSesSonKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -362,7 +362,7 @@
    "radius": 28
   },
   "YazSesYokKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -380,7 +380,7 @@
    "radius": 28
   },
   "YazSesIzinKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -398,7 +398,7 @@
    "radius": 28
   },
   "YazSesPaketKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 3792,
    "w": 390,
    "h": 844,
@@ -416,7 +416,7 @@
    "radius": 28
   },
   "GelenKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -434,7 +434,7 @@
    "radius": 28
   },
   "GelenBosKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -452,7 +452,7 @@
    "radius": 28
   },
   "YaklasanKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -470,7 +470,7 @@
    "radius": 28
   },
   "YaklasanBosKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -488,7 +488,7 @@
    "radius": 28
   },
   "ListelerKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -506,7 +506,7 @@
    "radius": 28
   },
   "ListeKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -524,7 +524,7 @@
    "radius": 28
   },
   "ListeBosKoyu.dc.html": {
-   "x": 11130,
+   "x": 12070,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -542,7 +542,7 @@
    "radius": 28
   },
   "ListeDuzenleKoyu.dc.html": {
-   "x": 11600,
+   "x": 12540,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -560,7 +560,7 @@
    "radius": 28
   },
   "EtiketKoyu.dc.html": {
-   "x": 12070,
+   "x": 13010,
    "y": 5056,
    "w": 390,
    "h": 844,
@@ -578,7 +578,7 @@
    "radius": 28
   },
   "AraKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -596,7 +596,7 @@
    "radius": 28
   },
   "AraYokKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -614,7 +614,7 @@
    "radius": 28
   },
   "TamamlananKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -632,7 +632,7 @@
    "radius": 28
   },
   "CopKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -650,7 +650,7 @@
    "radius": 28
   },
   "CopBosaltKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -668,7 +668,7 @@
    "radius": 28
   },
   "CopBosKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 6320,
    "w": 390,
    "h": 844,
@@ -686,7 +686,7 @@
    "radius": 28
   },
   "GorevKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -704,7 +704,7 @@
    "radius": 28
   },
   "GorevZamanKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -722,7 +722,7 @@
    "radius": 28
   },
   "GorevTekrarKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -740,7 +740,7 @@
    "radius": 28
   },
   "GorevTekrarOzelKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -758,7 +758,7 @@
    "radius": 28
   },
   "GorevListeKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -776,7 +776,7 @@
    "radius": 28
   },
   "GorevOncelikKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -794,7 +794,7 @@
    "radius": 28
   },
   "GorevEtiketKoyu.dc.html": {
-   "x": 11130,
+   "x": 12070,
    "y": 7584,
    "w": 390,
    "h": 960,
@@ -812,7 +812,7 @@
    "radius": 28
   },
   "GorevBekliyorKoyu.dc.html": {
-   "x": 11600,
+   "x": 12540,
    "y": 7584,
    "w": 390,
    "h": 844,
@@ -830,7 +830,7 @@
    "radius": 28
   },
   "BildirimlerKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 8964,
    "w": 390,
    "h": 1010,
@@ -848,7 +848,7 @@
    "radius": 28
   },
   "KontrolAndroidKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 8964,
    "w": 390,
    "h": 844,
@@ -866,7 +866,7 @@
    "radius": 28
   },
   "KontrolIphoneKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 8964,
    "w": 390,
    "h": 844,
@@ -884,7 +884,7 @@
    "radius": 28
   },
   "KontrolDenemeKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 8964,
    "w": 390,
    "h": 844,
@@ -902,7 +902,7 @@
    "radius": 28
   },
   "KontrolGelmediKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 8964,
    "w": 390,
    "h": 844,
@@ -920,7 +920,7 @@
    "radius": 28
   },
   "KontrolTamamKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 8964,
    "w": 390,
    "h": 844,
@@ -938,7 +938,7 @@
    "radius": 28
   },
   "HaftalikKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 10394,
    "w": 390,
    "h": 860,
@@ -956,7 +956,7 @@
    "radius": 28
   },
   "AyarlarKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -974,7 +974,7 @@
    "radius": 28
   },
   "AyarBildirimKoyu.dc.html": {
-   "x": 9250,
+   "x": 10190,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -992,7 +992,7 @@
    "radius": 28
   },
   "AyarGunKoyu.dc.html": {
-   "x": 9720,
+   "x": 10660,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -1010,7 +1010,7 @@
    "radius": 28
   },
   "AyarTemaKoyu.dc.html": {
-   "x": 10190,
+   "x": 11130,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -1028,7 +1028,7 @@
    "radius": 28
   },
   "YedekKoyu.dc.html": {
-   "x": 10660,
+   "x": 11600,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -1046,7 +1046,7 @@
    "radius": 28
   },
   "YedekYukleKoyu.dc.html": {
-   "x": 11130,
+   "x": 12070,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -1064,7 +1064,7 @@
    "radius": 28
   },
   "YedekHataKoyu.dc.html": {
-   "x": 11600,
+   "x": 12540,
    "y": 10394,
    "w": 390,
    "h": 844,
@@ -1082,7 +1082,7 @@
    "radius": 28
   },
   "GirisKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1100,7 +1100,7 @@
    "radius": 28
   },
   "GirisIphoneKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1108,8 +1108,44 @@
    "is_interactive": true,
    "radius": 28
   },
-  "GirisIzin.dc.html": {
+  "GirisSuruyor.dc.html": {
    "x": 940,
+   "y": 11674,
+   "w": 390,
+   "h": 844,
+   "title": "Giriş sürüyor · Android",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GirisSuruyorKoyu.dc.html": {
+   "x": 10190,
+   "y": 11674,
+   "w": 390,
+   "h": 844,
+   "title": "Giriş sürüyor · Android · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GirisSuruyorIphone.dc.html": {
+   "x": 1410,
+   "y": 11674,
+   "w": 390,
+   "h": 844,
+   "title": "Giriş sürüyor · iPhone",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GirisSuruyorIphoneKoyu.dc.html": {
+   "x": 10660,
+   "y": 11674,
+   "w": 390,
+   "h": 844,
+   "title": "Giriş sürüyor · iPhone · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GirisIzin.dc.html": {
+   "x": 1880,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1118,7 +1154,7 @@
    "radius": 28
   },
   "GirisIzinKoyu.dc.html": {
-   "x": 9250,
+   "x": 11130,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1127,7 +1163,7 @@
    "radius": 28
   },
   "GirisBirles.dc.html": {
-   "x": 1410,
+   "x": 2350,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1136,7 +1172,7 @@
    "radius": 28
   },
   "GirisBirlesKoyu.dc.html": {
-   "x": 9720,
+   "x": 11600,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1145,7 +1181,7 @@
    "radius": 28
   },
   "HesapGidiyor.dc.html": {
-   "x": 1880,
+   "x": 2820,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1154,7 +1190,7 @@
    "radius": 28
   },
   "HesapGidiyorKoyu.dc.html": {
-   "x": 10190,
+   "x": 12070,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1163,7 +1199,7 @@
    "radius": 28
   },
   "BugunGeliyor.dc.html": {
-   "x": 2350,
+   "x": 3290,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1172,7 +1208,7 @@
    "radius": 28
   },
   "BugunGeliyorKoyu.dc.html": {
-   "x": 10660,
+   "x": 12540,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1181,7 +1217,7 @@
    "radius": 28
   },
   "Hesap.dc.html": {
-   "x": 2820,
+   "x": 3760,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1190,7 +1226,7 @@
    "radius": 28
   },
   "HesapKoyu.dc.html": {
-   "x": 11130,
+   "x": 13010,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1199,7 +1235,7 @@
    "radius": 28
   },
   "HesapIphone.dc.html": {
-   "x": 3290,
+   "x": 4230,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1208,7 +1244,7 @@
    "radius": 28
   },
   "HesapIphoneKoyu.dc.html": {
-   "x": 11600,
+   "x": 13480,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1217,7 +1253,7 @@
    "radius": 28
   },
   "HesapBekliyor.dc.html": {
-   "x": 3760,
+   "x": 4700,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1226,7 +1262,7 @@
    "radius": 28
   },
   "HesapBekliyorKoyu.dc.html": {
-   "x": 12070,
+   "x": 13950,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1235,7 +1271,7 @@
    "radius": 28
   },
   "HesapTelefon.dc.html": {
-   "x": 4230,
+   "x": 5170,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1244,7 +1280,7 @@
    "radius": 28
   },
   "HesapTelefonKoyu.dc.html": {
-   "x": 12540,
+   "x": 14420,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1253,7 +1289,7 @@
    "radius": 28
   },
   "HesapCikis.dc.html": {
-   "x": 4700,
+   "x": 5640,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1262,7 +1298,7 @@
    "radius": 28
   },
   "HesapCikisKoyu.dc.html": {
-   "x": 13010,
+   "x": 14890,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1271,7 +1307,7 @@
    "radius": 28
   },
   "HesapCikisBekliyor.dc.html": {
-   "x": 5170,
+   "x": 6110,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1280,7 +1316,7 @@
    "radius": 28
   },
   "HesapCikisBekliyorKoyu.dc.html": {
-   "x": 13480,
+   "x": 15360,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1289,7 +1325,7 @@
    "radius": 28
   },
   "HesapSil.dc.html": {
-   "x": 5640,
+   "x": 6580,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1298,7 +1334,7 @@
    "radius": 28
   },
   "HesapSilKoyu.dc.html": {
-   "x": 13950,
+   "x": 15830,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1307,7 +1343,7 @@
    "radius": 28
   },
   "HesapAcilmadi.dc.html": {
-   "x": 6110,
+   "x": 7050,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1316,7 +1352,7 @@
    "radius": 28
   },
   "HesapAcilmadiKoyu.dc.html": {
-   "x": 14420,
+   "x": 16300,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1325,7 +1361,7 @@
    "radius": 28
   },
   "HesapSifirla.dc.html": {
-   "x": 6580,
+   "x": 7520,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1334,7 +1370,7 @@
    "radius": 28
   },
   "HesapSifirlaKoyu.dc.html": {
-   "x": 14890,
+   "x": 16770,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1343,7 +1379,7 @@
    "radius": 28
   },
   "YedekYukleHesap.dc.html": {
-   "x": 7050,
+   "x": 7990,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1352,7 +1388,7 @@
    "radius": 28
   },
   "YedekYukleHesapKoyu.dc.html": {
-   "x": 15360,
+   "x": 17240,
    "y": 11674,
    "w": 390,
    "h": 844,
@@ -1370,7 +1406,7 @@
    "radius": 28
   },
   "HizliAndroidKoyu.dc.html": {
-   "x": 8310,
+   "x": 9250,
    "y": 12938,
    "w": 390,
    "h": 1030,
@@ -1388,7 +1424,7 @@
    "radius": 28
   },
   "HizliIphoneKoyu.dc.html": {
-   "x": 8780,
+   "x": 9720,
    "y": 12938,
    "w": 390,
    "h": 900,
@@ -1459,6 +1495,8 @@
   "YedekHata.dc.html",
   "Giris.dc.html",
   "GirisIphone.dc.html",
+  "GirisSuruyor.dc.html",
+  "GirisSuruyorIphone.dc.html",
   "GirisIzin.dc.html",
   "GirisBirles.dc.html",
   "HesapGidiyor.dc.html",
@@ -1536,6 +1574,8 @@
   "YedekHataKoyu.dc.html",
   "GirisKoyu.dc.html",
   "GirisIphoneKoyu.dc.html",
+  "GirisSuruyorKoyu.dc.html",
+  "GirisSuruyorIphoneKoyu.dc.html",
   "GirisIzinKoyu.dc.html",
   "GirisBirlesKoyu.dc.html",
   "HesapGidiyorKoyu.dc.html",
@@ -1562,7 +1602,7 @@
    "maxW": 1330
   },
   "k0": {
-   "x": 8310,
+   "x": 9250,
    "y": -300,
    "text": "Koyu tema · İlk açılış",
    "kind": "title1",
@@ -1583,7 +1623,7 @@
    "maxW": 3680
   },
   "k1": {
-   "x": 8310,
+   "x": 9250,
    "y": 964,
    "text": "Koyu tema · Bugün",
    "kind": "title1",
@@ -1604,7 +1644,7 @@
    "maxW": 2740
   },
   "k2": {
-   "x": 8310,
+   "x": 9250,
    "y": 2228,
    "text": "Koyu tema · Yazma",
    "kind": "title1",
@@ -1625,7 +1665,7 @@
    "maxW": 2740
   },
   "k3": {
-   "x": 8310,
+   "x": 9250,
    "y": 3492,
    "text": "Koyu tema · Sesle ekleme",
    "kind": "title1",
@@ -1646,7 +1686,7 @@
    "maxW": 4150
   },
   "k4": {
-   "x": 8310,
+   "x": 9250,
    "y": 4756,
    "text": "Koyu tema · Diğer sekmeler ve listeler",
    "kind": "title1",
@@ -1667,7 +1707,7 @@
    "maxW": 2740
   },
   "k5": {
-   "x": 8310,
+   "x": 9250,
    "y": 6020,
    "text": "Koyu tema · Arama, tamamlananlar ve çöp kutusu",
    "kind": "title1",
@@ -1681,7 +1721,7 @@
    "maxW": 3680
   },
   "k6": {
-   "x": 8310,
+   "x": 9250,
    "y": 7284,
    "text": "Koyu tema · Görev ayrıntısı",
    "kind": "title1",
@@ -1702,7 +1742,7 @@
    "maxW": 2740
   },
   "k7": {
-   "x": 8310,
+   "x": 9250,
    "y": 8664,
    "text": "Koyu tema · Hatırlatma",
    "kind": "title1",
@@ -1723,7 +1763,7 @@
    "maxW": 3680
   },
   "k8": {
-   "x": 8310,
+   "x": 9250,
    "y": 10094,
    "text": "Koyu tema · Haftalık bakış ve ayarlar",
    "kind": "title1",
@@ -1741,17 +1781,17 @@
    "y": 11374,
    "text": "Hesap ve eşitleme",
    "kind": "title1",
-   "maxW": 7440
+   "maxW": 8380
   },
   "k9": {
-   "x": 8310,
+   "x": 9250,
    "y": 11374,
    "text": "Koyu tema · Hesap ve eşitleme",
    "kind": "title1",
-   "maxW": 7440
+   "maxW": 8380
   },
   "n9": {
-   "x": 7520,
+   "x": 8460,
    "y": 11674,
    "w": 390,
    "fill": "orange",
@@ -1765,7 +1805,7 @@
    "maxW": 1330
   },
   "k10": {
-   "x": 8310,
+   "x": 9250,
    "y": 12638,
    "text": "Koyu tema · Hızlı erişim",
    "kind": "title1",
