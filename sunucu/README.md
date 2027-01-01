@@ -2,7 +2,7 @@
 
 Telefonlar arasında şifreli değişiklik taşır. Ne yaptığı ve neden: [docs/sunucu.md](../docs/sunucu.md). Telefonla konuştuğu dil: [Dilim 9a planındaki sözleşme](../docs/dilimler/dilim-09a-sunucu.md#sözleşme).
 
-Henüz hiçbir yere kurulmadı.
+1 Ocak 2027’den beri Omvila’nın test sunucusunda çalışıyor ([kullanımı](../docs/kurulum.md#sunucu)).
 
 ## Test
 

@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9a, sunucu
 
-27 Ara 2026 · @Sefa Barlas · **kodu bitti, 28 Aralık 2026’da ana dala girdi; kurulmadı**
+27 Ara 2026 · @Sefa Barlas · **kodu bitti, 28 Aralık 2026’da ana dala girdi, 1 Ocak 2027’de [kuruldu](dilim-09a-kurulum.md)**
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir.
 

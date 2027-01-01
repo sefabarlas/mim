@@ -26,7 +26,7 @@ tool/hesap-ayari.sh
 fvm flutter run --dart-define-from-file=hesap.json
 ```
 
-**GitHub’da:** aynı dosya bir gizli değer olur. **Henüz eklenmedi;** eklenene kadar **apk** ve **ios** iş akışları bilerek düşer, yoksa hesapsız bir sürüm hesaplının üstüne kurulurdu.
+**GitHub’da:** aynı dosya bir gizli değer olur. 1 Ocak 2027’de eklendi; silinirse **apk** ve **ios** iş akışları bilerek düşer, yoksa hesapsız bir sürüm hesaplının üstüne kurulurdu.
 
 ```bash
 gh secret set MIM_HESAP_AYARI --repo sefabarlas/mim < ~/Mim-imza/uygulama.json
@@ -94,7 +94,7 @@ Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefonda
 
 ## Sunucu
 
-Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** uygulama henüz ona bağlanmıyor. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
+Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** yeni derlenen Mim ona bağlanır, telefonlardaki sürüm henüz bağlanmaz. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
 
 ### Günlük işler
 

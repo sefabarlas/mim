@@ -199,7 +199,7 @@ Adımlar:
   - Yedekler 14 günü aşabiliyordu; yarım yedek sağlam sayılabiliyordu.
   - Belgede eksikti: ortak ağ değişince yapılacaklar, `mim` kullanıcısının kabuğu, yedekten dönünce silinen hesapların geri gelmesi, Redmi’nin gerçekten boş olduğuna bakmak.
 - [x] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
-- [ ] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
+- [x] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
 
 ## Görev 6: İlk kurulum
 
@@ -241,10 +241,13 @@ Adımlar:
 
 **Sonuç:** Yeni derlenen Mim bu sunucuyu tanır.
 
-- [ ] `~/Mim-imza/uygulama.json` yazılır ([biçimi](../kurulum.md#hesap-ayarı)); `tool/hesap-ayari.sh` “Hesap ayarı hazır.” der
-- [ ] **Onay:** GitHub’a `MIM_HESAP_AYARI` gizli değerini eklemek. Bundan sonra **apk** ve **ios** iş akışları yine çalışır. 1 Mart 2027’den önce bitmelidir: o gün iPhone yüklemesi kendiliğinden çalışır ve değer yoksa düşer
-- [ ] Emülatör ve simülatörde bu ayarla derlenen Mim açılır, Hesap ekranı sunucuya ulaşır (giriş denenmez)
-- [ ] [docs/sunucu.md](../sunucu.md), [docs/hesaplar.md](../hesaplar.md), `sunucu/README.md` ve AGENTS.md’deki “kurulmadı” cümleleri güncellenir
+- [x] `~/Mim-imza/uygulama.json` yazılır ([biçimi](../kurulum.md#hesap-ayarı)); `tool/hesap-ayari.sh` “Hesap ayarı hazır.” der
+- [x] **Onay:** GitHub’a `MIM_HESAP_AYARI` gizli değerini eklemek. Bundan sonra **apk** ve **ios** iş akışları yine çalışır. 1 Mart 2027’den önce bitmelidir: o gün iPhone yüklemesi kendiliğinden çalışır ve değer yoksa düşer
+- [x] Emülatör ve simülatörde bu ayarla derlenen Mim açılır, Hesap ekranı sunucuya ulaşır (giriş denenmez)
+
+  1 Ocak 2027: iOS 27 simülatörü ve Android emülatörü. “Google ile giriş yap” sunucudan sayıyı aldı, Google’ın penceresi açıldı, giriş yapılmadan vazgeçildi
+
+- [x] [docs/sunucu.md](../sunucu.md), [docs/hesaplar.md](../hesaplar.md), `sunucu/README.md` ve AGENTS.md’deki “kurulmadı” cümleleri güncellenir
 - [ ] Sana göster. Sonra telefon denemeleri başlar: [Görev 13](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış)
 
 ## Bir şey ters giderse
