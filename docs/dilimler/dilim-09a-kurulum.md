@@ -105,7 +105,7 @@ Ayrı oturumda, Omvila’nın kendi kurallarıyla, `origin/main`’den açılan 
 - [x] `env.example` ve `docs/mimari/test-ortami.md`: ek klasörün ne olduğu; sunucuda Omvila dışında, kendi verisini taşıyan ayrı bir yığın bulunabileceği ve “gerçek kişi verisi girilmez” kuralının Omvila’nın verisi için olduğu
 - [x] Yerelde dene (`compose.local.yml`): klasör boşken bütün adresler açılır; `log ek { output discard }` yazan, arkası kapalı bir ek site 502 döner ve Caddy’nin günlüğüne satır düşmez; Omvila’nın kendi hatası düşmeye devam eder
 - [x] Yerelde dene: izleme iki adresi de yoklar, düşen adresin uyarısında o adres yazar (`promtool test rules` geçer)
-- [x] **Onay:** Omvila’da PR açmak. Birleştirmek senindir. 1 Ocak 2027’de birleşti ([omvila 710](https://github.com/sefabarlas/omvila/pull/710)); test sunucusuna henüz dağıtılmadı
+- [x] **Onay:** Omvila’da PR açmak. Birleştirmek senindir. 1 Ocak 2027’de birleşti ([omvila 710](https://github.com/sefabarlas/omvila/pull/710)); aynı gün test sunucusuna dağıtıldı
 
 1 Ocak 2027’de bu bilgisayarda denendi: boş klasörde Caddy 2.11.9 yalnız uyarı yazıp açılıyor; bozuk ek dosyada `caddy validate` düşüyor; hata satırını ayıran ad `log ek` ile oluşuyor; izleme aracı hem tek adresi hem listeyi kabul ediyor.
 
@@ -208,7 +208,10 @@ Adımlar:
 - [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
 - [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
 - [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
-- [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
+- [x] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
+
+  1 Ocak 2027: yapıldı. 12 test adresinin yanıt kodu, yönlendirmesi ve güvenlik başlıkları dağıtımdan öncekiyle aynı; bütün hizmetler sağlıklı, izlemede uyarı yok. `omvila-kenar` açık ve içinde yalnız Caddy var; varsayılan çıkışı Omvila’nın ağında kaldı. Geri dönüş için önceki commit yeniden dağıtılır; ayarın eski kopyası sunucuda `staging.env.bak-20270101-ek`.
+
 - [ ] **Onay:** sunucuda Mim’i kurmak:
   1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
   2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarındaki `AllowUsers` satırına eklenir. Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
