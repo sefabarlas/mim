@@ -22,8 +22,9 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/sabah-kararlari.md](docs/sabah-kararlari.md) | Sorulmadan seçilen yollar; 25 Aralık 2026’da kabul edildi |
 | [docs/urun/analiz.md](docs/urun/analiz.md) | Başlangıç analizi |
 | [docs/dilimler/dilim-09a-sunucu.md](docs/dilimler/dilim-09a-sunucu.md) | Dilim 9a’nın sunucu planı ve telefonla sözleşmesi |
-| [sunucu/](sunucu/README.md) | Mim’in sunucusu; hiçbir yere kurulmadı |
+| [sunucu/](sunucu/README.md) | Mim’in sunucusu; 1 Ocak 2027’de kuruldu |
 | [docs/dilimler/dilim-09a-telefon.md](docs/dilimler/dilim-09a-telefon.md) | Dilim 9a’nın telefon planı: giriş, eşitleme, yeni telefon |
+| [docs/dilimler/dilim-09b-ortak-liste.md](docs/dilimler/dilim-09b-ortak-liste.md) | Dilim 9b’nin yapım planı: davet, ortak liste, bırakma |
 | [docs/hesaplar.md](docs/hesaplar.md) | Dilim 9’un Firebase, Google ve Apple kayıtları |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
