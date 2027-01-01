@@ -1,0 +1,10 @@
+[Unit]
+Description=Mim gecelik veritabanı yedeği zamanlayıcısı
+
+[Timer]
+# 00:45 UTC = 03.45 İstanbul
+OnCalendar=*-*-* 00:45:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

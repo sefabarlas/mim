@@ -1,0 +1,62 @@
+# Sunucudaki yığın (docs/dilimler/dilim-09a-kurulum.md). Yeri /srv/mim.
+# Bu bilgisayarda denemek için olan: ../compose.yml
+# Dışarıya kapı açılmaz; telefonlar kenardaki Caddy'den gelir.
+name: mim
+x-gunluk: &gunluk
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  mim-api:
+    image: ${MIM_IMAJ:?imaj.env yok}
+    restart: unless-stopped
+    environment:
+      MIM_DB: Host=mim-db;Database=${MIM_DB_ADI:-mim};Username=mim;Password=${MIM_DB_PAROLASI:?mim.env içinde tanımla};Gss Encryption Mode=Disable
+      MIM_OZET_ANAHTARI: ${MIM_OZET_ANAHTARI:?mim.env içinde tanımla}
+      MIM_GOOGLE_ISTEMCILERI: ${MIM_GOOGLE_ISTEMCILERI:?mim.env içinde tanımla}
+      MIM_APPLE_ISTEMCILERI: ${MIM_APPLE_ISTEMCILERI:?mim.env içinde tanımla}
+      MIM_GOOGLE_WEB_ISTEMCISI: ${MIM_GOOGLE_WEB_ISTEMCISI:-}
+      MIM_YENI_KAYIT: ${MIM_YENI_KAYIT:-}
+      # Boş kalırsa herkes tek IP sayılır; sunucuda bu yüzden zorunludur.
+      MIM_VEKIL_AGI: ${MIM_VEKIL_AGI:?mim.env içinde tanımla}
+      MIM_EN_AZ_SURUM: ${MIM_EN_AZ_SURUM:-}
+    networks: [kenar, ic]
+    depends_on:
+      mim-db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 200
+    logging: *gunluk
+
+  mim-db:
+    image: postgres:17@sha256:b60e90042aa6b8dbecd58e224b3e36114dbf8ad754465264c2476ad58a86e45c
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mim
+      POSTGRES_USER: mim
+      POSTGRES_PASSWORD: ${MIM_DB_PAROLASI:?mim.env içinde tanımla}
+    volumes: ["mim-veri:/var/lib/postgresql/data"]
+    networks: [ic]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mim -d mim -h 127.0.0.1"]
+      interval: 5s
+      retries: 30
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m
+    cpus: 1
+    logging: *gunluk
+
+networks:
+  # Caddy'nin yığını açar; yalnız Caddy ve mim-api durur.
+  kenar:
+    external: true
+    name: omvila-kenar
+  ic:
+    internal: true
+
+volumes:
+  mim-veri:

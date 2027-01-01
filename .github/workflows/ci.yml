@@ -111,6 +111,11 @@ jobs:
         run: dotnet test --no-restore
       - name: İmaj
         run: docker build .
+      - name: Kurulum dosyaları
+        run: |
+          shellcheck kurulum/*.sh
+          MIM_IMAJ=x MIM_DB_PAROLASI=x MIM_OZET_ANAHTARI=x MIM_GOOGLE_ISTEMCILERI=x \
+            MIM_APPLE_ISTEMCILERI=x MIM_VEKIL_AGI=x docker compose -f kurulum/compose.yml config -q
       - name: Flutter sürümü
         id: surum
         run: echo "flutter=$(jq -r .flutter ../.fvmrc)" >> "$GITHUB_OUTPUT"

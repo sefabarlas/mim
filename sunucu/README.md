@@ -32,7 +32,7 @@ Sunucu `http://localhost:8090` adresindedir; `/saglik` 200 döner.
 
 ## Yedekten dönünce
 
-Veritabanı bir yedekten yüklendiyse sunucu açılmadan önce bir kez çalıştırılır. Yapılmazsa bir telefon değişiklik atlayabilir.
+Veritabanı bir yedekten yüklendiyse sunucu açılmadan önce bir kez `nesil-yenile` çalıştırılır; yapılmazsa bir telefon değişiklik atlayabilir. Sunucuda bunu `geri-yukle` kendisi yapar. Bu bilgisayarda:
 
 ```bash
 docker compose --env-file mim.env run --rm mim-api nesil-yenile
@@ -48,4 +48,5 @@ docker compose --env-file mim.env run --rm mim-api nesil-yenile
 | `Bakim.cs` | 90 günü dolan silindi bilgisi, yedekten dönüş |
 | `Ortak/` | Hata gövdesi, istek günlüğü, hız sınırı |
 | `HesapSilme/` | Google Play’in istediği sayfa |
+| `kurulum/` | Sunucudaki yığın, dağıtım, yedek ve geri yükleme betikleri ([kullanımı](../docs/kurulum.md#sunucu)) |
 | `Veri/goc/` | Numaralı SQL geçişleri. Kurulmuş bir geçiş değiştirilmez, yenisi eklenir |
