@@ -457,9 +457,11 @@ Telefonlarda, sırayla; her kurulumdan önce sorulur. Ürün sahibi 1 Ocak 2027�
 
   1 Ocak 2027: 0.7.0’dan 0.9.0’a geçişte görevler yerinde kaldı. İki iPhone aynı dakikada Apple ile girdi: ayrı iki hesap açıldı, kayıtlar tek seferde gitti, veritabanında ve günlükte okunur e-posta yok
 - [ ] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
+
+  1 Ocak 2027: **çalıştı.** Google iPhone’daki hesaba eklendi, boş Redmi aynı Google ile girdi: yeni hesap açılmadı, anahtar Drive’dan geldi, açık görev sayısı iki telefonda aynı. İki platform aynı gizli yeri görüyor. Görevlerin tek tek karşılaştırılması kaldı
 - [ ] **Yeni iPhone’a geçiş:** Redmi’de bütün işler göründükten ve yedek Mim’in dışında durduktan sonra, **yalnız onayınla**, iPhone’daki Mim silinip yeniden kurulur ve Apple ile girilir. Görevler ve anahtar iCloud’dan gelir
 - [ ] Bir gün iPhone ve Redmi’de kullanım: internetsiz yazma, iki telefonda aynı işi bitirme, çıkış ve yeniden giriş
-- [ ] Ayşe isterse kendi iPhone’unda Apple ile girer (ortak liste 9b’de gelir). Sonra `MIM_YENI_KAYIT` `kapali` olur
+- [x] Ayşe isterse kendi iPhone’unda Apple ile girer (ortak liste 9b’de gelir). Sonra `MIM_YENI_KAYIT` `kapali` olur. 1 Ocak 2027: girdi, yeni kayıt kapatıldı
 - [ ] Sana göster; onayınla dilim kapanır
 
 ## Senden gerekecekler
