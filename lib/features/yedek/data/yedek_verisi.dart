@@ -5,6 +5,8 @@ import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/ortak_kimlik.dart';
+import 'package:mim/features/yedek/data/yedek_ortaklik.dart';
 import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -81,8 +83,9 @@ Future<void> yedekVerisiYaz(
             ))
             .go();
       }
-      await _yaz(vt, veri);
-      final duran = {for (final g in veri['gorev']!) g['kimlik']};
+      final yeni = await ortagaDokunmadan(vt, eski, veri);
+      await _yaz(vt, yeni);
+      final duran = {for (final g in yeni['gorev']!) g['kimlik']};
       await vt.batch(
         (b) => b.insertAll(vt.hatirlatmalar, [
           for (final h in hatirlatmalar)
@@ -188,6 +191,11 @@ Future<void> _degisiklikleriYaz(
 }) async {
   final silinen = <(String, String)>[];
   final degisen = <(String, String), Set<String>>{};
+  final ortaklar = {
+    for (final tablo in ['liste', 'gorev'])
+      for (final s in yeni[tablo]!)
+        if (s['ortak'] == 1) s['kimlik'],
+  };
   void degisti(String tur, String kayit, String sutun) =>
       (degisen[(tur, kayit)] ??= {}).add(sutun);
   for (final t in <TableInfo<Table, Object?>>[
@@ -203,6 +211,8 @@ Future<void> _degisiklikleriYaz(
       if (!sonra.containsKey(kimlik)) silinen.add((ad, kimlik));
     }
     for (final MapEntry(key: kimlik, value: s) in sonra.entries) {
+      // Ortak olan değişmedi; alt görev göreviyle birliktedir.
+      if (ortaklar.contains(s['gorev'] ?? kimlik)) continue;
       final o = once[kimlik] ?? const {};
       // Boş sütun satırda yer almaz; bütünü istenirse onlar da sayılır.
       for (final sutun
@@ -219,7 +229,12 @@ Future<void> _degisiklikleriYaz(
   final sonra = _etiketler(yeni);
   for (final g in yeni['gorev']!) {
     final kimlik = g['kimlik']! as String;
-    if (once[kimlik] != sonra[kimlik]) degisti('gorev', kimlik, 'etiketler');
+    if (once[kimlik] == sonra[kimlik]) continue;
+    if (ortaklar.contains(kimlik)) {
+      degisti('ek', ekKimligi(kimlik), 'etiketler');
+    } else {
+      degisti('gorev', kimlik, 'etiketler');
+    }
   }
   await vt.batch((b) {
     for (final (tur, kayit) in silinen) {
@@ -230,7 +245,10 @@ Future<void> _degisiklikleriYaz(
       b.degisti(Yer.kisisel, tur, kayit, sutunlar, an);
       // Hesaba ulaştığı bilinmeyen kaydı, sonradan öğrenilen silme götürmez.
       if (butun) {
-        b.customStatement('DELETE FROM esitlenen WHERE kayit = ?', [kayit]);
+        b.customStatement(
+          'DELETE FROM esitlenen WHERE ortak = 0 AND kayit = ?',
+          [kayit],
+        );
       }
     }
   });

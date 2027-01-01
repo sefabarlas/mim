@@ -9,6 +9,8 @@ import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
+import 'package:mim/features/yedek/data/yedek_verisi.dart';
+import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
 import 'package:mim/shared/geri_alma.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -38,6 +40,7 @@ class _Bag {
 typedef _An = ({
   Set<String> isler,
   Set<String> ortak,
+  Set<String> ortakKimlikler,
   Set<String> copte,
   Map<String, (String, String)> altlar,
 
@@ -177,8 +180,31 @@ class _Oyuncu {
     final l = await _liste('ortak = 1');
     if (l == null) return;
     _zar.nextBool()
-        ? await t.listeler.ortakliktanCikar(l)
-        : await t.listeler.ortakListeSil(l);
+        ? await t.listeler.ortakliktanCikar(l, belkiBirlikte: true)
+        : await t.listeler.ortakListeSil(l, belkiBirlikte: true);
+  }
+
+  YedekVerisi? _yedek;
+
+  Future<void> yedekAl() async => _yedek = await yedekVerisiOku(t.vt);
+
+  /// Ortak hiçbir şeye dokunmadan son yedeğe döner.
+  Future<void> yedekYukle() async {
+    final veri = _yedek;
+    if (veri == null) return;
+    Future<List<Object?>> ortaklar() async => [
+      for (final tablo in ['liste', 'gorev'])
+        for (final s
+            in await t.vt
+                .customSelect(
+                  'SELECT * FROM $tablo WHERE ortak = 1 ORDER BY kimlik',
+                )
+                .get())
+          '${s.data}',
+    ];
+    final once = await ortaklar();
+    await yedekVerisiYaz(t.vt, veri, an: t.simdi(), butun: _zar.nextBool());
+    expect(await ortaklar(), once, reason: 'yedek ortağa dokundu');
   }
 
   Future<_An> an() async {
@@ -194,6 +220,10 @@ class _Oyuncu {
       ortak: {
         for (final g in isler)
           if (g.ortak) ilk(g),
+      },
+      ortakKimlikler: {
+        for (final g in isler)
+          if (g.ortak) g.kimlik,
       },
       copte: {
         for (final g in isler)
@@ -259,6 +289,9 @@ Future<void> ortakDeneme(
   final birakilan = {'s': <String>{}, 'y': <String>{}};
   final altGorevi = <String, (String, String)>{};
 
+  /// Alt görevin durduğu bütün işler; iş kişisele dönünce kimliği değişir.
+  final altinIsleri = <String, Set<String>>{};
+
   /// Kişinin kaldırdığı seferler. Adları aynı olduğu için kimliğiyle tanınır.
   final kalkanSefer = <String>{};
   final paylasilan = <String>{};
@@ -274,13 +307,16 @@ Future<void> ortakDeneme(
   bool alttanMi(String kisi, String alt) =>
       birakilan[kisi]!.contains(alt) ||
       birakilan[kisi]!.contains(altGorevi[alt]!.$1) ||
-      kalkanSefer.contains(altGorevi[alt]!.$2);
+      altinIsleri[alt]!.any(kalkanSefer.contains);
 
   Future<_An> bak(_Oyuncu o) async {
     final an = await o.an();
     gorulen[o.kisi]!.addAll(an.isler);
     altGorulen[o.kisi]!.addAll(an.altlar.keys);
     altGorevi.addAll(an.altlar);
+    for (final MapEntry(key: alt, value: (_, k)) in an.altlar.entries) {
+      (altinIsleri[alt] ??= {}).add(k);
+    }
     paylasilan.addAll(await o.sozler(ortak: true));
     return an;
   }
@@ -290,10 +326,44 @@ Future<void> ortakDeneme(
     _Oyuncu o,
     Future<void> Function() yap, {
     bool kapatma = false,
+    bool yukleme = false,
   }) async {
     final once = await bak(o);
+    final gitmeyen = [
+      for (final s
+          in await o.t.vt
+              .customSelect(
+                'SELECT ad FROM gorev g WHERE ortak = 1 AND EXISTS (SELECT 1 '
+                'FROM degisiklik d WHERE d.ortak = 1 AND d.bekliyor = 1 '
+                'AND d.kayit = g.kimlik)',
+              )
+              .get())
+        s.read<String>('ad'),
+    ];
+    // Paylaşıldığı öğrenilmiş ama ortak alanı daha okunamamış işler.
+    Future<Set<String>> yarida() async => {
+      for (final s
+          in await o.t.vt
+              .customSelect(
+                'SELECT g.ad FROM gorev g JOIN degisiklik d '
+                'ON d.kayit = g.kimlik AND d.ortak = 0 AND d.silindi = 1 '
+                'WHERE g.ortak = 0',
+              )
+              .get())
+        s.read<String>('ad').split(' ').first,
+    };
+    final onceYarida = await yarida();
     await yap();
     final sonra = await bak(o);
+    // Öyle bir işi değiştiren onu kendine almış olur.
+    birakilan[o.kisi == 's' ? 'y' : 's']!.addAll(
+      onceYarida.difference(await yarida()),
+    );
+    // Ortaktan çıkarılan işe öbür telefonda o sırada eklenen alt görev gelmez.
+    kalkanSefer.addAll([
+      for (final g in once.ortakKimlikler)
+        if (!sonra.ortakKimlikler.contains(g)) g,
+    ]);
     // Kişisele alınan işin kimliği değişir, sayısı değişmez.
     Map<String, int> sayilar(_An an) => {
       for (final ad in an.isler)
@@ -317,6 +387,9 @@ Future<void> ortakDeneme(
       birakilan[o.kisi == 's' ? 'y' : 's']!.addAll([
         for (final (ad, _, ortakListe) in once.yerler.values)
           if (ortakListe && !once.ortak.contains(ad)) ad,
+        // Uygulama önce eşitler; internet yokken kapatılan listenin karşıya
+        // hiç ulaşmamış işi sahibinde kalır.
+        ...gitmeyen,
       ]);
     }
     if (!kapatma) {
@@ -326,8 +399,9 @@ Future<void> ortakDeneme(
         ...once.ortak.difference(sonra.ortak),
         for (final MapEntry(key: k, value: (ad, liste, ortak))
             in sonra.yerler.entries)
-          if (!ortak && once.yerler.containsKey(k))
-            if (once.yerler[k]!.$2 != liste) ad,
+          if (!ortak && (yukleme || once.yerler.containsKey(k)))
+            // Paylaşıldığı daha bilinmeyen iş yedekteki yerine döner.
+            if (once.yerler[k]?.$2 != liste || !once.yerler.containsKey(k)) ad,
       ]);
     }
   }
@@ -467,6 +541,9 @@ Future<void> ortakDeneme(
           1 => -Duration(minutes: zar.nextInt(300)),
           _ => Duration.zero,
         };
+        if (zar.nextBool()) await o.yedekAl();
+      case 38 when zar.nextBool():
+        await adimda(o, o.yedekYukle, yukleme: true);
       case 38:
         if (zar.nextInt(3) == 0) {
           // 7. kuralın bilinen sınırı: silindi bilgisi kalkana kadar açılmayan

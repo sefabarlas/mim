@@ -1,6 +1,7 @@
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -179,5 +180,14 @@ Future<Map<String, List<Object>>> butunSatirlar(Veritabani vt) async => {
               )
               .get())
         '${r.data}',
+    ],
+};
+
+/// Birlikte kullanılmayan telefona yüklenince [veri]: ortak liste ve işler
+/// kişisel gelir.
+YedekVerisi kisiselHali(YedekVerisi veri) => {
+  for (final MapEntry(:key, :value) in veri.entries)
+    key: [
+      for (final s in value) {...s, if (s.containsKey('ortak')) 'ortak': 0},
     ],
 };

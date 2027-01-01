@@ -83,6 +83,7 @@ void main() {
           'cihaz',
           'hesap',
           'ortaklik',
+          'ortaklik_kaydi',
           'kapanan_liste',
         },
       );
@@ -111,6 +112,8 @@ void main() {
       final eski = await ornek();
       final yeni = ac();
       await yedekVerisiYaz(yeni, dosyadan(await yedekVerisiOku(eski)), an: an);
+      await eski.customStatement('UPDATE liste SET ortak = 0');
+      await eski.customStatement('UPDATE gorev SET ortak = 0');
 
       final giden = await butunSatirlar(eski);
       final gelen = await butunSatirlar(yeni);
@@ -180,7 +183,7 @@ void main() {
       );
       await telefonaOzelYaz(vt, gorev: eskisi.kimlik);
       await yedekVerisiYaz(vt, veri, an: an);
-      expect(await yedekVerisiOku(vt), veri);
+      expect(await yedekVerisiOku(vt), kisiselHali(veri));
       expect(await vt.select(vt.hatirlatmalar).get(), isEmpty);
     });
 

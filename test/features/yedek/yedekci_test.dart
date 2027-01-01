@@ -351,7 +351,7 @@ void main() {
         );
 
         await yedekci.yukle(y);
-        expect(await yedekVerisiOku(vt), eski);
+        expect(await yedekVerisiOku(vt), kisiselHali(eski));
         expect(yuklenen, 1);
         expect(klasor.adlar.last, 'mim-yukleme-oncesi-2026-12-24-150000.json');
 
@@ -360,7 +360,7 @@ void main() {
         );
         simdi = DateTime(2026, 12, 24, 15, 1);
         await yedekci.yukle(await yedekci.ac(donus.kimlik));
-        expect(await yedekVerisiOku(vt), onceki);
+        expect(await yedekVerisiOku(vt), kisiselHali(onceki));
       },
     );
 
