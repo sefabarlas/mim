@@ -20,6 +20,8 @@ internal static class Hata
 
     public static IResult BelgeGecersiz => Yanit(401, "belge_gecersiz");
 
+    public static IResult Guncelle => Yanit(426, "guncelle");
+
     public static IResult Yok => Yanit(404, "yok");
 
     public static IResult CokBuyuk => Yanit(413, "cok_buyuk");

@@ -42,7 +42,7 @@ internal static class BenUclari
                 }
             }
 
-            return Results.Ok(new { girisler, cihazlar, alan });
+            return Results.Ok(new { girisler, cihazlar, alan, ortaklar = await Hesap.OrtaklarAsync(baglanti, oturum.Kisi, iptal) });
         });
 
         yollar.MapPost("/ben/giris", async (GirisEkleIstegi istek, Oturum oturum, BelgeDenetimi denetim, Hesap hesap, CancellationToken iptal) =>

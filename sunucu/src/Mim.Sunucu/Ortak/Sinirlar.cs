@@ -72,12 +72,15 @@ internal static class Sinirlar
         await sonraki(baglam);
     });
 
+    public static int? Surum(HttpContext baglam) =>
+        int.TryParse(baglam.Request.Headers["X-Mim-Surum"], NumberStyles.None, CultureInfo.InvariantCulture, out var surum) ? surum : null;
+
     /// <summary>Telefon her istekte sözleşme sürümünü söyler; çok eskiyse güncellemesi istenir.</summary>
     public static void SurumuDenetle(this WebApplication app, int enAz) => app.Use(async (baglam, sonraki) =>
     {
         if (baglam.Request.Path.StartsWithSegments("/v1", StringComparison.Ordinal))
         {
-            if (!int.TryParse(baglam.Request.Headers["X-Mim-Surum"], NumberStyles.None, CultureInfo.InvariantCulture, out var surum))
+            if (Surum(baglam) is not { } surum)
             {
                 await Hata.GecersizIstek.ExecuteAsync(baglam);
                 return;
@@ -85,7 +88,7 @@ internal static class Sinirlar
 
             if (surum < enAz)
             {
-                await Hata.Yanit(426, "guncelle").ExecuteAsync(baglam);
+                await Hata.Guncelle.ExecuteAsync(baglam);
                 return;
             }
         }

@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Mim.Sunucu;
 
-/// <summary>Açılışta ve günde bir: 90 günü dolan silindi bilgisini ve süresi geçmiş giriş sayılarını kaldırır.</summary>
+/// <summary>Açılışta ve günde bir: 90 günü dolan silindi bilgisini, süresi geçmiş giriş sayılarını ve davetlerin içindekileri kaldırır.</summary>
 internal sealed partial class Bakim(NpgsqlDataSource veri, TimeProvider saat, ILogger<Bakim> gunluk) : BackgroundService
 {
     public async Task CalistirAsync(CancellationToken iptal)
@@ -12,6 +12,7 @@ internal sealed partial class Bakim(NpgsqlDataSource veri, TimeProvider saat, IL
         var simdi = saat.GetUtcNow();
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await baglanti.YazAsync("delete from giris_sayisi where bitis < $1", [simdi], iptal);
+        await baglanti.YazAsync("update davet set sarili = null, onizleme = null where bitis < $1 and sarili is not null", [simdi], iptal);
 
         var sinir = simdi - Sinir.SilindiSuresi;
         var alanlar = new List<Guid>();

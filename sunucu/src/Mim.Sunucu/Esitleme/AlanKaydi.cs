@@ -5,10 +5,10 @@ using Npgsql;
 namespace Mim.Sunucu.Esitleme;
 
 /// <summary>Alanın o anki satırı. Üye olmayan için alan yoktur.</summary>
-internal sealed record AlanKaydi(AlanOzeti Ozet, long Temizlenen, long Bayt)
+internal sealed record AlanKaydi(AlanOzeti Ozet, long Temizlenen, long Bayt, bool Ortak)
 {
     private const string Sorgu =
-        "select a.id, a.nesil, a.iz, a.son_sira, a.temizlenen_sira, a.bayt from alan a " +
+        "select a.id, a.nesil, a.iz, a.son_sira, a.temizlenen_sira, a.bayt, a.tur = 'ortak' from alan a " +
         "where a.id = $1 and exists (select 1 from uyelik u where u.alan = a.id and u.kisi = $2)";
 
     public static Task<AlanKaydi?> OkuAsync(NpgsqlConnection baglanti, Guid alan, Guid kisi, CancellationToken iptal) =>
@@ -37,7 +37,7 @@ internal sealed record AlanKaydi(AlanOzeti Ozet, long Temizlenen, long Bayt)
         await using var komut = baglanti.Komut(sorgu, alan, kisi);
         await using var satir = await komut.ExecuteReaderAsync(iptal);
         return await satir.ReadAsync(iptal)
-            ? new(new(satir.GetGuid(0), satir.GetGuid(1), satir.IsDBNull(2) ? null : satir.GetFieldValue<byte[]>(2), satir.GetInt64(3)), satir.GetInt64(4), satir.GetInt64(5))
+            ? new(new(satir.GetGuid(0), satir.GetGuid(1), satir.IsDBNull(2) ? null : satir.GetFieldValue<byte[]>(2), satir.GetInt64(3)), satir.GetInt64(4), satir.GetInt64(5), satir.GetBoolean(6))
             : null;
     }
 }

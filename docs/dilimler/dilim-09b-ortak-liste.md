@@ -192,18 +192,18 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 **Verdiği:** “Sözleşmeye eklenenler”deki `/v1` istekleri. `internal sealed class Davet(NpgsqlDataSource, TimeProvider)`: `AcAsync`, `YenileAsync`, `IptalAsync`, `BakAsync`, `KatilAsync`, `BirakAsync`.
 
 - [x] Onaylanan kararlar `birlikte.md` ve `sunucu.md`’ye işlenir; `sunucu.md`’deki istek tablosu bu sözleşmeye uydurulur, “aynı kimlikle yazılır” cümlesi 5. kurala göre düzeltilir
-- [ ] Test yaz: aç, bak, katıl; iki kişi de yazar ve birbirinin yazdığını okur, üçüncü kişi aynı istekte 404 `yok` alır
-- [ ] Test yaz: `bak` iki kez çağrılınca davet harcanmaz; ikinci kişi katılınca üçüncüye `davet_yok`
-- [ ] Test yaz: yanlış kanıt, 24 saati dolan, yenilenen, iptal edilen ve olmayan davetin yanıtları birebir aynı
-- [ ] Test yaz: `POST /v1/alan` ve `katil` yinelenince aynı yanıt, tek alan, tek üyelik
-- [ ] Test yaz: iki kişi aynı anda katılır, biri girer; iptal ile katılma aynı anda gelir, ya alan yoktur ya iki üye vardır
-- [ ] Test yaz: kendi daveti `kendi_davetin`; ortak alanı veya açık daveti olan `zaten_birlikte`
-- [ ] Test yaz: katılınca `sarili` ve `onizleme` veritabanında boştur
-- [ ] Test yaz: bırakma, hesabı silme ve hesap silme sayfası ortak alanı değerleriyle siler, öbür kişinin kişisel alanına dokunmaz
-- [ ] Test yaz: ortak alanı olan kişiye sürüm 1 ile 426, sürüm 2 ile 200; ortak alanı olmayana sürüm 1 ile 200. `sifirla` ve `DELETE` yanlış türde 400
-- [ ] Test yaz: `Bakim` süresi dolan davetin `sarili` ve `onizleme`sini siler, alanı bırakır
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `cd sunucu && dotnet test`
-- [ ] Commit: `feat(sunucu): ortak alan ve davet`
+- [x] Test yaz: aç, bak, katıl; iki kişi de yazar ve birbirinin yazdığını okur, üçüncü kişi aynı istekte 404 `yok` alır
+- [x] Test yaz: `bak` iki kez çağrılınca davet harcanmaz; ikinci kişi katılınca üçüncüye `davet_yok`
+- [x] Test yaz: yanlış kanıt, 24 saati dolan, yenilenen, iptal edilen ve olmayan davetin yanıtları birebir aynı
+- [x] Test yaz: `POST /v1/alan` ve `katil` yinelenince aynı yanıt, tek alan, tek üyelik
+- [x] Test yaz: iki kişi aynı anda katılır, biri girer; iptal ile katılma aynı anda gelir, ya alan yoktur ya iki üye vardır
+- [x] Test yaz: kendi daveti `kendi_davetin`; ortak alanı veya açık daveti olan `zaten_birlikte`
+- [x] Test yaz: katılınca `sarili` ve `onizleme` veritabanında boştur
+- [x] Test yaz: bırakma, hesabı silme ve hesap silme sayfası ortak alanı değerleriyle siler, öbür kişinin kişisel alanına dokunmaz
+- [x] Test yaz: ortak alanı olan kişiye sürüm 1 ile 426, sürüm 2 ile 200; ortak alanı olmayana sürüm 1 ile 200. `sifirla` ve `DELETE` yanlış türde 400
+- [x] Test yaz: `Bakim` süresi dolan davetin `sarili` ve `onizleme`sini siler, alanı bırakır
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `cd sunucu && dotnet test`
+- [x] Commit: `feat(sunucu): ortak alan ve davet`
 
 ## Görev 2: Davet sayfası
 

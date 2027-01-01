@@ -1,5 +1,6 @@
 using System.Buffers.Text;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using static Mim.Sunucu.Testleri.Esitle;
 
 namespace Mim.Sunucu.Testleri;
@@ -41,6 +42,12 @@ public sealed class GunlukTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         await i.DeleteAsync($"/v1/ben/cihaz/{ikinci.Cihaz}", Iptal);
         await i.GetAsync($"/v1/eczane/{jeton}", Iptal);
         await i.GetAsync("/hesap-silme", Iptal);
+        var (ortak, davet, kanit) = (Guid.NewGuid(), Guid.NewGuid(), Base64Url.EncodeToString(SHA256.HashData("gizli"u8)));
+        var govde = new { no = davet, kanitOzeti = kanit, sarili = Sifreli("sarılı"), onizleme = Sifreli("önizleme") };
+        await (await i.PostAsJsonAsync("/v1/alan", new { alan = ortak, iz = Base64Url.EncodeToString(Iz), davet = govde }, Iptal)).TamamAsync();
+        await i.PostAsJsonAsync($"/v1/davet/{davet}/bak", new { kanit }, Iptal);
+        await i.PostAsJsonAsync($"/v1/davet/{davet}/katil", new { kanit }, Iptal);
+        await i.DeleteAsync($"/v1/alan/{ortak}", Iptal);
         await i.PostAsJsonAsync("/hesap-silme", new { belge, sayi }, Iptal);
         await i.GetAsync("/saglik", Iptal);
         await i.DeleteAsync("/v1/ben", Iptal);
@@ -51,7 +58,7 @@ public sealed class GunlukTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         [
             jeton, belge, belge.Split('.')[1], sayi, "sefa-numarasi", "85.1.2.3", "172.20.0.5", "Eczane", "eczane", Sifreli("Eczaneden ilacı al"),
             No("is"), telefon.Alan.ToString(), telefon.Cihaz.ToString(), ikinci.Cihaz.ToString(), telefon.Nesil.ToString(), Base64Url.EncodeToString(Iz),
-            "relation", "deger_yok", Ortam.VeritabaniAdi,
+            ortak.ToString(), davet.ToString(), kanit, Sifreli("sarılı"), Sifreli("önizleme"), "relation", "deger_yok", Ortam.VeritabaniAdi,
         ];
         Assert.All(yasak, y => Assert.DoesNotContain(y, gunluk, StringComparison.Ordinal));
         Assert.Contains(Ortam.Gunluk, s => System.Text.RegularExpressions.Regex.IsMatch(s, @"^POST /v1/alan/\{a\}/degisiklik 200 \d+ms$"));

@@ -31,7 +31,8 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         await Task.WhenAll(Goc.UygulaAsync(kaynak, Iptal), Goc.UygulaAsync(kaynak, Iptal));
         await Goc.UygulaAsync(kaynak, Iptal);
         await using var komut = kaynak.CreateCommand("select count(*) from goc");
-        Assert.Equal(1L, await komut.ExecuteScalarAsync(Iptal));
+        var gocler = typeof(Goc).Assembly.GetManifestResourceNames().LongCount(g => g.StartsWith("goc/", StringComparison.Ordinal));
+        Assert.Equal(gocler, await komut.ExecuteScalarAsync(Iptal));
     }
 
     [Theory]

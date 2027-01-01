@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -139,10 +140,10 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
     }
 
     /// <summary>Girişsiz istemci; sözleşme sürümünü kendisi söyler.</summary>
-    public HttpClient Istemci(string? jeton = null)
+    public HttpClient Istemci(string? jeton = null, int surum = 1)
     {
         var istemci = CreateClient();
-        istemci.DefaultRequestHeaders.Add("X-Mim-Surum", "1");
+        istemci.DefaultRequestHeaders.Add("X-Mim-Surum", surum.ToString(CultureInfo.InvariantCulture));
         if (jeton is not null)
         {
             istemci.DefaultRequestHeaders.Authorization = new("Bearer", jeton);
@@ -158,7 +159,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         return (await yanit.OkuAsync()).GetProperty("sayi").GetString()!;
     }
 
-    public async Task<Telefon> GirAsync(string kim, string platform = "android", string saglayici = "google")
+    public async Task<Telefon> GirAsync(string kim, string platform = "android", string saglayici = "google", int surum = 1)
     {
         var sayi = await SayiAsync();
         Kimlik.Simdi = Saat.GetUtcNow();
@@ -166,7 +167,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         yanit.EnsureSuccessStatusCode();
         var govde = await yanit.OkuAsync();
         var alan = govde.GetProperty("alan");
-        return new(Istemci(govde.GetProperty("jeton").GetString()), govde.GetProperty("cihaz").GetGuid(), govde.GetProperty("yeni").GetBoolean(),
+        return new(Istemci(govde.GetProperty("jeton").GetString(), surum), govde.GetProperty("cihaz").GetGuid(), govde.GetProperty("yeni").GetBoolean(),
             alan.GetProperty("id").GetGuid(), alan.GetProperty("nesil").GetGuid());
     }
 
