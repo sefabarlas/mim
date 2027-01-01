@@ -5,7 +5,7 @@ Mim, Android ve iPhone için kişisel görev ve hatırlatma uygulamasıdır. Ama
 ## Başlarken
 
 1. [docs/urun/ilk-surum.md](docs/urun/ilk-surum.md): davranışın tek kaynağı. Dilim 8’in ekledikleri [docs/urun/soyle.md](docs/urun/soyle.md) içindedir.
-2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); son biten [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md); Dilim 9a’nın [sunucusu](docs/dilimler/dilim-09a-sunucu.md) yazıldı ve kuruldu; [telefon tarafının](docs/dilimler/dilim-09a-telefon.md) kodu yazıldı, telefon denemeleri sürüyor; [Dilim 9b’nin planı](docs/dilimler/dilim-09b-ortak-liste.md) onaylandı, kodlaması iPhone’dan yazma denemesini bekliyor. Görevler sırayla yapılır, bitenin kutusu işaretlenir.
+2. Dilim planları `docs/dilimler/` altındadır. İlk sürümün son dilimi [Dilim 7, Koru](docs/dilimler/dilim-07-koru.md); son biten [Dilim 8, Söyle](docs/dilimler/dilim-08-soyle.md); Dilim 9a’nın [sunucusu](docs/dilimler/dilim-09a-sunucu.md) yazıldı ve kuruldu; [telefon tarafının](docs/dilimler/dilim-09a-telefon.md) kodu yazıldı, telefon denemeleri sürüyor; [Dilim 9b’nin planı](docs/dilimler/dilim-09b-ortak-liste.md) onaylandı, yapılıyor. Görevler sırayla yapılır, bitenin kutusu işaretlenir.
 3. [design/ekranlar/README.md](design/ekranlar/README.md): hangi ekran hangi dilimde ve ekranların davranış kuralları.
 4. Arayüz yaparken [design/sistem/mobil/README.md](design/sistem/mobil/README.md) ve ilgili `components/<Bileşen>/README.md`.
 

@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9b, ortak liste
 
-1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodlama aşağıdaki denemeyi bekliyor
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**, yapılıyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
@@ -24,6 +24,8 @@ kişisel alan (yalnız senin telefonların)   ortak alan (ikiniz)
 **Kodlamadan önce:** 9a’nın [bir günlük kullanım denemesi](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış) sunucudan doğrulanır. iPhone’un yazdığı iş hesaba gitmiyorsa önce o düzeltilir; ortak liste aynı yolun üstüne kurulur.
 
 > 1 Ocak 2027, 23.57: iPhone 23.51’de açıldı ve hesabı okudu; yazdığı bir iş sunucuya daha hiç gelmedi. Okuma doğrulandı, yazma doğrulanmadı.
+>
+> 23.59: ürün sahibi iPhone’da bir iş yazdı, üç saniye sonra sunucuya ulaştı. Yazma da doğrulandı, kodlama başladı.
 
 ## Onaylanan kararlar
 
