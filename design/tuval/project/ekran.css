@@ -79,3 +79,5 @@
 .ek-gir.solgun{opacity:.5}.ek-donen{animation:ek-don 1s linear infinite}@keyframes ek-don{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ek-donen{animation:none}}
 .ek-ilerleme{height:6px;border-radius:999px;background:var(--cizgi);overflow:hidden}.ek-ilerleme i{display:block;height:100%;border-radius:999px;background:var(--metin-marka)}
+/* ince üst çubukta ikinci satır: ortak listenin kişisi */
+.mm-ust.ince h1 small{display:block;font-weight:400;font-size:14px;line-height:18px;letter-spacing:0;color:var(--metin-ikincil)}

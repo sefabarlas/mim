@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;te
 .mm-gorev.geciken .zaman{color:var(--geciken);font-weight:650}
 .mm-gorev.tamam .ad{color:var(--metin-ikincil);text-decoration:line-through;text-decoration-thickness:1px;font-weight:500}
 /* sıradaki iş */
+.mm-orlis{display:flex;align-items:center;gap:5px}.mm-ortak{display:flex;flex:none}
 .mm-odak{border-radius:var(--kose-xl);background:var(--zemin-marka);color:var(--metin-ters);padding:22px var(--bosluk-4) var(--bosluk-4) 22px}
 .mm-odak .g{display:flex;gap:var(--bosluk-3);align-items:flex-start;min-height:112px}
 .mm-odak .t{flex:1;min-width:0}

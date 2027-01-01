@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b ve 10’un ekranları ve planı ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b’nin ekranları 1 Ocak 2027’de çizildi, onay bekliyor; planı ve 10’un ekranları ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 
@@ -56,6 +56,8 @@ Görevleri açan anahtar ilk girişte senin Google veya iCloud hesabına, yalnı
 2. Bir davet bağlantısı çıkar, istediğin uygulamadan gönderirsin. Tek kullanımlıktır ve 24 saat geçer.
 3. Ayşe bağlantıya dokunur, girer, adını yazar, **Katıl** der. İki telefonda da “Ayşe katıldı” / “Sefa ile birliktesin” yazar.
 
+Davet edenin ve listenin adı girişten sonra görünür, çünkü girmeyen Mim hiçbir yere bağlanmaz. Ayşe’de de “Ev” adlı bir liste varsa ikisi ayrı durur; birleşselerdi kişisel görevleri paylaşılırdı.
+
 İkinci bir listeyi paylaşmak için yeniden davet gerekmez. Paylaşmadan önce Mim ne olacağını söyler: “Bu listedeki 12 görev Ayşe’nin telefonunda da görünecek.” Tamamlananlar ve çöptekiler gitmez.
 
 ### Kim yapacak
@@ -108,6 +110,8 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 ### Ayrılma
 
 **Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucudaki şifreli kopya silinir. Tek bir listeyi paylaşmaktan çıkarmak da böyledir.
+
+**Ortak listeyi silmek** listeyi iki telefondan da kaldırır. İçindeki görevler silinmez, ikisinde de listesiz ve kişisel kalır. Mim bunu silmeden önce söyler ve **Yalnız ortaklıktan çıkar** seçeneğini de verir. (Ekranlar çizilirken seçildi, onay bekliyor.)
 
 ## Neler paylaşılır
 

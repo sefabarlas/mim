@@ -78,7 +78,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | [Yaklasan](Yaklasan.png) | Yaklaşan | 4 |
 | [YaklasanBos](YaklasanBos.png) | Yaklaşan · boş | 4 |
 | [Listeler](Listeler.png) | Listeler | 4 |
-| [Liste](Liste.png) | Liste | 4 |
+| [Liste](Liste.png) | Liste | 4, iki kişi simgesi 9b |
 | [ListeBos](ListeBos.png) | Liste · boş | 4 |
 | [ListeDuzenle](ListeDuzenle.png) | Yeni liste (alt sayfa) | 4 |
 | [Etiket](Etiket.png) | Etiket | 4 |
@@ -173,13 +173,78 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | [HesapSifirla](HesapSifirla.png) | Sıfırdan başla (alt sayfa) | 9a |
 | [YedekYukleHesap](YedekYukleHesap.png) | Yedekten yükle · girilmişken (alt sayfa) | 9a |
 
-- Giriş yalnız Ayarlar’dan açılır; girmeyen için hiçbir ekran değişmez.
+- Giriş Ayarlar’dan açılır; girmeyen için hiçbir ekran değişmez. 9b’de bir listedeki iki kişi simgesi ve davet bağlantısı da giriş ekranını açar.
 - Google ve Apple düğmeleri kendi kurallarındaki görünümde kalır, Mim’in rengine uymaz.
 - Giriş sürerken basılan düğmede işaretin yerinde halka döner ve “Giriş yapılıyor” yazar; öbür düğme solar, alttaki açıklama yerinde kalır. Hareket azaltma açıksa halka dönmez.
 - Drive iznini Google kendi penceresinde sorar.
 - Eşitleme sürerken Mim kullanılır; bittiğinde bildirim göndermez.
 - Hesap ekranı bir şey istemez: yalnız durum, telefonlar ve çıkış.
 - Ayarlar’daki Hesap satırında girilince “Eşitlendi”, internet yokken “3 bekliyor” yazar.
+
+## Birlikte kullan: davet
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [BirlikteGiris](BirlikteGiris.png) | Önce giriş | 9b |
+| [Birlikte](Birlikte.png) | Davet et | 9b |
+| [BirlikteInternet](BirlikteInternet.png) | Davet et · internet yok | 9b |
+| [DavetBekliyor](DavetBekliyor.png) | Davet gönderildi | 9b |
+| [BugunKatildi](BugunKatildi.png) | Davet eden · karşı taraf katıldı | 9b |
+
+- Listenin sağ üstündeki iki kişi simgesi açar. Girilmemişse önce giriş çıkar, sonra kaldığı yerden sürer.
+- “Davet bağlantısı gönder” telefonun kendi paylaşma penceresini açar; Mim kimseye mesaj atmaz.
+- Ad bir kez sorulur, sonra değiştirilebilir. Karşı taraftan başka kimse göremez.
+- Davet beklerken liste eskisi gibi kullanılır. Liste adının altında “Davet bekliyor” yazar.
+- Yeniden gönder aynı bağlantıyı gönderir, süresi uzamaz.
+- Birlikte kullanım tek kişiyledir.
+
+## Birlikte kullan: katılma
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [DavetSayfasi](DavetSayfasi.png) | Bağlantı · Mim yüklü değilse (tarayıcı) | 9b |
+| [KatilGiris](KatilGiris.png) | Davet · önce giriş | 9b |
+| [Katil](Katil.png) | Katıl | 9b |
+| [ListeKatildi](ListeKatildi.png) | Katılan · liste geldi | 9b |
+| [DavetGecmiyor](DavetGecmiyor.png) | Davet artık geçerli değil | 9b |
+
+- Girmeyen telefon hiçbir yere bağlanmaz; bu yüzden davet edenin adı girişten sonra görünür.
+- Katıl denmeden hiçbir görev gelmez ve gitmez.
+- Katılanda da “Ev” adlı liste varsa ikisi ayrı durur, birleşmez; yoksa kişisel görevler karşıya geçerdi.
+- Etiketler kişiseldir: katılan, karşı tarafın etiketlerini görmez.
+- Zaten biriyle birlikte kullanan, ikinci daveti kabul edemez; önce bırakması gerektiği yazar.
+
+## Ortak liste
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [ListelerOrtak](ListelerOrtak.png) | Listeler · ortak liste varken | 9b |
+| [ListeOrtak](ListeOrtak.png) | Ortak liste | 9b |
+| [GorevListeOrtak](GorevListeOrtak.png) | Görevde liste seç (alt sayfa) | 9b |
+| [PaylasIkinci](PaylasIkinci.png) | İkinci listeyi paylaş (alt sayfa) | 9b |
+| [AyarlarOrtak](AyarlarOrtak.png) | Ayarlar · birlikte satırı | 9b |
+
+- İki kişi simgesi her yerde aynı şeyi söyler: bu görev öbür telefonda da görünür. Yazarken seçilen ortak listenin çipinde de durur.
+- Ortak iş ikinizin de Bugün’ünde durur, ikinize de hatırlatır. Biri bitirince öbüründe de biter.
+- Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” Dilim 10’dadır.
+- Kişisel görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.
+- Silinen ortak görev iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz.
+
+## Birlikte kullanmayı bırakma
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [Kisi](Kisi.png) | Birlikte kullanılan kişi | 9b |
+| [PaylasmaBitir](PaylasmaBitir.png) | Tek listeyi ortaklıktan çıkar (alt sayfa) | 9b |
+| [BirlikteBirak](BirlikteBirak.png) | Tamamen bırak (alt sayfa) | 9b |
+| [OrtakListeSil](OrtakListeSil.png) | Ortak listeyi sil (alt sayfa) | 9b |
+| [BugunAyrildi](BugunAyrildi.png) | Karşı taraf bırakınca | 9b |
+
+- İki taraf da izin istemeden bırakabilir. Kimse öbürünün görevlerini silemez.
+- Sunucudaki şifreli ortak kopya silinir.
+- Hesabı silmek de bırakmak demektir; o sayfada bu da yazar.
+- Çıkış yapmak bırakmak değildir; yeniden girince ortak listeler kaldığı yerden sürer.
+- Ortak liste düzenlenirken “Sil”e basınca silme sayfası çıkar. Ad ve renk iki telefonda da değişir.
 
 ## Hızlı erişim
 
@@ -195,7 +260,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 ## Durum
 
-Dilim 9a’nın ekranları kodda (29 Aralık 2026), telefonda denenmedi; tuvalden farkları [dilim-09a-tasarim-karsilastirma.md](../../docs/dilimler/dilim-09a-tasarim-karsilastirma.md) içindedir ([birlikte.md](../../docs/urun/birlikte.md)). 9b ve 10’un ekranları daha çizilmedi.
+Dilim 9a’nın ekranları kodda (29 Aralık 2026), telefonda denenmedi; tuvalden farkları [dilim-09a-tasarim-karsilastirma.md](../../docs/dilimler/dilim-09a-tasarim-karsilastirma.md) içindedir ([birlikte.md](../../docs/urun/birlikte.md)). 9b’nin ekranları çizildi (1 Ocak 2027), onay bekliyor; kodu yazılmadı. 10’un ekranları daha çizilmedi.
 
 Dilim 8 kapandı (27 Aralık 2026); tuvalden farkları [dilim-08-tasarim-karsilastirma.md](../../docs/dilimler/dilim-08-tasarim-karsilastirma.md) içindedir ([soyle.md](../../docs/urun/soyle.md)).
 
