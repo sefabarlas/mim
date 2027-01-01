@@ -225,11 +225,14 @@ Adımlar:
 
   1 Ocak 2027: ilk sürüm açıldı. `mim-api` 29 MB, `mim-db` 36 MB; dışarıya açık kapı yok, Omvila’nın Caddy’si Mim’in veritabanına ulaşamıyor. Herkese açık günlükte yalnız “Dağıtıldı” ve commit var
 
-- [ ] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır
-- [ ] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez
+- [x] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır. 1 Ocak 2027: açıldı, Caddy yeniden başlamadı
+- [x] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez. Hepsi geçti; sertifika ilk dakikada alındı
 - [ ] **Onay:** Google Cloud’daki Web istemcisine adresi **Authorized JavaScript origins** olarak eklemek; hesap silme sayfasındaki Google düğmesi bunu ister. Sonra düğmenin göründüğüne bakılır
 - [ ] IP’yi dene: iki ayrı ağdan (ev ve telefonun hücresel bağlantısı) giriş sayısı istenir; birinin sınırı dolunca öbürü etkilenmez
-- [ ] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır
+
+  1 Ocak 2027: uydurma `X-Forwarded-For` sınırı aşamadı; sınır dolunca sunucunun kendisinden gelen istek etkilenmedi. Hücresel bağlantıdan deneme telefon denemelerine kaldı
+
+- [x] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır. İkisi de temiz
 - [x] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur. 1 Ocak 2027: ikisi de geçti; zamanlayıcı açık, ilk kendiliğinden yedek 2 Ocak 03.45
 - [ ] **Onay:** izlemeye adresi eklemek (`staging.env`’de `UPTIME_CHECK_URL` listesi). Mim 6 dakika durdurulur, uyarı e-postası gelir, açılınca “düzeldi” gelir
 - [ ] Bir gün sonra `durum`: gece yedeği alınmış, bellek sınırların altında
