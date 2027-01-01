@@ -10,8 +10,10 @@ const esitlenenTurler = [
   'etiket',
   'gorev',
   'alt_gorev',
+  'ek',
   'cihaz',
   'ayar',
+  'tasindi',
 ];
 
 /// Kişisel alandaki türlerin sütunları ve eşitlenen alanları.
@@ -70,6 +72,10 @@ enum Yer {
 
   /// `ortak` sütunundan.
   factory sutundan({required bool ortak}) => ortak ? Yer.ortak : Yer.kisisel;
+
+  /// Buradaki türler, gönderilme sırasıyla.
+  Iterable<String> get turler =>
+      this == ortak ? ortakAlanlar.keys : esitlenenTurler;
 
   /// [tur]ün buradaki sütunları ve alanları.
   Map<String, String> alanlar(String tur) =>

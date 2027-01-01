@@ -154,13 +154,13 @@ Ortak anahtarın ve davet gizlisinin açık hâli veritabanına yazılmaz.
 
 Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalışır; aynı adlı liste yalnız kendi alanında birleşir. Üstüne şunlar gelir:
 
-1. **Okuma sırası:** kişisel, ortak; ortakta silinen varsa kişisel bir kez daha. Hepsi tek işlemde işlenir. Böylece taşınan işin silindiği görülüp yeni yeri görülmemiş olmaz.
-2. **Gönderme sırası:** iki alanın değerleri, `tasindi` işaretleri, sonra iki alanın silmeleri.
+1. **Okuma sırası:** kişisel, ortak; ortakta yeni bir şey varsa kişisel bir kez daha, orada da varsa ortak; yeni bir şey gelmeyince biter. Hepsi tek işlemde işlenir. Böylece taşınan işin silindiği görülüp yeni yeri görülmemiş olmaz. Ortak alan o sırada okunamıyorsa kişiselde silinen liste ve işler durur, değişiklikleri gönderilmez; ortak okununca karar verilir.
+2. **Gönderme sırası:** iki alanın değerleri; kişiselde `tasindi`, ardından ortakta `son`; sonra iki alanın silmeleri. `tasindi` önce gittiği için `son`u görüp işareti görmeyen kişi karşı taraftır: ortak alanı o boşaltır. Değerleri öbür alana ulaşmamış kaydın silmesi gönderilmez.
 3. **Açık iş listesine uyar:** listesi ortak olan açık iş ortaktır. Tamamlanmış ve çöpteki iş olduğu yerde kalır; yeniden açılınca 3. kurala girer.
 4. **Taşınan işin bekleyen değişiklikleri** yeni yerine geçer, zamanları korunur.
-5. **Kimlik yalnız kişiselden ortağa geçerken korunur.** Ortaktan kişisele geçen her kayıt ve serisi yeni kimlik alır: v5(kişisel alan, eski kimlik). İki telefonun aynı kimliği bulur; karşı taraftaki kopyayla çakışmaz. Bu yüzden aynı kimlik iki alanda canlıysa bu hep yarım kalmış paylaşmadır: ortaktaki kalır, kişiseldeki silinir. Kimlik iki yönde de korunsaydı, yarıda kesilen geri taşımada işin iki kopyası da silinebilirdi.
+5. **Kimlik yalnız kişiselden ortağa geçerken korunur.** Ortaktan kişisele geçen her kayıt ve serisi yeni kimlik alır: v5(kişisel alan, eski kimlik). İki telefonun aynı kimliği bulur; karşı taraftaki kopyayla çakışmaz. Bu yüzden aynı kimlik iki alanda canlıysa bu hep yarım kalmış paylaşmadır: ortaktaki kalır, kişiseldeki silinir. Kimlik iki yönde de korunsaydı, yarıda kesilen geri taşımada işin iki kopyası da silinebilirdi. Ortakta silinmiş kayıt kişiselde de kalkar; yalnız bütün alanları o silmeden yeni olan, yani yedekten geri gelen durur.
 6. **Kişisele alma:** tek iş listeden çıkarılınca o iş; liste `son` alınca, ortak alan bitince veya kişi bırakınca telefondaki ortak kayıtlar (tamamlananlar ve çöptekiler de) 5. kuraldaki gibi kişisel olur. Alanların değişiklik zamanları korunur. `listesiz` ise iş listesiz kalır.
-7. **Bir kez alınır:** `tasindi` işareti varsa yeniden alınmaz; yalnız bu telefonun gönderilmemiş işleri ve değişiklikleri yeni kimliğe geçer; yeni kimlikteki iş kalıcı silindiyse düzenleme bırakılır. Sildiğin iş böyle geri gelmez.
+7. **Bir kez alınır:** `tasindi` işareti varsa yeniden alınmaz. İşareti daha göndermemiş telefon ile arada hiçbir şey kaçırmadan o an öğrenen telefon bunun dışındadır: ellerinde kalan iş hiç alınmamış iştir. Öbürlerinde yalnız bu telefonun gönderilmemiş işleri ve değişiklikleri yeni kimliğe geçer; yeni kimlikteki iş kalıcı silindiyse düzenleme bırakılır. Sildiğin iş böyle geri gelmez.
 8. **Kapanan listenin kopyası:** `son`u koyan taraf kişisel kopyasını zaten almıştır. Karşı taraf da alınca, kişisel kopyaları gönderdikten sonra listeyi ve işlerini ortak alandan siler. Alanda tek kişi varsa `son` yazılmaz, hemen silinir.
 9. **Listesi kalkmış ortak iş** telefonunda zaten duran kişide kişisel olur ve ortak alandan silinir; yeni gelen telefona gösterilmez.
 10. **Aynı seriden iki açık iş** iki alana düşerse ortaktaki seride kalır, kişiseldeki tek seferlik olur.
@@ -176,7 +176,7 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 | `sunucu/src/Mim.Sunucu/Birlikte/Davet.cs`, `BirlikteUclari.cs` | Ortak alan, davet, katılma, bırakma |
 | `…/Birlikte/DavetSayfasi.cs`, `davet.html` | Davet sayfası ve `.well-known` |
 | `…/Veri/goc/0002_davet.sql` | Tablo |
-| `lib/features/esitleme/domain/yer.dart` | `enum Yer { kisisel, ortak }` ve her yerin türleri |
+| `lib/features/esitleme/domain/alanlar.dart` | `enum Yer { kisisel, ortak }` ve her yerin türleri |
 | `lib/features/esitleme/domain/tasima.dart` | 3–11. kurallar; veritabanı bilmez |
 | `lib/features/esitleme/domain/davet.dart` | Gizli, sarma, kanıt, bağlantıyı yazma ve okuma |
 | `lib/features/esitleme/data/birlestirici.dart`, `esitleyici.dart`, `sunucu.dart` | İki alan |
@@ -256,17 +256,19 @@ Sonraki görevlere kalanlar: `Birlestirici` iki alanı henüz ayırmaz; ortak li
 
 ## Görev 6: İki alanın birleştirilmesi
 
-**Verdiği:** `Birlestirici.isle({required Okunan kisisel, Okunan? ortak})`, `bekleyenler(Yer, …)`, `gonderildi(Yer, …)`. `Tasima(Defter kisisel, Defter ortak, {required String kisiselAlan, required int simdi}).uygula()`.
+**Verdiği:** `Birlestirici.ortakSifreleme`, `isle({required Okunan kisisel, Okunan? ortak, bool ortakBitti})`, `bekleyenler(Yer, {Asama? asama, …})`, `gonderildi(Yer, …)`, `saatiDuzelt(Yer, …)`, `bastan(Yer, nesil)`. `Tasima(kisisel, ortak, {kisiselAlan, simdi, bitti})`: `uygula()`, bağlar düzeldikten sonra `bitir()`.
 
-- [ ] Test yaz: “İki alanın kuralları” 3–11’in her biri için ayrı test; sonunda aynı kişinin iki telefonu aynı ve gönderecek bir şey kalmamış
-- [ ] Test yaz: ikimizde de “Ev” adlı liste varken ikisi ayrı durur; ortak “Ev” kişisel “Ev” ile birleşmez
-- [ ] Test yaz: ortaklıktan çıkan liste yeniden paylaşılınca karşı taraftaki kişisel kopya ve ortak liste yan yana durur, işleri karışmaz
-- [ ] Test yaz: internetsiz eklenen iş, liste o sırada silindiyse ekleyende listesiz kalır
-- [ ] Test yaz: kişisele alınıp kalıcı silinen iş, geç açılan ikinci telefon yüzünden geri gelmez
-- [ ] Test yaz: ikisi de aynı tekrarlayan işi bitirir, tek sonraki sefer açılır, herkesin etiketi kendindekidir
-- [ ] Test yaz: kişisel alanda duran, listesi ortak olan tamamlanmış iş “listesi yok” sayılmaz
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`
-- [ ] Commit: `feat(esitleme): iki alanı birleştirme`
+Görev 7’ye kalanlar: `Esitleyici` şimdilik yalnız kişiseli eşitler. Sıra `Asama` × `Yer`dir; yazmanın yanıtında silinmiş kayıt varsa gönderme durur, yeniden okunur. Ortak alan okunamıyorsa `isle`ye boş verilir ve yalnız kişiselin değerleri gider. Hesaba girince `ben.ortaklar` ilk birleştirmeden önce öğrenilir. Rastgele denemede bakılacak iki sınır: işareti ortak alan okunamazken öğrenen telefonda, öbür telefonun hiç görmediği iş; iki kişinin aynı listeyi aynı anda çıkarması. Görev 9’a: yedekten gelen işin bütün alanları yükleme anıyla işaretlenir, yoksa 5. kural onu kaldırır.
+
+- [x] Test yaz: “İki alanın kuralları” 3–11’in her biri için ayrı test; sonunda aynı kişinin iki telefonu aynı ve gönderecek bir şey kalmamış
+- [x] Test yaz: ikimizde de “Ev” adlı liste varken ikisi ayrı durur; ortak “Ev” kişisel “Ev” ile birleşmez
+- [x] Test yaz: ortaklıktan çıkan liste yeniden paylaşılınca karşı taraftaki kişisel kopya ve ortak liste yan yana durur, işleri karışmaz
+- [x] Test yaz: internetsiz eklenen iş, liste o sırada silindiyse ekleyende listesiz kalır
+- [x] Test yaz: kişisele alınıp kalıcı silinen iş, geç açılan ikinci telefon yüzünden geri gelmez
+- [x] Test yaz: ikisi de aynı tekrarlayan işi bitirir, tek sonraki sefer açılır, herkesin etiketi kendindekidir
+- [x] Test yaz: kişisel alanda duran, listesi ortak olan tamamlanmış iş “listesi yok” sayılmaz
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/esitleme`
+- [x] Commit: `feat(esitleme): iki alanı birleştirme`
 
 ## Görev 7: Eşitleyici ve üç telefonlu deneme
 

@@ -47,6 +47,9 @@ class SahteSunucu {
     _davetler.removeWhere((_, d) => d.alan == o);
   }
 
+  /// Kimliği [id] olan ortak alan.
+  SahteAlan ortakAlan(String id) => _ortaklar[id]!;
+
   /// 90 günü dolan silindi bilgilerini ve süresi dolan davetleri kaldırır.
   void bakim() {
     for (final d in _davetler.values) {
@@ -122,6 +125,25 @@ class SahteAlan {
 
   /// Sunucu yedekten döndü.
   void nesliYenile() => nesil = const Uuid().v4();
+
+  /// Bütün değerleri bırakır; yeni nesli verir.
+  String basaDon() {
+    nesliYenile();
+    _son = 0;
+    _temizlenen = 0;
+    _isaretler.clear();
+    _silinmeAni.clear();
+    _degerler.clear();
+    return nesil;
+  }
+
+  /// [kayit] hiç yazılmamış gibi olur; silindi bilgisi de kalmaz.
+  void kaydiUnut(Uint8List kayit) {
+    final k = _hex(kayit);
+    _degerler.removeWhere((a, _) => a.$1 == k);
+    _isaretler.remove(k);
+    _silinmeAni.remove(k);
+  }
 }
 
 /// Bir telefonun [Sunucu]su. Bağlantısı koparılabilir, yanıtı kaybettirilir.
@@ -581,13 +603,8 @@ class SahteBaglanti implements Sunucu {
     if (alan != h._id) throw const Yok();
     if (nesil != h.nesil) throw Bastan(h.alan);
     h
-      ..nesliYenile()
       .._iz = null
-      .._son = 0
-      .._temizlenen = 0
-      .._isaretler.clear()
-      .._silinmeAni.clear()
-      .._degerler.clear();
+      ..basaDon();
     return h.alan;
   }
 

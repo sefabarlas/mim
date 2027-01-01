@@ -17,12 +17,16 @@ typedef Yabanci = ({
   Uint8List veri,
 });
 
-/// Eşitlenen her şeyin bellekteki hâli.
+/// Bir alanda eşitlenen her şeyin bellekteki hâli.
 class Defter {
+  /// Boş defter.
+  new(this.yer) : kayitlar = {for (final t in yer.turler) t: {}};
+
+  /// Hangi alan.
+  final Yer yer;
+
   /// Tür → kimlik → alanlar.
-  final Map<String, Map<String, Alanlar>> kayitlar = {
-    for (final t in esitlenenTurler) t: {},
-  };
+  final Map<String, Map<String, Alanlar>> kayitlar;
 
   /// Kimlik → alan → durum; [isaretAlani] kaydın kendisidir.
   final Map<String, Map<String, Iz>> izler = {};
@@ -40,7 +44,20 @@ class Defter {
     }
     return null;
   }
+
+  /// Kaydın bu alandaki izini siler; silindi işareti bırakmaz.
+  void unut(String kimlik) {
+    for (final k in kayitlar.values) {
+      k.remove(kimlik);
+    }
+    izler.remove(kimlik);
+    esitlenen.remove(kimlik);
+    yabancilar.removeWhere((a, _) => a.$1 == kimlik);
+  }
 }
+
+/// Başka telefonda kalkan kaydın burada duran son hâli.
+typedef Dusen = ({String tur, Alanlar alanlar, Map<String, Iz> izler});
 
 /// Sunucudan gelen, açılmış tek bilgi.
 sealed class Gelen {
@@ -112,16 +129,28 @@ class Birlestirme {
   /// bir şey kalmadığını söyler; [ayarAl] yalnız girişten sonraki ilk okumada
   /// açıktır.
   new(
-    this._d, {
+    this.defter, {
     required this.simdi,
     required this.butun,
     this.tamKopya = false,
     this.ayarAl = false,
     Set<String>? vazgecilen,
+    this._oteki,
+    this._otekiBelirsiz = false,
   }) : vazgecilen = vazgecilen ?? {},
-       _onceden = {..._d.esitlenen};
+       onceden = {...defter.esitlenen},
+       duranlar = {for (final k in defter.kayitlar.values) ...k.keys};
 
-  final Defter _d;
+  /// Gelenlerin işlendiği defter.
+  final Defter defter;
+  Defter get _d => defter;
+
+  /// Öbür alan; bitmiş kişisel işin listesi orada olabilir.
+  final Defter? _oteki;
+
+  /// Öbür alan var ama bu sırada okunmadı. Burada silinen iş oraya taşınmış
+  /// olabilir: yeni yeri görülene kadar durur.
+  final bool _otekiBelirsiz;
 
   /// Telefonun saati, UTC milisaniye.
   final int simdi;
@@ -143,7 +172,14 @@ class Birlestirme {
   /// görevleri tanımak için sonraki [Birlestirme]ye verilir.
   final Set<String> vazgecilen;
 
-  final Set<String> _onceden;
+  /// Sunucuya ulaştığı başta bilinen kayıtlar.
+  final Set<String> onceden;
+
+  /// Başta telefonda duran kayıtlar.
+  final Set<String> duranlar;
+
+  /// Başka telefonda kalkanlar; iş taşındıysa bekleyenleri yeni yerine geçer.
+  final Map<String, Dusen> dusenler = {};
   var _geriGetirilen = const <String>{};
   final _ham = <(String, String), Yabanci>{};
   final _dokunulan = <String>{};
@@ -157,6 +193,14 @@ class Birlestirme {
 
   /// [gelenler]i sırasıyla işler, sonra kuralları uygular.
   void isle(List<Gelen> gelenler) {
+    al(gelenler);
+    adlariBirlestir();
+    baglariDuzelt();
+    serileriDuzelt();
+  }
+
+  /// Yalnız [gelenler]i işler.
+  void al(List<Gelen> gelenler) {
     _silmedenVazgec(gelenler);
     _geriGetirilen = _geriGetirilenler(gelenler);
     if (tamKopya) {
@@ -181,13 +225,15 @@ class Birlestirme {
       }
     }
     if (tamKopya) _gelmeyenleriBirak();
+    if (!_otekiBelirsiz) _askidakileriBirak();
     _eksikleriSakla();
-    if (butun) {
-      _ayniAdlilariBirlestir('liste');
-      _ayniAdlilariBirlestir('etiket');
-    }
-    _baglariDuzelt();
-    if (butun) _serileriDuzelt();
+  }
+
+  /// Aynı adla iki telefonda açılan liste ve etiketler tek kalır.
+  void adlariBirlestir() {
+    if (!butun) return;
+    _ayniAdlilariBirlestir('liste');
+    if (_d.kayitlar.containsKey('etiket')) _ayniAdlilariBirlestir('etiket');
   }
 
   /// Bu telefonun bekleyen silmesi, ondan sonra yeniden açılmış veya geri
@@ -203,7 +249,7 @@ class Birlestirme {
     final yeniler = <String, Set<String>>{};
     for (final g in gelenler) {
       final k = g.kimlik;
-      if (!_silmesiBekliyor(k) || g.zaman <= _isaret(k)!.zaman) continue;
+      if (!_silmesiBekliyor(k) || g.zaman <= isaret(k)!.zaman) continue;
       switch (g) {
         case GelenCanlandi():
           // Bütün alanları arkasından gelir.
@@ -244,7 +290,7 @@ class Birlestirme {
       for (final g in gelenler)
         if (g is GelenSilindi) g.kimlik: g.zaman,
       if (tamKopya)
-        for (final k in _onceden.difference({
+        for (final k in onceden.difference({
           for (final g in gelenler) g.kimlik,
         }))
           k: 0,
@@ -264,16 +310,18 @@ class Birlestirme {
       tur == 'alt_gorev' &&
           _geriGetirilen.contains(_d.kayitlar[tur]![kimlik]!['gorev']);
 
-  Map<String, Iz> _izleri(String kimlik) => _d.izler[kimlik] ??= {};
+  /// Kaydın izleri; yoksa açılır.
+  Map<String, Iz> izleri(String kimlik) => _d.izler[kimlik] ??= {};
 
-  Iz? _isaret(String kimlik) => _d.izler[kimlik]?[isaretAlani];
+  /// Kaydın silindi veya canlandı işareti.
+  Iz? isaret(String kimlik) => _d.izler[kimlik]?[isaretAlani];
 
-  bool _silmesiBekliyor(String kimlik) => switch (_isaret(kimlik)) {
+  bool _silmesiBekliyor(String kimlik) => switch (isaret(kimlik)) {
     (bekliyor: true, silindi: true, zaman: _, hazir: _) => true,
     _ => false,
   };
 
-  bool _canlanmasiBekliyor(String kimlik) => switch (_isaret(kimlik)) {
+  bool _canlanmasiBekliyor(String kimlik) => switch (isaret(kimlik)) {
     (bekliyor: true, silindi: false, zaman: _, hazir: _) => true,
     _ => false,
   };
@@ -285,21 +333,65 @@ class Birlestirme {
     // olsa da durur.
     final tur = _d.turu(k);
     final hicGitmedi =
-        !_onceden.contains(k) && _izleri(k).values.any((i) => i.bekliyor);
+        !onceden.contains(k) && izleri(k).values.any((i) => i.bekliyor);
     if (tur != null && (hicGitmedi || _geriGetirildi(tur, k))) {
       _canlandir(tur, k, g.zaman);
       return;
     }
-    if (_canlanmasiBekliyor(k) && _isaret(k)!.zaman > g.zaman) return;
-    _birak(k, g.zaman);
+    if (_canlanmasiBekliyor(k) && isaret(k)!.zaman > g.zaman) return;
+    _dusur(k, g.zaman);
+  }
+
+  /// Başka telefonda kalkan kaydı kaldırır. Öbür alana taşınmış olabilecekse
+  /// yalnız işaretlenir; orası okununca [_askidakileriBirak] karar verir.
+  void _dusur(String kimlik, int zaman) {
+    final tur = _d.turu(kimlik);
+    if (_otekiBelirsiz && _tasinirMi(tur, kimlik)) {
+      izleri(kimlik)[isaretAlani] = (
+        zaman: max(zaman, isaret(kimlik)?.zaman ?? 0),
+        bekliyor: false,
+        silindi: true,
+        hazir: null,
+      );
+      return;
+    }
+    if (tur != null) {
+      dusenler[kimlik] = (
+        tur: tur,
+        alanlar: _d.kayitlar[tur]![kimlik]!,
+        izler: {...izleri(kimlik)},
+      );
+    }
+    birak(kimlik, zaman);
+  }
+
+  bool _tasinirMi(String? tur, String kimlik) => switch (tur) {
+    'liste' || 'gorev' => true,
+    // Duran işten silinen alt görev taşınmış değildir.
+    'alt_gorev' => switch (_d.kayitlar[tur]![kimlik]!['gorev']) {
+      final String g =>
+        !_d.kayitlar['gorev']!.containsKey(g) || (isaret(g)?.silindi ?? false),
+      _ => false,
+    },
+    _ => false,
+  };
+
+  void _askidakileriBirak() {
+    for (final MapEntry(key: k, value: i) in _d.izler.entries.toList()) {
+      if (i[isaretAlani]
+          case (silindi: true, bekliyor: false, :final zaman, hazir: _)
+          when _d.turu(k) != null) {
+        _dusur(k, zaman);
+      }
+    }
   }
 
   void _canlandir(String tur, String kimlik, int silme) {
-    final izler = _izleri(kimlik);
+    final izler = izleri(kimlik);
     final alanlar = _d.kayitlar[tur]![kimlik]!;
     for (final alan in {...alanlar.keys, ...izler.keys}) {
       if (alan == isaretAlani) continue;
-      izler[alan] = _bekleyen(izler[alan]?.zaman ?? olusmaAni(kimlik));
+      izler[alan] = bekleyen(izler[alan]?.zaman ?? olusmaAni(kimlik));
     }
     izler[isaretAlani] = (
       zaman: max(simdi, silme + 1),
@@ -312,9 +404,9 @@ class Birlestirme {
   void _canlandi(GelenCanlandi g) {
     final k = g.kimlik;
     _d.esitlenen.add(k);
-    if (_isaret(k)?.bekliyor ?? false) return;
-    _izleri(k)[isaretAlani] = (
-      zaman: max(g.zaman, _isaret(k)?.zaman ?? 0),
+    if (isaret(k)?.bekliyor ?? false) return;
+    izleri(k)[isaretAlani] = (
+      zaman: max(g.zaman, isaret(k)?.zaman ?? 0),
       bekliyor: false,
       silindi: false,
       hazir: null,
@@ -325,9 +417,9 @@ class Birlestirme {
   /// Sunucuda değeri olan kayıt silinmiş değildir.
   void _canliSay(String kimlik) {
     _d.esitlenen.add(kimlik);
-    final i = _isaret(kimlik);
+    final i = isaret(kimlik);
     if (i != null && !i.bekliyor && i.silindi!) {
-      _izleri(kimlik)[isaretAlani] = (
+      izleri(kimlik)[isaretAlani] = (
         zaman: i.zaman,
         bekliyor: false,
         silindi: false,
@@ -340,7 +432,7 @@ class Birlestirme {
     final k = g.kimlik;
     _canliSay(k);
     if (_silmesiBekliyor(k)) return;
-    final izler = _izleri(k);
+    final izler = izleri(k);
     final eski = izler[g.alan];
     if (g.saklanan && eski != null && g.zaman <= eski.zaman) return;
     if (eski != null && eski.bekliyor) {
@@ -386,7 +478,7 @@ class Birlestirme {
   /// yazılır.
   void _beklemeyenleriBirak(String kimlik) {
     if (kimlik == ayarKaydi) return;
-    final izler = _izleri(kimlik);
+    final izler = izleri(kimlik);
     final tur = _d.turu(kimlik);
     if (tur != null) {
       final eski = _d.kayitlar[tur]![kimlik]!;
@@ -404,8 +496,9 @@ class Birlestirme {
     izler.removeWhere((alan, i) => alan != isaretAlani && !i.bekliyor);
   }
 
-  /// Kaydı kaldırır; ondan yalnız silindi bilgisi kalır.
-  void _birak(String kimlik, int zaman, {bool bekliyor = false}) {
+  /// Kaydı kaldırır; ondan yalnız silindi bilgisi kalır. [bekliyor] ise öbür
+  /// telefonlara da gönderilir.
+  void birak(String kimlik, int zaman, {bool bekliyor = false}) {
     final tur = _d.turu(kimlik);
     final alanlar = _d.kayitlar[tur]?.remove(kimlik);
     if (tur == 'liste' || tur == 'etiket') {
@@ -413,7 +506,7 @@ class Birlestirme {
     }
     _d.izler[kimlik] = {
       isaretAlani: (
-        zaman: max(zaman, _isaret(kimlik)?.zaman ?? 0),
+        zaman: max(zaman, isaret(kimlik)?.zaman ?? 0),
         bekliyor: bekliyor,
         silindi: true,
         hazir: null,
@@ -426,21 +519,22 @@ class Birlestirme {
   /// Tam kopyada olmayan eşitlenmiş kayıt silinmiştir; silindi bilgisi 90
   /// günden sonra kalktığı için başka türlü öğrenilemez.
   void _gelmeyenleriBirak() {
-    for (final k in _onceden.difference(_d.esitlenen)) {
-      if (_dokunulan.contains(k) || (_isaret(k)?.bekliyor ?? false)) continue;
+    for (final k in onceden.difference(_d.esitlenen)) {
+      if (_dokunulan.contains(k) || (isaret(k)?.bekliyor ?? false)) continue;
       final tur = _d.turu(k);
       if (k == ayarKaydi) {
         _d.izler.remove(k);
       } else if (tur != null && _geriGetirildi(tur, k)) {
         _canlandir(tur, k, 0);
       } else {
-        _birak(k, _enYeni(k));
+        _dusur(k, enYeni(k));
       }
     }
   }
 
-  int _enYeni(String kimlik) =>
-      _izleri(kimlik).values.fold(olusmaAni(kimlik), (z, i) => max(z, i.zaman));
+  /// Kaydın en yeni değişikliğinin anı.
+  int enYeni(String kimlik) =>
+      izleri(kimlik).values.fold(olusmaAni(kimlik), (z, i) => max(z, i.zaman));
 
   /// Adı gelmemiş kayıt gösterilemez; gelene kadar saklanır. Telefon eski adı
   /// biliyorsa kayıt onunla durur: kalksaydı gönderilmemiş alt görevleri ve
@@ -454,19 +548,22 @@ class Birlestirme {
         if (alanlar.containsKey(alan)) continue;
         if (_birakilan[(k, alan)] case (final deger, final iz)) {
           alanlar[alan] = deger;
-          if (iz != null) _izleri(k)[alan] = iz;
+          if (iz != null) izleri(k)[alan] = iz;
         }
       }
       if (zorunluAlanlar(tur).every(alanlar.containsKey)) continue;
-      _butunuSakla(tur, k);
+      // Kapanan listeden yalnız kapandığı bilgisi kalmış olabilir.
+      if (alanlar['son'] != null) continue;
+      butunuSakla(tur, k);
     }
   }
 
-  void _butunuSakla(String tur, String kimlik) {
+  /// Kaydı, yazılabileceği gün için şifreli hâliyle saklar.
+  void butunuSakla(String tur, String kimlik) {
     for (final alan in _d.kayitlar[tur]!.remove(kimlik)!.keys) {
       if (_ham[(kimlik, alan)] case final ham?) _sakla(kimlik, ham);
     }
-    _izleri(kimlik).removeWhere((alan, _) => alan != isaretAlani);
+    izleri(kimlik).removeWhere((alan, _) => alan != isaretAlani);
   }
 
   /// Aynı adla iki telefonda açılanlardan kimliği küçük olan kalır.
@@ -474,18 +571,21 @@ class Birlestirme {
     final adli = <String, String>{};
     final yerine = <String, String>{};
     for (final k in _d.kayitlar[tur]!.keys.toList()..sort()) {
+      if (_d.kayitlar[tur]![k]!['son'] != null) continue;
       final ad = kucult((_d.kayitlar[tur]![k]!['ad']! as String).trim());
       final kalan = adli.putIfAbsent(ad, () => k);
       if (kalan != k) yerine[k] = kalan;
     }
     if (yerine.isEmpty) return;
-    for (final MapEntry(key: k, value: g) in _d.kayitlar['gorev']!.entries) {
-      if (tur == 'liste') {
-        if (yerine[g['liste']] case final yeni?) _duzelt(k, g, 'liste', yeni);
-      } else {
+    if (tur == 'liste') {
+      for (final MapEntry(key: k, value: g) in _d.kayitlar['gorev']!.entries) {
+        if (yerine[g['liste']] case final yeni?) duzelt(k, g, 'liste', yeni);
+      }
+    } else {
+      for (final (k, g) in _etiketliler()) {
         final eski = _etiketler(g);
         if (eski.any(yerine.containsKey)) {
-          _duzelt(
+          duzelt(
             k,
             g,
             'etiketler',
@@ -495,45 +595,55 @@ class Birlestirme {
       }
     }
     for (final k in yerine.keys) {
-      _birak(k, _enYeni(k) + 1, bekliyor: true);
+      birak(k, enYeni(k) + 1, bekliyor: true);
     }
   }
 
+  /// Etiketi olabilen kayıtlar: kişisel işler ve ortak işlerin ekleri.
+  Iterable<(String, Alanlar)> _etiketliler() => [
+    for (final tur in const ['gorev', 'ek'])
+      for (final MapEntry(:key, :value)
+          in _d.kayitlar[tur]?.entries ?? const <MapEntry<String, Alanlar>>[])
+        (key, value),
+  ];
+
+  /// Değeri bu sürümde yazılamayan kayıtlar.
+  Set<String> saklananlar() => {for (final (k, _) in _d.yabancilar.keys) k};
+
   /// Silinmiş veya hiç gelmemiş kayda bağlı kalanlar.
-  void _baglariDuzelt() {
-    final saklanan = {for (final (k, _) in _d.yabancilar.keys) k};
+  void baglariDuzelt() {
+    final saklanan = {
+      ...saklananlar(),
+      for (final (k, _)
+          in _oteki?.yabancilar.keys ?? const <(String, String)>[])
+        k,
+    };
 
     /// Kayıt gerçekten yok mu; yoksa henüz mü gelmedi.
     bool yok(String k) =>
-        (_isaret(k)?.silindi ?? false) || butun && !saklanan.contains(k);
+        (isaret(k)?.silindi ?? false) || butun && !saklanan.contains(k);
 
     for (final MapEntry(key: k, value: g) in _d.kayitlar['gorev']!.entries) {
       if (g['liste'] case final String l
-          when !_d.kayitlar['liste']!.containsKey(l)) {
-        if (yok(l)) {
-          _duzelt(k, g, 'liste', _ayniAdli('liste', l));
+          when !_d.kayitlar['liste']!.containsKey(l) &&
+              !(_oteki?.kayitlar['liste']!.containsKey(l) ?? false)) {
+        // Listesi olmayan ortak işe burada karar verilmez; Tasima verir.
+        final karar = _d.yer == Yer.kisisel && !_otekiBelirsiz && yok(l);
+        final ayni = ayniAdli('liste', l);
+        if (karar || ayni != null) {
+          duzelt(k, g, 'liste', ayni);
         } else {
           _beklet(k, g, 'liste');
         }
       }
-      final etiketler = _etiketler(g);
-      final eksik = [
-        for (final e in etiketler)
-          if (!_d.kayitlar['etiket']!.containsKey(e)) e,
-      ];
-      if (eksik.isEmpty) continue;
-      if (eksik.every(yok)) {
-        _duzelt(
-          k,
-          g,
-          'etiketler',
-          {
-            for (final e in etiketler)
-              ?eksik.contains(e) ? _ayniAdli('etiket', e) : e,
-          }.toList(),
-        );
-      } else {
-        _beklet(k, g, 'etiketler');
+    }
+
+    if (_d.yer == Yer.kisisel) _etiketleriDuzelt(yok);
+    if (_otekiBelirsiz) {
+      // Ortak kaydı daha görülmemiş ek, o gelene kadar saklanır.
+      for (final MapEntry(key: k, value: e)
+          in _d.kayitlar['ek']!.entries.toList()) {
+        if (_oteki!.turu(e['kayit']! as String) == null) butunuSakla('ek', k);
       }
     }
 
@@ -542,27 +652,67 @@ class Birlestirme {
       final gorev = a['gorev']! as String;
       if (_d.kayitlar['gorev']!.containsKey(gorev)) continue;
       if (yok(gorev)) {
-        _birak(k, _enYeni(k) + 1, bekliyor: true);
+        birak(k, enYeni(k) + 1, bekliyor: true);
       } else {
-        _butunuSakla('alt_gorev', k);
+        butunuSakla('alt_gorev', k);
+      }
+    }
+  }
+
+  void _etiketleriDuzelt(bool Function(String) yok) {
+    for (final (k, g) in _etiketliler()) {
+      final etiketler = _etiketler(g);
+      final eksik = [
+        for (final e in etiketler)
+          if (!_d.kayitlar['etiket']!.containsKey(e)) e,
+      ];
+      if (eksik.isEmpty) continue;
+      if (eksik.every(yok)) {
+        duzelt(
+          k,
+          g,
+          'etiketler',
+          {
+            for (final e in etiketler)
+              ?eksik.contains(e) ? ayniAdli('etiket', e) : e,
+          }.toList(),
+        );
+      } else {
+        _beklet(k, g, 'etiketler');
       }
     }
   }
 
   /// Kalkan [kimlik] ile aynı adı taşıyan kayıt.
-  String? _ayniAdli(String tur, String kimlik) {
+  String? ayniAdli(String tur, String kimlik) {
     final ad = _kalkanAdlar[kimlik];
     if (ad == null) return null;
     final aranan = kucult(ad.trim());
     return [
       for (final MapEntry(:key, :value) in _d.kayitlar[tur]!.entries)
-        if (kucult((value['ad']! as String).trim()) == aranan) key,
+        if (value['son'] == null)
+          if (kucult((value['ad']! as String).trim()) == aranan) key,
     ].firstOrNull;
   }
 
   /// Bir serinin tek açık seferi olur: günü ileride olan seride kalır, öbürü
   /// tek seferlik iş olur.
-  void _serileriDuzelt() {
+  void serileriDuzelt() {
+    if (!butun) return;
+    for (final seferler in acikSeferler().values) {
+      if (seferler.length < 2) continue;
+      seferler.sort((a, b) {
+        final gun = b.$1.compareTo(a.$1);
+        return gun != 0 ? gun : b.$2.compareTo(a.$2);
+      });
+      for (final (_, k) in seferler.skip(1)) {
+        tekSeferlikYap(k);
+      }
+    }
+  }
+
+  /// Seri → açık seferlerinin düzendeki günü ve kimliği.
+  Map<Object, List<(String, String)>> acikSeferler() {
     final acik = <Object, List<(String, String)>>{};
     for (final MapEntry(key: k, value: g) in _d.kayitlar['gorev']!.entries) {
       final zaman = g['zaman'] as Map<String, Object?>?;
@@ -572,35 +722,33 @@ class Birlestirme {
       }
       (acik[seri] ??= []).add((zaman!['seri_tarih']! as String, k));
     }
-    for (final seferler in acik.values) {
-      if (seferler.length < 2) continue;
-      seferler.sort((a, b) {
-        final gun = b.$1.compareTo(a.$1);
-        return gun != 0 ? gun : b.$2.compareTo(a.$2);
-      });
-      for (final (_, k) in seferler.skip(1)) {
-        final g = _d.kayitlar['gorev']![k]!;
-        final zaman = g['zaman']! as Map<String, Object?>;
-        _duzelt(k, g, 'zaman', {
-          ...varsayilan('zaman')! as Map<String, Object?>,
-          'tarih': zaman['tarih'],
-          'saat': zaman['saat'],
-        });
-      }
-    }
+    return acik;
   }
 
-  void _duzelt(String kimlik, Alanlar kayit, String alan, Object? deger) {
+  /// Görev seriden çıkar; günü ve saati kalır.
+  void tekSeferlikYap(String gorev) {
+    final g = _d.kayitlar['gorev']![gorev]!;
+    final zaman = g['zaman']! as Map<String, Object?>;
+    duzelt(gorev, g, 'zaman', {
+      ...varsayilan('zaman')! as Map<String, Object?>,
+      'tarih': zaman['tarih'],
+      'saat': zaman['saat'],
+    });
+  }
+
+  /// Kuralın gerektirdiği değişikliği yazar; kişinin değişikliğini ezmesin
+  /// diye zamanı yalnız bir ilerler.
+  void duzelt(String kimlik, Alanlar kayit, String alan, Object? deger) {
     kayit[alan] = deger;
-    final izler = _izleri(kimlik);
-    izler[alan] = _bekleyen((izler[alan]?.zaman ?? olusmaAni(kimlik)) + 1);
+    final izler = izleri(kimlik);
+    izler[alan] = bekleyen((izler[alan]?.zaman ?? olusmaAni(kimlik)) + 1);
   }
 
   /// Bağlandığı kayıt henüz gelmedi; değer gelene kadar saklanır.
   void _beklet(String kimlik, Alanlar kayit, String alan) {
     if (_ham[(kimlik, alan)] case final ham?) {
       _sakla(kimlik, ham);
-      _izleri(kimlik).remove(alan);
+      izleri(kimlik).remove(alan);
     }
     kayit.remove(alan);
   }
@@ -608,6 +756,7 @@ class Birlestirme {
   static List<String> _etiketler(Alanlar g) =>
       (alanDegeri(g, 'etiketler')! as List).cast();
 
-  static Iz _bekleyen(int zaman) =>
+  /// Gönderilecek değişiklik.
+  static Iz bekleyen(int zaman) =>
       (zaman: zaman, bekliyor: true, silindi: null, hazir: null);
 }

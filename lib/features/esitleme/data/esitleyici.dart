@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -121,18 +122,20 @@ class Esitleyici {
         if (iz != null && !listEquals(iz, _birlestirici.iz)) {
           throw AnahtarFarkli(h.alan);
         }
-        await _birlestirici.bastan(h.alan.nesil);
+        await _birlestirici.bastan(Yer.kisisel, h.alan.nesil);
       } on Geride {
         await _birlestirici.hesabaYaz(const HesaplarCompanion(sira: Value(0)));
       } on SaatIleri catch (h) {
-        await _birlestirici.saatiDuzelt(h.enIleri);
+        await _birlestirici.saatiDuzelt(Yer.kisisel, h.enIleri);
       } on CokBuyuk {
         if (enCok == 1) rethrow;
         enCok = max(1, enCok ~/ 4);
       } on AlanDolu {
-        if (await _birlestirici.bekleyenler(yalnizSilme: true) == null) {
-          rethrow;
-        }
+        final silme = await _birlestirici.bekleyenler(
+          Yer.kisisel,
+          asama: Asama.silmeler,
+        );
+        if (silme == null) rethrow;
         yalnizSilme = true;
       }
     }
@@ -163,9 +166,7 @@ class Esitleyici {
       }
     }
     final eksik = await _birlestirici.isle(
-      gelen,
-      tamKopya: h.sira == 0,
-      sira: sonra,
+      kisisel: (gelen: gelen, tamKopya: h.sira == 0, sira: sonra),
     );
     if (eksik) await _al();
   }
@@ -180,8 +181,9 @@ class Esitleyici {
     var yeniden = false;
     while (true) {
       final p = await _birlestirici.bekleyenler(
+        Yer.kisisel,
         enCok: enCok,
-        yalnizSilme: yalnizSilme,
+        asama: yalnizSilme ? Asama.silmeler : null,
       );
       if (p == null) return yeniden;
       if (_etkinlik.value is! Gonderiyor) {
@@ -204,7 +206,12 @@ class Esitleyici {
       }
       // Arada başka telefon yazdıysa sıra ilerlemez; onun yazdığı da okunur.
       final arada = y.onceki != h.sira;
-      await _birlestirici.gonderildi(p, y.gecersiz, sira: arada ? null : y.son);
+      await _birlestirici.gonderildi(
+        Yer.kisisel,
+        p,
+        y.gecersiz,
+        sira: arada ? null : y.son,
+      );
       yeniden = yeniden || arada || y.gecersiz.isNotEmpty;
       if (tek) return yeniden;
     }

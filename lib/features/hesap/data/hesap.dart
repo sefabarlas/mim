@@ -657,7 +657,7 @@ class Hesap {
     await _kasa.yaz(kasa);
     await kayitIslemi(_vt, () async {
       await _hazirlariBirak();
-      await yeni.birlestirici!.bastan(nesil);
+      await yeni.birlestirici!.bastan(Yer.kisisel, nesil);
       await yeni.birlestirici!.hesabaYaz(
         const HesaplarCompanion(durum: Value(null)),
       );
