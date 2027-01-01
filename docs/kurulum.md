@@ -92,6 +92,56 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.
 
+## Sunucu
+
+Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **Henüz kurulmadı.** Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
+
+### Günlük işler
+
+| İş | Nasıl |
+| --- | --- |
+| Yeni sürüm | Actions › **sunucu** › Run workflow, sonra **Approve**. Önce yedek alınır; yeni sürüm açılmazsa eskisi kendiliğinden geri gelir |
+| Önceki sürüme dönmek | Aynı iş akışı, `commit` kutusuna eski commit |
+| Bakmak | Sunucuda `sudo /srv/mim/bin/durum` |
+| Günlük | Sunucuda `sudo docker logs mim-mim-api-1`; içinde görev, kimlik ve IP yoktur |
+| Elle yedek | `sudo /srv/mim/bin/yedekle`. Her gece 03.45’te kendiliğinden alınır, 14 gün durur |
+| Yedeğe dönmek | `sudo /srv/mim/bin/geri-yukle /srv/mim/yedek/<dosya>`. Yarıda düşerse veri değişmez |
+| Yeni kaydı açıp kapatmak | `mim.env` içinde `MIM_YENI_KAYIT`, sonra aşağıdaki yeniden açma komutu |
+
+Ayar değişince sunucuda, `/srv/mim` içinde:
+
+```bash
+sudo docker compose --env-file mim.env --env-file imaj.env up -d --wait
+```
+
+`MIM_OZET_ANAHTARI` değiştirilmez: değişirse kimse eski hesabına giremez. Veritabanı parolası yalnız ilk açılışta uygulanır; sonradan değiştirmek için önce veritabanında değiştirilir.
+
+`compose.yml`, betikler ve Caddy dosyası dağıtımla yenilenmez; `sunucu/kurulum/` değişince sunucuya elle konur.
+
+### İlk kurulum
+
+Omvila’nın Caddy’si ek klasörü okur ve `omvila-kenar` ağı açık olur. Sonra:
+
+| Yer | Ne |
+| --- | --- |
+| `/srv/mim` | Sahibi root, izni 755; `yedek/` 700, `mim.env` 600 |
+| `/srv/mim/bin/` | `sunucu/kurulum/*.sh`, adlarının sonundaki `.sh` olmadan, izni 755 |
+| `/srv/mim/caddy/mim.caddy` | `kenar.caddy`, `ADRES` yerine gerçek adres. Yeri değişince önce Caddy’nin içinde `caddy validate`, sonra `caddy reload` |
+| `/etc/systemd/system/` | `mim-yedek.service` ve `.timer`; `systemctl enable --now mim-yedek.timer` |
+| `mim` kullanıcısı | Parolası ve Docker yetkisi yok |
+| `/home/mim/.ssh/authorized_keys` | `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\"" <açık anahtar>` |
+| `/etc/sudoers.d/mim` | `mim ALL=(root) NOPASSWD: /srv/mim/bin/dagit` |
+
+GitHub’da **Settings › Environments › sunucu**: zorunlu onaylayan ürün sahibi, yalnız `main` dalı, ve üç gizli değer:
+
+| Ad | Ne |
+| --- | --- |
+| `SUNUCU_ADRESI` | Sunucunun adresi |
+| `SUNUCU_BILINEN_ANAHTAR` | `ssh-keyscan` çıktısı; parmak izi sunucudakiyle karşılaştırılır |
+| `SUNUCU_SSH_ANAHTARI` | `mim` kullanıcısının özel anahtarı; başka yerde kullanılmaz |
+
+İlk imaj itildikten sonra `mim-sunucu` paketi herkese açık yapılır, yoksa sunucu çekemez. İçinde depodaki koddan başka bir şey yoktur.
+
 ## İkon ve açılış ekranı
 
 iPhone görselleri tasarımdan `design/kaynak/telefon-gorselleri.sh` ile üretilir. Android'dekiler aynı çizimlerin vektörüdür (`android/app/src/main/res/drawable`). iPhone eski açılış ekranını önbellekte tutabilir; değişiklik görünmüyorsa telefonu yeniden başlatmak yeter.

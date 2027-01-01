@@ -194,9 +194,12 @@ printf '{"base_commit":{"status":"x"},"status":"%s"}' "$(cat "$MIM_KOK/durum")"
   });
 
   group('yedek', () {
-    List<String> yedekler() => Directory(
-      '${kok.path}/yedek',
-    ).listSync().map((e) => e.uri.pathSegments.last).toList()..sort();
+    List<String> yedekler() =>
+        Directory('${kok.path}/yedek')
+            .listSync()
+            .map((e) => e.uri.pathSegments.last)
+            .toList()
+          ..sort();
     void yas(String ad, int gun) => dosya('yedek/$ad')
       ..writeAsStringSync('eski')
       ..setLastModifiedSync(

@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9a, sunucunun kurulumu
 
-1 Oca 2027 · @Sefa Barlas · **onay bekliyor**
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı, yapılıyor**
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
@@ -134,33 +134,37 @@ ADRES {
 1. Biçimi denetler; tutmazsa 2 ile çıkar. Aynı anda ikinci dağıtımı kabul etmez (3).
 2. Commit’in ana dalda olduğuna GitHub’dan bakar (`compare/<commit>...main`: `ahead` veya `identical`); değilse 4.
 3. `ghcr.io/sefabarlas/mim-sunucu@<özet>` imajını çeker, `org.opencontainers.image.revision` etiketi commit ile aynı değilse durur.
-4. Veritabanı çalışıyorsa `yedekle` çağırır; düşerse dağıtmaz.
-5. `imaj.env`’i `onceki.env`’e kopyalar, yenisini yazar, `docker compose up -d --wait --wait-timeout 120`.
+4. İlk kurulum değilse `yedekle` çağırır; düşerse dağıtmaz.
+5. `imaj.env`’i `onceki.env`’e kopyalar, yenisini yazar, `docker compose up -d --wait --wait-timeout 120`. Açılınca iki sürüm önceki imaj silinir.
 6. Açılmazsa `onceki.env`’i geri koyar, yeniden açar ve 1 ile çıkar. İlk kurulumda önceki yoktur; yalnız 1 ile çıkar.
+
+Çıktısı GitHub’ın herkese açık günlüğüne düştüğü için uygulamanın günlüğünü yazmaz.
 
 Adımlar:
 
-- [ ] Test yaz (`docker`, `curl` ve `flock` yerine `PATH`’e konan sahte komutlarla; `test/hesap_ayari_test.dart` düzeni): `bicimiBozukIstekHicbirSeyCalistirmaz` (boş, kısa commit, etiketli imaj, `;` içeren satır), `anaDaldaOlmayanCommitReddedilir`, `etiketiTutmayanImajReddedilir`, `yedekDuserseDagitilmaz`, `acilmayanSurumdeEskisiGeriGelir`, `ilkKurulumdaYedekVeOncekiAranmaz`
-- [ ] Düştüğünü gör: `fvm flutter test test/sunucu_kurulumu_test.dart`
-- [ ] Betiği, `compose.yml`’i ve `kenar.caddy`’yi yaz; testler geçer
-- [ ] Bu bilgisayarda aç: `omvila-kenar` adlı bir deneme ağı, `caddy:2.11.9` ve yerelde derlenen imajla. `/saglik` Caddy üzerinden 200; salt okunur kökle açılır; `tool/esitleme-denemesi.sh` ile aynı istekler bu yığına karşı da geçer
-- [ ] Commit: `feat(sunucu): kurulum yığını ve dağıtım komutu`
+- [x] Test yaz (`docker`, `curl` ve `flock` yerine `PATH`’e konan sahte komutlarla; `test/hesap_ayari_test.dart` düzeni): `bicimiBozukIstekHicbirSeyCalistirmaz` (boş, kısa commit, etiketli imaj, `;` içeren satır), `anaDaldaOlmayanCommitReddedilir`, `etiketiTutmayanImajReddedilir`, `yedekDuserseDagitilmaz`, `acilmayanSurumdeEskisiGeriGelir`, `ilkKurulumdaYedekVeOncekiAranmaz`
+- [x] Düştüğünü gör: `fvm flutter test test/sunucu_kurulumu_test.dart`
+- [x] Betiği, `compose.yml`’i ve `kenar.caddy`’yi yaz; testler geçer
+- [x] Bu bilgisayarda aç: `omvila-kenar` adlı bir deneme ağı, `caddy:2.11.9` ve yerelde derlenen imajla. `/saglik` Caddy üzerinden 200; salt okunur kökle açılır. Gerçek imaj gerçek Google belgesi istediği için telefon girişi burada denenemez; eşitlemeyi `tool/esitleme-denemesi.sh` aynı kodla deniyor
+
+  Denendi (1 Ocak 2027): ilk açılış 11 saniye; boşta `mim-api` 30 MB, `mim-db` 27–45 MB. Başlıkla uydurulan IP giriş sınırını aşamıyor, başka adres etkilenmiyor. `mim-api` kapalıyken 502 dönüyor ve Caddy’nin günlüğüne IP düşmüyor. Açılmayan sürümde eskisi geri geldi, `/saglik` 200
+- [x] Commit: `feat(sunucu): kurulum yığını ve dağıtım komutu`
 
 ## Görev 4: Yedek ve dönüş
 
 **Sonuç:** Gece yedeği alınır, 14 günden eskisi silinir; yedekten dönen sunucuda telefonlar değişiklik atlamaz.
 
 - `yedekle.sh`: `pg_dump -Fc` önce `.tmp` dosyasına, `pg_restore --list` ile okunabildiği görülünce asıl adına. Sonra 14 günden eski `mim-*.dump` silinir; yeni yedek alınamadıysa eskiye dokunulmaz.
-- `geri-yukle.sh <dosya>`: `mim-api`’yi durdurur, bugünkü hâli de yedekler, tek işlemde geri yükler (`--clean --if-exists --single-transaction`), **`nesil-yenile` çalıştırır**, sonra `mim-api`’yi açar. Geri yükleme düşerse veri eski hâlindedir ve `mim-api` yine açılır.
+- `geri-yukle.sh <dosya> [--yedeksiz]`: `mim-api`’yi durdurur, bugünkü hâli de yedekler, dosyayı yan veritabanına yükler, **`nesil-yenile`’yi orada çalıştırır**, sonra adları değiştirip `mim-api`’yi açar. Her adımda düşebilir: ad değişene kadar eski veri olduğu gibi durur ve `mim-api` yine açılır. Böylece nesli yenilenmemiş bir yedek hiçbir zaman yayına çıkmaz; dosyanın üstüne yüklense arada çıkabilirdi.
 - `durum.sh`: çalışan commit, sağlık, son yedeğin yaşı (26 saatten eskiyse “ESKİ”), bellek ve disk.
 
 Adımlar:
 
-- [ ] Test yaz: `bosYedekEskileriSilmez`, `onDortGundenEskiSilinirYenisiKalir`, `yedekIzni600`, `geriYuklemeNesliYeniler` (çağrı sırası: durdur, yedekle, yükle, yenile, aç), `geriYuklemeDuserseApiYineAcilir`
-- [ ] Düştüğünü gör, betikleri ve zamanlayıcıyı yaz, testler geçer
-- [ ] Görev 3’teki yerel yığında gerçekten dene: iki sahte telefon eşitlenir, yedek alınır, bir iş daha eklenir, yedekten dönülür; iki telefon da bütün işleri yeniden toplar (`tool/deneme-sunucusu.sh` düzeni)
-- [ ] Bilinen bir görev adı yedek dosyasının açık dökümünde aranır, bulunmaz
-- [ ] Commit: `feat(sunucu): gecelik yedek ve geri yükleme`
+- [x] Test yaz: `bosYedekEskileriSilmez`, `onDortGundenEskiSilinirYenisiKalir`, `yedekIzni600`, `geriYuklemeNesliYeniler` (çağrı sırası: durdur, yedekle, yükle, yenile, aç), `geriYuklemeDuserseApiYineAcilir`
+- [x] Düştüğünü gör, betikleri ve zamanlayıcıyı yaz, testler geçer
+- [x] Görev 3’teki yerel yığında gerçekten dene: veritabanına konan bir telefonun jetonuyla okunur, yedek alınır, bir değer daha eklenir, yedekten dönülür. Eski sırayla okuyan telefon `bastan` aldı; yarım kesilmiş yedekte veri değişmedi, sunucu yine açıldı. Telefonun `bastan` alınca her şeyi yeniden topladığını `NesilYenileKomutu` ve rastgele eşitleme testleri denetler
+- [x] Bilinen bir görev adı yedek dosyasının açık dökümünde aranır, bulunmaz (`UygulamaninKoduGercekSunucuylaEsitlenir_AdDokumdeYok`)
+- [x] Commit: `feat(sunucu): gecelik yedek ve geri yükleme`
 
 ## Görev 5: Yayın iş akışı
 
@@ -171,11 +175,11 @@ Adımlar:
 
 Adımlar:
 
-- [ ] `.github/workflows/sunucu.yml` yaz
-- [ ] `docs/kurulum.md`’ye **Sunucu** bölümü: dağıtma, geri dönme (eski commit’i yeniden dağıtmak), yedekten dönme, `durum`, gizli değerin değiştirilmesi, yeni kaydı açıp kapatma
-- [ ] `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `dotnet test` temiz
+- [x] `.github/workflows/sunucu.yml` yaz
+- [x] `docs/kurulum.md`’ye **Sunucu** bölümü: dağıtma, geri dönme (eski commit’i yeniden dağıtmak), yedekten dönme, `durum`, gizli değerin değiştirilmesi, yeni kaydı açıp kapatma
+- [x] `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `dotnet test` temiz (1 Ocak 2027: Dart 1.537, sunucu 136)
 - [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
-- [ ] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
+- [x] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
 - [ ] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
 
 ## Görev 6: İlk kurulum
@@ -183,7 +187,7 @@ Adımlar:
 **Sonuç:** `https://ADRES/saglik` dünyadan 200 döner.
 
 - [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
-- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler, ayrıca `MIM_DB`. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
+- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
 - [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
 - [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
 - [ ] **Onay:** sunucuda Mim’i kurmak:

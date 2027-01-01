@@ -1,0 +1,95 @@
+name: sunucu
+
+# Mim sunucusunu dağıtır (docs/kurulum.md, Sunucu). Elle başlatılır; `dagit`
+# işi `sunucu` ortamında ürün sahibinin onayını bekler. Sunucudaki anahtar
+# yalnız /srv/mim/bin/dagit komutunu çalıştırabilir.
+# Geri dönüş: önceki commit'le yeniden çalıştırmak; imajı yeniden derlenmez.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Ana daldaki commit (boşsa sonuncusu)
+        required: false
+        default: ''
+
+concurrency:
+  group: sunucu
+
+permissions:
+  contents: read
+
+env:
+  IMAJ: ghcr.io/sefabarlas/mim-sunucu
+
+jobs:
+  imaj:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+      packages: write
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      ozet: ${{ steps.imaj.outputs.ozet }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Commit ana dalda ve testleri geçmiş mi
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISTENEN: ${{ inputs.commit }}
+        run: |
+          commit=$(git rev-parse --verify --end-of-options "${ISTENEN:-HEAD}^{commit}")
+          git merge-base --is-ancestor "$commit" origin/main || { echo "::error::Commit ana dalda değil."; exit 1; }
+          sonuc=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs?check_name=sunucu&filter=latest" \
+            --jq '[.check_runs[].conclusion] | if length > 0 and all(. == "success") then "gecti" else "gecmedi" end')
+          [ "$sonuc" = gecti ] || { echo "::error::Bu commit'in sunucu testleri geçmemiş."; exit 1; }
+          git checkout -q "$commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: GHCR girişi
+        env:
+          JETON: ${{ github.token }}
+        run: printf '%s' "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: İmaj
+        id: imaj
+        env:
+          COMMIT: ${{ steps.commit.outputs.commit }}
+        run: |
+          ad=$IMAJ:$COMMIT
+          if ! docker buildx imagetools inspect "$ad" > /dev/null 2>&1; then
+            docker buildx build sunucu --push --provenance=false --tag "$ad" \
+              --label "org.opencontainers.image.revision=$COMMIT" \
+              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY"
+          fi
+          ozet=$(docker buildx imagetools inspect "$ad" --format '{{.Manifest.Digest}}')
+          [[ $ozet =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "ozet=$ozet" >> "$GITHUB_OUTPUT"
+          echo "Commit \`${COMMIT:0:12}\`, imaj \`$ozet\`" >> "$GITHUB_STEP_SUMMARY"
+
+  dagit:
+    needs: imaj
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: sunucu
+    permissions: {}
+    steps:
+      - name: Dağıt
+        env:
+          ADRES: ${{ secrets.SUNUCU_ADRESI }}
+          BILINEN: ${{ secrets.SUNUCU_BILINEN_ANAHTAR }}
+          ANAHTAR: ${{ secrets.SUNUCU_SSH_ANAHTARI }}
+          ISTEK: ${{ needs.imaj.outputs.commit }} ${{ needs.imaj.outputs.ozet }}
+        run: |
+          [ -n "$ADRES" ] && [ -n "$BILINEN" ] && [ -n "$ANAHTAR" ] ||
+            { echo "::error::SUNUCU_* gizli değerleri yok (docs/kurulum.md)."; exit 1; }
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/anahtar"' EXIT
+          printf '%s\n' "$ANAHTAR" > "$RUNNER_TEMP/anahtar"
+          printf '%s\n' "$BILINEN" > "$RUNNER_TEMP/bilinen"
+          ssh -i "$RUNNER_TEMP/anahtar" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/bilinen" \
+            "mim@$ADRES" "$ISTEK"
