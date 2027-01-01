@@ -139,7 +139,7 @@ Omvila’nın Caddy’si ek klasörü okur ve `omvila-kenar` ağı açık olur. 
 | `/srv/mim/bin/` | `sunucu/kurulum/*.sh`, adlarının sonundaki `.sh` olmadan, izni 755 |
 | `/srv/mim/caddy/mim.caddy` | `kenar.caddy`, `ADRES` yerine gerçek adres. Yeri değişince önce Caddy’nin içinde `caddy validate`, sonra `caddy reload` |
 | `/etc/systemd/system/` | `mim-yedek.service` ve `.timer`; `systemctl enable --now mim-yedek.timer` |
-| `mim` kullanıcısı | Parolası ve Docker yetkisi yok. Kabuğu `/bin/sh`; `nologin` olursa dağıtım komutu da çalışmaz. Sunucunun SSH ayarında `AllowUsers` varsa `mim` eklenir |
+| `mim` kullanıcısı | Parolası ve Docker yetkisi yok. Kabuğu `/bin/sh`; `nologin` olursa dağıtım komutu da çalışmaz. Sunucunun SSH ayarındaki `AllowUsers` satırına `mim` eklenir |
 | `/home/mim/.ssh/authorized_keys` | `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\"" <açık anahtar>` |
 | `/etc/sudoers.d/mim` | `mim ALL=(root) NOPASSWD: /srv/mim/bin/dagit` |
 

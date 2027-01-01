@@ -78,9 +78,20 @@ yedek/mim-YYYYAAGG-SSDD.dump   (600, 14 gün)
 
 **Sonuç:** Mim’e yer olduğu bilinir. Hiçbir şey değişmez.
 
-- [ ] **Onay:** test sunucusuna salt okunur bağlanmak
-- [ ] Bak ve buraya yaz (adres yazmadan): `free -m`, `df -h /`, `docker stats --no-stream`, `docker network ls` ve kullanılan alt ağlar, `/srv` içeriği, saat eşitlemesi (`timedatectl`)
-- [ ] Ölçüt: boşta (`available`) en az 1,5 GB bellek, disk %60’ın altında, `172.30.1.0/24` boş, saat eşit. Biri tutmazsa **dur ve sor**
+- [x] **Onay:** test sunucusuna salt okunur bağlanmak
+- [x] Bak ve buraya yaz (adres yazmadan): `free -m`, `df -h /`, `docker stats --no-stream`, `docker network ls` ve kullanılan alt ağlar, `/srv` içeriği, saat eşitlemesi (`timedatectl`)
+- [x] Ölçüt: boşta (`available`) en az 1,5 GB bellek, disk %60’ın altında, `172.30.1.0/24` boş, saat eşit. Biri tutmazsa **dur ve sor**
+
+  1 Ocak 2027, hiçbir şey değiştirilmeden bakıldı. Dördü de tutuyor:
+
+  | | Ölçüt | Sunucuda |
+  | --- | --- | --- |
+  | Boşta bellek | en az 1,5 GB | 6,3 GB (toplam 7,9). Mim en çok 0,8 GB kullanabilir |
+  | Disk | %60’ın altında | %29, 69 GB boş |
+  | `172.30.1.0/24` | boş | boş; Omvila `172.30.0.0/24` kullanıyor |
+  | Saat | eşit | eşit, UTC |
+
+  Ubuntu 26.04, Docker 29.10, Compose 5.8; `flock`, `curl`, `python3` ve systemd var. `/srv/mim` ve `mim` kullanıcısı yok. **SSH yalnız `deploy`’a açık (`AllowUsers deploy`): Görev 6’da `mim` eklenir**, yoksa dağıtım bağlanamaz.
 
 ## Görev 2: Omvila’da ek siteler için yer
 
@@ -200,7 +211,7 @@ Adımlar:
 - [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
 - [ ] **Onay:** sunucuda Mim’i kurmak:
   1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
-  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarında `AllowUsers` varsa eklenir. Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
+  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarındaki `AllowUsers` satırına eklenir. Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
   3. Yedek zamanlayıcısı
 - [ ] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
 - [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur
