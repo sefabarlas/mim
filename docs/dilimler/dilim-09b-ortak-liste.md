@@ -221,10 +221,10 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 **Verdiği:** yukarıdaki tablolar; `schemaVersion = 6`, `yedekBicimi = 2`.
 
-- [ ] Test yaz: şema 1–5’ten 6’ya geçişte her satır durur, hepsi kişiseldir, bekleyen değişiklikler bekler; yarıda kesilen geçiş yeniden açılınca tamamlanır
-- [ ] Test yaz: `bicim-1.json` yüklenir ve hepsi kişisel olur; `bicim-2.json` yazılıp geri okununca aynıdır; `ortaklik` tablosu ve anahtar dosyada yoktur
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `build_runner build`, `drift_dev schema dump`, `fvm flutter test test/features/gorev test/features/yedek`
-- [ ] Commit: `feat(gorev): şema 6 ve yedek biçimi 2`
+- [x] Test yaz: şema 1–5’ten 6’ya geçişte her satır durur, hepsi kişiseldir, bekleyen değişiklikler bekler; yarıda kesilen geçiş yeniden açılınca tamamlanır
+- [x] Test yaz: `bicim-1.json` yüklenir ve hepsi kişisel olur; `bicim-2.json` yazılıp geri okununca aynıdır; `ortaklik` tablosu ve anahtar dosyada yoktur
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `build_runner build`, `drift_dev schema dump`, `fvm flutter test test/features/gorev test/features/yedek`
+- [x] Commit: `feat(gorev): şema 6 ve yedek biçimi 2`
 
 ## Görev 4: Davet gizlisi ve sunucu istemcisi
 

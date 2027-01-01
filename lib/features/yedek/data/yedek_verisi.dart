@@ -207,7 +207,9 @@ Future<void> _degisiklikleriYaz(
       // Boş sütun satırda yer almaz; bütünü istenirse onlar da sayılır.
       for (final sutun
           in butun ? esitlenenAlanlar[ad]!.keys : {...o.keys, ...s.keys}) {
-        if (sutun != 'kimlik' && (butun || o[sutun] != s[sutun])) {
+        // Kaydın hangi alanda durduğu, eşitlenen bir alan değildir.
+        if (sutun == 'kimlik' || sutun == 'ortak') continue;
+        if (butun || o[sutun] != s[sutun]) {
           degisti(ad, kimlik, sutun);
         }
       }

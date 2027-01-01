@@ -35,7 +35,7 @@ extension DegisiklikYazma on Batch {
     for (final alan in alanlar) {
       customStatement(
         'INSERT INTO degisiklik (tur, kayit, alan, zaman, bekliyor) '
-        'VALUES (?, ?, ?, ?, 1) ON CONFLICT (kayit, alan) DO UPDATE SET '
+        'VALUES (?, ?, ?, ?, 1) ON CONFLICT (ortak, kayit, alan) DO UPDATE SET '
         'zaman = max(excluded.zaman, zaman + 1), bekliyor = 1, hazir = NULL',
         [tur, kayit, alan, an.millisecondsSinceEpoch],
         _guncel,

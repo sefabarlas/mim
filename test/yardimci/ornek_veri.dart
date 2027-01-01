@@ -7,15 +7,16 @@ import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
 /// Her tablonun her sütununu en az bir kez, varsayılandan farklı bir değerle
-/// dolduran veri: 6 görevin 4'ü açık, biri bitmiş, biri çöpte.
+/// dolduran veri: 6 görevin 4'ü açık, biri bitmiş, biri çöpte. "Ev" ortaktır;
+/// orada eskiden bitmiş iş kişiseldir.
 Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
   const pazartesi = Gun(2026, 12, 28);
   const dokuz = GunSaati(9, 0);
   final bitis = DateTime.utc(2026, 12, 23, 17, 20, 5, 123, 456);
 
   for (final l in const [
-    ListeKaydi(kimlik: 'l-ev', ad: 'Ev', renk: 'cam', sira: 1),
-    ListeKaydi(kimlik: 'l-is', ad: 'İş', renk: 'gok', sira: 2),
+    ListeKaydi(kimlik: 'l-ev', ad: 'Ev', renk: 'cam', sira: 1, ortak: true),
+    ListeKaydi(kimlik: 'l-is', ad: 'İş', renk: 'gok', sira: 2, ortak: false),
   ]) {
     await vt.into(vt.listeler).insert(l);
   }
@@ -40,6 +41,7 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       seriTarih: pazartesi,
       seriSaat: dokuz,
       liste: 'l-is',
+      ortak: false,
     ),
     const GorevKaydi(
       kimlik: 'g-cicek',
@@ -50,6 +52,7 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       tekrar: BitinceTekrar(TekrarBirimi.gun, 3),
       seri: 's-cicek',
       seriTarih: Gun(2026, 12, 25),
+      ortak: false,
     ),
     GorevKaydi(
       kimlik: 'g-kira',
@@ -62,6 +65,7 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       seri: 's-kira',
       seriTarih: const Gun(2026, 11, 30),
       liste: 'l-ev',
+      ortak: false,
     ),
     const GorevKaydi(
       kimlik: 'g-kira-2',
@@ -73,6 +77,7 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       seri: 's-kira',
       seriTarih: Gun(2026, 12, 31),
       liste: 'l-ev',
+      ortak: true,
     ),
     GorevKaydi(
       kimlik: 'g-modem',
@@ -80,12 +85,14 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       oncelik: Oncelik.dusuk,
       sira: 4,
       silinme: DateTime.utc(2026, 12, 22, 6),
+      ortak: false,
     ),
     const GorevKaydi(
       kimlik: 'g-kitap',
       ad: 'Kitap siparişi ver',
       oncelik: Oncelik.yok,
       sira: 5,
+      ortak: false,
     ),
   ]) {
     await vt.into(vt.gorevler).insert(g);

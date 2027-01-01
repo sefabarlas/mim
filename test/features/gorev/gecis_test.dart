@@ -19,11 +19,11 @@ void main() {
   late SchemaVerifier denetci;
   setUpAll(() => denetci = SchemaVerifier(GeneratedHelper()));
 
-  for (final eski in [1, 2, 3, 4]) {
-    test('$eski. sürümün şeması 5 olur', () async {
+  for (final eski in [1, 2, 3, 4, 5]) {
+    test('$eski. sürümün şeması 6 olur', () async {
       final vt = Veritabani(await denetci.startAt(eski));
       addTearDown(vt.close);
-      await denetci.migrateAndValidate(vt, 5);
+      await denetci.migrateAndValidate(vt, 6);
     });
   }
 
@@ -79,6 +79,129 @@ void main() {
           await vt.close();
         }
       }
+    });
+  });
+
+  group('0.9.0’dan geçiş', () {
+    /// İçinde gönderilmiş, bekleyen ve silinmiş kayıtlar olan 5. sürüm dosyası.
+    Future<File> dosya5() async {
+      final klasor = Directory.systemTemp.createTempSync('mim_gecis');
+      addTearDown(() => klasor.deleteSync(recursive: true));
+      final sema = await denetci.schemaAt(5);
+      sema.rawDatabase
+        ..execute("INSERT INTO liste VALUES ('l1', 'Ev', 'cam', 1)")
+        ..execute(
+          'INSERT INTO gorev (kimlik, ad, oncelik, sira, liste) VALUES '
+          "('g1', 'süt', 'yok', 1, 'l1'), ('g2', 'ekmek', 'yok', 2, NULL)",
+        )
+        ..execute("INSERT INTO alt_gorev VALUES ('a1', 'g1', 'yarım', 1, NULL)")
+        ..execute(
+          'INSERT INTO degisiklik '
+          '(tur, kayit, alan, zaman, bekliyor, silindi, hazir) VALUES '
+          "('gorev', 'g1', 'ad', 5, 1, NULL, x'0102'), "
+          "('gorev', 'g1', 'sira', 4, 0, NULL, NULL), "
+          "('gorev', 'eski', '', 9, 1, 1, NULL)",
+        )
+        ..execute("INSERT INTO esitlenen VALUES ('g1'), ('l1')")
+        ..execute("INSERT INTO yabanci VALUES (x'0a', x'0b', 7, x'0c')")
+        ..execute("INSERT INTO cihaz VALUES ('c1', 'iPhone')")
+        ..execute(
+          'INSERT INTO hesap (tek, cihaz, alan, nesil, sira, ilk, girisler) '
+          "VALUES (1, 'c1', 'kisisel', 'n1', 42, 0, 'google')",
+        )
+        ..execute("VACUUM INTO '${klasor.path}/mim.sqlite'");
+      return File('${klasor.path}/mim.sqlite');
+    }
+
+    Future<void> hepsiYerinde(Veritabani vt) async {
+      expect(
+        [
+          for (final g in await vt.select(vt.gorevler).get())
+            (g.kimlik, g.ad, g.liste, g.ortak),
+        ],
+        [('g1', 'süt', 'l1', false), ('g2', 'ekmek', null, false)],
+      );
+      final l = await vt.select(vt.listeler).getSingle();
+      expect((l.ad, l.renk, l.ortak), ('Ev', 'cam', false));
+      expect((await vt.select(vt.altGorevler).getSingle()).ad, 'yarım');
+      expect(
+        {
+          for (final d in await vt.select(vt.degisiklikler).get())
+            (
+              (d.ortak, d.tur, d.kayit, d.alan),
+              (d.zaman, d.bekliyor, d.silindi, d.hazir?.join(' ')),
+            ),
+        },
+        {
+          ((false, 'gorev', 'g1', 'ad'), (5, true, null, '1 2')),
+          ((false, 'gorev', 'g1', 'sira'), (4, false, null, null)),
+          ((false, 'gorev', 'eski', ''), (9, true, true, null)),
+        },
+      );
+      expect(
+        {
+          for (final e in await vt.select(vt.esitlenenler).get())
+            (e.ortak, e.kayit),
+        },
+        {(false, 'g1'), (false, 'l1')},
+      );
+      final y = await vt.select(vt.yabancilar).getSingle();
+      expect(
+        (y.ortak, [...y.kayit, ...y.etiket, ...y.veri].join(' '), y.zaman),
+        (false, '10 11 12', 7),
+      );
+      final h = await vt.select(vt.hesaplar).getSingle();
+      expect((h.alan, h.nesil, h.sira, h.ilk), ('kisisel', 'n1', 42, false));
+      expect((await vt.select(vt.cihazlar).getSingle()).ad, 'iPhone');
+      expect(await vt.select(vt.ortakliklar).get(), isEmpty);
+    }
+
+    test('her kayıt durur ve kişiseldir, bekleyenler bekler', () async {
+      final vt = dosyaVeritabani(await dosya5());
+      addTearDown(vt.close);
+      await hepsiYerinde(vt);
+    });
+
+    test('aynı kayıt iki yerde ayrı ayrı izlenebilir', () async {
+      final vt = dosyaVeritabani(await dosya5());
+      addTearDown(vt.close);
+      await vt
+          .into(vt.degisiklikler)
+          .insert(
+            const DegisiklikKaydi(
+              ortak: true,
+              tur: 'gorev',
+              kayit: 'g1',
+              alan: 'ad',
+              zaman: 6,
+              bekliyor: true,
+            ),
+          );
+      await vt
+          .into(vt.esitlenenler)
+          .insert(const EsitlenenKaydi(ortak: true, kayit: 'g1'));
+      expect(await vt.select(vt.degisiklikler).get(), hasLength(4));
+      expect(await vt.select(vt.esitlenenler).get(), hasLength(3));
+    });
+
+    test('yarıda kalırsa bir sonraki açılışta baştan yapılır', () async {
+      final dosya = await dosya5();
+      // Tablolar yeniden kurulduktan sonraki bir adım düşer.
+      sqlite3.open(dosya.path)
+        ..execute('CREATE INDEX ortaklik ON gorev (ad)')
+        ..close();
+      final yarim = dosyaVeritabani(dosya);
+      await expectLater(yarim.select(yarim.gorevler).get(), throwsA(anything));
+      await yarim.close();
+      final ham = sqlite3.open(dosya.path);
+      expect(ham.userVersion, 5);
+      ham
+        ..execute('DROP INDEX ortaklik')
+        ..close();
+
+      final vt = dosyaVeritabani(dosya);
+      addTearDown(vt.close);
+      await hepsiYerinde(vt);
     });
   });
 

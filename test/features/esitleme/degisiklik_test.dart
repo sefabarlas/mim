@@ -79,6 +79,8 @@ void main() {
         {
           'kimlik',
           ...esitlenenAlanlar[t.actualTableName]!.keys,
+          // Hangi alanda durduğu değer olarak gönderilmez.
+          if (t == vt.listeler || t == vt.gorevler) 'ortak',
         }.difference({'etiketler'}),
         reason: t.actualTableName,
       );

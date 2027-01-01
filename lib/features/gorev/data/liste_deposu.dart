@@ -65,6 +65,7 @@ class ListeDeposu extends Depo {
       ad: temiz,
       renk: renk.name,
       sira: ((await sorgu.getSingle()).read(enBuyuk) ?? 0) + 1,
+      ortak: false,
     );
     await vt.into(vt.listeler).insert(kayit);
     await kaydet('liste', kayit.kimlik, ['ad', 'renk', 'sira']);

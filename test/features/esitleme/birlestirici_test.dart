@@ -489,7 +489,7 @@ void main() {
     ];
     // Eşitleme araya girip aynı kayıtları, adları değişmiş olarak getirdi.
     await a.vt.customStatement(
-      "INSERT INTO liste VALUES ('$ev', 'Yuva', 'cam', 1)",
+      "INSERT INTO liste VALUES ('$ev', 'Yuva', 'cam', 1, 0)",
     );
     await a.vt.customStatement("INSERT INTO etiket VALUES ('$x', 'y', 'gri')");
     await a.vt.customStatement(
@@ -558,6 +558,7 @@ void main() {
         .into(b.vt.yabancilar)
         .insert(
           YabanciKaydi(
+            ortak: false,
             kayit: yer.kayit,
             etiket: yer.etiket,
             zaman: yer.zaman,

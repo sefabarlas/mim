@@ -59,6 +59,10 @@ class Gorevler extends Table {
   /// Görevin listesi.
   TextColumn get liste => text().nullable().references(Listeler, #kimlik)();
 
+  /// Ortak alanda mı. Açık iş listesine uyar; tamamlanmış veya çöpteki iş
+  /// olduğu yerde kalır. Alt görevi de onunladır.
+  BoolColumn get ortak => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
 
@@ -85,6 +89,9 @@ class Listeler extends Table {
 
   /// Açılma sırası.
   IntColumn get sira => integer()();
+
+  /// Birlikte kullanılıyor mu.
+  BoolColumn get ortak => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
@@ -162,6 +169,10 @@ class Degisiklikler extends Table {
   @override
   String get tableName => 'degisiklik';
 
+  /// Ortak alanda mı, kişiselde mi. Aynı kimlik bir alanda silinmiş, öbüründe
+  /// bekliyor olabilir.
+  BoolColumn get ortak => boolean().withDefault(const Constant(false))();
+
   /// Kaydın türü: `gorev`, `alt_gorev`, `liste`, `etiket`, `cihaz`, `ayar`.
   TextColumn get tur => text()();
 
@@ -184,7 +195,7 @@ class Degisiklikler extends Table {
   BlobColumn get hazir => blob().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => {kayit, alan};
+  Set<Column<Object>> get primaryKey => {ortak, kayit, alan};
 }
 
 /// Sunucuya ulaştığı bilinen kayıtlar.
@@ -193,11 +204,14 @@ class Esitlenenler extends Table {
   @override
   String get tableName => 'esitlenen';
 
+  /// Hangi alana ulaştığı.
+  BoolColumn get ortak => boolean().withDefault(const Constant(false))();
+
   /// Kaydın kimliği.
   TextColumn get kayit => text()();
 
   @override
-  Set<Column<Object>> get primaryKey => {kayit};
+  Set<Column<Object>> get primaryKey => {ortak, kayit};
 }
 
 /// Bu sürümün tanımadığı veya henüz yazamadığı değerler; atılmaz, saklanır.
@@ -205,6 +219,9 @@ class Esitlenenler extends Table {
 class Yabancilar extends Table {
   @override
   String get tableName => 'yabanci';
+
+  /// Hangi alandan geldiği.
+  BoolColumn get ortak => boolean().withDefault(const Constant(false))();
 
   /// Kaydın sunucudaki kimliği.
   BlobColumn get kayit => blob()();
@@ -219,7 +236,7 @@ class Yabancilar extends Table {
   BlobColumn get veri => blob()();
 
   @override
-  Set<Column<Object>> get primaryKey => {kayit, etiket};
+  Set<Column<Object>> get primaryKey => {ortak, kayit, etiket};
 }
 
 /// Hesaptaki telefonların adları.
@@ -274,6 +291,59 @@ class Hesaplar extends Table {
 
   /// Hesaba son gönderilen veya oradan alınan ayarlar.
   TextColumn get ayarlar => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {tek};
+
+  @override
+  List<String> get customConstraints => ['CHECK (tek = 1)'];
+}
+
+/// Birlikte kullanılan alan; yoksa satır yoktur. Ortak anahtar ve davetin
+/// gizlisi burada yalnız kişisel anahtarla sarılı durur.
+@DataClassName('OrtaklikKaydi')
+class Ortakliklar extends Table {
+  @override
+  String get tableName => 'ortaklik';
+
+  /// Hep 1; tek satır olsun diye.
+  IntColumn get tek => integer().withDefault(const Constant(1))();
+
+  /// Ortak alanın kimliği; katılma yanıtı gelene kadar boştur.
+  TextColumn get alan => text().nullable()();
+
+  /// Alanın nesli.
+  TextColumn get nesil => text().nullable()();
+
+  /// Son okunan sıra.
+  IntColumn get sira => integer().withDefault(const Constant(0))();
+
+  /// İlk okuma bitmedi mi.
+  BoolColumn get ilk => boolean().withDefault(const Constant(true))();
+
+  /// Sarılı ortak anahtar; bu hesapta bilinmiyorsa boştur.
+  BlobColumn get anahtar => blob().nullable()();
+
+  /// Yarıda kalan iş: `katiliyor` veya `birakiyor`.
+  TextColumn get durum => text().nullable()();
+
+  /// Bekleyen davetin numarası.
+  TextColumn get davet => text().nullable()();
+
+  /// Bekleyen davetin sarılı gizlisi.
+  BlobColumn get davetGizlisi => blob().nullable()();
+
+  /// Davetin biteceği an.
+  DateTimeColumn get davetBitisi => dateTime().nullable()();
+
+  /// Kişinin ortak alandaki üye kimliği.
+  TextColumn get uye => text().nullable()();
+
+  /// Karşıdakinin üye kimliği; katılana kadar boştur.
+  TextColumn get karsiUye => text().nullable()();
+
+  /// Karşıdakinin adı.
+  TextColumn get karsiAd => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {tek};
@@ -357,6 +427,7 @@ void kilidiBekle(CommonDatabase vt) {
     Yabancilar,
     Cihazlar,
     Hesaplar,
+    Ortakliklar,
   ],
 )
 class Veritabani extends _$Veritabani {
@@ -364,7 +435,7 @@ class Veritabani extends _$Veritabani {
   new(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -401,6 +472,23 @@ class Veritabani extends _$Veritabani {
         await m.createTable(yabancilar);
         await m.createTable(cihazlar);
         await m.createTable(hesaplar);
+      }
+      // 6: ortak liste (0.10.0). Var olan her kayıt kişiseldir. Anahtarı
+      // değişen tablolar yeniden kurulur; yeni açılanlar zaten böyledir.
+      if (eski < 6) {
+        if (eski >= 4) await m.addColumn(listeler, listeler.ortak);
+        await m.addColumn(gorevler, gorevler.ortak);
+        if (eski >= 5) {
+          for (final (tablo, ortak)
+              in <(TableInfo<Table, Object?>, GeneratedColumn<Object>)>[
+                (degisiklikler, degisiklikler.ortak),
+                (esitlenenler, esitlenenler.ortak),
+                (yabancilar, yabancilar.ortak),
+              ]) {
+            await m.alterTable(TableMigration(tablo, newColumns: [ortak]));
+          }
+        }
+        await m.createTable(ortakliklar);
       }
       await customStatement('PRAGMA user_version = $yeni');
     }),
@@ -444,6 +532,7 @@ class Veritabani extends _$Veritabani {
         for (final MapEntry(key: (tur, kayit, alan), value: zaman)
             in son.entries)
           DegisiklikKaydi(
+            ortak: false,
             tur: tur,
             kayit: kayit,
             alan: alan,

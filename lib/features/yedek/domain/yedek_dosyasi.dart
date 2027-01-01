@@ -64,7 +64,7 @@ final class YedekHatasi implements Exception {
 
 /// Dosya biçiminin sürümü. Yedeklenen bir tabloya sütun eklenince veya yeni
 /// bir tablo yedeğe girince artar; eski biçimler açılmaya devam eder.
-const yedekBicimi = 1;
+const yedekBicimi = 2;
 
 const _uygulama = 'com.sefabarlas.mim';
 

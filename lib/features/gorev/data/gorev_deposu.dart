@@ -42,6 +42,7 @@ class GorevDeposu extends Depo {
         seri: tekrar == null ? null : kimlikUret(),
         seriTarih: tekrar == null ? null : tarih,
         seriSaat: tekrar == null ? null : c.saat,
+        ortak: false,
       );
       final etiketler = await _etiketleriBul(c.etiketler);
       await _yeniYaz((kayit: kayit, etiketler: etiketler, altlar: const []));
