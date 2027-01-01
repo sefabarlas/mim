@@ -448,9 +448,9 @@ Telefonlarda, sırayla; her kurulumdan önce sorulur. Ürün sahibi 1 Ocak 2027�
 - [x] **Redmi’yi boşalt:** içinde eski görevler varsa iPhone’dakilerle birleşirdi. Önce yedeği alınır, sonra **yalnız onayınla** Mim silinip 0.9.0 kurulur. Android eski görevleri kendi yedeğinden geri getirebilir: girişten önce Mim’de hiç görev olmadığına bakılır. Girerken birleşecek görev sayısı sorulursa **dur**
 
   1 Ocak 2027: Android eski görevleri gerçekten geri getirdi. Kurulumdan sonra `adb shell pm clear com.sefabarlas.mim` ile temizlendi, Mim boş açıldı. Xiaomi kurulum penceresini onaylanmazsa kendisi iptal ediyor
-- [ ] **Redmi, Google ile:** giriş, bir deneme işi, Drive izninin ayrı pencere açıp açmadığı. Sonra **Hesabı sil**: sunucuda bir şey kalmaz, iş telefonda durur, silinir. Silinmezse aynı Google hesabı aşağıda ikinci giriş olarak eklenemez
+- [x] **Redmi, Google ile:** giriş, bir deneme işi, Drive izninin ayrı pencere açıp açmadığı. Sonra **Hesabı sil**: sunucuda bir şey kalmaz, iş telefonda durur, silinir. Silinmezse aynı Google hesabı aşağıda ikinci giriş olarak eklenemez
 
-  1 Ocak 2027: giriş ilk denemede oldu, Hesap ekranı “Eşitlendi” yazdı. Deneme işi birkaç saniyede sunucuya gitti; veritabanında görev adı ve e-posta okunur hâlde yok. Hesabı silme denemesi kaldı
+  1 Ocak 2027: giriş ilk denemede oldu, Hesap ekranı “Eşitlendi” yazdı. Deneme işi birkaç saniyede sunucuya gitti; veritabanında görev adı ve e-posta okunur hâlde yok. **Hesabı sil** yeniden giriş istemeden çalıştı: sunucudaki altı tabloda satır kalmadı, iş telefonda durdu, sonra silindi. Drive’daki anahtarın silindiği görülemedi; Mim silemezse haber vermez
 - [ ] **iPhone, Apple ile:** 0.9.0 TestFlight’tan, görevler yerinde mi bakılır, sonra giriş. Apple’ın belgeye koyduğu sayı sunucudan geçer, bütün işler gider
 - [ ] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
 - [ ] **Yeni iPhone’a geçiş:** Redmi’de bütün işler göründükten ve yedek Mim’in dışında durduktan sonra, **yalnız onayınla**, iPhone’daki Mim silinip yeniden kurulur ve Apple ile girilir. Görevler ve anahtar iCloud’dan gelir
