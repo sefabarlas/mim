@@ -26,7 +26,7 @@ tool/hesap-ayari.sh
 fvm flutter run --dart-define-from-file=hesap.json
 ```
 
-**GitHub’da:** aynı dosya bir gizli değer olur. **Henüz eklenmedi;** eklenene kadar **apk** ve **ios** iş akışları bilerek düşer, yoksa hesapsız bir sürüm hesaplının üstüne kurulurdu.
+**GitHub’da:** aynı dosya bir gizli değer olur. 1 Ocak 2027’de eklendi; silinirse **apk** ve **ios** iş akışları bilerek düşer, yoksa hesapsız bir sürüm hesaplının üstüne kurulurdu.
 
 ```bash
 gh secret set MIM_HESAP_AYARI --repo sefabarlas/mim < ~/Mim-imza/uygulama.json
@@ -94,7 +94,7 @@ Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefonda
 
 ## Sunucu
 
-Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **Henüz kurulmadı.** Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
+Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** yeni derlenen Mim ona bağlanır, telefonlardaki sürüm henüz bağlanmaz. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
 
 ### Günlük işler
 
@@ -139,9 +139,9 @@ Omvila’nın Caddy’si ek klasörü okur ve `omvila-kenar` ağı açık olur. 
 | `/srv/mim/bin/` | `sunucu/kurulum/*.sh`, adlarının sonundaki `.sh` olmadan, izni 755 |
 | `/srv/mim/caddy/mim.caddy` | `kenar.caddy`, `ADRES` yerine gerçek adres. Yeri değişince önce Caddy’nin içinde `caddy validate`, sonra `caddy reload` |
 | `/etc/systemd/system/` | `mim-yedek.service` ve `.timer`; `systemctl enable --now mim-yedek.timer` |
-| `mim` kullanıcısı | Parolası ve Docker yetkisi yok. Kabuğu `/bin/sh`; `nologin` olursa dağıtım komutu da çalışmaz. Sunucunun SSH ayarındaki `AllowUsers` satırına `mim` eklenir |
-| `/home/mim/.ssh/authorized_keys` | `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\"" <açık anahtar>` |
-| `/etc/sudoers.d/mim` | `mim ALL=(root) NOPASSWD: /srv/mim/bin/dagit` |
+| `mim` kullanıcısı | Parolası ve Docker yetkisi yok. Kabuğu `/bin/sh`; `nologin` olursa dağıtım komutu da çalışmaz. Sunucunun SSH ayarı yalnız adı yazılanları alır: `/etc/ssh/sshd_config.d/01-mim.conf` içinde `AllowUsers mim` |
+| `/home/mim/.ssh/authorized_keys` | Sahibi root, grubu `mim`, izni 640: `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\"" <açık anahtar>` |
+| `/etc/sudoers.d/91-mim` | `mim ALL=(root) NOPASSWD: /srv/mim/bin/dagit` |
 
 GitHub’da **Settings › Environments › sunucu**: zorunlu onaylayan ürün sahibi, yalnız `main` dalı, ve üç gizli değer:
 
@@ -149,9 +149,9 @@ GitHub’da **Settings › Environments › sunucu**: zorunlu onaylayan ürün s
 | --- | --- |
 | `SUNUCU_ADRESI` | Sunucunun adresi |
 | `SUNUCU_BILINEN_ANAHTAR` | `ssh-keyscan` çıktısı; parmak izi sunucudakiyle karşılaştırılır |
-| `SUNUCU_SSH_ANAHTARI` | `mim` kullanıcısının özel anahtarı; başka yerde kullanılmaz |
+| `SUNUCU_SSH_ANAHTARI` | `mim` kullanıcısının özel anahtarı (`~/Mim-imza/sunucu_ssh`); başka yerde kullanılmaz |
 
-İlk imaj itildikten sonra `mim-sunucu` paketi herkese açık yapılır, yoksa sunucu çekemez. İçinde depodaki koddan başka bir şey yoktur.
+`mim-sunucu` paketi herkese açık olmalıdır, yoksa sunucu çekemez; depo herkese açık olduğu için ilk imajda kendiliğinden öyle oldu. İçinde depodaki koddan başka bir şey yoktur.
 
 ## İkon ve açılış ekranı
 

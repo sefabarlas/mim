@@ -27,7 +27,7 @@ Bu planın sonunda Mim’in sunucusu internette çalışır, her gece yedeklenir
 
 | Soru | Seçilen | Neden | Diğer seçenek |
 | --- | --- | --- | --- |
-| Adres | Omvila’nın test alan adının altında bir ad | Joker DNS kaydı var, yeni kayıt gerekmez. Sunucu taşınırsa o ada ayrı kayıt açılır ve jokeri ezer; uygulama değişmez | Ana alan adının altında; Cloudflare’de bir kayıt ister |
+| Adres | Omvila’nın ana alan adının altında bir ad (ürün sahibinin seçimi, 1 Ocak 2027) | Cloudflare’de tek A kaydı, proxy kapalı. Sunucu taşınırsa yalnız kayıt değişir, uygulama değişmez | Test alan adının altında: kayıt gerekmezdi, ama ad test ortamına bağlı kalırdı |
 | Ortak ağı kim açar | Omvila’nın compose dosyası açar, Mim katılır | Mim’in ağı olmasaydı Omvila’nın Caddy’si hiç açılmazdı | Mim açar |
 | Caddy’deki Mim dosyası | Bir kez elle konur, dağıtım ona dokunmaz | Bozuk bir satır Omvila’nın test adreslerini de kapatır | Her dağıtımda yenilemek |
 | Dağıtım komutu | Yalnız commit ve imaj özeti alır. `compose.yml` elle değişir | GitHub’daki anahtar sızsa bile sunucuda başka iş yapamaz | Omvila’daki gibi bütün klasörü yenilemek |
@@ -105,7 +105,7 @@ Ayrı oturumda, Omvila’nın kendi kurallarıyla, `origin/main`’den açılan 
 - [x] `env.example` ve `docs/mimari/test-ortami.md`: ek klasörün ne olduğu; sunucuda Omvila dışında, kendi verisini taşıyan ayrı bir yığın bulunabileceği ve “gerçek kişi verisi girilmez” kuralının Omvila’nın verisi için olduğu
 - [x] Yerelde dene (`compose.local.yml`): klasör boşken bütün adresler açılır; `log ek { output discard }` yazan, arkası kapalı bir ek site 502 döner ve Caddy’nin günlüğüne satır düşmez; Omvila’nın kendi hatası düşmeye devam eder
 - [x] Yerelde dene: izleme iki adresi de yoklar, düşen adresin uyarısında o adres yazar (`promtool test rules` geçer)
-- [x] **Onay:** Omvila’da PR açmak. Birleştirmek senindir. 1 Ocak 2027’de birleşti ([omvila 710](https://github.com/sefabarlas/omvila/pull/710)); test sunucusuna henüz dağıtılmadı
+- [x] **Onay:** Omvila’da PR açmak. Birleştirmek senindir. 1 Ocak 2027’de birleşti ([omvila 710](https://github.com/sefabarlas/omvila/pull/710)); aynı gün test sunucusuna dağıtıldı
 
 1 Ocak 2027’de bu bilgisayarda denendi: boş klasörde Caddy 2.11.9 yalnız uyarı yazıp açılıyor; bozuk ek dosyada `caddy validate` düşüyor; hata satırını ayıran ad `log ek` ile oluşuyor; izleme aracı hem tek adresi hem listeyi kabul ediyor.
 
@@ -199,29 +199,41 @@ Adımlar:
   - Yedekler 14 günü aşabiliyordu; yarım yedek sağlam sayılabiliyordu.
   - Belgede eksikti: ortak ağ değişince yapılacaklar, `mim` kullanıcısının kabuğu, yedekten dönünce silinen hesapların geri gelmesi, Redmi’nin gerçekten boş olduğuna bakmak.
 - [x] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
-- [ ] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
+- [x] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
 
 ## Görev 6: İlk kurulum
 
 **Sonuç:** `https://ADRES/saglik` dünyadan 200 döner.
 
-- [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
-- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
-- [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
-- [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
-- [ ] **Onay:** sunucuda Mim’i kurmak:
+- [x] **Sen:** adresi seç. Depoya yazılmaz; `~/Mim-imza/sunucu.env` ve sonra `uygulama.json` içinde durur. 1 Ocak 2027: seçildi. Test ortamının joker kaydının dışında olduğu için Cloudflare’e kendi A kaydı eklendi (proxy kapalı); sunucuyu gösterdiği denetlendi
+- [x] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web ve iOS istemcileri (Android’de belge Web istemcisi adına verilir, onunki gerekmez); `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
+- [x] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
+- [x] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
+
+  1 Ocak 2027: yapıldı. 12 test adresinin yanıt kodu, yönlendirmesi ve güvenlik başlıkları dağıtımdan öncekiyle aynı; bütün hizmetler sağlıklı, izlemede uyarı yok. `omvila-kenar` açık ve içinde yalnız Caddy var; varsayılan çıkışı Omvila’nın ağında kaldı. Geri dönüş için önceki commit yeniden dağıtılır; ayarın eski kopyası sunucuda `staging.env.bak-20270101-ek`.
+
+- [x] **Onay:** sunucuda Mim’i kurmak:
   1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
-  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarındaki `AllowUsers` satırına eklenir. Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
-  3. Yedek zamanlayıcısı
-- [ ] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
-- [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur
-- [ ] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
-- [ ] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır
-- [ ] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez
+  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH izni ayrı dosyayla eklenir (`/etc/ssh/sshd_config.d/01-mim.conf`, `AllowUsers mim`; izinler birikir, Omvila’nın dosyasına dokunulmaz). Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
+  3. Yedek zamanlayıcısı konur; Mim ilk kez açılınca başlatılır (`systemctl enable --now mim-yedek.timer`)
+- [x] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
+
+  1 Ocak 2027: denendi. On bir komut biçimi, sftp, terminal ve iki yönde kapı yönlendirme reddedildi; `mim` `sudo` ile yalnız `dagit`’i çalıştırabiliyor. Anahtar dosyası root’undur, `mim` kendi kısıtını değiştiremez. `deploy` girişi ve Omvila’nın adresleri önceki gibi.
+
+- [x] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur. 1 Ocak 2027: ortam ve değerler kuruldu; paket kendiliğinden herkese açık çıktı
+- [x] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
+
+  1 Ocak 2027: ilk sürüm açıldı. `mim-api` 29 MB, `mim-db` 36 MB; dışarıya açık kapı yok, Omvila’nın Caddy’si Mim’in veritabanına ulaşamıyor. Herkese açık günlükte yalnız “Dağıtıldı” ve commit var
+
+- [x] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır. 1 Ocak 2027: açıldı, Caddy yeniden başlamadı
+- [x] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez. Hepsi geçti; sertifika ilk dakikada alındı
 - [ ] **Onay:** Google Cloud’daki Web istemcisine adresi **Authorized JavaScript origins** olarak eklemek; hesap silme sayfasındaki Google düğmesi bunu ister. Sonra düğmenin göründüğüne bakılır
 - [ ] IP’yi dene: iki ayrı ağdan (ev ve telefonun hücresel bağlantısı) giriş sayısı istenir; birinin sınırı dolunca öbürü etkilenmez
-- [ ] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır
-- [ ] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur
+
+  1 Ocak 2027: uydurma `X-Forwarded-For` sınırı aşamadı; sınır dolunca sunucunun kendisinden gelen istek etkilenmedi. Hücresel bağlantıdan deneme telefon denemelerine kaldı
+
+- [x] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır. İkisi de temiz
+- [x] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur. 1 Ocak 2027: ikisi de geçti; zamanlayıcı açık, ilk kendiliğinden yedek 2 Ocak 03.45
 - [ ] **Onay:** izlemeye adresi eklemek (`staging.env`’de `UPTIME_CHECK_URL` listesi). Mim 6 dakika durdurulur, uyarı e-postası gelir, açılınca “düzeldi” gelir
 - [ ] Bir gün sonra `durum`: gece yedeği alınmış, bellek sınırların altında
 
@@ -229,10 +241,13 @@ Adımlar:
 
 **Sonuç:** Yeni derlenen Mim bu sunucuyu tanır.
 
-- [ ] `~/Mim-imza/uygulama.json` yazılır ([biçimi](../kurulum.md#hesap-ayarı)); `tool/hesap-ayari.sh` “Hesap ayarı hazır.” der
-- [ ] **Onay:** GitHub’a `MIM_HESAP_AYARI` gizli değerini eklemek. Bundan sonra **apk** ve **ios** iş akışları yine çalışır. 1 Mart 2027’den önce bitmelidir: o gün iPhone yüklemesi kendiliğinden çalışır ve değer yoksa düşer
-- [ ] Emülatör ve simülatörde bu ayarla derlenen Mim açılır, Hesap ekranı sunucuya ulaşır (giriş denenmez)
-- [ ] [docs/sunucu.md](../sunucu.md), [docs/hesaplar.md](../hesaplar.md), `sunucu/README.md` ve AGENTS.md’deki “kurulmadı” cümleleri güncellenir
+- [x] `~/Mim-imza/uygulama.json` yazılır ([biçimi](../kurulum.md#hesap-ayarı)); `tool/hesap-ayari.sh` “Hesap ayarı hazır.” der
+- [x] **Onay:** GitHub’a `MIM_HESAP_AYARI` gizli değerini eklemek. Bundan sonra **apk** ve **ios** iş akışları yine çalışır. 1 Mart 2027’den önce bitmelidir: o gün iPhone yüklemesi kendiliğinden çalışır ve değer yoksa düşer
+- [x] Emülatör ve simülatörde bu ayarla derlenen Mim açılır, Hesap ekranı sunucuya ulaşır (giriş denenmez)
+
+  1 Ocak 2027: iOS 27 simülatörü ve Android emülatörü. “Google ile giriş yap” sunucudan sayıyı aldı, Google’ın penceresi açıldı, giriş yapılmadan vazgeçildi
+
+- [x] [docs/sunucu.md](../sunucu.md), [docs/hesaplar.md](../hesaplar.md), `sunucu/README.md` ve AGENTS.md’deki “kurulmadı” cümleleri güncellenir
 - [ ] Sana göster. Sonra telefon denemeleri başlar: [Görev 13](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış)
 
 ## Bir şey ters giderse

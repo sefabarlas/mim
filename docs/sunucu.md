@@ -1,6 +1,6 @@
 # Mim sunucusu
 
-27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026), kurulmadı. Davranış [birlikte.md](urun/birlikte.md) içindedir; bu belge arkasındaki sunucuyu anlatır.
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026), 1 Ocak 2027’de Omvila’nın test sunucusuna kuruldu. Davranış [birlikte.md](urun/birlikte.md) içindedir; bu belge arkasındaki sunucuyu anlatır.
 
 ## Görevi
 

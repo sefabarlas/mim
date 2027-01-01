@@ -394,7 +394,7 @@ Bağımsız inceleme on bulgu getirdi; dokuzu önce düşen testle düzeltildi. 
 
 Durum (29 Aralık 2026): kod tarafı tamam. İki şey sende bekliyor:
 
-- `~/Mim-imza/uygulama.json` sunucu adresi belli olunca yazılır, sonra GitHub gizli değeri `MIM_HESAP_AYARI` olur. O zamana kadar `apk.yml` ve `ios.yml` bilerek düşer. `ios.yml` iki ayda bir kendiliğinden de çalışır; bu dal birleşince ilk koşu, değer yoksa düşer.
+- `~/Mim-imza/uygulama.json` ve GitHub gizli değeri `MIM_HESAP_AYARI` 1 Ocak 2027’de yazıldı. Değer yoksa `apk.yml` ve `ios.yml` bilerek düşer. `ios.yml` iki ayda bir kendiliğinden de çalışır; sıradaki 1 Mart 2027, ondan önce iPhone’daki görevlerin yedeği alınmış olmalı.
 - Google girişi parmak izi izinleri olmadan gerçek telefonda denenir (Görev 13).
 
 Yaparken seçilenler:
