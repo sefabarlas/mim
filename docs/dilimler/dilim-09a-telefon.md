@@ -258,7 +258,7 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 - [x] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
 - [x] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
 - [ ] Görev 13’te: çok yavaş bağlantıda ilk indirme 20 saniyelik sınıra takılıp baştan başlıyor mu; 5.000 kayıtla birleştirme telefonda ne kadar sürüyor
-- [ ] Adı açılamayan işin alt görevleri: şimdi siliniyor, saklanmalı
+- [x] Adı açılamayan işin alt görevleri: siliniyordu, saklanmalı. 1 Ocak 2027: her şey baştan okunurken telefon bildiği adı bırakıyordu; işin kendisi de, gönderilmemiş notu ve listesi de gidiyordu. Artık bilinen adla durur, açılan yeni ad gelince değişir
 
 ## Görev 8: Kasa, kimlik ve anahtar yeri
 
@@ -456,9 +456,9 @@ Telefonlarda, sırayla; her kurulumdan önce sorulur. Ürün sahibi 1 Ocak 2027�
 - [x] **iPhone, Apple ile:** 0.9.0 TestFlight’tan, görevler yerinde mi bakılır, sonra giriş. Apple’ın belgeye koyduğu sayı sunucudan geçer, bütün işler gider
 
   1 Ocak 2027: 0.7.0’dan 0.9.0’a geçişte görevler yerinde kaldı. İki iPhone aynı dakikada Apple ile girdi: ayrı iki hesap açıldı, kayıtlar tek seferde gitti, veritabanında ve günlükte okunur e-posta yok
-- [ ] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
+- [x] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
 
-  1 Ocak 2027: **çalıştı.** Google iPhone’daki hesaba eklendi, boş Redmi aynı Google ile girdi: yeni hesap açılmadı, anahtar Drive’dan geldi, açık görev sayısı iki telefonda aynı. İki platform aynı gizli yeri görüyor. Görevlerin tek tek karşılaştırılması kaldı
+  1 Ocak 2027: **çalıştı.** Google iPhone’daki hesaba eklendi, boş Redmi aynı Google ile girdi: yeni hesap açılmadı, anahtar Drive’dan geldi, açık görev sayısı iki telefonda aynı. İki platform aynı gizli yeri görüyor. Ürün sahibi görevleri iki telefonda karşılaştırdı, aynılar
 - [ ] **Yeni iPhone’a geçiş:** Redmi’de bütün işler göründükten ve yedek Mim’in dışında durduktan sonra, **yalnız onayınla**, iPhone’daki Mim silinip yeniden kurulur ve Apple ile girilir. Görevler ve anahtar iCloud’dan gelir
 - [ ] Bir gün iPhone ve Redmi’de kullanım: internetsiz yazma, iki telefonda aynı işi bitirme, çıkış ve yeniden giriş
 - [x] Ayşe isterse kendi iPhone’unda Apple ile girer (ortak liste 9b’de gelir). Sonra `MIM_YENI_KAYIT` `kapali` olur. 1 Ocak 2027: girdi, yeni kayıt kapatıldı
