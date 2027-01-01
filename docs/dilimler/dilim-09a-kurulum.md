@@ -207,16 +207,19 @@ Adımlar:
 
 - [x] **Sen:** adresi seç. Depoya yazılmaz; `~/Mim-imza/sunucu.env` ve sonra `uygulama.json` içinde durur. 1 Ocak 2027: seçildi. Test ortamının joker kaydının dışında olduğu için Cloudflare’e kendi A kaydı eklendi (proxy kapalı); sunucuyu gösterdiği denetlendi
 - [x] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web ve iOS istemcileri (Android’de belge Web istemcisi adına verilir, onunki gerekmez); `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
-- [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
+- [x] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
 - [x] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
 
   1 Ocak 2027: yapıldı. 12 test adresinin yanıt kodu, yönlendirmesi ve güvenlik başlıkları dağıtımdan öncekiyle aynı; bütün hizmetler sağlıklı, izlemede uyarı yok. `omvila-kenar` açık ve içinde yalnız Caddy var; varsayılan çıkışı Omvila’nın ağında kaldı. Geri dönüş için önceki commit yeniden dağıtılır; ayarın eski kopyası sunucuda `staging.env.bak-20270101-ek`.
 
-- [ ] **Onay:** sunucuda Mim’i kurmak:
+- [x] **Onay:** sunucuda Mim’i kurmak:
   1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
-  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH ayarındaki `AllowUsers` satırına eklenir. Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
-  3. Yedek zamanlayıcısı
-- [ ] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
+  2. `mim` kullanıcısı: kabuğu `/bin/sh`, parolası ve Docker yetkisi yok; SSH izni ayrı dosyayla eklenir (`/etc/ssh/sshd_config.d/01-mim.conf`, `AllowUsers mim`; izinler birikir, Omvila’nın dosyasına dokunulmaz). Önce `sshd -t`, sonra yeniden yükleme; açık `deploy` oturumu kapatılmadan ikinci bir `deploy` bağlantısı denenir Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
+  3. Yedek zamanlayıcısı konur; Mim ilk kez açılınca başlatılır (`systemctl enable --now mim-yedek.timer`)
+- [x] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
+
+  1 Ocak 2027: denendi. On bir komut biçimi, sftp, terminal ve iki yönde kapı yönlendirme reddedildi; `mim` `sudo` ile yalnız `dagit`’i çalıştırabiliyor. Anahtar dosyası root’undur, `mim` kendi kısıtını değiştiremez. `deploy` girişi ve Omvila’nın adresleri önceki gibi.
+
 - [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur
 - [ ] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
 - [ ] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır
