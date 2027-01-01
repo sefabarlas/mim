@@ -1,12 +1,12 @@
 # Yapım planı: Dilim 9b, ortak liste
 
-1 Oca 2027 · @Sefa Barlas · **Onay bekliyor**
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodlama aşağıdaki denemeyi bekliyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
 Bu planın sonunda bir listeyi bağlantı göndererek bir kişiyle birlikte kullanırsın. Ortak listedeki iş iki telefonda da görünür, hatırlatır ve biri bitirince öbüründe de biter. Kişisel görevlerin karşıya hiç gitmez. Birlikte kullanmayan için hiçbir şey değişmez.
 
-**Dayanak:** [Birlikte](../urun/birlikte.md), [Mim sunucusu](../sunucu.md), [9a sözleşmesi](dilim-09a-sunucu.md#sözleşme), [onaylı 20 ekran](../../design/ekranlar/README.md). Çelişirse bunlar geçerlidir; aşağıdaki karar tablosu onaylanınca onlara işlenir.
+**Dayanak:** [Birlikte](../urun/birlikte.md), [Mim sunucusu](../sunucu.md), [9a sözleşmesi](dilim-09a-sunucu.md#sözleşme), [onaylı 20 ekran](../../design/ekranlar/README.md). Çelişirse bunlar geçerlidir; aşağıdaki karar tablosu onlara işlendi.
 
 **Mimari:** Sunucuda kişisel alanın yanına iki üyeli **ortak alan** gelir; ikisi aynı istekleri kullanır. Telefonda her kayıt ya kişisel ya ortaktır. Eşitleyici iki alanı birlikte okur, tek işlemde birleştirir, sonra gönderir. Bir iş alan değiştirince önce yeni yerine yazılır, sonra eskisinden silinir; yarıda kalan taşıma işi iki yerde gösterebilir ama kaybetmez.
 
@@ -23,9 +23,11 @@ kişisel alan (yalnız senin telefonların)   ortak alan (ikiniz)
 
 **Kodlamadan önce:** 9a’nın [bir günlük kullanım denemesi](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış) sunucudan doğrulanır. iPhone’un yazdığı iş hesaba gitmiyorsa önce o düzeltilir; ortak liste aynı yolun üstüne kurulur.
 
-## Onayınla kesinleşecek kararlar
+> 1 Ocak 2027, 23.57: iPhone 23.51’de açıldı ve hesabı okudu; yazdığı bir iş sunucuya daha hiç gelmedi. Okuma doğrulandı, yazma doğrulanmadı.
 
-Tasarımda yazmayan veya onu netleştiren seçimler. İstemediğini söylemen yeter.
+## Onaylanan kararlar
+
+Tasarımda yazmayan veya onu netleştiren seçimler. Ürün sahibi 1 Ocak 2027’de onayladı.
 
 | Soru | Seçilen | Neden |
 | --- | --- | --- |
@@ -187,7 +189,7 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 **Verdiği:** “Sözleşmeye eklenenler”deki `/v1` istekleri. `internal sealed class Davet(NpgsqlDataSource, TimeProvider)`: `AcAsync`, `YenileAsync`, `IptalAsync`, `BakAsync`, `KatilAsync`, `BirakAsync`.
 
-- [ ] Onaylanan kararlar `birlikte.md` ve `sunucu.md`’ye işlenir; `sunucu.md`’deki istek tablosu bu sözleşmeye uydurulur, “aynı kimlikle yazılır” cümlesi 5. kurala göre düzeltilir
+- [x] Onaylanan kararlar `birlikte.md` ve `sunucu.md`’ye işlenir; `sunucu.md`’deki istek tablosu bu sözleşmeye uydurulur, “aynı kimlikle yazılır” cümlesi 5. kurala göre düzeltilir
 - [ ] Test yaz: aç, bak, katıl; iki kişi de yazar ve birbirinin yazdığını okur, üçüncü kişi aynı istekte 404 `yok` alır
 - [ ] Test yaz: `bak` iki kez çağrılınca davet harcanmaz; ikinci kişi katılınca üçüncüye `davet_yok`
 - [ ] Test yaz: yanlış kanıt, 24 saati dolan, yenilenen, iptal edilen ve olmayan davetin yanıtları birebir aynı
@@ -378,6 +380,6 @@ Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 
 ## Senden gerekecekler
 
-1. Bu planın onayı.
+1. Bu planın onayı. 1 Ocak 2027: verildi.
 2. Kodlamadan önce: iPhone’unda “Deneme” adlı bir iş yazıp Mim’i bir dakika açık tutmak ve haber vermek.
 3. Görev 13’te: Apple’daki yetki, iki iPhone’un yedeği, Ayşe ile birlikte yarım saatlik deneme.

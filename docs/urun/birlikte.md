@@ -1,6 +1,6 @@
 # Dilim 9 tasarımı: Birlikte
 
-27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı; sunucusu kurulmadı ve telefonda denenmedi. 9b’nin ekranları da onaylandı (1 Ocak 2027); [planı](../dilimler/dilim-09b-ortak-liste.md) onay bekliyor. 10’un ekranları ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
+27 Ara 2026 · Durum: **onaylandı** (27 Aralık 2026). Dilim 9a’nın ekranları ve planı da onaylandı, kodu yazıldı, sunucusu 1 Ocak 2027’de kuruldu; telefon denemeleri sürüyor. 9b’nin ekranları da onaylandı (1 Ocak 2027); [planı](../dilimler/dilim-09b-ortak-liste.md) da aynı gün onaylandı. 10’un ekranları ayrıca onaya gelir. Arkasındaki sunucu: [sunucu.md](../sunucu.md).
 
 Bu belge [ilk sürümün](ilk-surum.md) ve [Söyle’nin](soyle.md) üstüne gelen davranışı anlatır. Burada yazmayan her şey eskisi gibidir.
 
@@ -53,12 +53,12 @@ Görevleri açan anahtar ilk girişte senin Google veya iCloud hesabına, yalnı
 ### Bağlanma
 
 1. Listeler’de bir listeyi açar, **Birlikte kullan**’a basarsın. Girmediysen önce giriş çıkar, sonra Mim adını sorar.
-2. Bir davet bağlantısı çıkar, istediğin uygulamadan gönderirsin. Tek kullanımlıktır ve 24 saat geçer.
+2. Bir davet bağlantısı çıkar, istediğin uygulamadan gönderirsin. Tek kullanımlıktır ve 24 saat geçer. Liste o anda şifreli olarak ortak alana geçer ki katılan, senin telefonun kapalıyken de listeyi görsün; katılana kadar yalnız sen açabilirsin. İptal edersen kişisel listene döner.
 3. Ayşe bağlantıya dokunur, girer, adını yazar, **Katıl** der. İki telefonda da “Ayşe katıldı” / “Sefa ile birliktesin” yazar.
 
 Davet edenin ve listenin adı girişten sonra görünür, çünkü girmeyen Mim hiçbir yere bağlanmaz. Ayşe’de de “Ev” adlı bir liste varsa ikisi ayrı durur; birleşselerdi kişisel görevleri paylaşılırdı.
 
-İkinci bir listeyi paylaşmak için yeniden davet gerekmez. Paylaşmadan önce Mim ne olacağını söyler: “Bu listedeki 12 görev Ayşe’nin telefonunda da görünecek.” Tamamlananlar ve çöptekiler gitmez.
+İkinci bir listeyi paylaşmak için yeniden davet gerekmez. Paylaşmadan önce Mim ne olacağını söyler: “Bu listedeki 12 görev Ayşe’nin telefonunda da görünecek.” Tamamlananlar ve çöptekiler gitmez; eskiden tamamlanmış bir işi ortak listede yeniden açarsan o da ortak olur.
 
 ### Kim yapacak
 
@@ -109,7 +109,9 @@ Cümleler ada ek getirmeyecek biçimde kurulur; “Ayşe’ye”, “Sefa’nın
 
 ### Ayrılma
 
-**Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucudaki şifreli kopya silinir. Tek bir listeyi paylaşmaktan çıkarmak da böyledir.
+**Birlikte kullanmayı bırak** iki tarafta da vardır, onay ister, karşı tarafın iznini istemez. Ortak listeler iki telefonda da kişisel liste olarak kalır; kimse öbürünün görevlerini silemez. O andan sonra hiçbir değişiklik gidip gelmez, sunucudaki şifreli kopya silinir. Bırakan taraf önce kendi değişikliklerini gönderir; öbüründe, telefonuna en son ne geldiyse o kalır. Tek bir listeyi paylaşmaktan çıkarmak da böyledir, yalnız sunucudaki kopyası karşı taraf listeyi alınca silinir.
+
+Katılmak, daveti iptal etmek ve bırakmak internet ister. Ortak listeyi silmenin ve ortaklıktan çıkarmanın “Geri al”ı yoktur, önce sayfa sorar. Hesaptan çıkmak bırakmak değildir: aynı hesaba girince ortaklık sürer, başka hesaba girilirse listeler kişisel olur.
 
 **Ortak listeyi silmek** listeyi iki telefondan da kaldırır. İçindeki görevler silinmez, ikisinde de listesiz ve kişisel kalır. Mim bunu silmeden önce söyler ve **Yalnız ortaklıktan çıkar** seçeneğini de verir. (Ürün sahibi ekranlarla birlikte onayladı, 1 Ocak 2027.)
 
@@ -155,7 +157,7 @@ Bedeli: Google veya iCloud hesabını ele geçiren biri görevlerini de okuyabil
 **Yedek dosyası** bugünkü gibi alınmaya devam eder; eşitleme yedeğin yerine geçmez, çünkü yanlışlıkla silinen bir şey bütün telefonlarda silinir. Ortak listeler ve kim yapacağı dosyaya girer, anahtar girmez. Girilmiş telefonda yedek yüklemek:
 
 - kişisel görevleri **bütün telefonlarında** o günkü hâle getirir; Mim bunu yüklemeden önce söyler ve şimdiki hâlin yedeğini alır,
-- bağlı olduğun ortak listelere dokunmaz.
+- bağlı olduğun ortak listelere dokunmaz; bağlı değilsen yedekteki ortak listeler kişisel olarak gelir.
 
 ## Yollar
 
@@ -195,7 +197,7 @@ Diğerleri:
 - **Şifreleme** bilinen bir yöntemle (AES-256-GCM) ve iki telefonda da Google’ın BoringSSL kitaplığıyla yapılır; anahtar Keychain ve Keystore’da durur. Kendi yöntemimiz yazılmaz.
 - **Şema 5** Dilim 9a ile, **yedek biçimi 2** ortak listelerle (9b) gelir. Eski yedekler yüklenmeye devam eder.
 - **İlk eşitleme** parça parça gider, yarıda kalırsa kaldığı yerden sürer. Bitene kadar Ayarlar’da “340 görevden 120’si gönderildi” gibi yazar; Mim o sırada kullanılır.
-- **Bütün telefonlarda uyumlu sürüm gerekir.** Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
+- **Bütün telefonlarda uyumlu sürüm gerekir.** Ortak liste kullanan kişinin 0.9 sürümlü telefonunda eşitleme durur, görevleri yerinde kalır; yoksa ortak listeye geçen işi silinmiş sanardı. Eski sürüm anlamadığı değişikliği atmaz, saklar ve “Mim’i güncelle” der.
 - **Android’e `INTERNET` izni**, iPhone’a anlık bildirim yetkisi ve yeni bir uygulama eklentisi eklenir.
 
 ## Yapım sırası

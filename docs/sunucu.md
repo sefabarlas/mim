@@ -61,7 +61,7 @@ Giriş Google veya Apple iledir; Mim parola tutmaz, e-posta göndermez. Nasıl g
 - **Cihaz:** kişinin bir telefonu. Girişte sunucudan aldığı 256 bitlik jetonla konuşur; sunucuda jetonun yalnız özeti durur, telefonda Keychain veya Keystore’da. Başka telefondan **Hesap** içinde iptal edilebilir.
 - **Alan:** aynı anahtarla şifrelenen veri kümesi. İki türü vardır: **kişisel** (tek üye, bütün telefonları) ve **ortak** (iki üye). Eşitleme ikisinde de aynı koddur; sunucu yalnız üye sayısını denetler.
 
-Görev kişisel listeden ortak listeye taşınınca bir alandan silinip öbürüne aynı kimlikle yazılır. Ortak işe konan etiket kişisel alanda durur.
+Görev ortak listeye taşınınca önce ortak alana aynı kimlikle yazılır, sonra kişiselden silinir. Ortaktan kişisele dönünce yeni kimlik alır; yoksa yarıda kesilen taşımada iki kopya da silinebilirdi. [Bütün kurallar](dilimler/dilim-09b-ortak-liste.md#iki-alanın-kuralları). Ortak işe konan etiket kişisel alanda durur.
 
 ## Anahtarlar
 
@@ -69,9 +69,9 @@ Her alanın AES-256 anahtarını onu açan telefon üretir. Kişisel alanınki g
 
 **Davet:**
 
-1. Sefa’nın telefonu ortak alanın anahtarını üretir. Anahtarı ikinci bir gizle sarar, sarılı hâlini davetle sunucuya koyar.
+1. Sefa’nın telefonu ortak alanın anahtarını üretir. Anahtarı ikinci bir gizle sarar, sarılı hâlini davetle sunucuya koyar. Davet edenin ve listenin adı da aynı gizle sarılıdır.
 2. Gizli, davet bağlantısının `#` işaretinden sonraki kısmındadır. Telefonlar o kısmı sunucuya göndermez.
-3. Ayşe’nin telefonu gizlinin özetiyle katılır, sarılı anahtarı alır ve kendisi açar.
+3. Ayşe’nin telefonu gizliden türeyen bir kanıtla daveti okur, sarılı anahtarı kendisi açar ve Katıl deyince üye olur. Okumak daveti harcamaz.
 4. Davet bir kez kullanılır, 24 saatte biter; kullanılınca sarılı anahtar silinir. Sonradan sızan bağlantı işe yaramaz.
 
 **Yeni telefon:** kişisel anahtar kişinin kendi hesabında durur, sunucudan hiç geçmez:
@@ -81,7 +81,7 @@ Her alanın AES-256 anahtarını onu açan telefon üretir. Kişisel alanınki g
 | Google (Android ve iPhone) | Drive’ın [gizli uygulama alanı](https://developers.google.com/workspace/drive/api/guides/appdata) | Yalnız Mim görür, kullanıcının dosyalarına erişim vermez, Google hassas izin saymaz |
 | Apple (iPhone) | iCloud’da Mim’in kişiye özel veritabanı (CloudKit) | iPhone’dan iPhone’a kendiliğinden gelir |
 
-- Ortak alanların anahtarı kişisel alanın içinde şifreli durur. Kişisel anahtarı alan telefon ortak listeleri de açar.
+- Ortak alanların anahtarı kişisel alanın içinde şifreli durur. Kişisel anahtarı alan telefon ortak listeleri de açar. Kişisel anahtar tamamen kaybolursa ortak liste o hesapta açılamaz; bırakıp yeniden davet edilir.
 - Hesapta veri var ama anahtar bulunamıyorsa yeni anahtar **üretilmez**; üretilirse eski görevler bir daha açılamaz. Mim bekler ve durumu söyler.
 - Her telefon açılışta anahtarın yerinde olduğuna bakar, yoksa kendindekini koyar. İkinci giriş eklenince anahtar oraya da yazılır.
 - Hesap silinince anahtar da o yerlerden silinir.
@@ -100,7 +100,7 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | `alan` | kimlik, tür (kişisel, ortak), oluşma anı, son sıra numarası, anahtarın parmak izi, nesil |
 | `uyelik` | alan, kişi |
 | `ulasti` | alan, cihaz, cihazın aldığı son sıra |
-| `davet` | numara, alan, gizlinin özeti, sarılı anahtar, bitiş anı |
+| `davet` | numara, alan, kanıtın özeti, sarılı anahtar ve önizleme, bitiş anı, katılan |
 | `deger` | alan, kayıt kimliği, alan etiketi, değişiklik zamanı, **şifreli değer**, sıra |
 | `bildirim` | hedef cihaz, şifreli içerik, denenme sayısı, sıradaki deneme anı |
 
@@ -120,8 +120,10 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | `POST /v1/ben/giris` | İkinci giriş yolunu ekler; başka bir Mim hesabında kullanılan giriş eklenemez |
 | `GET /v1/ben`, `DELETE /v1/ben/cihaz/{c}` | Girişlerini ve telefonlarını listeler; çıkış yapar veya birini iptal eder |
 | `PUT /v1/cihaz/bildirim` | Bildirim adresini yeniler |
-| `POST /v1/alan`, `POST /v1/alan/{a}/davet` | Alan ve davet açar |
-| `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı verir |
+| `POST /v1/alan` | Ortak alanı ve ilk daveti birlikte açar; kişi başına en çok bir ortak alan |
+| `POST` ve `DELETE /v1/alan/{a}/davet` | Daveti yeniler; kimse katılmadıysa iptal eder |
+| `POST /v1/davet/{no}/bak` | Sarılı anahtarı ve önizlemeyi verir, daveti harcamaz |
+| `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı siler |
 | `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler |
 | `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; istenirse karşı cihaza bildirim kuyruğa girer |
 | `PUT /v1/alan/{a}/ulasti` | “N’ye kadar aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
