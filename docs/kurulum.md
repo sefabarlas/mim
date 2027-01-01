@@ -94,7 +94,7 @@ Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefonda
 
 ## Sunucu
 
-Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **Henüz kurulmadı.** Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
+Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu;** adresi henüz açılmadı. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
 
 ### Günlük işler
 
@@ -151,7 +151,7 @@ GitHub’da **Settings › Environments › sunucu**: zorunlu onaylayan ürün s
 | `SUNUCU_BILINEN_ANAHTAR` | `ssh-keyscan` çıktısı; parmak izi sunucudakiyle karşılaştırılır |
 | `SUNUCU_SSH_ANAHTARI` | `mim` kullanıcısının özel anahtarı (`~/Mim-imza/sunucu_ssh`); başka yerde kullanılmaz |
 
-İlk imaj itildikten sonra `mim-sunucu` paketi herkese açık yapılır, yoksa sunucu çekemez. İçinde depodaki koddan başka bir şey yoktur.
+`mim-sunucu` paketi herkese açık olmalıdır, yoksa sunucu çekemez; depo herkese açık olduğu için ilk imajda kendiliğinden öyle oldu. İçinde depodaki koddan başka bir şey yoktur.
 
 ## İkon ve açılış ekranı
 

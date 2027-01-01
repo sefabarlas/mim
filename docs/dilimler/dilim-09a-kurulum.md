@@ -220,14 +220,17 @@ Adımlar:
 
   1 Ocak 2027: denendi. On bir komut biçimi, sftp, terminal ve iki yönde kapı yönlendirme reddedildi; `mim` `sudo` ile yalnız `dagit`’i çalıştırabiliyor. Anahtar dosyası root’undur, `mim` kendi kısıtını değiştiremez. `deploy` girişi ve Omvila’nın adresleri önceki gibi.
 
-- [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur
-- [ ] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
+- [x] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur. 1 Ocak 2027: ortam ve değerler kuruldu; paket kendiliğinden herkese açık çıktı
+- [x] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
+
+  1 Ocak 2027: ilk sürüm açıldı. `mim-api` 29 MB, `mim-db` 36 MB; dışarıya açık kapı yok, Omvila’nın Caddy’si Mim’in veritabanına ulaşamıyor. Herkese açık günlükte yalnız “Dağıtıldı” ve commit var
+
 - [ ] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır
 - [ ] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez
 - [ ] **Onay:** Google Cloud’daki Web istemcisine adresi **Authorized JavaScript origins** olarak eklemek; hesap silme sayfasındaki Google düğmesi bunu ister. Sonra düğmenin göründüğüne bakılır
 - [ ] IP’yi dene: iki ayrı ağdan (ev ve telefonun hücresel bağlantısı) giriş sayısı istenir; birinin sınırı dolunca öbürü etkilenmez
 - [ ] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır
-- [ ] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur
+- [x] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur. 1 Ocak 2027: ikisi de geçti; zamanlayıcı açık, ilk kendiliğinden yedek 2 Ocak 03.45
 - [ ] **Onay:** izlemeye adresi eklemek (`staging.env`’de `UPTIME_CHECK_URL` listesi). Mim 6 dakika durdurulur, uyarı e-postası gelir, açılınca “düzeldi” gelir
 - [ ] Bir gün sonra `durum`: gece yedeği alınmış, bellek sınırların altında
 
