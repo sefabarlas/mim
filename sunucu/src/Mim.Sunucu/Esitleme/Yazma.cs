@@ -163,6 +163,13 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
 
         await IsaretleriYazAsync(baglanti, alan, isaretler, simdi, iptal);
         await DegerleriYazAsync(baglanti, alan, yazilacak, iptal);
+        if (yazilacak.Count > 0 && await baglanti.TekAsync(
+            $"select 1 from deger where alan = $1 and kayit = any($2) and veri is not null group by kayit having count(*) > {Sinir.KayitBasinaAlan} limit 1",
+            [alan, yazilacak.Select(y => y.Deger.Kayit).ToArray()], iptal) is not null)
+        {
+            return Hata.GecersizIstek;
+        }
+
         await baglanti.YazAsync("update alan set son_sira = $2, bayt = $3, iz = $4 where id = $1", [alan, sira, bayt, istek.Iz], iptal);
 
         // 4. Sunucuda kalan, gönderilenden farklıysa telefona döner.

@@ -27,6 +27,7 @@ void main() {
     klasor,
     simdi: () => simdi,
     surum: '0.7.0',
+    onceEsitle: () async => true,
     yuklendi: () async => yuklenen++,
   );
 

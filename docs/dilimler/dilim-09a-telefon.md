@@ -255,8 +255,8 @@ Rastgele deneme artık çöp temizliğini de yapıyor, alt görevlerin ve geri g
 
 Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımda görülmez:
 
-- [ ] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
-- [ ] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
+- [x] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
+- [x] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
 - [ ] Görev 13’te: çok yavaş bağlantıda ilk indirme 20 saniyelik sınıra takılıp baştan başlıyor mu; 5.000 kayıtla birleştirme telefonda ne kadar sürüyor
 - [ ] Adı açılamayan işin alt görevleri: şimdi siliniyor, saklanmalı
 
@@ -268,13 +268,21 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 - **Google:** paketin üst katmanı tek kullanımlık sayıyı uygulama ömründe bir kez alıyor; sunucu her girişte yenisini ister. Bu yüzden platform arayüzü doğrudan kullanılır, `init` her girişten önce yeni sayıyla çağrılır. Sürümler sabittir.
 - **Drive:** gizli uygulama alanında anahtar başına bir dosya; adı `iz`’in başını taşır. Yazınca geri okunup karşılaştırılır. Hesapta veri yokken birden çok anahtar varsa en eskisi alınır.
 - **iCloud:** kişiye özel CloudKit veritabanında, `encryptedValues` içinde. Yetki dosyasında ortam Production’dır: geliştirme ortamına konan anahtar mağaza sürümünde bulunamazdı.
+- **iPhone’da Google:** paket Drive’ı hesaba göre seçmez, telefonda açık olan oturumu kullanır; ağ yokken de izin yokmuş gibi yanıt verir. Mim önce açık oturuma bakar: başka hesabınsa kullanmaz, bakamıyorsa “ulaşılamadı” der.
+- **Keychain uygulama silinince boşalmaz.** Yeniden kurulan Mim’de kasa dolu, `hesap` satırı boş olur; Görev 9’daki “ikisi tutmuyorsa temizlenir” kuralı bunu da kapsar.
 - E-posta yalnız kasada durur; Drive’ı doğru hesapla sessizce açmak için gerekir, hiçbir yere gönderilmez.
 
-- [ ] Test yaz: iki dosyadan `iz`’e uyanı bulunur; hiçbiri uymuyorsa `null`; bozuk dosya atlanır; aynı anda koyan iki telefon tek anahtarda anlaşır
-- [ ] Test yaz: Drive izni verilmezse sonuç “izin yok”, ağ koparsa “ulaşılamadı”; ikisi karışmaz
-- [ ] Kotlin ve Swift testleri: kasa yazıp okur, bozuk kasa boş sayılır
-- [ ] Emülatör ve simülatör: kasa, uygulama yeniden açılınca durur. Google ve iCloud gerçek hesap ister, Görev 13’tedir
-- [ ] Commit: `feat(hesap): kasa, Google ve Apple girişi, anahtar yeri`
+- [x] Test yaz: iki dosyadan `iz`’e uyanı bulunur; hiçbiri uymuyorsa `null`; bozuk dosya atlanır; aynı anda koyan iki telefon tek anahtarda anlaşır
+- [x] Test yaz: Drive izni verilmezse sonuç “izin yok”, ağ koparsa “ulaşılamadı”; ikisi karışmaz
+- [x] Kotlin ve Swift testleri: kasa yazıp okur, bozuk kasa boş sayılır
+- [x] Emülatör ve simülatör: kasa, uygulama yeniden açılınca durur (28 Aralık 2026). Google ve iCloud gerçek hesap ister, Görev 13’tedir
+- [x] Commit: `feat(hesap): kasa, Google ve Apple girişi, anahtar yeri`
+
+**Bağımsız inceleme (28 Aralık 2026):** yedi bulgu, hepsi düşen testle gösterilip düzeltildi; ikisi yalnız yerel kodda, gerçek hesapla Görev 13’te denenir (iCloud’un 20 saniye sınırı, Android’de Drive penceresini kapatmak). Öne çıkanlar:
+
+- Google paketi aynı anda tek istek kaldırıyor; üst üste gelince giriş hiç bitmiyordu. İstekler artık sıraya girer.
+- iPhone, geri alınmış izinden sonra da bir saate kadar eski jetonu veriyordu. Drive jetonu geri çevirince oturum kapanır, izin yeniden sorulur.
+- Android’de kasanın anahtarı yenilenirken yazma yarıda kalırsa eldeki oturum açılamaz oluyordu. Anahtarın artık iki yeri var; eskisi, yeni dosya durana kadar silinmez.
 
 ## Görev 9: Hesap işlemleri
 
@@ -282,65 +290,158 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 
 Giriş sırası: sayı → Google veya Apple penceresi → Drive izni → `POST /v1/giris` → anahtarı bul → gerekiyorsa “Görevlerin birleşecek” → eşitle. İzin, sunucuda hesap açılmadan alınır; vazgeçen veya izin vermeyen kişiden geriye hiçbir şey kalmaz.
 
-- [ ] Test yaz: izin yok, vazgeç, ağ koptu, kayıt kapalı: her birinde kasa ve `hesap` boş; sunucuda telefon kaydı yok
-- [ ] Test yaz: birleşme sorusu yalnız telefonda açık görev ve hesapta veri varken çıkar; sayı, yedek özetindeki açık görev sayımıdır
-- [ ] Test yaz: girişten sonraki ilk okumada hesapta kalıcı silinmiş görünen, ama bu telefonda duran iş canlandırılır ve öbür telefona da döner
-- [ ] Test yaz: hesapta veri var, anahtar yok: `Acilamadi`; yeni anahtar üretilmez, hiçbir şey gönderilmez
-- [ ] Test yaz: `cik(sil: true)`: telefonda görev, hatırlatma ve değişiklik işareti kalmaz, **sunucuya hiçbir silme gitmez**, öbür telefonda görevler durur, yeniden girince hepsi gelir
-- [ ] Test yaz: `cik(sil: false)` sonra düzenle, sil, yeniden gir: değişiklikler ve silme gider, kaybolan yok; internetsizken de çıkılır
-- [ ] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur
-- [ ] Test yaz: `hesapSil` sunucuda başarılı olmadan telefonda bir şey değişmez; sonra anahtar Drive ve iCloud’dan da silinir
-- [ ] Test yaz: `googleEkle`: önce bağlanır, sonra anahtar konur; bağlanamazsa Drive’a yazılmaz. Anahtar konamazsa sonraki açılışta konur
-- [ ] Test yaz: `sifirla` sonrası telefondaki görevler yeni anahtarla gider; öbür telefon `bastan` alıp yeni anahtarı bulur
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap`
-- [ ] Commit: `feat(hesap): giriş, çıkış, silme ve sıfırlama`
+- [x] Test yaz: izin yok, vazgeç, ağ koptu, kayıt kapalı: her birinde kasa ve `hesap` boş; sunucuda telefon kaydı yok
+- [x] Test yaz: birleşme sorusu yalnız telefonda açık görev ve hesapta veri varken çıkar; sayı, yedek özetindeki açık görev sayımıdır
+- [x] Test yaz: girişten sonraki ilk okumada hesapta kalıcı silinmiş görünen, ama bu telefonda duran iş canlandırılır ve öbür telefona da döner
+- [x] Test yaz: hesapta veri var, anahtar yok: `Acilamadi`; yeni anahtar üretilmez, hiçbir şey gönderilmez
+- [x] Test yaz: `cik(sil: true)`: telefonda görev, hatırlatma ve değişiklik işareti kalmaz, **sunucuya hiçbir silme gitmez**, öbür telefonda görevler durur, yeniden girince hepsi gelir
+- [x] Test yaz: `cik(sil: false)` sonra düzenle, sil, yeniden gir: değişiklikler ve silme gider, kaybolan yok; internetsizken de çıkılır
+- [x] Test yaz: kasa ile `hesap` satırındaki `cihaz` tutmuyorsa ikisi de temizlenir, görevler durur, durum `Girilmedi` olur. `hesap` satırı hiç yokken dolu kasa da böyledir (iPhone’da silinip yeniden kurulan Mim). Telefon kasayı o an açamıyorsa (`KasaHatasi`) hiçbir şey temizlenmez
+- [x] Test yaz: `hesapSil` sunucuda başarılı olmadan telefonda bir şey değişmez; sonra anahtar Drive ve iCloud’dan da silinir
+- [x] Test yaz: `googleEkle`: önce bağlanır, sonra anahtar konur; bağlanamazsa Drive’a yazılmaz. Anahtar konamazsa sonraki açılışta konur
+- [x] Test yaz: `sifirla` sonrası telefondaki görevler yeni anahtarla gider; öbür telefon `bastan` alıp yeni anahtarı bulur
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap`
+- [x] Commit: `feat(hesap): giriş, çıkış, silme ve sıfırlama`
+
+**Planda yazmayan, yaparken seçilenler:**
+
+- Drive’a ve iCloud’a girişten önce bir kez bakılır; kapalı veya ulaşılamıyorsa sunucuda hesap hiç açılmaz. Sunucudan sonra bir şey ters giderse yalnız bu telefonun kaydı silinir, hesap silinmez: o arada başka telefon girmiş olabilir.
+- Anahtar bulunamasa da “Görevlerin birleşecek” önce sorulur; anahtar sonra gelince ayrıca sorulmaz.
+- Birleşme sorusu açıkken Mim kapanırsa girilmemiş sayılır.
+- Bulunamayan anahtar Mim açılınca ve değiştiği eşitlerken öğrenilince bir kez, pencere açmadan aranır (`esitle`); o an ulaşılamadıysa sonraki eşitlemede yeniden.
+- Eklenen üç işlem: `esitle()`, `tazele()` (telefonları ve girişleri yeniler, çıkmış telefonların adını kaldırır), `anahtariKoru()` (anahtar yerinde yoksa sessizce koyar; Görev 10 günde bir çağırır).
+- Telefonun adı Android’de ayarlardaki cihaz adı, iPhone’da “iPhone”dur.
+- `Girilmis.bekleyen`, hâl ne olursa olsun gönderilmemiş kayıt sayısıdır; anahtar yokken her şey gönderilmemiş sayılır. Çıkış uyarısı (Görev 11) buna bakar.
+- İnternetsiz çıkan telefonun kaydı sunucuda kalır; öbür telefondan çıkarılabilir.
+- Apple ile giren telefon, hesaba başka telefonda eklenen Google’ın adresini bilmez. Hesap oradan silinirse Drive’daki anahtar durur; açtığı bir şey kalmamıştır.
+
+**Bağımsız inceleme (28 Aralık 2026):** yedi bulgu, hepsi düşen testle gösterilip düzeltildi. Öne çıkanlar:
+
+- **Sıfırdan başla**, anahtar o arada Drive’a dönmüşse açılabilecek kopyayı silerdi. Artık önce anahtar yeniden aranır; bulunursa hiçbir şey silinmez.
+- iPhone’da Google ile girilince, hesapta Apple da varsa anahtar o telefonun iCloud’una da konurdu; telefon başkasınınsa onun iCloud’una. Artık yalnız Apple ile girilen telefonda iCloud’a bakılır ve yalnız hesabın kendi anahtarı silinir.
+- **Google’ı da ekle** derken yanıt kaybolursa hesap bağlanır ama anahtar Drive’a hiç konmazdı.
 
 ## Görev 10: Bekçi ve yedek
 
 **Kullandığı:** `Esitleyici.esitle`. **Verdiği:** `esitlemeBekcisiSaglayici`.
 
-- [ ] Test yaz: girilmemişken hiçbir tetikte ağ isteği yok (`HttpOverrides` istek görünce testi düşürür); uygulama baştan sona dolaşılır
-- [ ] Test yaz: yazınca 2 saniye sonra bir kez; arka plana geçince hemen; öne gelince hemen; açıkken dakikada bir; hata sonrası 5, 15, 60 ve 300 saniye; `yavasla` süresine uyar
-- [ ] Test yaz: gelen iş hatırlatmayı ve widget’ı kurar; öbür telefonda biten işin hatırlatması kalkar
-- [ ] Test yaz: günde bir kez anahtarın yerinde olduğuna sessizce bakılır; yoksa konur; Drive izni düşmüşse pencere açılmaz, hata gösterilmez
-- [ ] Test yaz: girilmişken yedek yüklemek önce eşitler (olmazsa sürer), sonra öbür telefonu dosyadaki hâle getirir; dosyada olmayan iş orada da gider, silinmiş olan geri gelir
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/app test/features/yedek`
-- [ ] Commit: `feat(esitleme): kendiliğinden eşitleme ve yedek`
+- [x] Test yaz: girilmemişken hiçbir tetikte ağ isteği yok (`HttpOverrides` istek görünce testi düşürür); uygulama baştan sona dolaşılır
+- [x] Test yaz: yazınca 2 saniye sonra bir kez; arka plana geçince hemen; öne gelince hemen; açıkken dakikada bir; hata sonrası 5, 15, 60 ve 300 saniye; `yavasla` süresine uyar
+- [x] Test yaz: gelen iş hatırlatmayı ve widget’ı kurar; öbür telefonda biten işin hatırlatması kalkar
+- [x] Test yaz: günde bir kez anahtarın yerinde olduğuna sessizce bakılır; yoksa konur; Drive izni düşmüşse pencere açılmaz, hata gösterilmez
+- [x] Test yaz: girilmişken yedek yüklemek önce eşitler (olmazsa sürer), sonra öbür telefonu dosyadaki hâle getirir; dosyada olmayan iş orada da gider, silinmiş olan geri gelir
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/app test/features/yedek`
+- [x] Commit: `feat(esitleme): kendiliğinden eşitleme ve yedek`
+
+**Planda yazmayan, yaparken seçilenler:**
+
+- Çıkarken yalnız gönderilecek bir şey varsa eşitlenir. Bildirim perdesini indirmek veya izin penceresi çıkmak “çıkmak” sayılmaz.
+- Mim arkadayken kendiliğinden eşitlemez; öne gelince hemen eşitler.
+- Yazmak, öne gelmek ve girmek 5, 15, 60, 300 saniyelik beklemeyi baştan başlatır. Sunucunun “yavaşla” dediği süre yine beklenir, ama en çok 15 dakika; telefonun saati geri alınırsa bekleme biter.
+- Ayar değişikliği de yazma gibi 2 saniye sonra gider.
+- Anahtara, Mim açılınca ve gün dönünce, internete ulaşılan ilk eşitlemeden sonra bakılır. Konamazsa Mim’in sonraki öne gelişinde yeniden denenir.
+- Yedek yüklerken eşitleme en çok 15 saniye beklenir. Bitmezse yükleme sürer ve dosyadaki her şey yeni değişiklik sayılır: öbür telefonda yapılmış, burada bilinmeyen silme ve düzenleme yüklenenin üstüne yazmaz. Öbür telefonun yazdığı, bu telefonun bilmediği yeni işler sonradan gelir, silinmez.
+- Derlemede verilecek adlar: `MIM_SUNUCU`, `MIM_GOOGLE_SUNUCU`, `MIM_GOOGLE_IPHONE` (Görev 12). Biri eksikse veya adres `https` değilse Mim hesapsız çalışır.
+- Düzeltilen eski eksik: yazılan işin “gönderilecek” işareti, bekleyen sayısını izleyen ekrana haber vermiyordu.
+- iPhone, çıkılan uygulamayı birkaç saniyede durdurur. Son değişikliğin yetişip yetişmediğine Görev 13’te telefonda bakılır.
+- Hesap doluysa, Mim eskiyse veya kişinin bir şey yapması bekleniyorsa beş dakikada bir denenir. Dolu hesapta yer açılıp açılmadığına bütün paketle değil tek kayıtla bakılır.
+- Sunucunun geçersiz bulduğu paket 15 dakika yeniden gönderilmez; o sürede okuma sürer.
+
+**Bağımsız inceleme (28 Aralık 2026):** Beş önemli, altı küçük bulgu çıktı; biri dışında hepsi düzeltildi. Her düzeltme geri alındığında testinin düştüğü görüldü. Önemliler:
+
+- İnternetsiz yüklenen yedekteki iş, öbür telefonda önceden yapılmış bir silme sonradan öğrenilince kayboluyordu.
+- Hesap başka telefonda sıfırlanınca veya Google eklenince anahtar yerine konamazsa yeniden denenmiyordu.
+- Anahtar aranırken sunucunun “yavaşla” dediği süre beklenmiyordu.
+- Dolu hesaba her dakika bütün paket yeniden gidiyordu.
+- Beklemenin üst sınırı yoktu; geçersiz paket her tetikte yineleniyordu; dolu hesapta büyük bulunan silme paketi küçülmüyordu.
+
+Düzeltilmeyen: Mim arkadayken donan bir istek, öne gelince yapılacak eşitlemeyi 20 saniyelik süresi dolana kadar bekletebilir. Görev 13’te telefonda bakılır.
 
 ## Görev 11: Ekranlar
 
 **Sonuç:** Tuvaldeki 16 hesap ekranı ve BugunIlk’teki giriş cümlesi, yukarıdaki yazılarla.
 
-- [ ] Test yaz: Ayarlar’daki Hesap satırının sekiz değeri (onaylı “Eşitlendi” ve “3 bekliyor” ile); sunucu adresi olmayan derlemede satır ve giriş cümlesi görünmez
-- [ ] Test yaz: “340 görevden 120’si gönderildi”: ek her sayıda doğru (1’i, 3’ü, 6’sı, 9’u, 10’u, 40’ı, 100’ü, 1.000’i)
-- [ ] Test yaz: Android’de yalnız Google, iPhone’da önce Apple; düğmeye iki kez basınca tek giriş başlar; pencere kapanınca ekran eski hâline döner
-- [ ] Test yaz: BugunGeliyor yalnız görevsiz telefonda; gelirken görev yazılabilir; bitince saatli iş varsa ve izin yoksa hatırlatma uyarısı görünür
-- [ ] Test yaz: “Yine de sil” ve “Bu telefondan sil” ayrı alt sayfalardadır; bekleyen varken doğru olan açılır
-- [ ] Test yaz: YedekYukleHesap yalnız girilmişken; not alanı 20.000 harfte durur, daha uzun eski not kısaltılmaz
-- [ ] Test yaz: 2 kat yazı, ekran okuyucu etiketleri, en az 48 dokunma alanı
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap test/features/ayarlar test/features/bugun`
-- [ ] Golden: hepsi açık ve koyu; tuvalle karşılaştır, farkları `dilim-09a-tasarim-karsilastirma.md` içine yaz
-- [ ] Commit: `feat(hesap): giriş ve hesap ekranları`
+- [x] Test yaz: Ayarlar’daki Hesap satırının sekiz değeri (onaylı “Eşitlendi” ve “3 bekliyor” ile); sunucu adresi olmayan derlemede satır ve giriş cümlesi görünmez
+- [x] Test yaz: “340 görevden 120’si gönderildi”: ek her sayıda doğru (1’i, 3’ü, 6’sı, 9’u, 10’u, 40’ı, 100’ü, 1.000’i)
+- [x] Test yaz: Android’de yalnız Google, iPhone’da önce Apple; düğmeye iki kez basınca tek giriş başlar; pencere kapanınca ekran eski hâline döner
+- [x] Test yaz: BugunGeliyor yalnız görevsiz telefonda; gelirken görev yazılabilir; bitince saatli iş varsa ve izin yoksa hatırlatma uyarısı görünür
+- [x] Test yaz: “Yine de sil” ve “Bu telefondan sil” ayrı alt sayfalardadır; bekleyen varken doğru olan açılır
+- [x] Test yaz: YedekYukleHesap yalnız girilmişken; not alanı 20.000 harfte durur, daha uzun eski not kısaltılmaz
+- [x] Test yaz: 2 kat yazı, ekran okuyucu etiketleri, en az 48 dokunma alanı
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/hesap test/features/ayarlar test/features/bugun`
+- [x] Golden: hepsi açık ve koyu; tuvalle karşılaştır, farkları `dilim-09a-tasarim-karsilastirma.md` içine yaz
+- [x] Commit: `feat(hesap): giriş ve hesap ekranları`
+
+Yaparken seçilenler (sorulmadı, sen değiştirebilirsin):
+
+- **Onaylı listede olmayan yazılar.** Yer dolu: “Google hesabında (iPhone’da iCloud’da) yer kalmadı. Görevlerini açan anahtar orada durur; biraz yer açıp yeniden dene.” Eski sürüm: “Bu sürümle artık girilmiyor. Mim’i güncelleyip yeniden dene.” Kasa açılamadı: “Telefonun giriş bilgisine ulaşılamadı. Yeniden dene.” Anahtar yine yok: “Anahtar yine bulunamadı. Eski telefonunda Mim’i açıp yeniden dene.” Bir de “Son eşitleme bilinmiyor” ve adı gelmemiş telefon için “Android telefon”.
+- Hiç eşitlenememiş telefon Ayarlar’da “Bekliyor”, Hesap’ta “Görevlerin bekleniyor” yazar. Görevler ilk kez gelirken Hesap da “Görevlerin geliyor” der; çubuk gerçek oranı gösterir.
+- Giriş sürerken düğmeler solar ve “Giriş yapılıyor” yazar. Ekrandan çıkılırsa giriş sürer, ikincisi başlamaz; olmazsa nedeni altta söylenir. Birleşme sorusu gelecekken ekran kapalıysa giriş bırakılır.
+- Çıkış sorusu açıkken gönderilmemiş iş doğarsa ikinci uyarı çıkar. Görevleri silerek çıkmadan önce hesabın durduğu sunucuya sorulur; hesap silinmişse telefondaki kopya silinmez. İnternet yoksa en son bilinene güvenilir.
+- Çıkarılmış telefon hesapta sayılmaz: yedek yüklemek yalnız onu değiştirir.
+- Not sınırı yazılanı değil, sığmayanı keser: araya yapıştırınca notun sonu silinmez. Açıldığında daha uzun olan not o boya kadar düzenlenebilir.
+- `/hesap` hesapsız derlemede Ayarlar’a götürür.
+
+Bağımsız inceleme on bulgu getirdi; dokuzu önce düşen testle düzeltildi. Beşi önemliydi: yedek sorusunun hesabı bilmeden sorulabilmesi, ekrandan çıkınca hatanın yutulması, çıkıp dönünce ikinci işin sıraya girmesi, araya yapıştırınca notun sonunun silinmesi, silinmiş hesaptan silerek çıkınca son kopyanın gitmesi. Düzeltilmeyen, küçük: iPhone Apple ile girmiş ve Google başka telefonda eklenmişse, iCloud dolduğunda yazı Google’ı suçlayabilir.
 
 ## Görev 12: Derleme ayarları ve belgeler
 
-- [ ] Sunucu adresi ve Google istemci kimlikleri derlemede verilir: `--dart-define-from-file`, iPhone’un geri dönüş adresi için depoya girmeyen `ios/Flutter/Hesap.xcconfig`. İkisini de `tool/hesap-ayari.sh`, `~/Mim-imza/uygulama.json` dosyasından üretir. Dosya yoksa Mim hesapsız derlenir
-- [ ] `apk.yml` ve `ios.yml`: aynı dosya GitHub gizli değerinden gelir; eklemeden önce sorulur. Ayar eksikse yayın derlemesi düşer, sessizce hesapsız çıkmaz
-- [ ] Android’e `INTERNET` izni, düz `http` kapalı; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
-- [ ] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `docs/urun/birlikte.md`; “internet yoktur” kuralı “girilmeden internete bağlanmaz” olur. Sürüm 0.9.0
-- [ ] Commit: `chore(hesap): derleme ayarları ve belgeler`
+- [x] Sunucu adresi ve Google istemci kimlikleri derlemede verilir: `--dart-define-from-file`, iPhone’un geri dönüş adresi için depoya girmeyen `ios/Flutter/Hesap.xcconfig`. İkisini de `tool/hesap-ayari.sh`, `~/Mim-imza/uygulama.json` dosyasından üretir. Dosya yoksa Mim hesapsız derlenir
+- [x] `apk.yml` ve `ios.yml`: aynı dosya GitHub gizli değerinden gelir; eklemeden önce sorulur. Ayar eksikse yayın derlemesi düşer, sessizce hesapsız çıkmaz
+- [x] Android’e `INTERNET` izni, düz `http` kapalı; Google paketinin getirdiği `USE_BIOMETRIC` ve `USE_FINGERPRINT` izinleri kaldırılır, giriş onlarsız denenir; iPhone’a Apple ile giriş ve iCloud yetkisi. Test yaz: `kurulum_test.dart` ikisini de denetler
+- [x] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `docs/urun/birlikte.md`; “internet yoktur” kuralı “girilmeden internete bağlanmaz” olur. Sürüm 0.9.0
+- [x] Commit: `chore(hesap): derleme ayarları ve belgeler`
+
+Durum (29 Aralık 2026): kod tarafı tamam. İki şey sende bekliyor:
+
+- `~/Mim-imza/uygulama.json` sunucu adresi belli olunca yazılır, sonra GitHub gizli değeri `MIM_HESAP_AYARI` olur. O zamana kadar `apk.yml` ve `ios.yml` bilerek düşer. `ios.yml` iki ayda bir kendiliğinden de çalışır; bu dal birleşince ilk koşu, değer yoksa düşer.
+- Google girişi parmak izi izinleri olmadan gerçek telefonda denenir (Görev 13).
+
+Yaparken seçilenler:
+
+- Betik eksik veya hatalı ayarda yerelde de düşer; yalnız dosya hiç yoksa hesapsız derlenir. Değerler ekrana yazılmaz, GitHub günlüğünde maskelenir (xcodebuild’in yazdığı biçim de).
+- `apk.yml` artık yalnız interneti değil, paketin bütün izinlerini tam liste olarak denetler.
+- iPhone’da iCloud’un geliştirme ve yayın ortamı ayrıdır; [kurulum.md](../kurulum.md#hesap-ayarı) içinde anlatılır.
+
+Denetlendi: yayın APK’sında `INTERNET` var, parmak izi izinleri yok, düz http kapalı; şifreleme kitaplığı iki pakette de var. iPhone yayın derlemesi imzasız geçti. Betiğin yazdığı dönüş adresi Xcode’un ayarlarında görüldü.
 
 ## Görev 13: Deneme ve kapanış
 
 Bilgisayarda:
 
-- [ ] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test`
-- [ ] Emülatör ve simülatör, deneme sunucusuyla: iki yönde eşitleme, uçak modu, 0.8 verisinin üstüne kurulum. 1.000 görevlik ilk eşitlemenin süresini ve ekranın takılıp takılmadığını buraya yaz
-- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, Kotlin, Swift ve `dotnet test` (29 Aralık 2026: Dart 1.520, sunucu 136, Swift 9 test; Kotlin ve gerçek sunucuyla rastgele deneme de geçti)
+- [x] Emülatör ve simülatör, deneme sunucusuyla: iki yönde eşitleme, uçak modu, 0.8 verisinin üstüne kurulum. 1.000 görevlik ilk eşitlemenin süresini ve ekranın takılıp takılmadığını buraya yaz
+
+  Denendi (29 Aralık 2026). Android 15 emülatöründe yayın derlemesi, iOS 27 simülatöründe hata ayıklama derlemesi; gerçek sunucu kodu ve PostgreSQL bu bilgisayarda. Google penceresi ve Drive sahteydi, gerisi Mim’in kendisi (`tool/deneme-sunucusu.sh`, `test_sunucu/deneme_uygulamasi.dart`).
+
+  | Deneme | Sonuç |
+  | --- | --- |
+  | 1.000 işin ilk gönderimi (emülatör) | 0,46 saniye |
+  | 1.002 işin ilk inişi, telefondaki 5 işle birleşerek (emülatör) | 0,23 saniye; 16 kare, en uzunu 7 ms, takılma yok |
+  | İki telefondaki sayı | İkisinde de 1.007 |
+  | Android’de yazılan iş iPhone’a | Yazınca 2 saniyede gider; açık duran iPhone en geç 1 dakikada alır |
+  | iPhone’da tamamlanan iş Android’e | 45 saniyede kalktı, alarmı da iptal oldu |
+  | Uçak modu | İş telefonda durur, “1 değişiklik bekliyor” yazar; bağlantı dönünce 1 dakika içinde gitti |
+  | 0.8.0 üstüne kurulum | 5 iş, haftalık tekrar ve kurulu alarmlar yerinde |
+
+  Süreler bu bilgisayarın içinde ölçüldü; gerçek telefonda ve internette daha uzun olur. Denenmeyenler: gerçek Google ve Apple girişi, Drive, iCloud, bildirimle hemen gelme (9b).
+
+  Denemede bulunup düzeltilenler: Ayarlar’da “Sürüm 0.8.0” yazıyordu. Hesap ekranı internetsiz açılırsa telefonların listesi bağlantı dönünce de yenilenmiyordu.
+- [x] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+
+  29 Aralık 2026: kritik bulgu yok; iki önemli, beş küçük. Beşi önce düşen testle düzeltildi:
+
+  - **Önemli.** Silerek çıkarken hesaptaki kopyanın bu arada başka telefonda sıfırlandığına bakılmıyordu; son kopya sorulmadan gidebilirdi. Artık hepsi gönderilmemiş sayılır ve yeniden sorulur.
+  - **Önemli.** Yavaş internette, silme onaylandıktan sonra yazılan iş sorulmadan siliniyordu. Artık silinirken yeniden sayılır; çoğalmışsa hiçbir şey silinmez ve yeniden sorulur.
+  - “Eski telefonunda Mim’i bir kez aç” o gün bakılmışsa işe yaramıyordu. Son bakıştan 10 dakika sonra öne gelince yine bakılır.
+  - Google’a veya Apple’a ulaşılamayınca Mim’in sunucusu suçlanıyordu.
+  - İki telefon aynı anda ilk kez girip ayrı anahtar üretirse ikincisine hesabın ayarları gelmiyordu.
+
+  Kalan iki küçük bulgu ekrana yeni yazı ister, [sabah kararlarında](../sabah-kararlari.md#senden-cevap-bekleyen) bekliyor.
 
 Telefonlarda, sırayla; her kurulumdan önce sorulur:
 
-- [ ] Önkoşul: sunucu kurulu; Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema))
+- [ ] Önkoşul: sunucu kurulu; Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması (`Anahtar` türü, şifreli bayt alanı `icerik`; `Mim` bölgesini uygulama kurar) geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema))
 - [ ] **Anahtar denemesi, boş Mim ile:** Redmi’de Google ile giren hesabın anahtarı iPhone’da Google ile gelir. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor**
 - [ ] iPhone’dan iPhone’a Apple ile (ikinci iPhone yoksa Mim silinip yeniden kurularak); Apple’ın belgeye koyduğu sayı sunucudan geçer
 - [ ] Redmi’deki gerçek görevler: önce yedek dosyası alınır ve başka yere kopyalanır; sonra 0.9.0, giriş, iPhone’da girince sayılar ve rastgele 10 iş karşılaştırılır
@@ -352,7 +453,7 @@ Telefonlarda, sırayla; her kurulumdan önce sorulur:
 Hiçbiri Görev 1–7’yi bekletmez.
 
 1. Bu planın onayı.
-2. Görev 8’den önce Apple’da Mim’in kaydına “Sign in with Apple” ve iCloud yetkisi, `iCloud.com.sefabarlas.mim` kabı. Kap sonradan silinemez.
+2. Görev 8’den önce Apple’da Mim’in kaydına “Sign in with Apple”, iCloud ve Push yetkisi, `iCloud.com.sefabarlas.mim` kabı. 28 Aralık 2026’da yapıldı.
 3. Görev 13’ten önce sunucu: alan adı, Omvila’daki Caddy PR’ı ve kurulum; ayrı planla.
 4. İki telefon ve denemede girişler.
 

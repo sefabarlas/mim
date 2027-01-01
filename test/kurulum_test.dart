@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -54,7 +55,7 @@ void main() {
     }
   });
 
-  test('mikrofon izni vardır, internet izni yoktur', () {
+  test('mikrofon izni vardır, nedeni söylenir', () {
     final izinler = [
       for (final e in RegExp(
         r'uses-permission android:name="android\.permission\.(\w+)"',
@@ -62,7 +63,6 @@ void main() {
         e[1],
     ];
     expect(izinler, contains('RECORD_AUDIO'));
-    expect(izinler, isNot(contains('INTERNET')));
 
     final bilgi = oku('ios/Runner/Info.plist');
     for (final (anahtar, metin) in [
@@ -337,10 +337,92 @@ void main() {
     });
   });
 
-  test('yayın paketi internet izni istemez', () {
-    expect(
-      oku('android/app/src/main/AndroidManifest.xml'),
-      isNot(contains('android.permission.INTERNET')),
-    );
+  group('hesap', () {
+    final bildirim = oku('android/app/src/main/AndroidManifest.xml');
+
+    test('Android internete çıkar ama düz http ile çıkmaz', () {
+      expect(bildirim, contains('android.permission.INTERNET'));
+      expect(bildirim, contains('android:usesCleartextTraffic="false"'));
+    });
+
+    test('Google paketinin parmak izi izinleri pakete girmez', () {
+      for (final izin in ['USE_BIOMETRIC', 'USE_FINGERPRINT']) {
+        expect(
+          bildirim,
+          matches(
+            RegExp(
+              'uses-permission\\s+android:name="android.permission.$izin"'
+              r'\s+tools:node="remove"',
+            ),
+          ),
+        );
+      }
+    });
+
+    test('iPhone’da Apple ile giriş ve Mim’in iCloud kabı', () {
+      final yetki = oku('ios/Runner/Runner.entitlements');
+      for (final (anahtar, deger) in [
+        ('com.apple.developer.applesignin', 'Default'),
+        ('com.apple.developer.icloud-services', 'CloudKit'),
+        (
+          'com.apple.developer.icloud-container-identifiers',
+          'iCloud.com.sefabarlas.mim',
+        ),
+      ]) {
+        expect(
+          yetki,
+          matches(
+            RegExp(
+              '<key>$anahtar</key>\\s*<array>\\s*<string>$deger</string>'
+              r'\s*</array>',
+            ),
+          ),
+        );
+      }
+      expect(
+        oku('ios/ExportOptions.plist'),
+        matches(
+          RegExp(
+            r'iCloudContainerEnvironment</key>\s*<string>Production</string>',
+          ),
+        ),
+      );
+    });
+
+    test('Google girişi iPhone’a döner; adresi derleme verir', () {
+      expect(
+        oku('ios/Runner/Info.plist'),
+        matches(
+          RegExp(
+            r'CFBundleURLSchemes</key>\s*<array>\s*'
+            r'<string>\$\(MIM_GOOGLE_DONUS\)</string>\s*</array>',
+          ),
+        ),
+      );
+      for (final d in ['Debug', 'Release']) {
+        final ayar = oku('ios/Flutter/$d.xcconfig');
+        // Ayar dosyası yoksa adres boş kalmaz; varsa sonra gelen geçerlidir.
+        expect(
+          ayar.indexOf('#include? "Hesap.xcconfig"'),
+          greaterThan(ayar.indexOf('MIM_GOOGLE_DONUS = ')),
+        );
+        expect(ayar, contains('MIM_GOOGLE_DONUS = com.sefabarlas.mim.'));
+      }
+    });
+
+    test('ayar dosyaları depoya girmez', () {
+      final disarida = const LineSplitter().convert(oku('.gitignore'));
+      expect(disarida, contains('/hesap.json'));
+      expect(disarida, contains('/ios/Flutter/Hesap.xcconfig'));
+    });
+
+    test('yayın hesapsız çıkmaz', () {
+      for (final d in ['apk', 'ios']) {
+        final akis = oku('.github/workflows/$d.yml');
+        expect(akis, contains('tool/hesap-ayari.sh --zorunlu'));
+        expect(akis, contains(r'MIM_HESAP_AYARI: ${{ secrets.MIM_HESAP'));
+        expect(akis, contains('--dart-define-from-file=hesap.json'));
+      }
+    });
   });
 }

@@ -47,9 +47,10 @@ if (args is ["nesil-yenile"])
     return;
 }
 
-// Sıra önemlidir: günlük en dışta; hız sınırı cihazı tanıdıktan sonra, yanıt vermeden önce.
+// Sıra önemlidir: günlük en dışta; adresin sınırı veritabanına sorulmadan önce, hız sınırı cihazı tanıdıktan sonra, yanıt vermeden önce.
 app.IstekleriYaz();
 app.VekiliTani(ayarlar.VekilAgi);
+app.AdresiSinirla();
 app.UseRouting();
 app.OturumuBul(veri);
 app.UseRateLimiter();

@@ -8,8 +8,11 @@ using Npgsql;
 
 namespace Mim.Sunucu.Ortak;
 
-/// <summary>Dakikada izin verilen istek. Giriş ve girişsiz istekler IP başına, girişliler cihaz başınadır.</summary>
-internal sealed record HizSiniri(int Giris = 10, int Girissiz = 60, int Girisli = 240);
+/// <summary>
+/// Dakikada izin verilen istek. Giriş ve girişsiz istekler IP başına, girişliler cihaz başınadır. <c>Adres</c>, IP’nin
+/// bütün istekleridir; mobil internette çok kişi aynı adresten çıktığı için boldur.
+/// </summary>
+internal sealed record HizSiniri(int Giris = 10, int Girissiz = 60, int Girisli = 240, int Adres = 1200);
 
 /// <summary>Bu yol bir giriş belgesi alır veya sayı verir; daha sıkı sınırlanır.</summary>
 internal sealed class GirisYolu;
@@ -25,13 +28,28 @@ internal static class Sinirlar
                 : Jeton.Oturum(baglam) is { } oturum ? Dakikalik("cihaz", oturum.Cihaz, hiz.Girisli)
                 : Dakikalik("ip", Ag(baglam.Connection.RemoteIpAddress), hiz.Girissiz);
         });
-        secenek.OnRejected = async (red, _) =>
-        {
-            var bekle = red.Lease.TryGetMetadata(MetadataName.RetryAfter, out var sure) ? sure : TimeSpan.FromMinutes(1);
-            red.HttpContext.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(bekle.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
-            await Hata.Yanit(429, "yavasla").ExecuteAsync(red.HttpContext);
-        };
+        secenek.OnRejected = async (red, _) => await YavaslaAsync(red.HttpContext, red.Lease);
     });
+
+    /// <summary>Jeton veritabanında aranmadan ve <c>/saglik</c> veritabanına sormadan önce adresin bütün istekleri sayılır.</summary>
+    public static void AdresiSinirla(this WebApplication app)
+    {
+        var izin = app.Services.GetRequiredService<HizSiniri>().Adres;
+        var sinir = PartitionedRateLimiter.Create<HttpContext, (string, object?)>(baglam => Dakikalik("adres", Ag(baglam.Connection.RemoteIpAddress), izin));
+        app.Lifetime.ApplicationStopped.Register(sinir.Dispose);
+        app.Use(async (baglam, sonraki) =>
+        {
+            using var hak = sinir.AttemptAcquire(baglam);
+            await (hak.IsAcquired ? sonraki(baglam) : YavaslaAsync(baglam, hak));
+        });
+    }
+
+    private static Task YavaslaAsync(HttpContext baglam, RateLimitLease hak)
+    {
+        var bekle = hak.TryGetMetadata(MetadataName.RetryAfter, out var sure) ? sure : TimeSpan.FromMinutes(1);
+        baglam.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(bekle.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+        return Hata.Yanit(429, "yavasla").ExecuteAsync(baglam);
+    }
 
     /// <summary>İletilen adrese yalnız Caddy’nin ağından gelince ve yalnız onun yazdığı son adrese inanılır.</summary>
     public static void VekiliTani(this WebApplication app, System.Net.IPNetwork? ag)

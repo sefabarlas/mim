@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,6 +61,9 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
 
   final _ad = TextEditingController();
   final _not = TextEditingController();
+
+  /// Açıldığında daha uzun olan not o boyda kalır; silinen geri alınabilir.
+  int _enCokNot = 20000;
   final _adOdagi = FocusNode();
   late final GorevDeposu _depo;
   late final AppLifecycleListener _yasam;
@@ -214,6 +218,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       if (_gorev == null) {
         _ad.text = _sonAd = gelen.ad;
         _not.text = _sonNot = gelen.not ?? '';
+        _enCokNot = max(_enCokNot, _sonNot.length);
       }
       // Kapanan ekran, eylemin sonucunu göstermeden önceki hâliyle gider.
       if (_eylem == null) _gorev = gelen;
@@ -429,6 +434,7 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
               DuzAlan(
                 ad: 'Not',
                 ipucu: 'Not ekle',
+                enCokHarf: _enCokNot,
                 denetleyici: _not,
                 stil: MimYazi.govde.copyWith(color: r.metinIkincil),
                 bosluk: const EdgeInsets.fromLTRB(

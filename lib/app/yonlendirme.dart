@@ -12,6 +12,8 @@ import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart'
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/haftalik/presentation/haftalik_ekrani.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
+import 'package:mim/features/hesap/presentation/hesap_ekrani.dart';
 import 'package:mim/features/listeler/presentation/liste_ekrani.dart';
 import 'package:mim/features/listeler/presentation/listeler_ekrani.dart';
 import 'package:mim/features/listeler/presentation/tamamlananlar_ekrani.dart';
@@ -72,6 +74,14 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
           pageBuilder: (_, durum) =>
               MaterialPage(key: durum.pageKey, child: ekran),
         ),
+      GoRoute(
+        path: '/hesap',
+        // Hesapsız derlemede bu ekran yoktur.
+        redirect: (_, _) =>
+            ref.read(hesapSaglayici) == null ? '/ayarlar' : null,
+        pageBuilder: (_, durum) =>
+            MaterialPage(key: durum.pageKey, child: const HesapEkrani()),
+      ),
       GoRoute(
         path: '/haftalik',
         pageBuilder: (_, durum) =>

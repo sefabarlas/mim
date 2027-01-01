@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/hazirlik.dart';
 import 'package:mim/app/uygulama.dart';
+import 'package:mim/app/yonlendirme.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
@@ -80,6 +81,18 @@ void main() {
   }
 
   group('Ayarlar', () {
+    testWidgets('hesapsız derlemede Hesap satırı ve ekranı yoktur', (
+      tester,
+    ) async {
+      await ac(tester);
+      expect(find.text('Hesap'), findsNothing);
+      ProviderScope.containerOf(tester.element(find.byType(AyarlarEkrani)))
+          .read(yonlendirmeSaglayici)
+          .go('/hesap');
+      await tester.pumpAndSettle();
+      expect(find.byType(AyarlarEkrani), findsOneWidget);
+    });
+
     testWidgets('Listeler’den açılır; bütün bölümler ve değerleri', (
       tester,
     ) async {

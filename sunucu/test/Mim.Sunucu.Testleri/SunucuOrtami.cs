@@ -94,7 +94,7 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
     public SahteKimlik Kimlik { get; } = new();
 
     /// <summary>Testler hız sınırına takılmasın; sınırı deneyen test gerçeğini koyar.</summary>
-    internal HizSiniri Hiz { get; set; } = new(int.MaxValue, int.MaxValue, int.MaxValue);
+    internal HizSiniri Hiz { get; set; } = new(int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue);
 
     /// <summary>Bir yanıttaki en çok değer.</summary>
     internal OkumaParcasi Parca { get; set; } = new();

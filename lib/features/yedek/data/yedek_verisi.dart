@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -58,10 +59,14 @@ Future<void> yedekVerisiDenetle(YedekVerisi veri) async {
 /// yazılan, dosyadakiyle aynı çıkmazsa hiçbir satır değişmez. Telefona özel
 /// ayarlar ve duran görevlerin hatırlatma kayıtları kalır; hatırlatmaların
 /// yeniden kurulması gerekir.
+///
+/// Değişenler [an]da değişmiş sayılır. [butun] ise dosyadaki her alan öyledir
+/// ve başka telefonda silinmiş, burada bilinmeyen kayıt da geri gelir.
 Future<void> yedekVerisiYaz(
   Veritabani vt,
   YedekVerisi veri, {
   required DateTime an,
+  bool butun = false,
 }) async {
   try {
     await vt.transaction(() async {
@@ -84,7 +89,13 @@ Future<void> yedekVerisiYaz(
             if (duran.contains(h.gorev)) h,
         ]),
       );
-      await _degisiklikleriYaz(vt, eski, await yedekVerisiOku(vt), an);
+      await _degisiklikleriYaz(
+        vt,
+        eski,
+        await yedekVerisiOku(vt),
+        an,
+        butun: butun,
+      );
     });
   } on YedekHatasi {
     rethrow;
@@ -172,8 +183,9 @@ Future<void> _degisiklikleriYaz(
   Veritabani vt,
   YedekVerisi eski,
   YedekVerisi yeni,
-  DateTime an,
-) async {
+  DateTime an, {
+  required bool butun,
+}) async {
   final silinen = <(String, String)>[];
   final degisen = <(String, String), Set<String>>{};
   void degisti(String tur, String kayit, String sutun) =>
@@ -192,8 +204,10 @@ Future<void> _degisiklikleriYaz(
     }
     for (final MapEntry(key: kimlik, value: s) in sonra.entries) {
       final o = once[kimlik] ?? const {};
-      for (final sutun in {...o.keys, ...s.keys}) {
-        if (sutun != 'kimlik' && o[sutun] != s[sutun]) {
+      // Boş sütun satırda yer almaz; bütünü istenirse onlar da sayılır.
+      for (final sutun
+          in butun ? esitlenenAlanlar[ad]!.keys : {...o.keys, ...s.keys}) {
+        if (sutun != 'kimlik' && (butun || o[sutun] != s[sutun])) {
           degisti(ad, kimlik, sutun);
         }
       }
@@ -212,6 +226,10 @@ Future<void> _degisiklikleriYaz(
     for (final MapEntry(key: (tur, kayit), value: sutunlar)
         in degisen.entries) {
       b.degisti(tur, kayit, sutunlar, an);
+      // Hesaba ulaştığı bilinmeyen kaydı, sonradan öğrenilen silme götürmez.
+      if (butun) {
+        b.customStatement('DELETE FROM esitlenen WHERE kayit = ?', [kayit]);
+      }
     }
   });
 }

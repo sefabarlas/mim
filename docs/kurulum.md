@@ -2,6 +2,38 @@
 
 İki iş akışı vardır, ikisi de elle başlatılır: GitHub › Actions › **apk** veya **ios** › Run workflow. Gizli değerler depoya girmez, yalnız GitHub'da durur.
 
+## Hesap ayarı
+
+Mim’in hangi sunucuya bağlanacağı ve Google girişinin kimlikleri derlemede verilir, depoda durmaz. Yeri `~/Mim-imza/uygulama.json`:
+
+```json
+{
+  "MIM_SUNUCU": "https://…",
+  "MIM_GOOGLE_SUNUCU": "….apps.googleusercontent.com",
+  "MIM_GOOGLE_IPHONE": "….apps.googleusercontent.com"
+}
+```
+
+`MIM_GOOGLE_SUNUCU` Google’daki **Web** istemcisi (`Mim sunucu`), `MIM_GOOGLE_IPHONE` **iOS** istemcisidir. Android istemcisinin kimliği yazılmaz; Google onu paket adından ve imzadan tanır.
+
+**Bilgisayarda:** önce betik, sonra derleme. Dosya yoksa betik bunu söyler ve Mim hesapsız derlenir.
+
+```bash
+tool/hesap-ayari.sh
+```
+
+```bash
+fvm flutter run --dart-define-from-file=hesap.json
+```
+
+**GitHub’da:** aynı dosya bir gizli değer olur. **Henüz eklenmedi;** eklenene kadar **apk** ve **ios** iş akışları bilerek düşer, yoksa hesapsız bir sürüm hesaplının üstüne kurulurdu.
+
+```bash
+gh secret set MIM_HESAP_AYARI --repo sefabarlas/mim < ~/Mim-imza/uygulama.json
+```
+
+**iPhone’da iki ayrı iCloud:** kablodan kurulan Mim, anahtarı Apple’ın geliştirme ortamında, TestFlight’tan gelen ise yayın ortamında arar; ikisi birbirini görmez. TestFlight’tan önce iCloud şeması konsoldan yayın ortamına çıkarılır (CloudKit Console › `iCloud.com.sefabarlas.mim` › Deploy Schema Changes).
+
 ## Android
 
 ### Bir kez: imza anahtarı

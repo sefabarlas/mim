@@ -18,7 +18,7 @@ class OnaySayfasi extends StatelessWidget {
   final String soru;
 
   /// Ne olacağını anlatan paragraflar.
-  final List<String> metinler;
+  final List<InlineSpan> metinler;
 
   /// Onay düğmesinin yazısı.
   final String eylem;
@@ -29,39 +29,68 @@ class OnaySayfasi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     void onayla() => Navigator.pop(context, true);
-    return SecimSayfasi(
-      ad: soru,
-      satirlar: [
-        for (final (i, metin) in metinler.indexed)
-          Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : MimBosluk.b3),
-            child: Text(
-              metin,
-              style: MimYazi.govde.copyWith(
-                color: context.mimRenkler.metinIkincil,
-              ),
-            ),
-          ),
+    return SoruSayfasi(
+      soru: soru,
+      metinler: metinler,
+      eylemler: [
+        if (tehlike)
+          TehlikeDugmesi(ad: eylem, onBas: onayla)
+        else
+          FilledButton(onPressed: onayla, child: Text(eylem)),
       ],
-      alt: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: MimBosluk.b2,
-        children: [
-          if (tehlike)
-            TehlikeDugmesi(ad: eylem, onBas: onayla)
-          else
-            FilledButton(onPressed: onayla, child: Text(eylem)),
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size.fromHeight(MimBoyut.kontrol),
-            ),
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Vazgeç'),
-          ),
-        ],
-      ),
     );
   }
+}
+
+/// Soru, açıklaması, [eylemler] ve en altta "Vazgeç"; o `null` döndürür.
+class SoruSayfasi extends StatelessWidget {
+  /// Sayfayı kurar.
+  const new({
+    required this.soru,
+    required this.metinler,
+    required this.eylemler,
+    super.key,
+  });
+
+  /// Başlıktaki soru.
+  final String soru;
+
+  /// Ne olacağını anlatan paragraflar.
+  final List<InlineSpan> metinler;
+
+  /// Düğmeler, önerilen üstte.
+  final List<Widget> eylemler;
+
+  @override
+  Widget build(BuildContext context) => SecimSayfasi(
+    ad: soru,
+    satirlar: [
+      for (final (i, metin) in metinler.indexed)
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 0 : MimBosluk.b3),
+          child: Text.rich(
+            metin,
+            style: MimYazi.govde.copyWith(
+              color: context.mimRenkler.metinIkincil,
+            ),
+          ),
+        ),
+    ],
+    alt: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: MimBosluk.b2,
+      children: [
+        ...eylemler,
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size.fromHeight(MimBoyut.kontrol),
+          ),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Vazgeç'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Silen düğme: hata renginde çerçeve.

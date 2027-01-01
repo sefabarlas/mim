@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/app/esitleme_bekcisi.dart';
 import 'package:mim/app/hatirlatma_bekcisi.dart';
 import 'package:mim/app/koruma_bekcisi.dart';
 import 'package:mim/app/yonlendirme.dart';
@@ -19,7 +20,8 @@ class MimUygulamasi extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref
       ..watch(hatirlatmaBekcisiSaglayici)
-      ..watch(korumaBekcisiSaglayici);
+      ..watch(korumaBekcisiSaglayici)
+      ..watch(esitlemeBekcisiSaglayici);
     return MaterialApp.router(
       title: 'Mim',
       debugShowCheckedModeBanner: false,

@@ -92,6 +92,16 @@ public sealed class SinirTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         Assert.Equal(HttpStatusCode.Unauthorized, (await Adresten("10.0.0.2").GetAsync("/v1/ben", Iptal)).StatusCode);
     }
 
+    /// <summary>Jeton veritabanında aranmadan önce; yoksa uydurma jeton veya <c>/saglik</c> yağmuru veritabanını yorar.</summary>
+    [Fact]
+    public async Task AdresinHerIstegiSayilir_VeritabaninaSorulmadanOnce()
+    {
+        Ortam.Hiz = new(int.MaxValue, int.MaxValue, int.MaxValue, Adres: 20);
+        await AsincayaKadarAsync(() => Adresten("10.0.0.1").GetAsync("/saglik", Iptal), 20);
+        await Kap.CalistirAsync($"drop database {Ortam.VeritabaniAdi} with (force)");
+        await (await Adresten("10.0.0.1", jeton: $"{0:D43}").GetAsync("/v1/ben", Iptal)).HataAsync(429, "yavasla");
+    }
+
     [Fact]
     public async Task JetonluIstekler_CihazBasina()
     {

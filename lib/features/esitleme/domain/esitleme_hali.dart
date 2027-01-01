@@ -35,7 +35,10 @@ final class Duruyor extends Etkinlik {
 /// Sunucudakini okuyor.
 final class Aliyor extends Etkinlik {
   /// Etkinlik.
-  const new();
+  const new([this.oran = 0]);
+
+  /// İlk okumada gelenin bütüne oranı, 0–1; sonrakilerde 0.
+  final double oran;
 }
 
 /// Bekleyenleri gönderiyor.
@@ -54,6 +57,32 @@ final class Ulasamadi extends Etkinlik {
 
   /// Telefonun interneti mi yok.
   final bool internetYok;
+}
+
+/// Bir eşitleme denemesinin sonu.
+sealed class EsitlemeSonu {
+  const new();
+}
+
+/// Okundu ve gönderildi.
+final class Bitti extends EsitlemeSonu {
+  /// Son.
+  const new();
+}
+
+/// Ulaşılamadı; sonra yeniden denenir.
+final class Olmadi extends EsitlemeSonu {
+  /// Son.
+  const new({this.bekle});
+
+  /// Sunucunun istediği en az bekleme.
+  final Duration? bekle;
+}
+
+/// Yapılacak bir şey yok: girilmemiş veya kişiyi bekliyor.
+final class Durdu extends EsitlemeSonu {
+  /// Son.
+  const new();
 }
 
 /// Ekranların gösterdiği hâl.
@@ -88,7 +117,10 @@ final class Doldu extends EsitlemeHali {
 /// Hesaptaki görevler ilk kez geliyor.
 final class Geliyor extends EsitlemeHali {
   /// Hâl.
-  const new();
+  const new([this.oran = 0]);
+
+  /// Gelenin bütüne oranı, 0–1.
+  final double oran;
 }
 
 /// Değişiklikler gidiyor.
@@ -142,6 +174,7 @@ EsitlemeHali esitlemeHali({
   (_, Ulasamadi(:final internetYok), final son)
       when bekleyen > 0 || son == null =>
     Bekliyor(bekleyen, internetYok: internetYok),
+  (_, Aliyor(:final oran), null) => Geliyor(oran),
   (_, _, null) => const Geliyor(),
   (_, _, final son?) =>
     bekleyen > 0 ? Bekliyor(bekleyen, internetYok: false) : Esitlendi(son),

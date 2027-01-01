@@ -1,6 +1,6 @@
 # Dilim 9 için hesaplar
 
-27 Ara 2026 · Durum: 1, 2 ve 3. bölümler **yapıldı**; Google giriş ekranının yayımlanması, 4 ve 5. bölümler duruyor. Bildirim simülatör ve emülatörde denendi, telefonda denenmedi; Google girişi henüz denenmedi. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
+27 Ara 2026 · Durum: 1, 2, 3 ve 4. bölümler **yapıldı**; Google giriş ekranının yayımlanması ve 5. bölüm duruyor. Bildirim simülatör ve emülatörde denendi, telefonda denenmedi; Google girişi henüz denenmedi. İstemci kimlikleri derlemeye [kurulum.md](kurulum.md#hesap-ayarı) içindeki dosyayla girer. Tasarımı [birlikte.md](urun/birlikte.md), sunucusu [sunucu.md](sunucu.md) içindedir.
 
 Bildirim denemesi için gerekenler önce gelir. Depo herkese açıktır: hiçbir anahtar dosyası depoya, sohbete veya e-postaya girmez; yeri `~/Mim-imza` klasörüdür.
 
@@ -57,7 +57,9 @@ SHA-1 imzanın herkese açık parmak izidir, gizli değildir. Uygulama Play’e 
 
 ## 4. Apple: giriş ve iCloud
 
-Denemeden sonra, Dilim 9a başlarken. `com.sefabarlas.mim` kaydında **Push Notifications**, **Sign in with Apple** ve **iCloud** (CloudKit) işaretlenir, iCloud için `iCloud.com.sefabarlas.mim` kabı açılır. Kap sonradan silinemez, adı değişmez.
+28 Aralık 2026’da yapıldı. `com.sefabarlas.mim` kaydında **Push Notifications**, **Sign in with Apple** (birincil kimlik) ve **iCloud** (CloudKit) açık; iCloud `iCloud.com.sefabarlas.mim` kabına bağlı. Kap silinemez, adı değişmez.
+
+İzinler değişince o güne kadarki imza profilleri geçersiz oldu: sonraki iPhone kurulumundan önce `com.sefabarlas.mim` profili yenilenir.
 
 ## 5. Sunucu
 

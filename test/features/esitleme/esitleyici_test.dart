@@ -261,6 +261,114 @@ void main() {
     });
   });
 
+  group('bekleme sınırı', () {
+    test('saat geri alınınca eşitleme durmaz', () async {
+      a.baglanti.hata = const Yavasla(Duration(seconds: 60));
+      await a.esitleyici.esitle();
+      a.baglanti.hata = null;
+      ilerle(const Duration(days: -30));
+      expect(await a.esitleyici.esitle(), isA<Bitti>());
+    });
+
+    test('sunucu ne derse desin on beş dakikayı geçmez', () async {
+      a.baglanti.hata = const Yavasla(Duration(days: 30));
+      final son = await a.esitleyici.esitle();
+      expect((son as Olmadi).bekle, const Duration(minutes: 15));
+      a.baglanti.hata = null;
+      ilerle(const Duration(minutes: 15));
+      expect(await a.esitleyici.esitle(), isA<Bitti>());
+    });
+  });
+
+  test('geri çevrilen paket hemen yinelenmez, okuma sürer', () async {
+    await ekle(a, 'yeni');
+    a.baglanti.yazmaHatasi = const GecersizIstek();
+    expect(await a.esitleyici.esitle(), isA<Olmadi>());
+    ilerle();
+    await ekle(b, 'öbür');
+    await b.esitle();
+    a.baglanti.istekler.clear();
+    expect(await a.esitleyici.esitle(), isA<Olmadi>());
+    expect(a.baglanti.istekler, ['oku']);
+    expect(await adlar(a), ['yeni', 'öbür']);
+    a.baglanti.yazmaHatasi = null;
+    ilerle(const Duration(minutes: 15));
+    expect(await a.esitleyici.esitle(), isA<Bitti>());
+    await b.esitle();
+    expect(await adlar(b), ['yeni', 'öbür']);
+  });
+
+  test('dolu hesapta büyük bulunan silme paketi küçülür', () async {
+    final isler = [for (var i = 0; i < 12; i++) await ekle(a, 'iş $i')];
+    await a.esitle();
+    sunucu.enCokBayt = 100;
+    for (var i = 0; i < 3; i++) {
+      await ekle(a, 'yeni $i ${'x' * 200}');
+    }
+    await a.esitleyici.esitle();
+    expect(await durum(a), HesapDurumu.dolu);
+    ilerle();
+    for (final k in isler) {
+      await a.gorevler.sil(k);
+    }
+    await a.cop.bosalt(isler);
+    a.baglanti.enCokDeger = 8;
+    expect(await a.esitleyici.esitle(), isA<Durdu>());
+    expect(sunucu.hesaplar.single.silinenler, hasLength(12));
+  });
+
+  test('dolu hesaba her denemede bütün paket gitmez', () async {
+    await a.esitle();
+    for (var i = 0; i < 40; i++) {
+      await ekle(a, 'iş $i');
+    }
+    sunucu.enCokBayt = sunucu.hesaplar.single.bayt;
+    await a.esitleyici.esitle();
+    expect(await durum(a), HesapDurumu.dolu);
+    a.baglanti.yazilanlar.clear();
+    ilerle();
+    await a.esitleyici.esitle();
+    expect(await durum(a), HesapDurumu.dolu);
+    expect(a.baglanti.yazilanlar, hasLength(1));
+    expect({
+      for (final v in a.baglanti.yazilanlar.single.degerler) '${v.kayit}',
+    }, hasLength(1));
+    sunucu.enCokBayt = 1 << 30;
+    ilerle();
+    expect(await a.esitleyici.esitle(), isA<Bitti>());
+    expect(await a.bekleyen(), 0);
+  });
+
+  test(
+    'ilk okumanın ne kadarının geldiği görünür, sonrakilerin değil',
+    () async {
+      for (var i = 0; i < 5; i++) {
+        await ekle(a, 'iş $i');
+      }
+      await a.esitle();
+      final oranlar = <double>[];
+      b.esitleyici.etkinlik.addListener(() {
+        if (b.esitleyici.etkinlik.value case Aliyor(:final oran)) {
+          oranlar.add(oran);
+        }
+      });
+      sunucu.parca = 4;
+      await b.esitle();
+      expect(oranlar.length, greaterThan(2));
+      expect(oranlar.first, 0);
+      expect(oranlar, [...oranlar]..sort());
+      expect(oranlar.last, inExclusiveRange(0.5, 1));
+
+      oranlar.clear();
+      for (var i = 0; i < 5; i++) {
+        await ekle(a, 'yeni $i');
+      }
+      await a.esitle();
+      await b.esitle();
+      expect(oranlar, [0]);
+    },
+  );
+
   test('ilerlemeyen okuma sonsuza kadar sürmez', () async {
     await ekle(a, 'süt');
     await a.esitle();

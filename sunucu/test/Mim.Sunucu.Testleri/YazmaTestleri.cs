@@ -324,6 +324,20 @@ public sealed class YazmaTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         Assert.Equal(8, (await _t.YazAsync(eskiler[..8])).Gecersiz().Length);
     }
 
+    /// <summary>Geçmeyen tek bir silme kaydın bütün değerlerini döndürür; kayıt sınırsız büyüseydi yanıt da büyürdü.</summary>
+    [Fact]
+    public async Task BirKayitEnCok64Alan()
+    {
+        await _t.YazAsync([.. Enumerable.Range(0, 64).Select(i => Deger("is", $"alan{i}", An, "x"))]);
+        await (await _t.GonderAsync([Deger("is", "bir fazla", An, "x")])).HataAsync(400, "gecersiz_istek");
+        await (await _t.GonderAsync([.. Enumerable.Range(0, 65).Select(i => Deger("yeni", $"alan{i}", An, "x"))])).HataAsync(400, "gecersiz_istek");
+        Assert.Equal(64, (await _t.HepsiAsync()).Count);
+
+        // Üstüne yazmak ve başka kayda yazmak sürer.
+        await _t.YazAsync(Deger("is", "alan0", An + 1, "y"), Deger("baska", "ad", An, "x"));
+        Assert.Equal(65, (await _t.HepsiAsync()).Count);
+    }
+
     public static TheoryData<string> BozukDegerler => new(
         """{"kayit":"AAAAAAAAAAAAAAAAAAAAAA","zaman":1}""",
         """{"kayit":"AAAAAAAAAAAAAAAAAAAA","etiket":"AAAAAAAAAAAAAAAAAAAAAA","zaman":1,"veri":"AA"}""",

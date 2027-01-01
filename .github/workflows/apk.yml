@@ -31,6 +31,11 @@ jobs:
           echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
           ad=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
           echo "ad=$ad" >> "$GITHUB_OUTPUT"
+      # Ayar yoksa iş düşer; Mim sessizce hesapsız çıkmasın.
+      - name: Hesap ayarı
+        env:
+          MIM_HESAP_AYARI: ${{ secrets.MIM_HESAP_AYARI }}
+        run: tool/hesap-ayari.sh --zorunlu
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -46,7 +51,7 @@ jobs:
         run: |
           echo "$ANAHTAR_B64" | base64 -d > "$RUNNER_TEMP/mim-imza.p12"
           echo "MIM_IMZA_DOSYASI=$RUNNER_TEMP/mim-imza.p12" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --target-platform android-arm64 --build-number="$GITHUB_RUN_NUMBER"
+      - run: flutter build apk --release --target-platform android-arm64 --build-number="$GITHUB_RUN_NUMBER" --dart-define-from-file=hesap.json
       # Yanlış anahtarla imzalanan paket eskisinin üstüne kurulmaz.
       - name: İmza ve izinler
         run: |
@@ -54,9 +59,10 @@ jobs:
           arac=$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | sort -V | tail -1)
           izi=$("$arac/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
           [ "$izi" = "$(echo "$BEKLENEN" | tr -d ':' | tr 'A-F' 'a-f')" ] || { echo "İmza beklenen değil: $izi"; exit 1; }
-          if "$arac/aapt2" dump permissions "$apk" | grep -q android.permission.INTERNET; then
-            echo "Paket internet izni istiyor."; exit 1
-          fi
+          # Bir paket sessizce yeni izin getirirse yayın durur.
+          izinler=$("$arac/aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='android\.permission\.\(.*\)'/\1/p" | sort | xargs)
+          beklenen="ACCESS_NOTIFICATION_POLICY INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECORD_AUDIO REQUEST_IGNORE_BATTERY_OPTIMIZATIONS SCHEDULE_EXACT_ALARM VIBRATE"
+          [ "$izinler" = "$beklenen" ] || { echo "Paketin izinleri beklenen değil: $izinler"; exit 1; }
       - name: Sürüm
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/alt_gorev_deposu.dart';
+import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -43,6 +45,27 @@ void main() {
   };
   Future<DegisiklikKaydi> isaret(String kayit) async =>
       (await satirlar(kayit)).singleWhere((d) => d.alan.isEmpty);
+
+  test('değişen ve silinen, izleyenlere haber verir', () async {
+    final haberler = <int>[];
+    final dinleme = Birlestirici.bekleyenSayisi(vt).listen(haberler.add);
+    await pumpEventQueue();
+    final g = await depo.ekle(const Cozum(ad: 'a'));
+    await pumpEventQueue();
+    await depo.sil(g.kimlik);
+    await depo.ekle(const Cozum(ad: 'b'));
+    await pumpEventQueue();
+    expect(haberler, [0, 1, 2]);
+    var silindi = 0;
+    final silme = vt
+        .tableUpdates(TableUpdateQuery.onTable(vt.degisiklikler))
+        .listen((_) => silindi++);
+    await vt.batch((b) => b.kaldirildi('gorev', g.kimlik, simdi));
+    await pumpEventQueue();
+    expect(silindi, 1);
+    await dinleme.cancel();
+    await silme.cancel();
+  });
 
   test('şemadaki her sütunun eşitlenip eşitlenmeyeceği bellidir', () {
     for (final t in <TableInfo<Table, Object?>>[

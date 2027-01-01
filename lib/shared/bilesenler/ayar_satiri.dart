@@ -134,8 +134,8 @@ class OzellikSatiri extends StatelessWidget {
   }
 }
 
-/// Kart içinde bir ayar: ad, varsa açıklaması ve sağda değeri. Dokununca
-/// başka bir ekran veya seçim açılır.
+/// Kart içinde bir ayar veya bilgi: ad, varsa açıklaması ve sağda değeri.
+/// Dokununca başka bir ekran veya seçim açılır.
 class AyarSatiri extends StatelessWidget {
   /// Satırı kurar.
   const new({
@@ -163,8 +163,8 @@ class AyarSatiri extends StatelessWidget {
   /// Alt alta gelen sayılar hizalansın mı.
   final bool sayili;
 
-  /// Dokununca.
-  final VoidCallback onBas;
+  /// Dokununca; boşsa satır yalnız bilgidir, oku da yoktur.
+  final VoidCallback? onBas;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +179,7 @@ class AyarSatiri extends StatelessWidget {
     final ad = _AdVeAciklama(ad: this.ad, aciklama: aciklama, sayili: sayili);
     return MergeSemantics(
       child: Semantics(
-        button: true,
+        button: onBas != null,
         child: InkWell(
           onTap: onBas,
           child: _Satir(
@@ -200,7 +200,8 @@ class AyarSatiri extends StatelessWidget {
                         children: [ad, ?deger],
                       ),
               ),
-              Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
+              if (onBas != null)
+                Icon(LucideIcons300.chevronRight, size: 20, color: r.metin),
             ],
           ),
         ),

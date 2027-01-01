@@ -6,6 +6,9 @@ import 'package:mim/features/esitleme/domain/alanlar.dart';
 /// Değişen alanları, veriyi yazan işlemin içinde işaretler. Alan başına tek
 /// satır vardır; zamanı, telefonun saati geri alınsa da ilerler.
 extension DegisiklikYazma on Batch {
+  // Bekleyen sayısını ve eşitlemeyi izleyenler bununla öğrenir.
+  static const _guncel = [TableUpdate('degisiklik')];
+
   /// Kaydın [sutunlar]ı değişti. Kayıt daha önce kalıcı silinmişse canlanır.
   void degisti(
     String tur,
@@ -35,6 +38,7 @@ extension DegisiklikYazma on Batch {
         'VALUES (?, ?, ?, ?, 1) ON CONFLICT (kayit, alan) DO UPDATE SET '
         'zaman = max(excluded.zaman, zaman + 1), bekliyor = 1, hazir = NULL',
         [tur, kayit, alan, an.millisecondsSinceEpoch],
+        _guncel,
       );
     }
     customStatement(
@@ -63,6 +67,7 @@ extension DegisiklikYazma on Batch {
       'FROM degisiklik WHERE kayit = ?'
       "${sureDoldu ? " AND alan IN ('$isaretAlani', 'silinme')" : ''}",
       [tur, kayit, an.millisecondsSinceEpoch, kayit],
+      _guncel,
     );
     customStatement(
       "DELETE FROM degisiklik WHERE kayit = ? AND alan <> '$isaretAlani'",

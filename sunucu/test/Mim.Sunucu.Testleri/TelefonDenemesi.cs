@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using Microsoft.AspNetCore.Builder;
@@ -68,6 +69,35 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
         }
     }
 
+    /// <summary>
+    /// Emülatör ve simülatörde elle deneme için sunucuyu açık tutar: <c>tool/deneme-sunucusu.sh</c>. Girişi sahtedir,
+    /// yalnız bu bilgisayardan ulaşılır; durdurulunca her şey silinir.
+    /// </summary>
+    [Fact]
+    public async Task ElleDeneme()
+    {
+        var kapi = Environment.GetEnvironmentVariable("MIM_DENEME_KAPI");
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(kapi), "MIM_DENEME_KAPI verilmedi; tool/deneme-sunucusu.sh çalıştırır.");
+
+        await using var sunucu = Ortam.WithWebHostBuilder(kurucu => kurucu
+            .ConfigureLogging(gunluk => gunluk.ClearProviders())
+            .ConfigureTestServices(hizmetler => hizmetler.AddSingleton<IStartupFilter>(new DenemeYollari(Ortam))));
+        sunucu.UseKestrel(secenek => secenek.ListenLocalhost(int.Parse(kapi!, CultureInfo.InvariantCulture)));
+        sunucu.StartServer();
+        TestContext.Current.TestOutputHelper?.WriteLine($"Deneme sunucusu açık: http://localhost:{kapi}");
+        while (!Iptal.IsCancellationRequested)
+        {
+            // Sahte saat gerçeğiyle yürür; geri alınamaz.
+            var simdi = DateTimeOffset.UtcNow;
+            if (simdi > Ortam.Saat.GetUtcNow())
+            {
+                Ortam.Saat.SetUtcNow(simdi);
+            }
+
+            await Task.Delay(500, CancellationToken.None);
+        }
+    }
+
     private static string Depo()
     {
         var klasor = new DirectoryInfo(AppContext.BaseDirectory);
@@ -82,6 +112,9 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
     /// <summary>Telefonun kendisinin yapamayacakları: giriş belgesi almak ve sunucunun saatini ilerletmek.</summary>
     private sealed class DenemeYollari(SunucuOrtami ortam) : IStartupFilter
     {
+        /// <summary>Kişinin Drive’ı yerine: dosya adı ve içi.</summary>
+        private readonly ConcurrentDictionary<string, (string Icerik, long Olusma)> _dolap = new(StringComparer.Ordinal);
+
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
             app.Map("/deneme/belge", dal => dal.Run(baglam =>
@@ -94,6 +127,27 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
                 ortam.Saat.Advance(TimeSpan.FromMilliseconds(long.Parse(baglam.Request.Query["ms"]!, CultureInfo.InvariantCulture)));
                 await baglam.RequestServices.GetRequiredService<Bakim>().CalistirAsync(baglam.RequestAborted);
                 await baglam.Response.WriteAsync(ortam.Saat.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+            }));
+            app.Map("/deneme/dolap", dal => dal.Run(async baglam =>
+            {
+                var ad = baglam.Request.Query["ad"].ToString();
+                switch (baglam.Request.Method)
+                {
+                    case "POST":
+                        using (var okuyucu = new StreamReader(baglam.Request.Body))
+                        {
+                            _dolap[ad] = (await okuyucu.ReadToEndAsync(baglam.RequestAborted), ortam.Saat.GetUtcNow().ToUnixTimeMilliseconds());
+                        }
+
+                        break;
+                    case "DELETE":
+                        _dolap.TryRemove(ad, out _);
+                        break;
+                    default:
+                        await baglam.Response.WriteAsJsonAsync(
+                            _dolap.Select(d => new { ad = d.Key, icerik = d.Value.Icerik, olusma = d.Value.Olusma }), baglam.RequestAborted);
+                        break;
+                }
             }));
             next(app);
         };

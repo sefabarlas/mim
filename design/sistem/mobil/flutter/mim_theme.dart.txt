@@ -581,6 +581,27 @@ abstract final class MimTema {
   }
 }
 
+/// Giriş düğmesinin renkleri.
+typedef GirisRengi = ({Color zemin, Color yazi, Color kenar});
+
+/// Google ve Apple düğmelerinin kendi kurallarındaki renkleri; Mim'in
+/// paletinden gelmez.
+abstract final class MimGirisRenkleri {
+  static GirisRengi google(Brightness b) => b == Brightness.light
+      ? const (zemin: Color(0xFFFFFFFF), yazi: Color(0xFF1F1F1F), kenar: Color(0xFF747775))
+      : const (zemin: Color(0xFF131314), yazi: Color(0xFFE3E3E3), kenar: Color(0xFF8E918F));
+
+  static GirisRengi apple(Brightness b) => b == Brightness.light
+      ? const (zemin: Color(0xFF000000), yazi: Color(0xFFFFFFFF), kenar: Color(0xFF000000))
+      : const (zemin: Color(0xFFFFFFFF), yazi: Color(0xFF000000), kenar: Color(0xFFFFFFFF));
+
+  /// Google işaretinin dört parçası.
+  static const Color googleKirmizi = Color(0xFFEA4335);
+  static const Color googleMavi = Color(0xFF4285F4);
+  static const Color googleSari = Color(0xFFFBBC05);
+  static const Color googleYesil = Color(0xFF34A853);
+}
+
 /// Bağlamdan tema: `context.mimRenkler.marka`.
 extension MimTemaBaglami on BuildContext {
   MimRenkler get mimRenkler => Theme.of(this).extension<MimRenkler>()!;

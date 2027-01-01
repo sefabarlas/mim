@@ -42,13 +42,15 @@ final class YedekAlinamadi implements Exception {
 /// Yedek alır, eskileri siler, yedek yükler. İşleri sıraya koyar; ikisi aynı
 /// anda çalışmaz.
 class Yedekci {
-  /// `simdi` şu anki yerel zamanı verir, `surum` yedeğe yazılır; `yuklendi`
-  /// yeni veri yerine geçince çalışır.
+  /// `simdi` şu anki yerel zamanı verir, `surum` yedeğe yazılır. `onceEsitle`
+  /// yüklemeden önce çalışır; girilmiş ama eşitlenememişse `false` verir.
+  /// `yuklendi` yeni veri yerine geçince çalışır.
   new(
     this._vt,
     this._klasor, {
     required this._simdi,
     required this._surum,
+    required this._onceEsitle,
     required this._yuklendi,
   });
 
@@ -56,6 +58,7 @@ class Yedekci {
   final YedekKlasoru _klasor;
   final DateTime Function() _simdi;
   final String _surum;
+  final Future<bool> Function() _onceEsitle;
   final Future<void> Function() _yuklendi;
 
   Future<void> _sira = Future.value();
@@ -137,9 +140,15 @@ class Yedekci {
 
   /// Şimdiki veriyi yedekler, sonra yerine [yedek]i koyar. Yedek alınamazsa
   /// [YedekAlinamadi] atar ve yükleme başlamaz.
+  ///
+  /// Girilmişse önce eşitlenir: öbür telefonun yazdığı da alınan yedeğe girer
+  /// ve dosyada yoksa orada da kalkar. Eşitlenemezse dosyanın bütünü yeni
+  /// değişiklik sayılır: orada yapılmış, burada bilinmeyen silme ve düzenleme
+  /// yüklenenin üstüne yazmaz.
   Future<void> yukle(YuklenecekYedek yedek) => _sirada(() async {
+    final esit = await _onceEsitle();
     await _al(YedekTuru.yuklemeOncesi);
-    await yedekVerisiYaz(_vt, yedek._veri, an: _simdi());
+    await yedekVerisiYaz(_vt, yedek._veri, an: _simdi(), butun: !esit);
     await _yuklendi();
   });
 
