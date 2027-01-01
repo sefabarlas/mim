@@ -1,0 +1,14 @@
+# Sunucuda /srv/mim/caddy/mim.caddy. ADRES yerine Mim'in adresi yazılır; adres
+# depoya girmez. Önce `caddy validate`: bozuk dosya öbür siteleri de kapatır.
+ADRES {
+	# Mim kapalıyken bağlanan telefonun IP'si Caddy'nin günlüğüne yazılmasın.
+	log ek {
+		output discard
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy mim-api:8080
+}

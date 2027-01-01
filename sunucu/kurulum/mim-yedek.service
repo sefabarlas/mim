@@ -1,0 +1,8 @@
+[Unit]
+Description=Mim gecelik veritabanı yedeği
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/mim/bin/yedekle
