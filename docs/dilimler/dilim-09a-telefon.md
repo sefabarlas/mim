@@ -267,7 +267,7 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 - **Kasa:** Android’de Keystore anahtarıyla şifreli dosya, iPhone’da Keychain (`AfterFirstUnlockThisDeviceOnly`). İkisi de telefon yedeğine girmez.
 - **Google:** paketin üst katmanı tek kullanımlık sayıyı uygulama ömründe bir kez alıyor; sunucu her girişte yenisini ister. Bu yüzden platform arayüzü doğrudan kullanılır, `init` her girişten önce yeni sayıyla çağrılır. Sürümler sabittir.
 - **Drive:** gizli uygulama alanında anahtar başına bir dosya; adı `iz`’in başını taşır. Yazınca geri okunup karşılaştırılır. Hesapta veri yokken birden çok anahtar varsa en eskisi alınır.
-- **iCloud:** kişiye özel CloudKit veritabanında, `encryptedValues` içinde. Yetki dosyasında ortam Production’dır: geliştirme ortamına konan anahtar mağaza sürümünde bulunamazdı.
+- **iCloud:** kişiye özel CloudKit veritabanında, `encryptedValues` içinde. Yükleme ayarında (`ios/ExportOptions.plist`) ortam Production’dır: geliştirme ortamına konan anahtar mağaza sürümünde bulunamazdı.
 - **iPhone’da Google:** paket Drive’ı hesaba göre seçmez, telefonda açık olan oturumu kullanır; ağ yokken de izin yokmuş gibi yanıt verir. Mim önce açık oturuma bakar: başka hesabınsa kullanmaz, bakamıyorsa “ulaşılamadı” der.
 - **Keychain uygulama silinince boşalmaz.** Yeniden kurulan Mim’de kasa dolu, `hesap` satırı boş olur; Görev 9’daki “ikisi tutmuyorsa temizlenir” kuralı bunu da kapsar.
 - E-posta yalnız kasada durur; Drive’ı doğru hesapla sessizce açmak için gerekir, hiçbir yere gönderilmez.
@@ -442,9 +442,15 @@ Bilgisayarda:
 Telefonlarda, sırayla; her kurulumdan önce sorulur. Ürün sahibi 1 Ocak 2027’den beri iPhone kullanıyor: gerçek görevler iPhone’dadır, Redmi yalnız deneme telefonudur.
 
 - [ ] Önkoşul: [sunucu kurulu ve uygulama ona bağlı](dilim-09a-kurulum.md); Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması (`Anahtar` türü, şifreli bayt alanı `icerik`; `Mim` bölgesini uygulama kurar) geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema)); `MIM_YENI_KAYIT` `acik`
+
+  1 Ocak 2027: sunucu, uygulama ayarı, Apple kaydı ve CloudKit yayını tamam. Kalan: `MIM_YENI_KAYIT`
 - [ ] **Yedek, 0.9.0 yüklenmeden önce:** iPhone’daki Mim’de **Şimdi yedekle**, dosya Mim klasörünün dışına (iCloud Drive) kopyalanır, görev sayısı yazılır. TestFlight yeni sürümü kendiliğinden kurabildiği için **ios** iş akışı bundan önce çalıştırılmaz. Ayşe’nin iPhone’u aynı TestFlight grubundaysa onda da yedek alınır; girmeyen için hiçbir şey değişmez
-- [ ] **Redmi’yi boşalt:** içinde eski görevler varsa iPhone’dakilerle birleşirdi. Önce yedeği alınır, sonra **yalnız onayınla** Mim silinip 0.9.0 kurulur. Android eski görevleri kendi yedeğinden geri getirebilir: girişten önce Mim’de hiç görev olmadığına bakılır. Girerken birleşecek görev sayısı sorulursa **dur**
-- [ ] **Redmi, Google ile:** giriş, bir deneme işi, Drive izninin ayrı pencere açıp açmadığı. Sonra **Hesabı sil**: sunucuda bir şey kalmaz, iş telefonda durur, silinir. Silinmezse aynı Google hesabı aşağıda ikinci giriş olarak eklenemez
+- [x] **Redmi’yi boşalt:** içinde eski görevler varsa iPhone’dakilerle birleşirdi. Önce yedeği alınır, sonra **yalnız onayınla** Mim silinip 0.9.0 kurulur. Android eski görevleri kendi yedeğinden geri getirebilir: girişten önce Mim’de hiç görev olmadığına bakılır. Girerken birleşecek görev sayısı sorulursa **dur**
+
+  1 Ocak 2027: Android eski görevleri gerçekten geri getirdi. Kurulumdan sonra `adb shell pm clear com.sefabarlas.mim` ile temizlendi, Mim boş açıldı. Xiaomi kurulum penceresini onaylanmazsa kendisi iptal ediyor
+- [x] **Redmi, Google ile:** giriş, bir deneme işi, Drive izninin ayrı pencere açıp açmadığı. Sonra **Hesabı sil**: sunucuda bir şey kalmaz, iş telefonda durur, silinir. Silinmezse aynı Google hesabı aşağıda ikinci giriş olarak eklenemez
+
+  1 Ocak 2027: giriş ilk denemede oldu, Hesap ekranı “Eşitlendi” yazdı. Deneme işi birkaç saniyede sunucuya gitti; veritabanında görev adı ve e-posta okunur hâlde yok. **Hesabı sil** yeniden giriş istemeden çalıştı: sunucudaki altı tabloda satır kalmadı, iş telefonda durdu, sonra silindi. Drive’daki anahtarın silindiği görülemedi; Mim silemezse haber vermez
 - [ ] **iPhone, Apple ile:** 0.9.0 TestFlight’tan, görevler yerinde mi bakılır, sonra giriş. Apple’ın belgeye koyduğu sayı sunucudan geçer, bütün işler gider
 - [ ] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
 - [ ] **Yeni iPhone’a geçiş:** Redmi’de bütün işler göründükten ve yedek Mim’in dışında durduktan sonra, **yalnız onayınla**, iPhone’daki Mim silinip yeniden kurulur ve Apple ile girilir. Görevler ve anahtar iCloud’dan gelir

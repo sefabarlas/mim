@@ -92,6 +92,8 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.
 
+**Her yapıda şifreleme sorusu:** Mim görevleri paketle gelen kitaplıkla (BoringSSL) şifreler, bu yüzden `Info.plist`’te hazır beyan yoktur. App Store Connect › TestFlight’ta yapının yanında “Missing Compliance” yazar; hesap sahibi soruları yanıtlayana kadar yapı telefonlara gitmez. Kendiliğinden yüklenen yapı için de böyledir. Fransa’da App Store’da dağıtılırsa Apple [ayrıca belge ister](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/).
+
 ## Sunucu
 
 Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** yeni derlenen Mim ona bağlanır, telefonlardaki sürüm henüz bağlanmaz. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.

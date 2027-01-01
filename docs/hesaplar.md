@@ -59,6 +59,8 @@ SHA-1 imzanın herkese açık parmak izidir, gizli değildir. Uygulama Play’e 
 
 28 Aralık 2026’da yapıldı. `com.sefabarlas.mim` kaydında **Push Notifications**, **Sign in with Apple** (birincil kimlik) ve **iCloud** (CloudKit) açık; iCloud `iCloud.com.sefabarlas.mim` kabına bağlı. Kap silinemez, adı değişmez.
 
+1 Ocak 2027’de kabın kaydı yayına (Production) açıldı: `Anahtar` türü, içinde şifreli bayt alanı `icerik`. Yayındaki tür ve alan silinemez; değişiklik önce [CloudKit Console](https://icloud.developer.apple.com/dashboard/)’da Development’ta yapılır, sonra **Deploy Schema Changes** ile açılır. `Mim` bölgesini uygulama kişinin özel alanında kendisi kurar.
+
 İzinler değişince o güne kadarki imza profilleri geçersiz oldu: sonraki iPhone kurulumundan önce `com.sefabarlas.mim` profili yenilenir.
 
 ## 5. Sunucu

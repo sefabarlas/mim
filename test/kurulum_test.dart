@@ -389,6 +389,16 @@ void main() {
       );
     });
 
+    // Görevler iPhone'un kendi şifrelemesiyle değil, paketle gelen kitaplıkla
+    // şifrelenir; "özel şifreleme yok" beyanı doğru olmaz. Yanıtı hesap sahibi
+    // verir.
+    test('şifreleme beyanı Apple’a hazır verilmez', () {
+      expect(
+        oku('ios/Runner/Info.plist'),
+        isNot(contains('ITSAppUsesNonExemptEncryption')),
+      );
+    });
+
     test('Google girişi iPhone’a döner; adresi derleme verir', () {
       expect(
         oku('ios/Runner/Info.plist'),
