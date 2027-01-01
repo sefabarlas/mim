@@ -464,7 +464,9 @@ class Birlestirici {
     final simdiki = _ayarMetni(d);
     if (simdiki == null || simdiki == h.ayarlar) return;
     await _vt.batch(
-      (b) => b.degisti('ayar', ayarKaydi, const ['tercihler'], _simdi()),
+      (b) => b.degisti(Yer.kisisel, 'ayar', ayarKaydi, const [
+        'tercihler',
+      ], _simdi()),
     );
     await hesabaYaz(HesaplarCompanion(ayarlar: Value(simdiki)));
   }

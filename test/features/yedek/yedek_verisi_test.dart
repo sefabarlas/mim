@@ -83,6 +83,7 @@ void main() {
           'cihaz',
           'hesap',
           'ortaklik',
+          'kapanan_liste',
         },
       );
     });

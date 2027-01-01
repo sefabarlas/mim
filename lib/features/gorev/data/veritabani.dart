@@ -173,7 +173,7 @@ class Degisiklikler extends Table {
   /// bekliyor olabilir.
   BoolColumn get ortak => boolean().withDefault(const Constant(false))();
 
-  /// Kaydın türü: `gorev`, `alt_gorev`, `liste`, `etiket`, `cihaz`, `ayar`.
+  /// Kaydın türü; `alanlar.dart`.
   TextColumn get tur => text()();
 
   /// Kaydın kimliği.
@@ -309,6 +309,10 @@ class Ortakliklar extends Table {
   /// Hep 1; tek satır olsun diye.
   IntColumn get tek => integer().withDefault(const Constant(1))();
 
+  /// Bunu kuran hesabın kişisel alanı. Hesaptan çıkınca da durur: ortaktan
+  /// dönen kayıtların kimliği ondan türer.
+  TextColumn get kisisel => text()();
+
   /// Ortak alanın kimliği; katılma yanıtı gelene kadar boştur.
   TextColumn get alan => text().nullable()();
 
@@ -350,6 +354,23 @@ class Ortakliklar extends Table {
 
   @override
   List<String> get customConstraints => ['CHECK (tek = 1)'];
+}
+
+/// Ortaklıktan çıkarılan listeler. Karşı taraf kendi kopyasını alıp ortak
+/// alandan silene kadar durur; ekranlar göstermez.
+@DataClassName('KapananListeKaydi')
+class KapananListeler extends Table {
+  @override
+  String get tableName => 'kapanan_liste';
+
+  /// Listenin ortak alandaki kimliği.
+  TextColumn get kimlik => text()();
+
+  /// `kisisel`: liste herkeste kişisel olur; `listesiz`: liste silindi.
+  TextColumn get son => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kimlik};
 }
 
 /// Bu telefona kurulan görev hatırlatmaları. Anı geçen satır, hatırlatmanın
@@ -428,6 +449,7 @@ void kilidiBekle(CommonDatabase vt) {
     Cihazlar,
     Hesaplar,
     Ortakliklar,
+    KapananListeler,
   ],
 )
 class Veritabani extends _$Veritabani {
@@ -489,6 +511,7 @@ class Veritabani extends _$Veritabani {
           }
         }
         await m.createTable(ortakliklar);
+        await m.createTable(kapananListeler);
       }
       await customStatement('PRAGMA user_version = $yeni');
     }),

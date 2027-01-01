@@ -5,6 +5,7 @@ import 'package:drift/drift.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -1079,7 +1080,9 @@ void main() {
         'UPDATE gorev SET not_metni = ? WHERE kimlik = ?',
         ['ş' * 40000, k],
       );
-      await a.vt.batch((d) => d.degisti('gorev', k, ['not_metni'], simdi));
+      await a.vt.batch(
+        (d) => d.degisti(Yer.kisisel, 'gorev', k, ['not_metni'], simdi),
+      );
       await a.hesap.esitle();
       expect(await a.hesap.gonderilecekVar(), isTrue);
       await pumpEventQueue();

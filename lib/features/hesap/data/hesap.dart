@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
@@ -538,7 +539,9 @@ class Hesap {
         .insertOnConflictUpdate(
           CihazlarCompanion.insert(kimlik: cihaz, ad: ad),
         );
-    await _vt.batch((b) => b.degisti('cihaz', cihaz, ['ad'], _simdi()));
+    await _vt.batch(
+      (b) => b.degisti(Yer.kisisel, 'cihaz', cihaz, ['ad'], _simdi()),
+    );
   }
 
   Future<void> _adlariKaldir(Set<String> cihazlar) async {
@@ -549,7 +552,7 @@ class Hesap {
       )..where((c) => c.kimlik.isIn(cihazlar))).go();
       await _vt.batch((b) {
         for (final c in cihazlar) {
-          b.kaldirildi('cihaz', c, _simdi());
+          b.kaldirildi(Yer.kisisel, 'cihaz', c, _simdi());
         }
       });
     });

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
@@ -53,7 +54,8 @@ class GorevDeposu extends Depo {
   /// Yeni görevi etiketleri ve alt görevleriyle yazar. Yalnız işlem içinden
   /// çağrılır.
   Future<void> _yeniYaz(_Butun yeni) async {
-    final (kayit: g, :etiketler, :altlar) = yeni;
+    final (:kayit, :etiketler, :altlar) = yeni;
+    final g = kayit.copyWith(ortak: await vt.listeOrtakMi(kayit.liste));
     await vt.into(vt.gorevler).insert(g);
     await _etiketleriYaz(g.kimlik, etiketler);
     await kaydet('gorev', g.kimlik, [
@@ -112,7 +114,7 @@ class GorevDeposu extends Depo {
   Future<void> etiketle(String kimlik, List<String> adlar) => islem(() async {
     final g = await _oku(kimlik);
     if (g == null || g.silinme != null) return;
-    final eski = await _etiketleri(kimlik);
+    final eski = await _etiketleri(g.kimlik);
     final yeni = await _etiketleriBul(adlar);
     if (listEquals(
       [for (final e in eski) e.kimlik],
@@ -122,9 +124,9 @@ class GorevDeposu extends Depo {
     }
     await (vt.delete(
       vt.gorevEtiketleri,
-    )..where((e) => e.gorev.equals(kimlik))).go();
-    await _etiketleriYaz(kimlik, yeni);
-    await kaydet('gorev', kimlik, ['etiketler']);
+    )..where((e) => e.gorev.equals(g.kimlik))).go();
+    await _etiketleriYaz(g.kimlik, yeni);
+    await kaydet('gorev', g.kimlik, ['etiketler']);
   });
 
   /// Görevin etiketleri, sırasıyla.
@@ -259,12 +261,11 @@ class GorevDeposu extends Depo {
     final sonraki = await _dokunulmamisSonraki(once);
     if (sonraki != null) await gorevKaldir(sonraki.kayit.kimlik);
     final acik = once.kayit.copyWith(tamamlanma: const Value(null));
-    await gorevDegistir(once.kayit, sonraki == null ? acik.tekrarsiz : acik);
-    final birlikte = [
+    await _altlariIsaretle([
       for (final a in once.altlar)
         if (a.tamamlanma == bitis) a,
-    ];
-    await _altlariIsaretle(birlikte, null);
+    ], null);
+    await gorevDegistir(once.kayit, sonraki == null ? acik.tekrarsiz : acik);
 
     final sonra = await _butun(kimlik);
     return birKez(() async {
@@ -272,8 +273,18 @@ class GorevDeposu extends Depo {
       if (simdiki == null || !_ayniMi(simdiki, sonra!)) return;
       // Kalkan seferi başka telefon geri getirmiş olabilir.
       if (sonraki != null && await _oku(sonraki.kayit.kimlik) != null) return;
-      await gorevDegistir(simdiki.kayit, once.kayit);
-      await _altlariIsaretle(birlikte, bitis);
+      final acilan = {
+        for (final (i, a) in once.altlar.indexed)
+          if (a.tamamlanma == bitis) i,
+      };
+      await _altlariIsaretle([
+        for (final (i, a) in simdiki.altlar.indexed)
+          if (acilan.contains(i)) a,
+      ], bitis);
+      await gorevDegistir(
+        simdiki.kayit,
+        once.kayit.copyWith(kimlik: simdiki.kayit.kimlik),
+      );
       if (sonraki != null) await _yeniYaz(sonraki);
     });
   });
@@ -300,7 +311,8 @@ class GorevDeposu extends Depo {
     // Kimlikler dışında her şey aynıysa dokunulmamıştır.
     var i = 0;
     final kopya = (
-      kayit: beklenen.kayit.copyWith(kimlik: acik.kimlik),
+      // Liste bu arada ortak olduysa açık sefer de olmuştur.
+      kayit: beklenen.kayit.copyWith(kimlik: acik.kimlik, ortak: acik.ortak),
       etiketler: beklenen.etiketler,
       altlar: [
         for (final a in beklenen.altlar)
@@ -395,8 +407,8 @@ class GorevDeposu extends Depo {
     if (kayit == null) return null;
     return (
       kayit: kayit,
-      etiketler: await _etiketleri(kimlik),
-      altlar: await _altlari(kimlik),
+      etiketler: await _etiketleri(kayit.kimlik),
+      altlar: await _altlari(kayit.kimlik),
     );
   }
 
@@ -514,11 +526,25 @@ class GorevDeposu extends Depo {
         ..._yeniUstte,
       ]);
 
-  /// Tek görev; yoksa veya silindiyse `null`.
+  /// Tek görev; yoksa veya silindiyse `null`. Kişisele dönüp kimlik değiştiren
+  /// iş eski kimliğiyle de izlenir.
   Stream<Gorev?> gorev(String kimlik) => _izle(
-    vt.gorevler.kimlik.equals(kimlik) & vt.gorevler.silinme.isNull(),
+    _gosterilen(kimlik),
     const [],
-  ).map((gorevler) => gorevler.firstOrNull);
+  ).asyncMap((gorevler) => gorevler.firstOrNull ?? _donmus(kimlik));
+
+  Expression<bool> _gosterilen(String kimlik) =>
+      vt.gorevler.kimlik.equals(kimlik) & vt.gorevler.silinme.isNull();
+
+  Future<Gorev?> _donmus(String kimlik) async {
+    final yeni = await guncelKimlik(kimlik);
+    if (yeni == null || yeni == kimlik) return null;
+    return _topla(await _sorgu(_gosterilen(yeni), const []).get()).firstOrNull;
+  }
+
+  /// [kimlik]teki işin bugünkü kimliği; iş yoksa `null`.
+  Future<String?> guncelKimlik(String kimlik) async =>
+      (await _oku(kimlik))?.kimlik;
 
   /// Görev duruyor mu; çöp kutusundaki sayılmaz.
   Future<bool> varMi(String kimlik) async {
@@ -716,9 +742,10 @@ class GorevDeposu extends Depo {
   ) => islem(() async {
     final eski = await _oku(kimlik);
     if (eski == null) return null;
-    final yeni = uygula(eski);
-    if (yeni == null || !await gorevDegistir(eski, yeni)) return null;
-    return _geriAlma(eski, yeni);
+    final istenen = uygula(eski);
+    if (istenen == null) return null;
+    final yeni = await gorevDegistir(eski, istenen);
+    return yeni == null ? null : _geriAlma(eski, yeni);
   });
 
   /// [yeni] hâlini [eski] hâline döndüren, bir kez çalışan işlev; bu sırada
@@ -750,9 +777,7 @@ class GorevDeposu extends Depo {
         ], null);
       });
 
-  Future<GorevKaydi?> _oku(String kimlik) => (vt.select(
-    vt.gorevler,
-  )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
+  Future<GorevKaydi?> _oku(String kimlik) => gorevBul(kimlik);
 }
 
 /// Tarih ve saat birlikte; saatsiz görevde `null`.

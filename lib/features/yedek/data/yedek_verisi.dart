@@ -223,11 +223,11 @@ Future<void> _degisiklikleriYaz(
   }
   await vt.batch((b) {
     for (final (tur, kayit) in silinen) {
-      b.kaldirildi(tur, kayit, an);
+      b.kaldirildi(Yer.kisisel, tur, kayit, an);
     }
     for (final MapEntry(key: (tur, kayit), value: sutunlar)
         in degisen.entries) {
-      b.degisti(tur, kayit, sutunlar, an);
+      b.degisti(Yer.kisisel, tur, kayit, sutunlar, an);
       // Hesaba ulaştığı bilinmeyen kaydı, sonradan öğrenilen silme götürmez.
       if (butun) {
         b.customStatement('DELETE FROM esitlenen WHERE kayit = ?', [kayit]);

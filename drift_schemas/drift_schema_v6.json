@@ -1025,6 +1025,16 @@
             "dsl_features": []
           },
           {
+            "name": "kisisel",
+            "getter_name": "kisisel",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "alan",
             "getter_name": "alan",
             "moor_type": "string",
@@ -1158,6 +1168,43 @@
           "tek"
         ]
       }
+    },
+    {
+      "id": 13,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "kapanan_liste",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "kimlik",
+            "getter_name": "kimlik",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "son",
+            "getter_name": "son",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "kimlik"
+        ]
+      }
     }
   ],
   "fixed_sql": [
@@ -1274,7 +1321,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"ortaklik\" (\"tek\" INTEGER NOT NULL DEFAULT 1, \"alan\" TEXT NULL, \"nesil\" TEXT NULL, \"sira\" INTEGER NOT NULL DEFAULT 0, \"ilk\" INTEGER NOT NULL DEFAULT 1 CHECK (\"ilk\" IN (0, 1)), \"anahtar\" BLOB NULL, \"durum\" TEXT NULL, \"davet\" TEXT NULL, \"davet_gizlisi\" BLOB NULL, \"davet_bitisi\" TEXT NULL, \"uye\" TEXT NULL, \"karsi_uye\" TEXT NULL, \"karsi_ad\" TEXT NULL, PRIMARY KEY (\"tek\"), CHECK (tek = 1));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"ortaklik\" (\"tek\" INTEGER NOT NULL DEFAULT 1, \"kisisel\" TEXT NOT NULL, \"alan\" TEXT NULL, \"nesil\" TEXT NULL, \"sira\" INTEGER NOT NULL DEFAULT 0, \"ilk\" INTEGER NOT NULL DEFAULT 1 CHECK (\"ilk\" IN (0, 1)), \"anahtar\" BLOB NULL, \"durum\" TEXT NULL, \"davet\" TEXT NULL, \"davet_gizlisi\" BLOB NULL, \"davet_bitisi\" TEXT NULL, \"uye\" TEXT NULL, \"karsi_uye\" TEXT NULL, \"karsi_ad\" TEXT NULL, PRIMARY KEY (\"tek\"), CHECK (tek = 1));"
+        }
+      ]
+    },
+    {
+      "name": "kapanan_liste",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"kapanan_liste\" (\"kimlik\" TEXT NOT NULL, \"son\" TEXT NOT NULL, PRIMARY KEY (\"kimlik\"));"
         }
       ]
     }

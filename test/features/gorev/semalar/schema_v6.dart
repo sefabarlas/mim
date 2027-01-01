@@ -953,6 +953,14 @@ class Ortaklik extends Table with TableInfo {
     $customConstraints: 'NOT NULL DEFAULT 1',
     defaultValue: const CustomExpression('1'),
   );
+  late final GeneratedColumn<String> kisisel = GeneratedColumn<String>(
+    'kisisel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
   late final GeneratedColumn<String> alan = GeneratedColumn<String>(
     'alan',
     aliasedName,
@@ -1056,6 +1064,7 @@ class Ortaklik extends Table with TableInfo {
   @override
   List<GeneratedColumn> get $columns => [
     tek,
+    kisisel,
     alan,
     nesil,
     sira,
@@ -1095,6 +1104,52 @@ class Ortaklik extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
+class KapananListe extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  KapananListe(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> kimlik = GeneratedColumn<String>(
+    'kimlik',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> son = GeneratedColumn<String>(
+    'son',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kimlik, son];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kapanan_liste';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kimlik};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  KapananListe createAlias(String alias) {
+    return KapananListe(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY (kimlik)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
 class DatabaseAtV6 extends GeneratedDatabase {
   DatabaseAtV6(QueryExecutor e) : super(e);
   late final Liste liste = Liste(this);
@@ -1110,6 +1165,7 @@ class DatabaseAtV6 extends GeneratedDatabase {
   late final Cihaz cihaz = Cihaz(this);
   late final Hesap hesap = Hesap(this);
   late final Ortaklik ortaklik = Ortaklik(this);
+  late final KapananListe kapananListe = KapananListe(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1128,6 +1184,7 @@ class DatabaseAtV6 extends GeneratedDatabase {
     cihaz,
     hesap,
     ortaklik,
+    kapananListe,
   ];
   @override
   int get schemaVersion => 6;

@@ -40,17 +40,18 @@ class CopDeposu extends Depo {
     if (eski == null) return null;
     final donen = eski.copyWith(silinme: const Value(null));
     final yeni = await _seridekiYeriDolu(donen) ? donen.tekrarsiz : donen;
-    await gorevDegistir(eski, yeni);
+    final sonuc = (await gorevDegistir(eski, yeni))!;
     return birKez(() async {
-      final simdiki = await _oku(kimlik);
-      if (simdiki == yeni) await gorevDegistir(yeni, eski);
+      final simdiki = await gorevBul(sonuc.kimlik);
+      if (simdiki != sonuc) return;
+      await gorevDegistir(sonuc, eski.copyWith(kimlik: sonuc.kimlik));
     });
   });
 
   /// Verilen görevleri kalıcı siler. Çöpte olmayan görev durur.
   Future<void> bosalt(Iterable<String> kimlikler) => islem(() async {
     for (final k in kimlikler) {
-      if (await _copten(k) != null) await gorevKaldir(k);
+      if (await _copten(k) case final g?) await gorevKaldir(g.kimlik);
     }
   });
 
@@ -95,11 +96,7 @@ class CopDeposu extends Depo {
   }
 
   Future<GorevKaydi?> _copten(String kimlik) async {
-    final g = await _oku(kimlik);
+    final g = await gorevBul(kimlik);
     return g?.silinme == null ? null : g;
   }
-
-  Future<GorevKaydi?> _oku(String kimlik) => (vt.select(
-    vt.gorevler,
-  )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
 }

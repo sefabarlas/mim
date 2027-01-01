@@ -133,7 +133,8 @@ create table davet (
 | --- | --- |
 | `liste`, `gorev` | `ortak` (evet/hayır, varsayılan hayır). Alt görev, görevininkine uyar |
 | `degisiklik`, `esitlenen`, `yabanci` | `ortak`; anahtarın parçası olur. Aynı kimlik bir alanda “silindi”, öbüründe “bekliyor” olabilir |
-| `ortaklik` (yeni, tek satır) | ortak alanın kimliği, nesli, sırası, ilk okuması; kişisel anahtarla sarılı ortak anahtar; `durum` (`katiliyor`, `birakiyor`, boş); davetin numarası, gizlisi ve bitişi; iki kişinin üye kimliği; karşıdakinin adı |
+| `kapanan_liste` (yeni) | ortaklıktan çıkarılan listenin kimliği ve `son`u; karşı taraf ortak alandan silene kadar durur, ekranlar göstermez |
+| `ortaklik` (yeni, tek satır) | kişisel alanın kimliği (hesaptan çıkınca da durur, 5. kuraldaki kimlikler ondan türer); ortak alanın kimliği, nesli, sırası, ilk okuması; kişisel anahtarla sarılı ortak anahtar; `durum` (`katiliyor`, `birakiyor`, boş); davetin numarası, gizlisi ve bitişi; iki kişinin üye kimliği; karşıdakinin adı |
 
 Ortak anahtarın ve davet gizlisinin açık hâli veritabanına yazılmaz.
 
@@ -239,17 +240,19 @@ Alan içindeki birleştirme 9a’daki gibidir ve iki alanda ayrı ayrı çalış
 
 ## Görev 5: Depolar ortak kaydı tanır
 
-**Verdiği:** `Batch.degisti` ve `kaldirildi` `Yer` alır. `Depo.kaydet` yeri kayıttan bulur ve ortak işin etiketini `ek` olarak işaretler. `ListeDeposu`: `ortakYap(liste)`, `ortakliktanCikar(liste)`, `ortakListeSil(liste)`. `GorevDeposu.guncelKimlik(kimlik)`: kişisele alınmış işin yeni kimliği.
+**Verdiği:** `Batch.degisti` ve `kaldirildi` `Yer` alır. `Depo.kaydet` yeri kayıttan bulur ve ortak işin etiketini `ek` olarak işaretler. `ListeDeposu`: `ortakYap(liste)`, `ortakliktanCikar(liste)`, `ortakListeSil(liste)`. `GorevDeposu.guncelKimlik(kimlik)`: kişisele alınmış işin yeni kimliği. Taşımanın kendisi `tasima.dart` içindedir.
 
-- [ ] Test yaz: ortak listeye yazılan, taşınan ve orada yeniden açılan iş ortaktır; çıkarılan kişiseldir; alt görevleri onunla gider
-- [ ] Test yaz: taşıma tek işlemdir; eski alanda “silindi”, yenisinde bütün alanlar “bekliyor”. Ortağa geçerken kimlik aynı, kişisele geçerken yeni; alt görevleri, etiketleri ve serisi yeni kimliğe bağlı
-- [ ] Test yaz: kimliği yenilenen iş eski kimliğiyle sorulunca bulunur; açık görev ekranı, widget ve eski bildirim aynı işi açar
-- [ ] Test yaz: `ortakYap` tamamlanan ve çöpteki işleri kişisel bırakır; serinin yalnız açık seferi ortak olur
-- [ ] Test yaz: ortak işin etiketi ve ortak listenin sırası yalnız kişisel alanda işaretlenir
-- [ ] Test yaz: ortak listenin işi silinince çöpte durur, süresi dolunca veya çöp boşalınca `ek`i de kalkar
-- [ ] Test yaz: `listeSil` ortak listede çağrılamaz
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev test/features/cop`
-- [ ] Commit: `feat(gorev): ortak liste ve görevler`
+Sonraki görevlere kalanlar: `Birlestirici` iki alanı henüz ayırmaz; ortak listedeki kişisel (bitmiş) işin listesi kişisel alanda “silindi” görünür, listesini kaybetmemelidir (Görev 6). Listeyi çıkarmadan veya silmeden önce bekleyen değişiklikler gönderilir; yoksa karşı taraf onları göremez (Görev 8).
+
+- [x] Test yaz: ortak listeye yazılan, taşınan ve orada yeniden açılan iş ortaktır; çıkarılan kişiseldir; alt görevleri onunla gider
+- [x] Test yaz: taşıma tek işlemdir; eski alanda “silindi”, yenisinde bütün alanlar “bekliyor”. Ortağa geçerken kimlik aynı, kişisele geçerken yeni; alt görevleri, etiketleri ve serisi yeni kimliğe bağlı
+- [x] Test yaz: kimliği yenilenen iş eski kimliğiyle sorulunca bulunur; açık görev ekranı, widget ve eski bildirim aynı işi açar
+- [x] Test yaz: `ortakYap` tamamlanan ve çöpteki işleri kişisel bırakır; serinin yalnız açık seferi ortak olur
+- [x] Test yaz: ortak işin etiketi ve ortak listenin sırası yalnız kişisel alanda işaretlenir
+- [x] Test yaz: ortak listenin işi silinince çöpte durur, süresi dolunca veya çöp boşalınca `ek`i de kalkar
+- [x] Test yaz: `listeSil` ortak listede çağrılamaz
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/gorev test/features/cop`
+- [x] Commit: `feat(gorev): ortak liste ve görevler`
 
 ## Görev 6: İki alanın birleştirilmesi
 

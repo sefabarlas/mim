@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
+import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
@@ -113,11 +114,34 @@ class ListeDeposu extends Depo {
     }
   });
 
-  /// Listeyi siler; görevleri listesiz kalır. Geri alınca liste ve arada başka
-  /// listeye konmamış görevleri döner.
+  /// Listeyi açık işleriyle birlikte kullanıma açar; kimlikleri durur.
+  Future<void> ortakYap(String kimlik) => islem(() async {
+    final l = await _liste(kimlik);
+    if (l != null && !l.ortak) await vt.listeyiOrtagaAl(l, simdi());
+  });
+
+  /// Ortak listeyi bütün işleriyle kişisel yapar ve yeni kimliğini verir; liste
+  /// ortak değilse `null` döner.
+  Future<String?> ortakliktanCikar(String kimlik) =>
+      _kisisele(kimlik, listesiz: false);
+
+  /// Ortak listeyi iki kişi için de siler; işleri herkeste listesiz durur.
+  Future<void> ortakListeSil(String kimlik) =>
+      _kisisele(kimlik, listesiz: true);
+
+  Future<String?> _kisisele(String kimlik, {required bool listesiz}) =>
+      islem(() async {
+        final l = await _liste(kimlik);
+        if (l == null || !l.ortak) return null;
+        return await vt.listeyiKisiseleAl(l, simdi(), listesiz: listesiz);
+      });
+
+  /// Kişisel listeyi siler; görevleri listesiz kalır. Geri alınca liste ve
+  /// arada başka listeye konmamış görevleri döner.
   Future<GeriAlma?> listeSil(String kimlik) => islem(() async {
     final eski = await _liste(kimlik);
     if (eski == null) return null;
+    if (eski.ortak) throw StateError('Ortak liste');
     final gorevler = await _gorevKimlikleri(vt.gorevler.liste.equals(kimlik));
     await _listele(gorevler, null);
     await (vt.delete(vt.listeler)..where((l) => l.kimlik.equals(kimlik))).go();
@@ -235,11 +259,9 @@ class ListeDeposu extends Depo {
   }
 
   Future<void> _listele(Iterable<String> gorevler, String? liste) async {
-    for (final g in gorevler) {
-      await (vt.update(vt.gorevler)..where((t) => t.kimlik.equals(g))).write(
-        GorevlerCompanion(liste: Value(liste)),
-      );
-      await kaydet('gorev', g, ['liste']);
+    for (final k in gorevler) {
+      final g = await gorevBul(k);
+      if (g != null) await gorevDegistir(g, g.copyWith(liste: Value(liste)));
     }
   }
 }
