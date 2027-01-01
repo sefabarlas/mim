@@ -27,7 +27,7 @@ Bu planın sonunda Mim’in sunucusu internette çalışır, her gece yedeklenir
 
 | Soru | Seçilen | Neden | Diğer seçenek |
 | --- | --- | --- | --- |
-| Adres | Omvila’nın test alan adının altında bir ad | Joker DNS kaydı var, yeni kayıt gerekmez. Sunucu taşınırsa o ada ayrı kayıt açılır ve jokeri ezer; uygulama değişmez | Ana alan adının altında; Cloudflare’de bir kayıt ister |
+| Adres | Omvila’nın ana alan adının altında bir ad (ürün sahibinin seçimi, 1 Ocak 2027) | Cloudflare’de tek A kaydı, proxy kapalı. Sunucu taşınırsa yalnız kayıt değişir, uygulama değişmez | Test alan adının altında: kayıt gerekmezdi, ama ad test ortamına bağlı kalırdı |
 | Ortak ağı kim açar | Omvila’nın compose dosyası açar, Mim katılır | Mim’in ağı olmasaydı Omvila’nın Caddy’si hiç açılmazdı | Mim açar |
 | Caddy’deki Mim dosyası | Bir kez elle konur, dağıtım ona dokunmaz | Bozuk bir satır Omvila’nın test adreslerini de kapatır | Her dağıtımda yenilemek |
 | Dağıtım komutu | Yalnız commit ve imaj özeti alır. `compose.yml` elle değişir | GitHub’daki anahtar sızsa bile sunucuda başka iş yapamaz | Omvila’daki gibi bütün klasörü yenilemek |
@@ -205,8 +205,8 @@ Adımlar:
 
 **Sonuç:** `https://ADRES/saglik` dünyadan 200 döner.
 
-- [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
-- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
+- [x] **Sen:** adresi seç. Depoya yazılmaz; `~/Mim-imza/sunucu.env` ve sonra `uygulama.json` içinde durur. 1 Ocak 2027: seçildi. Test ortamının joker kaydının dışında olduğu için Cloudflare’e kendi A kaydı eklendi (proxy kapalı); sunucuyu gösterdiği denetlendi
+- [x] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler. `MIM_GOOGLE_ISTEMCILERI` Web ve iOS istemcileri (Android’de belge Web istemcisi adına verilir, onunki gerekmez); `MIM_GOOGLE_WEB_ISTEMCISI` Web istemcisi (boşsa hesap silme sayfasında Google düğmesi çıkmaz); `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
 - [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
 - [x] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
 
