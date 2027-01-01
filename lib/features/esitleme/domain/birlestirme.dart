@@ -148,6 +148,9 @@ class Birlestirme {
   final _ham = <(String, String), Yabanci>{};
   final _dokunulan = <String>{};
 
+  /// Yeniden okunurken bırakılan, kaydın onsuz yazılamadığı değerler.
+  final _birakilan = <(String, String), (Object?, Iz?)>{};
+
   /// Bu sırada kalkan liste ve etiketlerin adları: onlara bağlı kalan iş, aynı
   /// adlı olana geçer.
   final _kalkanAdlar = <String, String>{};
@@ -386,9 +389,15 @@ class Birlestirme {
     final izler = _izleri(kimlik);
     final tur = _d.turu(kimlik);
     if (tur != null) {
+      final eski = _d.kayitlar[tur]![kimlik]!;
+      for (final alan in zorunluAlanlar(tur)) {
+        if (!eski.containsKey(alan) || (izler[alan]?.bekliyor ?? false)) {
+          continue;
+        }
+        _birakilan[(kimlik, alan)] = (eski[alan], izler[alan]);
+      }
       _d.kayitlar[tur]![kimlik] = {
-        for (final MapEntry(key: alan, value: deger)
-            in _d.kayitlar[tur]![kimlik]!.entries)
+        for (final MapEntry(key: alan, value: deger) in eski.entries)
           if (izler[alan]?.bekliyor ?? false) alan: deger,
       };
     }
@@ -433,12 +442,21 @@ class Birlestirme {
   int _enYeni(String kimlik) =>
       _izleri(kimlik).values.fold(olusmaAni(kimlik), (z, i) => max(z, i.zaman));
 
-  /// Adı gelmemiş kayıt gösterilemez; gelene kadar saklanır.
+  /// Adı gelmemiş kayıt gösterilemez; gelene kadar saklanır. Telefon eski adı
+  /// biliyorsa kayıt onunla durur: kalksaydı gönderilmemiş alt görevleri ve
+  /// değişiklikleri de giderdi.
   void _eksikleriSakla() {
     for (final k in _dokunulan) {
       final tur = _d.turu(k);
       if (tur == null) continue;
       final alanlar = _d.kayitlar[tur]![k]!;
+      for (final alan in zorunluAlanlar(tur)) {
+        if (alanlar.containsKey(alan)) continue;
+        if (_birakilan[(k, alan)] case (final deger, final iz)) {
+          alanlar[alan] = deger;
+          if (iz != null) _izleri(k)[alan] = iz;
+        }
+      }
       if (zorunluAlanlar(tur).every(alanlar.containsKey)) continue;
       _butunuSakla(tur, k);
     }
@@ -523,7 +541,7 @@ class Birlestirme {
         in _d.kayitlar['alt_gorev']!.entries.toList()) {
       final gorev = a['gorev']! as String;
       if (_d.kayitlar['gorev']!.containsKey(gorev)) continue;
-      if (yok(gorev) || !_ham.containsKey((k, 'gorev'))) {
+      if (yok(gorev)) {
         _birak(k, _enYeni(k) + 1, bekliyor: true);
       } else {
         _butunuSakla('alt_gorev', k);

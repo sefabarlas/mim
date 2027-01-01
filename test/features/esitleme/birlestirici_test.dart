@@ -595,6 +595,85 @@ void main() {
     expect((await b.gorevler.hepsi().first).single.not, 'yarım yağlı');
   });
 
+  group('adı açılamayan kayıt baştan okununca', () {
+    /// Kaydın sunucudaki adını değiştirir; [ad] yoksa açılamayan bir değerle.
+    Future<void> adiniYaz(String tur, String kimlik, {String? ad}) async {
+      final s = a.birlestirici.sifreleme;
+      final h = await a.hesap();
+      final yer = (
+        alan: kimlikBaytlari(h.alan),
+        kayit: s.kayit(tur, kimlik),
+        etiket: s.etiket(tur, 'ad'),
+        zaman: simdi.millisecondsSinceEpoch,
+      );
+      await a.baglanti.yaz(
+        h.alan,
+        nesil: h.nesil,
+        iz: s.iz,
+        sonra: h.sira,
+        canlandir: const [],
+        degerler: [
+          SunucuDegeri(
+            kayit: yer.kayit,
+            etiket: yer.etiket,
+            zaman: yer.zaman,
+            veri: ad == null ? Uint8List(40) : await s.sifrele(yer, ad),
+          ),
+        ],
+      );
+      ilerle();
+    }
+
+    Future<void> bastanOku(DenemeTelefonu t) async {
+      await t.vt.customStatement('UPDATE hesap SET sira = 0');
+      await t.esitle();
+      ilerle();
+    }
+
+    test('gönderilmemiş alt görev ve not durur, öbür telefona gider', () async {
+      final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+      await a.altlar.ekle(g, 'eski');
+      await esitle();
+      await adiniYaz('gorev', g);
+      await b.altlar.ekle(g, 'yeni');
+      await b.gorevler.guncelle(g, not: 'yarım yağlı');
+      await bastanOku(b);
+      await a.esitle();
+      for (final t in [a, b]) {
+        expect(await altAdlari(t, g), ['eski', 'yeni']);
+        final gorev = (await t.gorevler.gorev(g).first)!;
+        expect((gorev.ad, gorev.not), ('süt', 'yarım yağlı'));
+      }
+      expect(await b.bekleyen(), 0);
+    });
+
+    test('gönderilmemiş iş listesinde kalır', () async {
+      final ev = (await a.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+      await esitle();
+      await adiniYaz('liste', ev);
+      await b.gorevler.ekle(Cozum(ad: 'yeni iş', liste: ev));
+      await bastanOku(b);
+      await a.esitle();
+      for (final t in [a, b]) {
+        expect((await t.gorevler.hepsi().first).single.liste?.ad, 'Ev');
+      }
+    });
+
+    test('ad sonradan açılınca yenisi yazılır', () async {
+      final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
+      await a.altlar.ekle(g, 'eski');
+      await esitle();
+      await adiniYaz('gorev', g);
+      await bastanOku(b);
+      expect((await b.gorevler.gorev(g).first)?.ad, 'süt');
+      await adiniYaz('gorev', g, ad: 'ayran');
+      await esitle();
+      expect((await b.gorevler.gorev(g).first)!.ad, 'ayran');
+      expect(await altAdlari(b, g), ['eski']);
+      expect(await b.vt.select(b.vt.yabancilar).get(), isEmpty);
+    });
+  });
+
   test('telefonu bozacak değer yazılmaz, eşitleme sürer', () async {
     final x = await a.gorevler.ekle(
       const Cozum(ad: 'süt', etiketler: ['x'], tarih: Gun(2026, 12, 28)),

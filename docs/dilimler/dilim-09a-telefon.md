@@ -258,7 +258,7 @@ Ertelenenler; hiçbiri şimdiki sunucuyla ve doğru anahtarla olağan kullanımd
 - [x] Görev 10’da: `Retry-After` ve saat geri alınınca bekleme süresine üst sınır; `gecersiz_istek` her tetikte yinelenmesin
 - [x] Görev 10’da: hesap doluyken silmeler de `cok_buyuk` alırsa paket küçülsün
 - [ ] Görev 13’te: çok yavaş bağlantıda ilk indirme 20 saniyelik sınıra takılıp baştan başlıyor mu; 5.000 kayıtla birleştirme telefonda ne kadar sürüyor
-- [ ] Adı açılamayan işin alt görevleri: şimdi siliniyor, saklanmalı
+- [x] Adı açılamayan işin alt görevleri: siliniyordu, saklanmalı. 1 Ocak 2027: her şey baştan okunurken telefon bildiği adı bırakıyordu; işin kendisi de, gönderilmemiş notu ve listesi de gidiyordu. Artık bilinen adla durur, açılan yeni ad gelince değişir
 
 ## Görev 8: Kasa, kimlik ve anahtar yeri
 
