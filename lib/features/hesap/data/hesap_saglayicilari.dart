@@ -97,12 +97,18 @@ enum HesapIsi {
 
 /// Aynı anda tek iş sürer. Ekrandan çıkılsa da sürdüğü için ekranda durmaz.
 class HesapIsiDenetimi extends Notifier<HesapIsi> {
+  Saglayici? _giren;
+
+  /// Süren iş girişse neyle girildiği.
+  Saglayici? get giren => _giren;
+
   @override
   HesapIsi build() => HesapIsi.yok;
 
-  /// Başka iş yoksa başlar.
-  bool basla() {
+  /// Başka iş yoksa başlar; giriş ise [giren] neyle girildiğidir.
+  bool basla([Saglayici? giren]) {
     if (state != HesapIsi.yok) return false;
+    _giren = giren;
     state = HesapIsi.suruyor;
     return true;
   }
@@ -119,6 +125,7 @@ class HesapIsiDenetimi extends Notifier<HesapIsi> {
 
   /// İş bitti.
   void bitir() {
+    _giren = null;
     if (ref.mounted) state = HesapIsi.yok;
   }
 }

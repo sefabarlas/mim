@@ -8,9 +8,11 @@ import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
+import 'package:mim/features/hesap/presentation/giris_dugmesi.dart';
 import 'package:mim/features/hesap/presentation/giris_ekrani.dart';
 import 'package:mim/features/hesap/presentation/hesap_ekrani.dart';
 import 'package:mim/shared/bilesenler/ayar_satiri.dart';
+import 'package:mim/shared/bilesenler/donen_halka.dart';
 import 'package:mim/shared/bilesenler/ilerleme_cubugu.dart';
 
 import '../../yardimci/sahte_ekran_hesabi.dart';
@@ -36,12 +38,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> ayarlar(WidgetTester tester, {double yazi = 1}) async {
+  /// Halka dönerken ekran durulmaz; geçişler bitene kadar ilerletir.
+  Future<void> gecis(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  Future<void> ayarlar(
+    WidgetTester tester, {
+    double yazi = 1,
+    bool hareketAz = false,
+  }) async {
     await mimAc(
       tester,
       vt: vt,
       simdi: () => simdi,
       yazi: yazi,
+      hareketAz: hareketAz,
       ekler: [hesapSaglayici.overrideWithValue(hesap)],
     );
     await tester.tap(find.text('Listeler'));
@@ -54,9 +67,10 @@ void main() {
     WidgetTester tester, {
     HesapBilgisi? bilgi,
     double yazi = 1,
+    bool hareketAz = false,
   }) async {
     if (bilgi != null) hesap.goster(bilgi);
-    await ayarlar(tester, yazi: yazi);
+    await ayarlar(tester, yazi: yazi, hareketAz: hareketAz);
     await tester.scrollUntilVisible(
       find.text('Hesap'),
       200,
@@ -127,8 +141,8 @@ void main() {
       await tester.tap(find.text('Google ile giriş yap'));
       await tester.tap(find.text('Google ile giriş yap'));
       await tester.pump();
-      await tester.tap(find.text('Google ile giriş yap'));
-      await tester.pumpAndSettle();
+      await tester.tap(find.byType(GirisDugmesi));
+      await gecis(tester);
       expect(hesap.istenenler, ['gir google']);
       expect(find.text('Giriş yapılıyor'), findsOneWidget);
 
@@ -138,6 +152,107 @@ void main() {
       expect(find.text('Eşitleme başlamadı'), findsNothing);
       await bas(tester, 'Google ile giriş yap');
       expect(hesap.istenenler, ['gir google', 'gir google']);
+    });
+
+    Finder dugme(Saglayici s) =>
+        find.byWidgetPredicate((w) => w is GirisDugmesi && w.saglayici == s);
+    Finder icinde(Saglayici s, Finder f) =>
+        find.descendant(of: dugme(s), matching: f);
+    double solukluk(WidgetTester tester, Saglayici s) =>
+        tester.widget<Opacity>(icinde(s, find.byType(Opacity)).first).opacity;
+
+    testWidgets(
+      'sürerken halka basılan düğmede döner, öbürü solar, not kalır',
+      (tester) async {
+        final anlam = tester.ensureSemantics();
+        final pencere = Completer<GirisSonucu>();
+        hesap.giris = () => pencere.future;
+        await ac(tester);
+        final once = tester.getRect(dugme(Saglayici.apple));
+        await tester.tap(find.text('Apple ile Giriş Yap'));
+        await gecis(tester);
+        expect(
+          icinde(Saglayici.apple, find.text('Giriş yapılıyor')),
+          findsOneWidget,
+        );
+        expect(
+          icinde(Saglayici.apple, find.byType(DonenHalka)),
+          findsOneWidget,
+        );
+        expect(find.text('Apple ile Giriş Yap'), findsNothing);
+        expect(solukluk(tester, Saglayici.apple), 1);
+        expect(find.text('Google ile giriş yap'), findsOneWidget);
+        expect(solukluk(tester, Saglayici.google), 0.5);
+        expect(find.textContaining('Bir gün Android’e'), findsOneWidget);
+        expect(tester.getRect(dugme(Saglayici.apple)), once);
+        expect(
+          tester.getSemantics(find.text('Giriş yapılıyor')),
+          isSemantics(
+            label: 'Giriş yapılıyor',
+            isLiveRegion: true,
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: false,
+          ),
+        );
+
+        pencere.complete(const Vazgecildi());
+        await tester.pumpAndSettle();
+        expect(find.byType(DonenHalka), findsNothing);
+        expect(find.text('Apple ile Giriş Yap'), findsOneWidget);
+        expect(solukluk(tester, Saglayici.google), 1);
+        anlam.dispose();
+      },
+      variant: iphone,
+    );
+
+    testWidgets('çıkıp dönünce halka yine basılan düğmededir', (tester) async {
+      final pencere = Completer<GirisSonucu>();
+      hesap.giris = () => pencere.future;
+      await ac(tester);
+      await tester.tap(find.text('Apple ile Giriş Yap'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hesap').last);
+      await gecis(tester);
+      expect(
+        icinde(Saglayici.apple, find.text('Giriş yapılıyor')),
+        findsOneWidget,
+      );
+      expect(find.text('Google ile giriş yap'), findsOneWidget);
+      pencere.complete(const Vazgecildi());
+      await tester.pumpAndSettle();
+    }, variant: iphone);
+
+    testWidgets('büyük yazıda da giriş sürerken düğme boyu değişmez', (
+      tester,
+    ) async {
+      final pencere = Completer<GirisSonucu>();
+      hesap.giris = () => pencere.future;
+      await ac(tester, yazi: 2);
+      await tester.ensureVisible(dugme(Saglayici.google));
+      await tester.pumpAndSettle();
+      final once = tester.getSize(dugme(Saglayici.google));
+      await tester.tap(dugme(Saglayici.google));
+      await gecis(tester);
+      expect(find.text('Giriş yapılıyor'), findsOneWidget);
+      expect(tester.getSize(dugme(Saglayici.google)), once);
+      pencere.complete(const Vazgecildi());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('hareket azaltma açıksa halka dönmez', (tester) async {
+      final pencere = Completer<GirisSonucu>();
+      hesap.giris = () => pencere.future;
+      await ac(tester, hareketAz: true);
+      await tester.tap(find.text('Google ile giriş yap'));
+      // Dönseydi ekran hiç durulmaz, bu satır süre aşımına düşerdi.
+      await tester.pumpAndSettle();
+      expect(find.byType(DonenHalka), findsOneWidget);
+      expect(find.text('Giriş yapılıyor'), findsOneWidget);
+      pencere.complete(const Vazgecildi());
+      await tester.pumpAndSettle();
     });
 
     testWidgets('olmayınca nedeni yazar, yeniden denenince kalkar', (
@@ -151,7 +266,8 @@ void main() {
 
       final pencere = Completer<GirisSonucu>();
       hesap.giris = () => pencere.future;
-      await bas(tester, 'Google ile giriş yap');
+      await tester.tap(find.text('Google ile giriş yap'));
+      await gecis(tester);
       expect(find.text('Eşitleme başlamadı'), findsNothing);
       pencere.complete(const Vazgecildi());
       await tester.pumpAndSettle();
@@ -229,9 +345,10 @@ void main() {
       await tester.pump();
       await tester.tap(find.byTooltip('Geri'));
       await tester.pumpAndSettle();
-      await bas(tester, 'Hesap');
+      await tester.tap(find.text('Hesap').last);
+      await gecis(tester);
       expect(find.text('Giriş yapılıyor'), findsOneWidget);
-      await tester.tap(find.text('Google ile giriş yap'));
+      await tester.tap(find.byType(GirisDugmesi));
       await tester.pump();
       expect(hesap.istenenler, ['gir google']);
       pencere.complete(const Girilemedi(GirisSorunu.kayitKapali));

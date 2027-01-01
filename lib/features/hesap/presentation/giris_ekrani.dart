@@ -49,7 +49,7 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
 
   Future<void> _gir(Saglayici saglayici) async {
     final is_ = ref.read(hesapIsiSaglayici.notifier);
-    if (!is_.basla()) return;
+    if (!is_.basla(saglayici)) return;
     setState(() {
       _sorun = null;
       _saglayici = saglayici;
@@ -97,6 +97,8 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
   Widget build(BuildContext context) {
     final ikincil = context.mimRenkler.metinIkincil;
     final suruyor = ref.watch(hesapIsiSaglayici) == HesapIsi.suruyor;
+    // Ekrandan çıkılıp dönülmüş olabilir; neyle girildiğini iş bilir.
+    final giren = suruyor ? ref.read(hesapIsiSaglayici.notifier).giren : null;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -130,20 +132,16 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
                             ])
                               GirisDugmesi(
                                 saglayici: s,
+                                suruyor: s == giren,
                                 onBas: suruyor
                                     ? null
                                     : () => unawaited(_gir(s)),
                               ),
                             Padding(
                               padding: const EdgeInsets.only(top: MimBosluk.b1),
-                              child: Semantics(
-                                liveRegion: suruyor,
-                                child: Text(
-                                  suruyor ? 'Giriş yapılıyor' : _not,
-                                  style: MimYazi.ikincil.copyWith(
-                                    color: ikincil,
-                                  ),
-                                ),
+                              child: Text(
+                                _not,
+                                style: MimYazi.ikincil.copyWith(color: ikincil),
                               ),
                             ),
                           ],

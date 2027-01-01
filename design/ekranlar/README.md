@@ -156,6 +156,8 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 | --- | --- | --- |
 | [Giris](Giris.png) | Giriş · Android | 9a |
 | [GirisIphone](GirisIphone.png) | Giriş · iPhone | 9a |
+| [GirisSuruyor](GirisSuruyor.png) | Giriş sürüyor · Android | 9a |
+| [GirisSuruyorIphone](GirisSuruyorIphone.png) | Giriş sürüyor · iPhone | 9a |
 | [GirisIzin](GirisIzin.png) | Giriş · Google izni verilmedi | 9a |
 | [GirisBirles](GirisBirles.png) | Bu telefonda görev varsa (alt sayfa) | 9a |
 | [HesapGidiyor](HesapGidiyor.png) | Hesap · ilk eşitleme | 9a |
@@ -173,6 +175,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 - Giriş yalnız Ayarlar’dan açılır; girmeyen için hiçbir ekran değişmez.
 - Google ve Apple düğmeleri kendi kurallarındaki görünümde kalır, Mim’in rengine uymaz.
+- Giriş sürerken basılan düğmede işaretin yerinde halka döner ve “Giriş yapılıyor” yazar; öbür düğme solar, alttaki açıklama yerinde kalır. Hareket azaltma açıksa halka dönmez.
 - Drive iznini Google kendi penceresinde sorar.
 - Eşitleme sürerken Mim kullanılır; bittiğinde bildirim göndermez.
 - Hesap ekranı bir şey istemez: yalnız durum, telefonlar ve çıkış.
