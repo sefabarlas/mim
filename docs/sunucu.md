@@ -190,7 +190,7 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 1. Sunucuya salt okunur bakış: boş bellek, disk, çalışanlar. Bağlanmadan önce sana sorulur.
 2. `sunucu/`: veritabanı, istekler, testler. Yalnız bilgisayarda çalışır. Planı: [Dilim 9a, sunucu](dilimler/dilim-09a-sunucu.md).
 3. Omvila’da Caddy PR’ı ve onun dağıtımı.
-4. İlk kurulum: alan adı, gizli değerler, yedek ve geri yükleme denemesi.
+4. İlk kurulum: alan adı, gizli değerler, yedek ve geri yükleme denemesi. 1, 3 ve 4. adımın planı: [Dilim 9a, kurulum](dilimler/dilim-09a-kurulum.md).
 5. Telefon tarafı: önce Dilim 9a, sonra 9b: [yapım sırası](urun/birlikte.md#yapım-sırası).
 
 Sunucuda bir şey değiştiren her adım ayrıca onayını ister.

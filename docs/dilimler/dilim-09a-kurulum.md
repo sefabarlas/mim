@@ -1,0 +1,223 @@
+# Yapım planı: Dilim 9a, sunucunun kurulumu
+
+1 Oca 2027 · @Sefa Barlas · **onay bekliyor**
+
+> **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
+
+Bu planın sonunda Mim’in sunucusu internette çalışır, her gece yedeklenir, düşerse e-posta gelir ve yeni sürümü senin onayınla çıkar. iPhone’lar ona bağlanmaya hazır olur. Telefonlardaki görevlere bu planda dokunulmaz; onlar [telefon planının son görevindedir](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış).
+
+**Dayanak:** [Mim sunucusu](../sunucu.md). Çelişirse o geçerlidir.
+
+**Yapı:** Omvila’nın test sunucusunda ayrı bir yığın: `mim-api` ve `mim-db`. Dışarıya açılan tek kapı Omvila’nın Caddy’sidir. Mim’in imajını GitHub derler; sunucudaki dağıtım komutu yalnız imajı değiştirir, başka bir şey yapamaz.
+
+**Bu planda yok:** bildirim (Dilim 10), ortak liste (9b), Mim’in kendi alan adı, Google giriş ekranının yayımlanması.
+
+## Kim ne yapar
+
+| İş | Kim |
+| --- | --- |
+| Dosyalar, betikler, testler, iki PR | Ajan |
+| Sunucuya bağlanmak, orada bir şey değiştirmek, dağıtmak | Ajan, her adımda onayınla |
+| Adresi seçmek | Sen |
+| Omvila PR’ını birleştirmek | Sen |
+| Gizli değerlerin kopyasını parola yöneticine koymak | Sen |
+| GitHub’da her dağıtıma “Approve” demek | Sen |
+
+## Seçilen yollar
+
+| Soru | Seçilen | Neden | Diğer seçenek |
+| --- | --- | --- | --- |
+| Adres | Omvila’nın test alan adının altında bir ad | Joker DNS kaydı var, yeni kayıt gerekmez. Sunucu taşınırsa o ada ayrı kayıt açılır ve jokeri ezer; uygulama değişmez | Ana alan adının altında; Cloudflare’de bir kayıt ister |
+| Ortak ağı kim açar | Omvila’nın compose dosyası açar, Mim katılır | Mim’in ağı olmasaydı Omvila’nın Caddy’si hiç açılmazdı | Mim açar |
+| Caddy’deki Mim dosyası | Bir kez elle konur, dağıtım ona dokunmaz | Bozuk bir satır Omvila’nın test adreslerini de kapatır | Her dağıtımda yenilemek |
+| Dağıtım komutu | Yalnız commit ve imaj özeti alır. `compose.yml` elle değişir | GitHub’daki anahtar sızsa bile sunucuda başka iş yapamaz | Omvila’daki gibi bütün klasörü yenilemek |
+| Yedek alınamazsa | E-posta gelmez; dağıtım komutu ve `durum` yedeğin yaşını yazar | Telefonlarda tam kopya var | Omvila’nın uyarılarına Mim için kural eklemek |
+| Sunucu arızası | Dakikada bir `/saglik`, 5 dakika yanıt yoksa e-posta | Omvila’nın kuralı hazır | Ayrı izleme |
+
+**Adres gizli sayılmaz.** Depoya yazılmaz, ama sertifika alınınca adı [herkese açık sertifika kayıtlarına](https://letsencrypt.org/docs/ct-logs/) girer. Koruma adresin bilinmemesi değil; giriş, sınırlar ve kapatılabilen yeni kayıttır.
+
+## Her görevde geçerli kurallar
+
+- Mim deposu da Omvila deposu da herkese açıktır. Sunucunun adresi, IP’si ve gizli değerler hiçbir dosyaya, commit’e, PR’a veya iş akışı günlüğüne girmez; örneklerde `ADRES` ve `<sunucu>` yazar. Omvila PR’ında Mim’in adı geçmez.
+- Gizli değer ekrana yazdırılmaz. Dosyaların izni 600’dür.
+- Omvila’nın yığınında `down`, silme veya veritabanı işlemi yapılmaz. Canlı sunucuya bağlanılmaz.
+- İmajlar özetle (`@sha256:…`) sabittir.
+- Önce test yazılır ve düştüğü görülür.
+
+## Özellikle denenecek durumlar
+
+1. **Mim kapalıyken Omvila açılır:** Caddy ek klasör boşken de, Mim yanıt vermezken de açılır (Görev 2).
+2. **Mim kapalıyken bağlanan telefonun IP’si hiçbir günlüğe yazılmaz** (Görev 2). 1 Ocak 2027’de denendi: Caddy bunu kendiliğinden yazıyor.
+3. **Yeni sürüm açılmazsa** eski imaj kendiliğinden geri gelir (Görev 3).
+4. **Yedekten dönüş:** bir telefon hiçbir değişikliği atlamaz; `nesil-yenile` unutulamaz, betiğin içindedir (Görev 4).
+5. **Her telefon kendi IP’siyle sayılır:** vekil ağı yanlışsa herkes tek IP sayılır ve giriş sınırını paylaşır (Görev 6).
+
+## Dosyalar
+
+| Yer | Görevi |
+| --- | --- |
+| `sunucu/kurulum/compose.yml` | Sunucudaki yığın |
+| `sunucu/kurulum/kenar.caddy` | Caddy’ye konan dosyanın örneği; adres yerine `ADRES` |
+| `sunucu/kurulum/dagit.sh` | Sunucudaki dağıtım komutu |
+| `sunucu/kurulum/yedekle.sh`, `geri-yukle.sh`, `durum.sh` | Yedek, dönüş, tek bakışta durum |
+| `sunucu/kurulum/mim-yedek.service`, `.timer` | Her gece 03.45 (00:45 UTC) |
+| `.github/workflows/sunucu.yml` | İmajı derler, onayla dağıtır |
+| `test/sunucu_kurulumu_test.dart` | Betiklerin testleri |
+| `docs/kurulum.md` › Sunucu | Günlük işler: dağıtma, geri dönme, yedekten dönme |
+
+Sunucuda `/srv/mim` (sahibi root):
+
+```
+compose.yml   mim.env (600)   imaj.env   onceki.env
+bin/  dagit  yedekle  geri-yukle  durum
+caddy/mim.caddy
+yedek/mim-YYYYAAGG-SSDD.dump   (600, 14 gün)
+```
+
+## Görev 1: Sunucuya bakış
+
+**Sonuç:** Mim’e yer olduğu bilinir. Hiçbir şey değişmez.
+
+- [ ] **Onay:** test sunucusuna salt okunur bağlanmak
+- [ ] Bak ve buraya yaz (adres yazmadan): `free -m`, `df -h /`, `docker stats --no-stream`, `docker network ls` ve kullanılan alt ağlar, `/srv` içeriği, saat eşitlemesi (`timedatectl`)
+- [ ] Ölçüt: boşta (`available`) en az 1,5 GB bellek, disk %60’ın altında, `172.30.1.0/24` boş, saat eşit. Biri tutmazsa **dur ve sor**
+
+## Görev 2: Omvila’da ek siteler için yer
+
+**Sonuç:** Omvila’nın test sunucusundaki Caddy bir ek klasörü de okur. Klasör boşken her şey bugünkü gibidir. Canlı ortamın dosyalarına dokunulmaz.
+
+Ayrı oturumda, Omvila’nın kendi kurallarıyla, `origin/main`’den açılan dalda yapılır; oradaki yarım işlere dokunulmaz.
+
+- [ ] `deploy/staging/Caddyfile`: en sona `import /etc/caddy/ek/*.caddy`; genel ayarlara `log default { exclude http.log.error.ek }`
+- [ ] `deploy/staging/compose.yml`: Caddy’ye `${CADDY_EK_KLASORU:-./caddy-ek}:/etc/caddy/ek:ro`; `kenar` ağı (adı `omvila-kenar`, alt ağı `${KENAR_SUBNET:-172.30.1.0/24}`), ona yalnız Caddy katılır. `deploy/staging/caddy-ek/` içinde yalnız bir açıklama dosyası durur
+- [ ] `deploy/monitoring/otel-collector.yml`: `endpoint` yerine `endpoints: ${env:UPTIME_CHECK_URL}`. Tek adres bugünkü gibi çalışır, `[a, b]` biçiminde liste de yazılabilir
+- [ ] `env.example` ve `docs/mimari/test-ortami.md`: ek klasörün ne olduğu; sunucuda Omvila dışında, kendi verisini taşıyan ayrı bir yığın bulunabileceği ve “gerçek kişi verisi girilmez” kuralının Omvila’nın verisi için olduğu
+- [ ] Yerelde dene (`compose.local.yml`): klasör boşken bütün adresler açılır; `log ek { output discard }` yazan, arkası kapalı bir ek site 502 döner ve Caddy’nin günlüğüne satır düşmez; Omvila’nın kendi hatası düşmeye devam eder
+- [ ] Yerelde dene: izleme iki adresi de yoklar, düşen adresin uyarısında o adres yazar (`promtool test rules` geçer)
+- [ ] **Onay:** Omvila’da PR açmak. Birleştirmek senindir
+
+1 Ocak 2027’de bu bilgisayarda denendi: boş klasörde Caddy 2.11.9 yalnız uyarı yazıp açılıyor; bozuk ek dosyada `caddy validate` düşüyor; hata satırını ayıran ad `log ek` ile oluşuyor; izleme aracı hem tek adresi hem listeyi kabul ediyor.
+
+## Görev 3: Yığın ve dağıtım komutu
+
+**Sonuç:** Sunucudaki düzenin aynısı bu bilgisayarda açılır; yeni imaj tek komutla gelir, açılmazsa eskisi döner.
+
+**`compose.yml`:** proje adı `mim`.
+
+| | `mim-api` | `mim-db` |
+| --- | --- | --- |
+| İmaj | `${MIM_IMAJ}` (`imaj.env`’den) | `postgres:17`, [`sunucu/compose.yml`](../../sunucu/compose.yml) ile aynı özet |
+| Ağ | `omvila-kenar` (dışarıdan verilir) ve `ic` | yalnız `ic` (`internal: true`) |
+| Sınır | 384 MB, 1 işlemci, 200 süreç | 384 MB, 1 işlemci |
+| Güvenlik | salt okunur kök, `/tmp` bellekte, `cap_drop: ALL`, `no-new-privileges` | `no-new-privileges` |
+
+İkisinde de `restart: unless-stopped` ve günlük sınırı 3 × 10 MB. Hiçbir kapı sunucuya açılmaz.
+
+**`kenar.caddy`:**
+
+```
+ADRES {
+	log ek {
+		output discard
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	reverse_proxy mim-api:8080
+}
+```
+
+**`dagit.sh <40 haneli commit> sha256:<64 hane>`** sırayla:
+
+1. Biçimi denetler; tutmazsa 2 ile çıkar. Aynı anda ikinci dağıtımı kabul etmez (3).
+2. Commit’in ana dalda olduğuna GitHub’dan bakar (`compare/<commit>...main`: `ahead` veya `identical`); değilse 4.
+3. `ghcr.io/sefabarlas/mim-sunucu@<özet>` imajını çeker, `org.opencontainers.image.revision` etiketi commit ile aynı değilse durur.
+4. Veritabanı çalışıyorsa `yedekle` çağırır; düşerse dağıtmaz.
+5. `imaj.env`’i `onceki.env`’e kopyalar, yenisini yazar, `docker compose up -d --wait --wait-timeout 120`.
+6. Açılmazsa `onceki.env`’i geri koyar, yeniden açar ve 1 ile çıkar. İlk kurulumda önceki yoktur; yalnız 1 ile çıkar.
+
+Adımlar:
+
+- [ ] Test yaz (`docker`, `curl` ve `flock` yerine `PATH`’e konan sahte komutlarla; `test/hesap_ayari_test.dart` düzeni): `bicimiBozukIstekHicbirSeyCalistirmaz` (boş, kısa commit, etiketli imaj, `;` içeren satır), `anaDaldaOlmayanCommitReddedilir`, `etiketiTutmayanImajReddedilir`, `yedekDuserseDagitilmaz`, `acilmayanSurumdeEskisiGeriGelir`, `ilkKurulumdaYedekVeOncekiAranmaz`
+- [ ] Düştüğünü gör: `fvm flutter test test/sunucu_kurulumu_test.dart`
+- [ ] Betiği, `compose.yml`’i ve `kenar.caddy`’yi yaz; testler geçer
+- [ ] Bu bilgisayarda aç: `omvila-kenar` adlı bir deneme ağı, `caddy:2.11.9` ve yerelde derlenen imajla. `/saglik` Caddy üzerinden 200; salt okunur kökle açılır; `tool/esitleme-denemesi.sh` ile aynı istekler bu yığına karşı da geçer
+- [ ] Commit: `feat(sunucu): kurulum yığını ve dağıtım komutu`
+
+## Görev 4: Yedek ve dönüş
+
+**Sonuç:** Gece yedeği alınır, 14 günden eskisi silinir; yedekten dönen sunucuda telefonlar değişiklik atlamaz.
+
+- `yedekle.sh`: `pg_dump -Fc` önce `.tmp` dosyasına, `pg_restore --list` ile okunabildiği görülünce asıl adına. Sonra 14 günden eski `mim-*.dump` silinir; yeni yedek alınamadıysa eskiye dokunulmaz.
+- `geri-yukle.sh <dosya>`: `mim-api`’yi durdurur, bugünkü hâli de yedekler, tek işlemde geri yükler (`--clean --if-exists --single-transaction`), **`nesil-yenile` çalıştırır**, sonra `mim-api`’yi açar. Geri yükleme düşerse veri eski hâlindedir ve `mim-api` yine açılır.
+- `durum.sh`: çalışan commit, sağlık, son yedeğin yaşı (26 saatten eskiyse “ESKİ”), bellek ve disk.
+
+Adımlar:
+
+- [ ] Test yaz: `bosYedekEskileriSilmez`, `onDortGundenEskiSilinirYenisiKalir`, `yedekIzni600`, `geriYuklemeNesliYeniler` (çağrı sırası: durdur, yedekle, yükle, yenile, aç), `geriYuklemeDuserseApiYineAcilir`
+- [ ] Düştüğünü gör, betikleri ve zamanlayıcıyı yaz, testler geçer
+- [ ] Görev 3’teki yerel yığında gerçekten dene: iki sahte telefon eşitlenir, yedek alınır, bir iş daha eklenir, yedekten dönülür; iki telefon da bütün işleri yeniden toplar (`tool/deneme-sunucusu.sh` düzeni)
+- [ ] Bilinen bir görev adı yedek dosyasının açık dökümünde aranır, bulunmaz
+- [ ] Commit: `feat(sunucu): gecelik yedek ve geri yükleme`
+
+## Görev 5: Yayın iş akışı
+
+**Sonuç:** Actions › **sunucu** › Run workflow; sen onaylayınca sunucuya çıkar.
+
+- **`imaj` işi:** yalnız ana dalda. O commit’in `ci` içindeki `sunucu` işi geçmemişse durur. İmajı derler, revizyon etiketi koyar, `ghcr.io/sefabarlas/mim-sunucu:<commit>` adıyla iter, özeti sonraki işe verir. İzin: `contents: read`, `checks: read`, `packages: write`.
+- **`dagit` işi:** `sunucu` ortamında; zorunlu onaylayan sensin, yalnız ana dal. Gizli değerler ortam düzeyindedir: `SUNUCU_ADRESI`, `SUNUCU_BILINEN_ANAHTAR`, `SUNUCU_SSH_ANAHTARI`. `StrictHostKeyChecking=yes`; anahtar iş bitince silinir.
+
+Adımlar:
+
+- [ ] `.github/workflows/sunucu.yml` yaz
+- [ ] `docs/kurulum.md`’ye **Sunucu** bölümü: dağıtma, geri dönme (eski commit’i yeniden dağıtmak), yedekten dönme, `durum`, gizli değerin değiştirilmesi, yeni kaydı açıp kapatma
+- [ ] `dart format`, `flutter analyze --fatal-infos`, `flutter test`, `dotnet test` temiz
+- [ ] Bütün dal bağımsız bir gözle incelenir, bulgular düzeltilir
+- [ ] Commit: `ci(sunucu): imaj ve onaylı dağıtım`
+- [ ] **Onay:** dalı gönderip PR açmak; sonra birleştirmek. Önce [PR 31](https://github.com/sefabarlas/mim/pull/31) birleşir: sunucunun kurulumdan önce kapanması gereken iki sınırı oradadır
+
+## Görev 6: İlk kurulum
+
+**Sonuç:** `https://ADRES/saglik` dünyadan 200 döner.
+
+- [ ] **Sen:** adresi seç. Dosyaya yazılmaz, `~/Mim-imza/uygulama.json` içinde durur
+- [ ] Bu bilgisayarda `~/Mim-imza/sunucu.env` (600) üret: [`ornek.env`](../../sunucu/ornek.env)’deki değerler, ayrıca `MIM_DB`. `MIM_GOOGLE_ISTEMCILERI` Web, iOS ve Android istemcileri; `MIM_APPLE_ISTEMCILERI` `com.sefabarlas.mim`; `MIM_VEKIL_AGI` `172.30.1.0/24`; `MIM_YENI_KAYIT` `kapali`
+- [ ] **Sen:** bu dosyanın kopyasını parola yöneticine koy. `MIM_OZET_ANAHTARI` kaybolursa kimse eski hesabına giremez ve yedek işe yaramaz
+- [ ] **Onay:** Omvila’nın son ana dalını test sunucusuna dağıtmak (Görev 2 birleşince). Önce `staging.env`’e `CADDY_EK_KLASORU=/srv/mim/caddy` eklenir, klasör boş açılır. Sonra Omvila’nın test adreslerinin hepsi açılıyor mu bakılır
+- [ ] **Onay:** sunucuda Mim’i kurmak:
+  1. `/srv/mim` ve dosyaları (sahibi root), `mim.env` (600)
+  2. `mim` kullanıcısı: parolası ve Docker yetkisi yok. Anahtarı yalnız `restrict,command="sudo /srv/mim/bin/dagit \"$SSH_ORIGINAL_COMMAND\""` ile girer; `sudoers` yalnız bu komuta izin verir
+  3. Yedek zamanlayıcısı
+- [ ] Anahtarın başka iş yapamadığını dene: `id`, boş komut, `; id` ekli komut ve kapı yönlendirme reddedilir
+- [ ] **Onay:** GitHub’da `sunucu` ortamını, üç gizli değeri ve ilk imajdan sonra `mim-sunucu` paketinin herkese açık olmasını ayarlamak. İmajda depodaki koddan başka bir şey yoktur
+- [ ] Actions › **sunucu** çalıştırılır; **sen** onaylarsın
+- [ ] `caddy/mim.caddy` konur. Önce çalışan Caddy’nin içinde `caddy validate`, geçerse `caddy reload`; geçmezse dosya hemen kaldırılır
+- [ ] Dışarıdan dene: `/saglik` 200 ve sertifika geçerli; `http` adresi `https`’e döner; `X-Mim-Surum: 1` ile ama jetonsuz `/v1/ben` 401; `/hesap-silme` açılır; `docker ps` Mim için açık kapı göstermez
+- [ ] **Onay:** Google Cloud’daki Web istemcisine adresi **Authorized JavaScript origins** olarak eklemek; hesap silme sayfasındaki Google düğmesi bunu ister. Sonra düğmenin göründüğüne bakılır
+- [ ] IP’yi dene: iki ayrı ağdan (ev ve telefonun hücresel bağlantısı) giriş sayısı istenir; birinin sınırı dolunca öbürü etkilenmez
+- [ ] Günlüklere bak: Mim’in ve Caddy’nin günlüğünde IP, jeton, gövde yok; Mim kısa süre durdurulup yeniden bakılır
+- [ ] Yedeği sunucuda dene: `yedekle`, sonra `geri-yukle`; `/saglik` yine 200. Sunucu henüz boş olduğu için kaybolacak veri yoktur
+- [ ] **Onay:** izlemeye adresi eklemek (`staging.env`’de `UPTIME_CHECK_URL` listesi). Mim 6 dakika durdurulur, uyarı e-postası gelir, açılınca “düzeldi” gelir
+- [ ] Bir gün sonra `durum`: gece yedeği alınmış, bellek sınırların altında
+
+## Görev 7: Uygulamayı bağlamak
+
+**Sonuç:** Yeni derlenen Mim bu sunucuyu tanır.
+
+- [ ] `~/Mim-imza/uygulama.json` yazılır ([biçimi](../kurulum.md#hesap-ayarı)); `tool/hesap-ayari.sh` “Hesap ayarı hazır.” der
+- [ ] **Onay:** GitHub’a `MIM_HESAP_AYARI` gizli değerini eklemek. Bundan sonra **apk** ve **ios** iş akışları yine çalışır. 1 Mart 2027’den önce bitmelidir: o gün iPhone yüklemesi kendiliğinden çalışır ve değer yoksa düşer
+- [ ] Emülatör ve simülatörde bu ayarla derlenen Mim açılır, Hesap ekranı sunucuya ulaşır (giriş denenmez)
+- [ ] [docs/sunucu.md](../sunucu.md), [docs/hesaplar.md](../hesaplar.md), `sunucu/README.md` ve AGENTS.md’deki “kurulmadı” cümleleri güncellenir
+- [ ] Sana göster. Sonra telefon denemeleri başlar: [Görev 13](dilim-09a-telefon.md#görev-13-deneme-ve-kapanış)
+
+## Bir şey ters giderse
+
+| Durum | Yapılacak |
+| --- | --- |
+| Omvila’nın test adresleri kapandı | `/srv/mim/caddy/mim.caddy` kaldırılır, Caddy yeniden başlatılır. Mim kapanır, Omvila açılır |
+| Yeni Mim sürümü açılmadı | Komut eskisine döner; iş akışı kırmızı kalır |
+| Veri bozuldu | `geri-yukle` ile son yedek; eksikler telefonlardan yeniden toplanır |
+| Sunucu tamamen gitti | Yeni sunucuda Görev 6, `sunucu.env` parola yöneticisinden. Yedek de gittiyse sunucu boş açılır; yeniden girince telefonlar ellerindekini yükler |
+| Mim Omvila’yı yavaşlatıyor | `docker compose stop`; telefonlar çevrimdışı gibi çalışmayı sürdürür |

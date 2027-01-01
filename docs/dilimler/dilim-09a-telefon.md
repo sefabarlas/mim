@@ -439,13 +439,17 @@ Bilgisayarda:
 
   Kalan iki küçük bulgu ekrana yeni yazı ister, [sabah kararlarında](../sabah-kararlari.md#senden-cevap-bekleyen) bekliyor.
 
-Telefonlarda, sırayla; her kurulumdan önce sorulur:
+Telefonlarda, sırayla; her kurulumdan önce sorulur. Ürün sahibi 1 Ocak 2027’den beri iPhone kullanıyor: gerçek görevler iPhone’dadır, Redmi yalnız deneme telefonudur.
 
-- [ ] Önkoşul: sunucu kurulu; Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması (`Anahtar` türü, şifreli bayt alanı `icerik`; `Mim` bölgesini uygulama kurar) geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema))
-- [ ] **Anahtar denemesi, boş Mim ile:** Redmi’de Google ile giren hesabın anahtarı iPhone’da Google ile gelir. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor**
-- [ ] iPhone’dan iPhone’a Apple ile (ikinci iPhone yoksa Mim silinip yeniden kurularak); Apple’ın belgeye koyduğu sayı sunucudan geçer
-- [ ] Redmi’deki gerçek görevler: önce yedek dosyası alınır ve başka yere kopyalanır; sonra 0.9.0, giriş, iPhone’da girince sayılar ve rastgele 10 iş karşılaştırılır
-- [ ] Bir gün iki telefonda kullanım: internetsiz yazma, iki telefonda aynı işi bitirme, çıkış ve yeniden giriş
+- [ ] Önkoşul: [sunucu kurulu ve uygulama ona bağlı](dilim-09a-kurulum.md); Apple’da [giriş ve iCloud kaydı](../hesaplar.md#4-apple-giriş-ve-icloud) yapılmış; CloudKit şeması (`Anahtar` türü, şifreli bayt alanı `icerik`; `Mim` bölgesini uygulama kurar) geliştirme ortamında bir kez oluşturulup konsoldan Production’a çıkarılmış ([Apple](https://developer.apple.com/documentation/cloudkit/deploying-an-icloud-container-s-schema)); `MIM_YENI_KAYIT` `acik`
+- [ ] **Yedek, 0.9.0 yüklenmeden önce:** iPhone’daki Mim’de **Şimdi yedekle**, dosya Mim klasörünün dışına (iCloud Drive) kopyalanır, görev sayısı yazılır. TestFlight yeni sürümü kendiliğinden kurabildiği için **ios** iş akışı bundan önce çalıştırılmaz. Ayşe’nin iPhone’u aynı TestFlight grubundaysa onda da yedek alınır; girmeyen için hiçbir şey değişmez
+- [ ] **Redmi’yi boşalt:** içinde eski görevler varsa iPhone’dakilerle birleşirdi. Önce yedeği alınır, sonra **yalnız onayınla** Mim silinip 0.9.0 kurulur
+- [ ] **Redmi, Google ile:** giriş, bir deneme işi, Drive izninin ayrı pencere açıp açmadığı. Sonra **Hesabı sil**: sunucuda bir şey kalmaz, iş telefonda durur, silinir. Silinmezse aynı Google hesabı aşağıda ikinci giriş olarak eklenemez
+- [ ] **iPhone, Apple ile:** 0.9.0 TestFlight’tan, görevler yerinde mi bakılır, sonra giriş. Apple’ın belgeye koyduğu sayı sunucudan geçer, bütün işler gider
+- [ ] **Anahtar denemesi:** iPhone’da **Başka giriş ekle** ile Google eklenir, Redmi aynı Google ile girer. Görev sayısı ve rastgele 10 iş karşılaştırılır. Google’ın belgesi iki platformun aynı gizli yeri gördüğünü açıkça söylemiyor. **Gelmezse dur ve sor;** iPhone’daki görevler bundan etkilenmez
+- [ ] **Yeni iPhone’a geçiş:** Redmi’de bütün işler göründükten ve yedek Mim’in dışında durduktan sonra, **yalnız onayınla**, iPhone’daki Mim silinip yeniden kurulur ve Apple ile girilir. Görevler ve anahtar iCloud’dan gelir
+- [ ] Bir gün iPhone ve Redmi’de kullanım: internetsiz yazma, iki telefonda aynı işi bitirme, çıkış ve yeniden giriş
+- [ ] Ayşe isterse kendi iPhone’unda Apple ile girer (ortak liste 9b’de gelir). Sonra `MIM_YENI_KAYIT` `kapali` olur
 - [ ] Sana göster; onayınla dilim kapanır
 
 ## Senden gerekecekler
