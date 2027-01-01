@@ -42,7 +42,7 @@ Tasarımda yazmayan veya onu netleştiren seçimler. Ürün sahibi 1 Ocak 2027�
 | Hesabındaki eski sürümlü telefonun? | Sen ortak liste kullanırken eşitlemesi durur, “Mim’i güncelle” yazar; görevleri yerindedir | 0.9, ortak listeye geçen işi silinmiş sanardı |
 | Hesaptan çıkınca ortak listeler? | Telefonda kaldıysa sıradan liste gibi durur; aynı hesaba girince ortaklık sürer. Başka hesaba girilirse kişisel olur | Çıkış bırakmak değildir |
 | Anahtarın tamamen kaybolursa (“Sıfırdan başla”)? | Ortak liste o hesapta açılamaz; bırakıp yeniden davet edilir. Ayşe’deki kopya durur | Ortak listenin anahtarı kişisel anahtarla korunuyor |
-| Eski yedeği yüklemek ortak listeyi geri alır mı? | Hayır. Bağlıyken yedekteki ortak liste ve işleri atlanır; bağlı değilsen kişisel olarak gelir | Onaylı kural: yedek, bağlı olduğun ortak listelere dokunmaz |
+| Eski yedeği yüklemek ortak listeyi geri alır mı? | Hayır. Şu an ortak olan liste ve işlere dokunulmaz, yedekteki hâlleri atlanır. Yedekte ortak olup artık olmayan liste kişisel gelir; bağlı değilsen hepsi öyle | Onaylı kural: yedek, bağlı olduğun ortak listelere dokunmaz |
 | Davetle giden mesaj | “Mim’de bir listeyi birlikte kullanalım. Bağlantı 24 saat geçerli:” ve bağlantı. Paylaşma penceresinde değiştirebilirsin | Çıplak bağlantı neyin nesi belli olmuyor |
 | Adın boyu | 1–40 harf | Başlığa ve satırlara sığar |
 
@@ -286,6 +286,9 @@ Bilinen sınırlar; hiçbirinde iş iki kişiden birden kaybolmaz:
 - 90 günden uzun kapalı kalan telefon, arada silinenleri öğrenemez; elindeki eski iş geri gelebilir.
 - İki kişi aynı listeyi aynı anda çıkarırsa ikisi de kopyasını alır, öbürünün son dakikadaki değişikliği karşıya geçmeyebilir.
 - Liste silinirken bir telefonun daha paylaşıldığını bilmediği iş, elle çıkarılmış gibi olur: sahibinde listesiz kalır, karşı taraftan kalkar.
+- Liste internetsizken çıkarılır veya silinirse o telefonda yeni yazılıp daha gitmemiş iş yalnız sahibinde kalır. İnternet varken önce eşitlenir.
+- Ortaktan çıkarılan işe öbür telefonda o sırada eklenen alt görev gelmez.
+- Paylaşıldığı öğrenilmiş ama ortak alanı daha okunamamış işi değiştiren, onu ortaktan kendine almış olur.
 - Biten ortaklıkta aynı anda gelen kalıcı silme fazladan bir iş bırakabilir; birleşirken adı değişen listede iş iki kez görünebilir. Silinince biter.
 
 Görev 8’e kalanlar: kişiselde `ortaklik` kaydı ilk kez aynı okumada gelirse işlemeden önce ortak alan da okunur. Girişte `ben.ortaklar` ilk birleştirmeden önce öğrenilir. Listeyi çıkarmadan veya silmeden önce eşitlenir; `karsiUye` eski kalırsa karşı taraf işleri kaybeder. `davetEt` `zaten_birlikte` alırsa bitmiş alan silinip yeniden denenir. Ortak anahtar tutmuyorsa ekran `Acilamiyor` gösterir.
@@ -304,25 +307,27 @@ Görev 8’e kalanlar: kişiselde `ortaklik` kaydı ilk kez aynı okumada gelirs
 
 **Verdiği:** `birlikteSaglayici`; `Stream<BirlikteBilgisi> izle()`, `davetEt(liste, ad)` → bağlantı, `yenidenGonder()`, `davetIptal()`, `davetBak(baglanti)` → önizleme, `katil(baglanti, ad)`, `paylas(liste)`, `ortakliktanCikar(liste)`, `listeSil(liste)`, `birak()`, `adDegistir(ad)`, `haberiKapat()`. `sealed BirlikteBilgisi`: `Yalniz`, `DavetBekliyor`, `Birlikte`, `Acilamiyor`.
 
-- [ ] Test yaz: davetten katılmaya iki telefon; ikisinde de “katıldı” haberi bir kez, kişinin öbür telefonunda kapatılınca burada da kapanır
-- [ ] Test yaz: davet gönderilemeden hata olursa liste kişisel kalır; yanıt kaybolursa yineleyince ikinci alan açılmaz
-- [ ] Test yaz: anahtar `katiliyor` durumuyla, katılma isteğinden önce kaydedilir; Mim o arada kapanırsa açılınca tamamlanır, davet geçmiyorsa iz kalmaz
-- [ ] Test yaz: bırakma kararı önce kişisel alana yazılır, sonra alan silinir; yarıda kalırsa kişinin herhangi bir telefonu sürdürür. “Ayşe bıraktı” haberi bırakanın kendi telefonlarında çıkmaz
-- [ ] Test yaz: iptal sırasında biri katıldıysa hiçbir şey silinmez, “katıldı” görünür
-- [ ] Test yaz: çıkıp aynı hesaba girince ortaklık sürer; başka hesaba girince ortak kayıtlar kişisel olur ve hiçbiri kaybolmaz; o arada bitmiş ortaklık girişten sonra kişisele döner
-- [ ] Test yaz: hesap silinince iki telefonda da listeler kişisel kalır
-- [ ] Test yaz: kişisel anahtar yenilenince ortak anahtarı bilen telefon onu yeniden sarar; bilen telefon yoksa `Acilamiyor`, bırakılabilir
-- [ ] Test yaz: karşı taraftan gelen iş hatırlatmayı ve widget’ı kurar, orada biten iş ikisini de kaldırır; yenilenen kimlikten sonra eski hatırlatma kalmaz
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/birlikte test/features/hesap test/app`
-- [ ] Commit: `feat(birlikte): davet, katılma ve bırakma`
+- [x] Test yaz: davetten katılmaya iki telefon; ikisinde de “katıldı” haberi bir kez, kişinin öbür telefonunda kapatılınca burada da kapanır
+- [x] Test yaz: davet gönderilemeden hata olursa liste kişisel kalır; yanıt kaybolursa yineleyince ikinci alan açılmaz
+- [x] Test yaz: anahtar `katiliyor` durumuyla, katılma isteğinden önce kaydedilir; Mim o arada kapanırsa açılınca tamamlanır, davet geçmiyorsa iz kalmaz
+- [x] Test yaz: bırakma kararı önce kişisel alana yazılır, sonra alan silinir; yarıda kalırsa kişinin herhangi bir telefonu sürdürür. “Ayşe bıraktı” haberi bırakanın kendi telefonlarında çıkmaz
+- [x] Test yaz: iptal sırasında biri katıldıysa hiçbir şey silinmez, “katıldı” görünür
+- [x] Test yaz: çıkıp aynı hesaba girince ortaklık sürer; başka hesaba girince ortak kayıtlar kişisel olur ve hiçbiri kaybolmaz; o arada bitmiş ortaklık girişten sonra kişisele döner
+- [x] Test yaz: hesap silinince iki telefonda da listeler kişisel kalır
+- [x] Test yaz: kişisel anahtar yenilenince ortak anahtarı bilen telefon onu yeniden sarar; bilen telefon yoksa `Acilamiyor`, bırakılabilir
+- [x] Test yaz: karşı taraftan gelen iş hatırlatmayı ve widget’ı kurar, orada biten iş ikisini de kaldırır; yenilenen kimlikten sonra eski hatırlatma kalmaz
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/birlikte test/features/hesap test/app`
+- [x] Commit: `feat(birlikte): davet, katılma ve bırakma`
 
 ## Görev 9: Yedek
 
-- [ ] Test yaz: bağlıyken yüklenen yedek ortak liste ve işlere dokunmaz; kişisel görevler o günkü hâle gelir, ortak işteki etiketler durur
-- [ ] Test yaz: yedekteki kişisel iş sonradan ortak olduysa ikinci kez gelmez
-- [ ] Test yaz: bağlı olmayan ve girilmemiş telefonda yedekteki ortak liste kişisel gelir
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/yedek`
-- [ ] Commit: `feat(yedek): ortak listeler`
+- [x] Test yaz: bağlıyken yüklenen yedek ortak liste ve işlere dokunmaz; kişisel görevler o günkü hâle gelir, ortak işteki etiketler durur
+- [x] Test yaz: yedekteki kişisel iş sonradan ortak olduysa ikinci kez gelmez
+- [x] Test yaz: bağlı olmayan ve girilmemiş telefonda yedekteki ortak liste kişisel gelir
+- [x] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/yedek`
+- [x] Commit: `feat(yedek): ortak listeler`
+
+Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş listesi artık ortaksa listesiz döner; yüklemek karşıya hiçbir şey göndermez.
 
 ## Görev 10: Bağlantı ve paylaşma penceresi
 

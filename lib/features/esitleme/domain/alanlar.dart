@@ -11,6 +11,7 @@ const esitlenenTurler = [
   'gorev',
   'alt_gorev',
   'ek',
+  'ortaklik',
   'cihaz',
   'ayar',
   'tasindi',
@@ -50,12 +51,24 @@ const Map<String, Map<String, String>> esitlenenAlanlar = {
   'ayar': {'tercihler': 'tercihler'},
   // Ortak işteki etiketlerin veya ortak listenin sıran; karşı taraf görmez.
   'ek': {'kayit': 'kayit', 'etiketler': 'etiketler', 'sira': 'sira'},
+  // Ortak alanın anahtarı ve durumu; kişinin bütün telefonları ortak listeyi
+  // bununla açar.
+  'ortaklik': {
+    'alan': 'alan',
+    'anahtar': 'anahtar',
+    'uye': 'uye',
+    'davet': 'davet',
+    'durum': 'durum',
+    'haber': 'haber',
+  },
   // Ortak liste bu hesapta kişisele alındı.
   'tasindi': {'an': 'an'},
 };
 
 /// Ortak alandaki türlerin sütunları ve alanları.
 final Map<String, Map<String, String>> ortakAlanlar = {
+  // Kişinin yazdığı ad; iki kişinin de bir kaydı olur.
+  'uye': const {'ad': 'ad'},
   // `son`: liste ortaklıktan çıktı (`kisisel`) veya silindi (`listesiz`).
   'liste': const {'ad': 'ad', 'renk': 'renk', 'son': 'son'},
   'gorev': {...esitlenenAlanlar['gorev']!}..remove('etiketler'),

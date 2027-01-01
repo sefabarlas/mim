@@ -90,7 +90,8 @@ class Tasima {
   /// 5: aynı kimlik iki alanda canlıysa paylaşma yarım kalmıştır.
   void _ikiYerdekiler() {
     for (final tur in _o.kayitlar.keys) {
-      for (final k in _k.kayitlar[tur]!.keys.toList()) {
+      // Kişi adı yalnız ortak alandadır.
+      for (final k in [...?_k.kayitlar[tur]?.keys]) {
         if (_o.kayitlar[tur]!.containsKey(k)) {
           _ortagaKat(tur, k, _k.kayitlar[tur]![k]!, _kb.izleri(k));
           _sil(_kb, k);

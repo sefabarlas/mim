@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
@@ -29,7 +28,6 @@ void main() {
   late DenemeTelefonu y;
   late String alan;
   late List<DenemeTelefonu> hepsi;
-  late List<(DenemeTelefonu, OrtaklikBitti)> bitenler;
 
   setUp(() async {
     simdi = DateTime(2026, 12, 28, 12);
@@ -54,10 +52,8 @@ void main() {
       davet: davet.istek,
     );
     await y.baglanti.davetKatil(davet.istek.no, kanit: davet.gizli.kanit);
-    bitenler = [];
     for (final t in hepsi) {
       await t.ortakOl(acilan, _ortakAnahtar);
-      t.esitleyici.ortaklikBitti.listen((o) => bitenler.add((t, o)));
     }
   });
   tearDown(() async {
@@ -213,6 +209,60 @@ void main() {
     }
   });
 
+  test('ortak alan okunamazken kişiselde de görünen liste kaybolmaz', () async {
+    final ev = await liste(s1, 'Ev');
+    await ekle(s1, 'süt', ev);
+    await durul();
+    await s1.listeler.ortakYap(ev);
+    await s1.esitle();
+    sunucu.yedektenDon();
+    await s2.esitle();
+    ortakBozuk(s1, const Ulasilamadi());
+    expect(await s1.esitleyici.esitle(), isA<Olmadi>());
+    ortakBozuk(s1, null);
+    await y.baglanti.alanSil(alan);
+    for (final t in [s1, s2, s1, s2]) {
+      await t.esitle();
+      ilerle();
+    }
+    expect(await s1.veri(), await s2.veri());
+    expect(await isler(s1), [('süt', false)]);
+    expect(await s1.vt.select(s1.vt.listeler).get(), hasLength(1));
+  });
+
+  test(
+    'ortak alan okunamazken yeniden açılan listenin sırası unutulmaz',
+    () async {
+      await liste(s1, 'İş');
+      final ev = await liste(s1, 'Ev');
+      await durul();
+      await s2.listeler.ortakYap(ev);
+      await s2.listeler.ortakListeSil(ev);
+      await s2.esitle();
+      ilerle();
+      // s1 çıkarıldığını bilmeden paylaşır.
+      await s1.listeler.ortakYap(ev);
+      await s1.esitle();
+      ilerle();
+      Future<(bool, int)> sira(DenemeTelefonu t) async {
+        final l = await (t.vt.select(
+          t.vt.listeler,
+        )..where((l) => l.kimlik.equals(ev))).getSingle();
+        return (l.ortak, l.sira);
+      }
+
+      final once = await sira(s1);
+      expect(once.$1, isTrue);
+      ortakBozuk(s2, const Ulasilamadi());
+      await s2.esitleyici.esitle();
+      ortakBozuk(s2, null);
+      await durul();
+      for (final t in [s1, s2]) {
+        expect(await sira(t), once);
+      }
+    },
+  );
+
   group('12. ortaklık', () {
     setUp(() async {
       final ev = await liste(s1, 'Ev', ortak: true);
@@ -232,12 +282,9 @@ void main() {
       expect(await isler(s1), [('süt', false), ('un', false)]);
       expect(await s2.veri(), await s1.veri());
       expect(await isler(y), [('süt', false)]);
-      expect({for (final (t, _) in bitenler) t}, {s1, s2, y});
-      expect(bitenler, hasLength(3));
-      expect(bitenler.first.$2.alan, alan);
       for (final t in hepsi) {
         final o = await t.ortaklik();
-        expect((o.alan, o.karsiUye, o.sira), (null, null, 0));
+        expect((o.alan, o.karsiUye, o.sira, o.biten), (null, null, 0, alan));
         expect(o.kisisel, (await t.hesap()).alan);
         expect(await t.birlestirici.gonderilecekVar(), isFalse);
       }
@@ -300,7 +347,7 @@ void main() {
       expect(await isler(s2), [('süt', true), ('un', true)]);
       ortakBozuk(s2, null);
       await durul();
-      expect(bitenler, isEmpty);
+      expect((await s1.ortaklik()).biten, isNull);
       expect(await isler(y), hasLength(2));
     });
 
@@ -326,7 +373,7 @@ void main() {
       s2.baglanti.hata = const Ulasilamadi(internetYok: true);
       expect(await s2.esitleyici.esitle(), isA<Olmadi>());
       s2.baglanti.hata = null;
-      expect(bitenler, isEmpty);
+      expect((await s1.ortaklik()).biten, isNull);
       expect(await isler(s2), [('süt', true), ('un', true)]);
     });
   });
@@ -450,7 +497,7 @@ void main() {
       );
       await durul();
       expect((await s1.veri())['liste'], once.first['liste']);
-      expect(bitenler, isEmpty);
+      expect((await s1.ortaklik()).biten, isNull);
     });
 
     test('kapanmış listenin işini öbür telefon bırakmaz', () async {

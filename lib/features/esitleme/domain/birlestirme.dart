@@ -412,6 +412,7 @@ class Birlestirme {
     final k = g.kimlik;
     _d.esitlenen.add(k);
     if (isaret(k)?.bekliyor ?? false) return;
+    _acilmisOlabilir(k);
     izleri(k)[isaretAlani] = (
       zaman: max(g.zaman, isaret(k)?.zaman ?? 0),
       bekliyor: false,
@@ -455,6 +456,7 @@ class Birlestirme {
       // Bekleyen daha yeniyse veya eşitlik sunucuda bozulacaksa o durur.
       if (g.zaman <= eski.zaman && !ayni) return;
     }
+    if (g.alan == 'son' && g.deger == null) _acilmisOlabilir(k);
     if (g.tur == 'ayar') {
       if (ayarAl) _ayarlariAl(g.deger! as Map<String, Object?>);
     } else {
@@ -469,6 +471,14 @@ class Birlestirme {
     );
     _ham[(k, g.alan)] = g.ham;
     _d.yabancilar.remove(_anahtar(k, g.ham));
+  }
+
+  /// Burada kapalı duran ortak liste yeniden açıldıysa işleri baştan okunur:
+  /// kapatılırken unutulmuşlardı, değişmeyenleri yeniden gelmez.
+  void _acilmisOlabilir(String liste) {
+    if (_d.kayitlar['liste']?[liste]?['son'] != null && !tamKopya) {
+      eksik = true;
+    }
   }
 
   static bool _ayni(Alanlar? kayit, GelenAlan g) =>
@@ -669,7 +679,9 @@ class Birlestirme {
       // Ortak kaydı daha görülmemiş ek, o gelene kadar saklanır.
       for (final MapEntry(key: k, value: e)
           in _d.kayitlar['ek']!.entries.toList()) {
-        if (_oteki!.turu(e['kayit']! as String) == null) butunuSakla('ek', k);
+        final kayit = e['kayit']! as String;
+        if (_oteki!.kayitlar['gorev']!.containsKey(kayit)) continue;
+        if (!_duruyor(_oteki, kayit)) butunuSakla('ek', k);
       }
     }
 

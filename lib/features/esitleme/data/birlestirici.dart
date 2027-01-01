@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
@@ -13,6 +14,7 @@ import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/ortak_kimlik.dart';
+import 'package:uuid/uuid.dart';
 
 /// Tek istekte gidecek değişiklikler.
 class Paket {
@@ -62,6 +64,49 @@ typedef _Giden = ({String kayit, String alan, int zaman, bool? silindi});
 class HesapDegisti implements Exception {
   /// Hata.
   const new();
+}
+
+/// Gizlisi açılmış davet.
+typedef AcikDavet = ({String no, Uint8List gizli, DateTime bitis});
+
+/// Hesapta yazan ortak alan; anahtarı sarılıdır.
+typedef OrtaklikAdayi = ({String alan, String? uye, String? anahtar});
+
+/// Yanıtı gelmeden kesilmiş iş.
+sealed class YarimOrtaklik {
+  const new();
+}
+
+/// Ortak alan açılıyordu; açılmış olabilir, bağlantısı kimseye verilmedi.
+final class YarimAcilis extends YarimOrtaklik {
+  /// İş.
+  const new(this.alan);
+
+  /// Açılan alan.
+  final String alan;
+}
+
+/// Davete katılınıyordu.
+final class YarimKatilma extends YarimOrtaklik {
+  /// İş.
+  const new(
+    this.davet, {
+    required this.gizli,
+    required this.anahtar,
+    required this.ad,
+  });
+
+  /// Davetin numarası.
+  final String davet;
+
+  /// Davetin gizlisi.
+  final Uint8List gizli;
+
+  /// Ortak anahtar.
+  final Uint8List anahtar;
+
+  /// Kişinin yazdığı ad.
+  final String ad;
 }
 
 /// Veritabanı ile sunucunun şifreli değerleri arasındaki çevirmen: geleni
@@ -133,7 +178,8 @@ class Birlestirici {
   static Selectable<int> _bekleyenSorgusu(Veritabani vt) => vt
       .customSelect(
         'SELECT count(DISTINCT kayit) AS kac FROM degisiklik '
-        "WHERE bekliyor = 1 AND tur NOT IN ('ayar', 'cihaz', 'tasindi')",
+        'WHERE bekliyor = 1 AND tur NOT IN '
+        "('ayar', 'cihaz', 'tasindi', 'ortaklik', 'uye')",
         readsFrom: {vt.degisiklikler},
       )
       .map((s) => s.read<int>('kac'));
@@ -146,7 +192,7 @@ class Birlestirici {
   /// Sunucudaki ortak alan; yoksa `null`.
   Future<OrtaklikKaydi?> ortaklik() async {
     final o = await _ortaklik();
-    return o?.alan == null ? null : o;
+    return o?.alan == null || o!.durum == _aciliyor ? null : o;
   }
 
   /// [alan] bu kişi için bitmiş bir ortaklık mı.
@@ -169,7 +215,7 @@ class Birlestirici {
   /// [yer]in sunucudaki kimliği ve anahtarı.
   Future<(String, Sifreleme)> _alan(Yer yer) async {
     if (yer == Yer.kisisel) return ((await _hesap()).alan, sifreleme);
-    final alan = (await _ortaklik())?.alan;
+    final alan = (await ortaklik())?.alan;
     final anahtar = ortakSifreleme;
     if (alan == null || anahtar == null) throw StateError('Ortak alan yok');
     return (alan, anahtar);
@@ -197,6 +243,12 @@ class Birlestirici {
       if (cikildi) throw const HesapDegisti();
       rethrow;
     }
+  }
+
+  /// Kişiselden yeni hiçbir şey okunmamış gibi.
+  Future<Okunan> okunmus() async {
+    final sira = (await _hesap()).sira;
+    return (gelen: const <SunucuDegeri>[], tamKopya: false, sira: sira);
   }
 
   /// Okunan değişiklikleri tek işlemde yazar. Ortak alan varken [ortak] boşsa
@@ -227,7 +279,7 @@ class Birlestirici {
       Yer.kisisel: await _gelenler(Yer.kisisel, kisisel),
       if (ortak != null) Yer.ortak: await _gelenler(Yer.ortak, ortak),
     };
-    final okunmadi = o?.alan != null && ortak == null && !ortakBitti;
+    final okunmadi = await ortaklik() != null && ortak == null && !ortakBitti;
     final eksik = await _islem(() async {
       final once = await _oku();
       final sonra = _kopya(once);
@@ -249,6 +301,7 @@ class Birlestirici {
         tamKopya: ortak?.tamKopya ?? false,
         vazgecilen: _vazgecilen[Yer.ortak],
       );
+      var cakisan = false;
       if (!okunmadi) {
         ob
           ..al(gelenler[Yer.ortak] ?? const [])
@@ -275,23 +328,29 @@ class Birlestirici {
             ...sonra.ortak.esitlenen,
             for (final (k, _) in sonra.ortak.yabancilar.keys) k,
           }.forEach(sonra.ortak.unut);
-          if (o?.alan case final alan?) {
-            await _ortakligiBitir(sonra.kisisel, alan, simdi);
+          if (o?.alan != null) {
+            await _ortakligiBitir(sonra.kisisel, o!, simdi);
           }
         }
       } else {
+        cakisan = _cakisanlariBirak(sonra);
         kb
           ..adlariBirlestir()
           ..baglariDuzelt()
           ..serileriDuzelt();
       }
       await _yaz(once, sonra);
+      if (ortak != null) await _adlariAl(sonra.ortak);
       if (h.ilk && gelenler[Yer.kisisel]!.any((g) => g.kimlik == ayarKaydi)) {
         await hesabaYaz(
           HesaplarCompanion(ayarlar: Value(_ayarMetni(sonra.kisisel))),
         );
       }
-      await _siraYaz(Yer.kisisel, kb.eksik ? 0 : kisisel.sira, ilk: false);
+      await _siraYaz(
+        Yer.kisisel,
+        kb.eksik || cakisan ? 0 : kisisel.sira,
+        ilk: false,
+      );
       if (ortak != null) {
         await _siraYaz(Yer.ortak, ob.eksik ? 0 : ortak.sira, ilk: false);
       }
@@ -307,32 +366,514 @@ class Birlestirici {
     return eksik;
   }
 
+  /// Ortak alan okunamazken kişiselde de görünen kayıtlar. Telefonda ikisine
+  /// birden yer yoktur; hangisinin kalacağı, kişisel alan ortakla birlikte
+  /// baştan okununca bilinir. Varsa `true`.
+  static bool _cakisanlariBirak(_Defterler d) {
+    final cakisan = [
+      for (final k in d.ortak.izler.keys)
+        if (d.ortak.turu(k) != null && d.kisisel.turu(k) != null) k,
+    ]..forEach(d.kisisel.unut);
+    return cakisan.isNotEmpty;
+  }
+
   /// Ortaklığın bittiğini öbür telefonlar ve sonradan geri gelen alan için
   /// işaretler. Kişisel alanın kimliği durur: dönen kayıtlarınki ondan türer.
-  Future<void> _ortakligiBitir(Defter kisisel, String alan, int simdi) async {
+  Future<void> _ortakligiBitir(
+    Defter kisisel,
+    OrtaklikKaydi o,
+    int simdi,
+  ) async {
+    final alan = o.alan!;
     final isaret = tasindiKimligi(alan);
     if (!kisisel.kayitlar['tasindi']!.containsKey(isaret)) {
       kisisel.kayitlar['tasindi']![isaret] = {'an': simdi};
       kisisel.izler[isaret] = {'an': Birlestirme.bekleyen(simdi)};
     }
+    // Kaydı durur: öbür telefonlar kimin bıraktığını ve haberin kapatıldığını
+    // ondan öğrenir. Anahtar ve davet durmaz.
+    final kimlik = ortaklikKimligi(alan);
+    final kayit = kisisel.kayitlar['ortaklik']![kimlik];
+    for (final a in const ['anahtar', 'davet']) {
+      if (kayit?[a] == null) continue;
+      kayit![a] = null;
+      final izler = kisisel.izler[kimlik] ??= {};
+      izler[a] = Birlestirme.bekleyen(max(simdi, (izler[a]?.zaman ?? 0) + 1));
+    }
+    final birakildi =
+        o.karsiUye != null &&
+        kayit?['durum'] != 'birakiyor' &&
+        kayit?['haber'] != 'bitti';
     await _vt
         .update(_vt.ortakliklar)
         .write(
+          OrtakliklarCompanion(
+            alan: const Value(null),
+            nesil: const Value(null),
+            sira: const Value(0),
+            ilk: const Value(true),
+            durum: const Value(null),
+            uye: const Value(null),
+            karsiUye: const Value(null),
+            karsiAd: Value(birakildi ? o.karsiAd : null),
+            biten: Value(birakildi ? alan : null),
+          ),
+        );
+  }
+
+  // --- Ortaklık ---
+
+  static const _aciliyor = 'aciliyor';
+  static const _katiliyor = 'katiliyor';
+  static const _acilamiyor = 'acilamiyor';
+
+  /// İki kişinin ortak alanda yazan adları.
+  Future<void> _adlariAl(Defter ortak) async {
+    final o = await ortaklik();
+    if (o == null) return;
+    var yeni = const OrtakliklarCompanion();
+    for (final MapEntry(key: k, value: u) in ortak.kayitlar['uye']!.entries) {
+      final ad = Value(u['ad']! as String);
+      yeni = k == o.uye
+          ? yeni.copyWith(ad: ad)
+          : yeni.copyWith(karsiUye: Value(k), karsiAd: ad);
+    }
+    final sonra = o.copyWithCompanion(yeni);
+    if (sonra != o) await _vt.update(_vt.ortakliklar).replace(sonra);
+  }
+
+  /// [acik]ı hesabın anahtarıyla sarar; ortak anahtar ve davetin gizlisi
+  /// telefonda ve hesapta böyle durur. [baglam], değerin ait olduğu alan veya
+  /// davettir.
+  Future<Uint8List> _sar(String ne, String baglam, Uint8List acik) =>
+      sifreleme.sifrele(_yeri(sifreleme, ne, baglam), base64Encode(acik));
+
+  /// [_sar]ın tersi; bu anahtarla açılmıyorsa `null`.
+  static Future<Uint8List?> _sariliyiAc(
+    Sifreleme sifreleme,
+    String ne,
+    String baglam,
+    Uint8List sarili,
+  ) async {
+    try {
+      final acik = await sifreleme.coz(_yeri(sifreleme, ne, baglam), sarili);
+      return base64Decode(acik! as String);
+    } on AcilamadiHatasi {
+      return null;
+    }
+  }
+
+  static DegerYeri _yeri(Sifreleme s, String ne, String baglam) => (
+    alan: kimlikBaytlari(baglam),
+    kayit: kimlikBaytlari(baglam),
+    etiket: s.etiket('ortaklik', ne),
+    zaman: 0,
+  );
+
+  /// Ortak alan açılmadan önce: yanıt kaybolursa [yarimKalan] ondan bilir.
+  Future<void> acilisaHazirla(String alan, {required String ad}) =>
+      _islem(() => _ortaklikYaz(alan: alan, durum: _aciliyor, ad: ad));
+
+  /// Katılma isteğinden önce: Mim o arada kapanırsa katılma tamamlanabilir.
+  Future<void> katilmayaHazirla(
+    String davet, {
+    required Uint8List gizli,
+    required Uint8List anahtar,
+    required String ad,
+  }) async {
+    final saran = (
+      gizli: await _sar('davet', davet, gizli),
+      anahtar: await _sar('anahtar', davet, anahtar),
+    );
+    await _islem(
+      () => _ortaklikYaz(
+        durum: _katiliyor,
+        ad: ad,
+        davet: davet,
+        gizli: saran.gizli,
+        anahtar: saran.anahtar,
+      ),
+    );
+  }
+
+  Future<void> _ortaklikYaz({
+    required String? ad,
+    String? alan,
+    String? nesil,
+    String? durum,
+    String? davet,
+    Uint8List? gizli,
+    Uint8List? anahtar,
+    String? uye,
+    String? karsiUye,
+  }) async {
+    await _vt
+        .into(_vt.ortakliklar)
+        .insertOnConflictUpdate(
+          OrtakliklarCompanion.insert(
+            tek: const Value(1),
+            kisisel: (await _hesap()).alan,
+            alan: Value(alan),
+            nesil: Value(nesil),
+            sira: const Value(0),
+            ilk: const Value(true),
+            anahtar: Value(anahtar),
+            durum: Value(durum),
+            davet: Value(davet),
+            davetGizlisi: Value(gizli),
+            ad: Value(ad),
+            uye: Value(uye),
+            karsiUye: Value(karsiUye),
+            karsiAd: const Value(null),
+            biten: const Value(null),
+          ),
+        );
+  }
+
+  /// Yanıtı gelmeden kesilmiş açma veya katılma; yoksa `null`.
+  Future<YarimOrtaklik?> yarimKalan() async {
+    final o = await _ortaklik();
+    if (o == null) return null;
+    if (o.durum == _aciliyor) return YarimAcilis(o.alan!);
+    if (o.durum != _katiliyor) return null;
+    final gizli = await _sariliyiAc(
+      sifreleme,
+      'davet',
+      o.davet!,
+      o.davetGizlisi!,
+    );
+    final anahtar = await _sariliyiAc(
+      sifreleme,
+      'anahtar',
+      o.davet!,
+      o.anahtar!,
+    );
+    if (gizli == null || anahtar == null) {
+      await yarimiBirak();
+      return null;
+    }
+    return YarimKatilma(o.davet!, gizli: gizli, anahtar: anahtar, ad: o.ad!);
+  }
+
+  /// Yarım kalandan iz bırakmaz; kişinin adı durur.
+  Future<void> yarimiBirak() => _islem(
+    () =>
+        (_vt.update(
+          _vt.ortakliklar,
+        )..where((o) => o.durum.isIn(const [_aciliyor, _katiliyor]))).write(
           const OrtakliklarCompanion(
             alan: Value(null),
-            nesil: Value(null),
-            sira: Value(0),
-            ilk: Value(true),
             anahtar: Value(null),
             durum: Value(null),
             davet: Value(null),
             davetGizlisi: Value(null),
-            davetBitisi: Value(null),
-            uye: Value(null),
-            karsiUye: Value(null),
-            karsiAd: Value(null),
+          ),
+        ),
+  );
+
+  /// Ortak alan açıldı veya ona katılındı. [davet] yalnız açandadır. [ayrica]
+  /// aynı işlemde çalışır.
+  Future<void> ortakligiKur(
+    Alan alan,
+    Uint8List anahtar, {
+    required String ad,
+    AcikDavet? davet,
+    Future<void> Function()? ayrica,
+  }) async {
+    final sarili = base64Encode(await _sar('anahtar', alan.id, anahtar));
+    final davetKaydi = davet == null ? null : await _davetKaydi(alan.id, davet);
+    final ortak = await Sifreleme.kur(anahtar, yer: Yer.ortak);
+    final uye = const Uuid().v4();
+    await _islem(() async {
+      await _ortaklikYaz(
+        ad: ad,
+        alan: alan.id,
+        nesil: alan.nesil,
+        uye: uye,
+        // Katılanın karşısında her zaman davet eden vardır.
+        karsiUye: davet == null ? '' : null,
+      );
+      await _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan.id), {
+        'alan': alan.id,
+        'anahtar': sarili,
+        'uye': uye,
+        'davet': davetKaydi,
+      });
+      await _bilgiYaz(Yer.ortak, 'uye', uye, {'ad': ad});
+      await ayrica?.call();
+    });
+    ortakSifreleme = ortak;
+  }
+
+  Future<Alanlar> _davetKaydi(String alan, AcikDavet d) async => {
+    'no': d.no,
+    'gizli': base64Encode(await _sar('davet', alan, d.gizli)),
+    'bitis': d.bitis.toUtc().toIso8601String(),
+  };
+
+  Future<Alanlar?> _bilgi(String kimlik) async {
+    final k = await (_vt.select(
+      _vt.ortaklikKayitlari,
+    )..where((k) => k.kimlik.equals(kimlik))).getSingleOrNull();
+    return k == null ? null : jsonDecode(k.alanlar) as Alanlar;
+  }
+
+  /// Kaydın verilen alanlarını değiştirir ve gönderilecek yapar.
+  Future<void> _bilgiYaz(
+    Yer yer,
+    String tur,
+    String kimlik,
+    Alanlar yeni,
+  ) async {
+    final alanlar = SplayTreeMap<String, Object?>.of({
+      ...?await _bilgi(kimlik),
+      ...yeni,
+    });
+    await _vt
+        .into(_vt.ortaklikKayitlari)
+        .insertOnConflictUpdate(
+          OrtaklikBilgisiKaydi(
+            kimlik: kimlik,
+            tur: tur,
+            ortak: yer == Yer.ortak,
+            alanlar: jsonEncode(alanlar),
           ),
         );
+    await _vt.batch((b) => b.degisti(yer, tur, kimlik, yeni.keys, _simdi()));
+  }
+
+  /// Süren ortaklığın hesapta duran bilgisi.
+  Future<Alanlar?> _ortaklikBilgisi() async {
+    final alan = (await ortaklik())?.alan;
+    return alan == null ? null : await _bilgi(ortaklikKimligi(alan));
+  }
+
+  /// Yeni davete konacak ortak anahtar; açılamıyorsa `null`.
+  Future<Uint8List?> ortakAnahtar() async {
+    final alan = (await ortaklik())?.alan;
+    final sarili = (await _ortaklikBilgisi())?['anahtar'] as String?;
+    if (alan == null || sarili == null) return null;
+    return await _sariliyiAc(sifreleme, 'anahtar', alan, base64Decode(sarili));
+  }
+
+  /// Açık davet; yoksa veya bu telefonda açılamıyorsa `null`.
+  Future<AcikDavet?> acikDavet() async {
+    final alan = (await ortaklik())?.alan;
+    final d = (await _ortaklikBilgisi())?['davet'] as Map<String, Object?>?;
+    if (alan == null || d == null) return null;
+    final gizli = await _sariliyiAc(
+      sifreleme,
+      'davet',
+      alan,
+      base64Decode(d['gizli']! as String),
+    );
+    if (gizli == null) return null;
+    return (
+      no: d['no']! as String,
+      gizli: gizli,
+      bitis: DateTime.parse(d['bitis']! as String),
+    );
+  }
+
+  /// Açık davetin yerine [davet]i koyar.
+  Future<void> davetiDegistir(AcikDavet davet) async {
+    final alan = (await ortaklik())!.alan!;
+    final kayit = await _davetKaydi(alan, davet);
+    await _islem(
+      () => _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan), {
+        'davet': kayit,
+      }),
+    );
+  }
+
+  /// Davete katılınmış ama katılanın adı daha gelmemiş.
+  Future<void> katildiSay() => _islem(
+    () =>
+        (_vt.update(_vt.ortakliklar)
+              ..where((o) => o.alan.isNotNull() & o.karsiUye.isNull()))
+            .write(const OrtakliklarCompanion(karsiUye: Value(''))),
+  );
+
+  /// Kişi bırakmaya karar verdi; hesabındaki her telefon tamamlayabilir.
+  Future<void> birakmayaHazirla() => _islem(() async {
+    final alan = (await ortaklik())!.alan!;
+    await _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan), {
+      // Kaydı hiç görmemiş telefon da bırakabilir.
+      'alan': alan,
+      'durum': 'birakiyor',
+    });
+  });
+
+  /// Bırakıldığı hesaba yazılmış ama daha silinmemiş ortak alan.
+  Future<String?> birakilanAlan() async {
+    final alan = (await ortaklik())?.alan;
+    if ((await _ortaklikBilgisi())?['durum'] != 'birakiyor') return null;
+    return await _durumGidiyor(alan!) ? null : alan;
+  }
+
+  Future<bool> _durumGidiyor(String alan) async =>
+      (await _vt
+              .customSelect(
+                'SELECT 1 FROM degisiklik WHERE ortak = 0 AND kayit = ? '
+                "AND alan = 'durum' AND bekliyor = 1",
+                variables: [Variable(ortaklikKimligi(alan))],
+              )
+              .get())
+          .isNotEmpty;
+
+  /// Hesaba ulaşmamış bırakma kararını geri alır; kişi yeniden dener.
+  Future<void> birakmaktanVazgec() => _islem(() async {
+    final alan = (await ortaklik())?.alan;
+    if (alan == null || !await _durumGidiyor(alan)) return;
+    await _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan), {
+      'durum': null,
+    });
+  });
+
+  /// Hesapta yazan, bitmemiş ortak alanlar; [kisisel] daha işlenmemiş
+  /// okumadır. Telefon ortaklığı bunlardan öğrenir.
+  Future<List<OrtaklikAdayi>> ortaklikAdaylari(Okunan kisisel) async {
+    final h = await _hesap();
+    final bilgiler = {
+      for (final k in await (_vt.select(
+        _vt.ortaklikKayitlari,
+      )..where((k) => k.tur.equals('ortaklik'))).get())
+        k.kimlik: jsonDecode(k.alanlar) as Alanlar,
+    };
+    final bitenler = <String>{};
+    for (final d in kisisel.gelen) {
+      if (d.etiket == null) continue;
+      final tur = sifreleme.tani(d.etiket!)?.$1;
+      if (tur == 'tasindi') bitenler.add(sifreleme.kimlik(d.kayit));
+      if (tur != 'ortaklik') continue;
+      final [g] = await _ac(h.alan, sifreleme, [d]);
+      if (g is GelenAlan) (bilgiler[g.kimlik] ??= {})[g.alan] = g.deger;
+    }
+    return [
+      for (final b in bilgiler.values)
+        if (b['alan'] case final String alan)
+          if (!bitenler.contains(tasindiKimligi(alan)))
+            if (!await ortaklikBittiMi(alan))
+              (
+                alan: alan,
+                uye: b['uye'] as String?,
+                anahtar: b['anahtar'] as String?,
+              ),
+    ];
+  }
+
+  /// Başka telefonda kurulan ortaklık.
+  Future<void> ortakligiOgren(OrtaklikAdayi a, String nesil) async {
+    await _islem(
+      () async => await _ortaklikYaz(
+        ad: (await _ortaklik())?.ad,
+        alan: a.alan,
+        nesil: nesil,
+        uye: a.uye,
+      ),
+    );
+    ortakSifreleme = null;
+    await ortagiAc(sarili: a.anahtar);
+  }
+
+  /// Ortak alanın anahtarını açar; olduysa `true`. [sarili] verilmezse
+  /// hesapta yazandır.
+  Future<bool> ortagiAc({String? sarili}) async {
+    if (ortakSifreleme != null) return true;
+    final o = await ortaklik();
+    if (o == null) return false;
+    final duran = sarili ?? (await _ortaklikBilgisi())?['anahtar'] as String?;
+    final anahtar = duran == null
+        ? null
+        : await _sariliyiAc(sifreleme, 'anahtar', o.alan!, base64Decode(duran));
+    final durum = anahtar == null ? _acilamiyor : null;
+    final uye = o.uye ?? (await _ortaklikBilgisi())?['uye'] as String?;
+    if (o.durum != durum || o.uye != uye) {
+      await _vt
+          .update(_vt.ortakliklar)
+          .write(OrtakliklarCompanion(durum: Value(durum), uye: Value(uye)));
+    }
+    if (anahtar == null) return false;
+    ortakSifreleme = await Sifreleme.kur(anahtar, yer: Yer.ortak);
+    return true;
+  }
+
+  /// Hesabın anahtarı değişti: [eski]siyle sarılı olanları yenisiyle sarar.
+  Future<void> yenidenSar(Sifreleme eski) async {
+    final alan = (await ortaklik())?.alan;
+    final bilgi = await _ortaklikBilgisi();
+    if (alan == null || bilgi == null) return;
+    final davet = bilgi['davet'] as Map<String, Object?>?;
+    Future<String?> cevir(String ne, Object? duran) async {
+      if (duran is! String) return null;
+      final acik = await _sariliyiAc(eski, ne, alan, base64Decode(duran));
+      return acik == null ? null : base64Encode(await _sar(ne, alan, acik));
+    }
+
+    final anahtar = await cevir('anahtar', bilgi['anahtar']);
+    if (anahtar == null) return;
+    final gizli = await cevir('davet', davet?['gizli']);
+    await _islem(
+      () => _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan), {
+        'anahtar': anahtar,
+        'davet': gizli == null ? null : {...davet!, 'gizli': gizli},
+      }),
+    );
+  }
+
+  /// Kişinin karşı tarafta görünen adı.
+  Future<void> adYaz(String ad) => _islem(() async {
+    final o = await ortaklik();
+    await _vt
+        .update(_vt.ortakliklar)
+        .write(OrtakliklarCompanion(ad: Value(ad)));
+    if (o?.uye case final uye?) {
+      await _bilgiYaz(Yer.ortak, 'uye', uye, {'ad': ad});
+    }
+  });
+
+  /// "Katıldı" veya "bıraktı" haberi görüldü; öbür telefonlarda da kapanır.
+  Future<void> haberiKapat() => _islem(() async {
+    final o = await _ortaklik();
+    final biten = o?.biten;
+    final alan = biten ?? (await ortaklik())?.alan;
+    if (alan == null) return;
+    await _bilgiYaz(Yer.kisisel, 'ortaklik', ortaklikKimligi(alan), {
+      'haber': biten == null ? 'katildi' : 'bitti',
+    });
+    if (biten == null) return;
+    await _vt
+        .update(_vt.ortakliklar)
+        .write(
+          const OrtakliklarCompanion(biten: Value(null), karsiAd: Value(null)),
+        );
+  });
+
+  /// Hesaba yeni girildi. Ortaklık bu hesabınsa kaldığı yerden sürer,
+  /// başkasınınsa biter.
+  Future<void> hesabaYerles() async {
+    final o = await _ortaklik();
+    if (o == null) return;
+    if (o.kisisel != (await _hesap()).alan) return await ortakligiKapat();
+    if (o.alan == null) return;
+    await sifirdanOku(Yer.ortak);
+    await hepsiBeklesin(Yer.ortak);
+  }
+
+  /// Ortak alan artık bu hesabın değil: ortak kayıtlar kişisel olur ve
+  /// ortaklıktan iz kalmaz. Hiçbiri kaybolmaz.
+  Future<void> ortakligiKapat() async {
+    if ((await _ortaklik())?.alan != null) {
+      await isle(kisisel: await okunmus(), ortakBitti: true);
+    }
+    await _islem(() async {
+      await _vt.delete(_vt.ortakliklar).go();
+      await _vt.delete(_vt.ortaklikKayitlari).go();
+      await (_vt.delete(
+        _vt.degisiklikler,
+      )..where((d) => d.tur.isIn(const ['ortaklik', 'uye']))).go();
+    });
+    ortakSifreleme = null;
   }
 
   Future<List<Gelen>> _gelenler(Yer yer, Okunan o) async {
@@ -467,7 +1008,7 @@ class Birlestirici {
     int? sira,
   }) async {
     final (alan, anahtar) = await _alan(yer);
-    final ortakVar = (await _ortaklik())?.alan != null;
+    final ortakVar = await ortaklik() != null;
     // Sunucuda silinmiş iş öbür alana taşınmış olabilir: okunana kadar durur,
     // değişikliği de bekler.
     final okunacak = {
@@ -846,6 +1387,10 @@ class Birlestirici {
         );
       }
     }
+    for (final s in await sec('ortaklik_kaydi', 'kimlik')) {
+      defter(s).kayitlar[s.read<String>('tur')]![s.read<String>('kimlik')] =
+          jsonDecode(s.read('alanlar')) as Alanlar;
+    }
     for (final s in await sec('kapanan_liste', 'kimlik')) {
       iki.ortak.kayitlar['liste']![s.read<String>('kimlik')] = {
         'son': s.read<String>('son'),
@@ -924,6 +1469,7 @@ class Birlestirici {
         alanDegeri(ekler[ekKimligi(k)] ?? const {}, alan);
     final tablolar = <String, Map<String, _Satir>>{
       'kapanan_liste': {},
+      'ortaklik_kaydi': {},
       for (final t in const ['liste', 'etiket', 'gorev', 'alt_gorev', 'cihaz'])
         t: {},
     };
@@ -933,6 +1479,19 @@ class Birlestirici {
     ]) {
       for (final MapEntry(key: tur, value: kayitlar)
           in defter.kayitlar.entries) {
+        if (tur == 'ortaklik' || tur == 'uye') {
+          for (final MapEntry(key: k, value: a) in kayitlar.entries) {
+            tablolar['ortaklik_kaydi']![k] = (
+              sutunlar: {
+                'tur': tur,
+                'ortak': yer.index,
+                'alanlar': jsonEncode(SplayTreeMap.of(a)),
+              },
+              etiketler: const [],
+            );
+          }
+          continue;
+        }
         final tablo = tablolar[tur];
         if (tablo == null) continue;
         for (final MapEntry(key: k, value: a) in kayitlar.entries) {

@@ -121,20 +121,31 @@ class ListeDeposu extends Depo {
   });
 
   /// Ortak listeyi bütün işleriyle kişisel yapar ve yeni kimliğini verir; liste
-  /// ortak değilse `null` döner.
-  Future<String?> ortakliktanCikar(String kimlik) =>
-      _kisisele(kimlik, listesiz: false);
+  /// ortak değilse `null` döner. [belkiBirlikte], davete katılan olup olmadığı
+  /// sorulamadıysa verilir.
+  Future<String?> ortakliktanCikar(
+    String kimlik, {
+    bool belkiBirlikte = false,
+  }) => _kisisele(kimlik, listesiz: false, belkiBirlikte: belkiBirlikte);
 
   /// Ortak listeyi iki kişi için de siler; işleri herkeste listesiz durur.
-  Future<void> ortakListeSil(String kimlik) =>
-      _kisisele(kimlik, listesiz: true);
+  Future<void> ortakListeSil(String kimlik, {bool belkiBirlikte = false}) =>
+      _kisisele(kimlik, listesiz: true, belkiBirlikte: belkiBirlikte);
 
-  Future<String?> _kisisele(String kimlik, {required bool listesiz}) =>
-      islem(() async {
-        final l = await _liste(kimlik);
-        if (l == null || !l.ortak) return null;
-        return await vt.listeyiKisiseleAl(l, simdi(), listesiz: listesiz);
-      });
+  Future<String?> _kisisele(
+    String kimlik, {
+    required bool listesiz,
+    required bool belkiBirlikte,
+  }) => islem(() async {
+    final l = await _liste(kimlik);
+    if (l == null || !l.ortak) return null;
+    return await vt.listeyiKisiseleAl(
+      l,
+      simdi(),
+      listesiz: listesiz,
+      belkiBirlikte: belkiBirlikte,
+    );
+  });
 
   /// Kişisel listeyi siler; görevleri listesiz kalır. Geri alınca liste ve
   /// arada başka listeye konmamış görevleri döner.

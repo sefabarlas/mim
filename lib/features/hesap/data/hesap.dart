@@ -20,6 +20,13 @@ import 'package:mim/features/hesap/data/kimlik.dart';
 /// Kişinin Google hesabındaki dolap; izin yoksa pencere ancak `sor` ile açılır.
 typedef DriveAc = Dolap Function(String hesap, {required bool sor});
 
+/// Anahtarı da olan açık oturum.
+typedef AcikHesap = ({
+  Sunucu sunucu,
+  Birlestirici birlestirici,
+  Esitleyici esitleyici,
+});
+
 /// Bu telefonun hesabı: giriş, çıkış, telefonlar, anahtar ve eşitleme.
 ///
 /// Oturum iki yerdedir: jeton ve anahtar [Kasa]da, eşitlemenin kaldığı yer
@@ -144,6 +151,19 @@ class Hesap {
     }
     return await _acik?.esitleyici?.esitle() ?? const Durdu();
   }
+
+  /// Birlikte kullanmayı değiştiren iş; hesabı değiştirenlerle üst üste binmez.
+  /// Girilmediyse [StateError], hesabın anahtarı yoksa [AcilamadiHatasi] atar.
+  Future<T> ortaklikta<T>(Future<T> Function(AcikHesap) is_) =>
+      _sirada(() async {
+        final oturum = await _gerekenOturum();
+        final (b, e) = (oturum.birlestirici, oturum.esitleyici);
+        if (b == null || e == null) throw const AcilamadiHatasi();
+        return await _sunucuda(
+          oturum,
+          (s) => is_((sunucu: s, birlestirici: b, esitleyici: e)),
+        );
+      });
 
   /// Ekranların gördüğü; değiştikçe yenilenir.
   Stream<HesapBilgisi> izle() => Stream.multi((dinleyen) {
@@ -349,8 +369,10 @@ class Hesap {
             ),
           );
       await _adYaz(g.kasa.cihaz, ad);
+      await isaretleyen.hesabaYerles();
       await isaretleyen.hepsiBeklesin();
     });
+    await oturum.birlestirici?.ortagiAc();
     _acikYap(oturum);
     _acilan.add(null);
   }
@@ -412,6 +434,8 @@ class Hesap {
       await s.hesapSil();
       return ben;
     });
+    // Sunucudaki ortak alan da silindi; buradaki kopya kişisel olarak kalır.
+    await oturum.birlestirici?.ortakligiKapat();
     await _ayril();
     final iz = ben.alan.iz ?? oturum.birlestirici?.iz;
     for (final dolap in _dolaplar(oturum.kasa, ben.girisler, sor: false)) {
@@ -447,6 +471,9 @@ class Hesap {
         _vt.etiketler,
         _vt.listeler,
         _vt.degisiklikler,
+        _vt.ortakliklar,
+        _vt.ortaklikKayitlari,
+        _vt.kapananListeler,
       ]) {
         await _vt.delete(t).go();
       }
@@ -662,6 +689,10 @@ class Hesap {
         const HesaplarCompanion(durum: Value(null)),
       );
     });
+    if (oturum.birlestirici case final eski?) {
+      await yeni.birlestirici!.yenidenSar(eski.sifreleme);
+    }
+    await yeni.birlestirici!.ortagiAc();
     _acikYap(yeni);
     _acilan.add(null);
   }

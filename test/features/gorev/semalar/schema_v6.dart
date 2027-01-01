@@ -1029,8 +1029,8 @@ class Ortaklik extends Table with TableInfo {
         requiredDuringInsert: false,
         $customConstraints: 'NULL',
       );
-  late final GeneratedColumn<String> davetBitisi = GeneratedColumn<String>(
-    'davet_bitisi',
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -1061,6 +1061,14 @@ class Ortaklik extends Table with TableInfo {
     requiredDuringInsert: false,
     $customConstraints: 'NULL',
   );
+  late final GeneratedColumn<String> biten = GeneratedColumn<String>(
+    'biten',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     tek,
@@ -1073,10 +1081,11 @@ class Ortaklik extends Table with TableInfo {
     durum,
     davet,
     davetGizlisi,
-    davetBitisi,
+    ad,
     uye,
     karsiUye,
     karsiAd,
+    biten,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1100,6 +1109,68 @@ class Ortaklik extends Table with TableInfo {
     'PRIMARY KEY (tek)',
     'CHECK (tek = 1)',
   ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class OrtaklikKaydi extends Table with TableInfo {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  OrtaklikKaydi(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumn<String> kimlik = GeneratedColumn<String>(
+    'kimlik',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<String> tur = GeneratedColumn<String>(
+    'tur',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumn<int> ortak = GeneratedColumn<int>(
+    'ortak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (ortak IN (0, 1))',
+  );
+  late final GeneratedColumn<String> alanlar = GeneratedColumn<String>(
+    'alanlar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kimlik, tur, ortak, alanlar];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ortaklik_kaydi';
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kimlik};
+  @override
+  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
+    throw UnsupportedError('TableInfo.map in schema verification code');
+  }
+
+  @override
+  OrtaklikKaydi createAlias(String alias) {
+    return OrtaklikKaydi(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY (kimlik)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -1165,6 +1236,7 @@ class DatabaseAtV6 extends GeneratedDatabase {
   late final Cihaz cihaz = Cihaz(this);
   late final Hesap hesap = Hesap(this);
   late final Ortaklik ortaklik = Ortaklik(this);
+  late final OrtaklikKaydi ortaklikKaydi = OrtaklikKaydi(this);
   late final KapananListe kapananListe = KapananListe(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1184,6 +1256,7 @@ class DatabaseAtV6 extends GeneratedDatabase {
     cihaz,
     hesap,
     ortaklik,
+    ortaklikKaydi,
     kapananListe,
   ];
   @override

@@ -13,4 +13,7 @@ String ekKimligi(String kayit) => _turet('ek/$kayit');
 /// "Bu liste kişisele alındı" işaretinin kimliği.
 String tasindiKimligi(String liste) => _turet('tasindi/$liste');
 
+/// Ortak alanın kişisel kaydının kimliği.
+String ortaklikKimligi(String alan) => _turet('ortaklik/$alan');
+
 String _turet(String ad) => const Uuid().v5(Namespace.nil.value, ad);

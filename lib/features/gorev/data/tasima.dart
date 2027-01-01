@@ -36,7 +36,7 @@ extension Tasima on Veritabani {
       liste != null && await yeri('liste', liste) == Yer.ortak;
 
   /// Kişisel alanın kimliği; hesaba hiç girilmediyse `null`.
-  Future<String?> _kisiselAlan() async =>
+  Future<String?> kisiselAlan() async =>
       (await select(ortakliklar).getSingleOrNull())?.kisisel ??
       (await select(hesaplar).getSingleOrNull())?.alan;
 
@@ -46,7 +46,7 @@ extension Tasima on Veritabani {
     Future<T?> Function(String) oku,
   ) async {
     if (await oku(kimlik) case final kayit?) return kayit;
-    final alan = await _kisiselAlan();
+    final alan = await kisiselAlan();
     if (alan == null) return null;
     // İş birkaç kez gidip gelmiş olabilir.
     var k = kimlik;
@@ -96,7 +96,7 @@ extension Tasima on Veritabani {
     required String? liste,
     bool kopya = false,
   }) async {
-    final alan = await _kisiselAlan() ?? '';
+    final alan = await kisiselAlan() ?? '';
     final yeni = g.copyWith(
       kimlik: await _bos('gorev', alan, g.kimlik),
       liste: Value(liste),
@@ -181,17 +181,20 @@ extension Tasima on Veritabani {
   /// işleri durur. Yeni listenin kimliğini verir.
   ///
   /// Alanda başkası varsa liste ve işleri ortak alanda, kapandığı yazılı
-  /// durur; karşı taraf kendi kopyasını alınca siler.
+  /// durur; karşı taraf kendi kopyasını alınca siler. Davete katılan olup
+  /// olmadığı sorulamadıysa [belkiBirlikte] verilir.
   Future<String?> listeyiKisiseleAl(
     ListeKaydi l,
     DateTime an, {
     required bool listesiz,
+    bool belkiBirlikte = false,
   }) async {
     final birlikte =
+        belkiBirlikte ||
         (await select(ortakliklar).getSingleOrNull())?.karsiUye != null;
     String? yeni;
     if (!listesiz) {
-      yeni = await _bos('liste', await _kisiselAlan() ?? '', l.kimlik);
+      yeni = await _bos('liste', await kisiselAlan() ?? '', l.kimlik);
       await into(listeler).insert(l.copyWith(kimlik: yeni, ortak: false));
     }
     if (birlikte && await _tasindigiBilinmeyenVar(l.kimlik)) {

@@ -4697,15 +4697,13 @@ class $OrtakliklarTable extends Ortakliklar
         type: DriftSqlType.blob,
         requiredDuringInsert: false,
       );
-  static const VerificationMeta _davetBitisiMeta = const VerificationMeta(
-    'davetBitisi',
-  );
+  static const VerificationMeta _adMeta = const VerificationMeta('ad');
   @override
-  late final GeneratedColumn<DateTime> davetBitisi = GeneratedColumn<DateTime>(
-    'davet_bitisi',
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
     aliasedName,
     true,
-    type: DriftSqlType.dateTime,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _uyeMeta = const VerificationMeta('uye');
@@ -4739,6 +4737,15 @@ class $OrtakliklarTable extends Ortakliklar
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _bitenMeta = const VerificationMeta('biten');
+  @override
+  late final GeneratedColumn<String> biten = GeneratedColumn<String>(
+    'biten',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     tek,
@@ -4751,10 +4758,11 @@ class $OrtakliklarTable extends Ortakliklar
     durum,
     davet,
     davetGizlisi,
-    davetBitisi,
+    ad,
     uye,
     karsiUye,
     karsiAd,
+    biten,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4833,14 +4841,8 @@ class $OrtakliklarTable extends Ortakliklar
         ),
       );
     }
-    if (data.containsKey('davet_bitisi')) {
-      context.handle(
-        _davetBitisiMeta,
-        davetBitisi.isAcceptableOrUnknown(
-          data['davet_bitisi']!,
-          _davetBitisiMeta,
-        ),
-      );
+    if (data.containsKey('ad')) {
+      context.handle(_adMeta, ad.isAcceptableOrUnknown(data['ad']!, _adMeta));
     }
     if (data.containsKey('uye')) {
       context.handle(
@@ -4858,6 +4860,12 @@ class $OrtakliklarTable extends Ortakliklar
       context.handle(
         _karsiAdMeta,
         karsiAd.isAcceptableOrUnknown(data['karsi_ad']!, _karsiAdMeta),
+      );
+    }
+    if (data.containsKey('biten')) {
+      context.handle(
+        _bitenMeta,
+        biten.isAcceptableOrUnknown(data['biten']!, _bitenMeta),
       );
     }
     return context;
@@ -4909,9 +4917,9 @@ class $OrtakliklarTable extends Ortakliklar
         DriftSqlType.blob,
         data['${effectivePrefix}davet_gizlisi'],
       ),
-      davetBitisi: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}davet_bitisi'],
+      ad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ad'],
       ),
       uye: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -4924,6 +4932,10 @@ class $OrtakliklarTable extends Ortakliklar
       karsiAd: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}karsi_ad'],
+      ),
+      biten: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}biten'],
       ),
     );
   }
@@ -4954,20 +4966,20 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
   /// İlk okuma bitmedi mi.
   final bool ilk;
 
-  /// Sarılı ortak anahtar; bu hesapta bilinmiyorsa boştur.
+  /// Katılırken sarılı ortak anahtar; sonra `ortaklik_kaydi` içindedir.
   final Uint8List? anahtar;
 
-  /// Yarıda kalan iş: `katiliyor` veya `birakiyor`.
+  /// Yarıda kalan iş: `aciliyor` veya `katiliyor`.
   final String? durum;
 
-  /// Bekleyen davetin numarası.
+  /// Katılınan davetin numarası, yanıt gelene kadar.
   final String? davet;
 
-  /// Bekleyen davetin sarılı gizlisi.
+  /// O davetin sarılı gizlisi.
   final Uint8List? davetGizlisi;
 
-  /// Davetin biteceği an.
-  final DateTime? davetBitisi;
+  /// Kişinin yazdığı ad; ortaklık bitince de durur.
+  final String? ad;
 
   /// Kişinin ortak alandaki üye kimliği.
   final String? uye;
@@ -4975,8 +4987,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
   /// Karşıdakinin üye kimliği; katılana kadar boştur.
   final String? karsiUye;
 
-  /// Karşıdakinin adı.
+  /// Karşıdakinin adı; [biten] haberi kapanana kadar durur.
   final String? karsiAd;
+
+  /// Karşı tarafın bıraktığı, haberi daha kapatılmamış ortak alan.
+  final String? biten;
   const OrtaklikKaydi({
     required this.tek,
     required this.kisisel,
@@ -4988,10 +5003,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     this.durum,
     this.davet,
     this.davetGizlisi,
-    this.davetBitisi,
+    this.ad,
     this.uye,
     this.karsiUye,
     this.karsiAd,
+    this.biten,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5018,8 +5034,8 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     if (!nullToAbsent || davetGizlisi != null) {
       map['davet_gizlisi'] = Variable<Uint8List>(davetGizlisi);
     }
-    if (!nullToAbsent || davetBitisi != null) {
-      map['davet_bitisi'] = Variable<DateTime>(davetBitisi);
+    if (!nullToAbsent || ad != null) {
+      map['ad'] = Variable<String>(ad);
     }
     if (!nullToAbsent || uye != null) {
       map['uye'] = Variable<String>(uye);
@@ -5029,6 +5045,9 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     }
     if (!nullToAbsent || karsiAd != null) {
       map['karsi_ad'] = Variable<String>(karsiAd);
+    }
+    if (!nullToAbsent || biten != null) {
+      map['biten'] = Variable<String>(biten);
     }
     return map;
   }
@@ -5055,9 +5074,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       davetGizlisi: davetGizlisi == null && nullToAbsent
           ? const Value.absent()
           : Value(davetGizlisi),
-      davetBitisi: davetBitisi == null && nullToAbsent
-          ? const Value.absent()
-          : Value(davetBitisi),
+      ad: ad == null && nullToAbsent ? const Value.absent() : Value(ad),
       uye: uye == null && nullToAbsent ? const Value.absent() : Value(uye),
       karsiUye: karsiUye == null && nullToAbsent
           ? const Value.absent()
@@ -5065,6 +5082,9 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       karsiAd: karsiAd == null && nullToAbsent
           ? const Value.absent()
           : Value(karsiAd),
+      biten: biten == null && nullToAbsent
+          ? const Value.absent()
+          : Value(biten),
     );
   }
 
@@ -5084,10 +5104,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       durum: serializer.fromJson<String?>(json['durum']),
       davet: serializer.fromJson<String?>(json['davet']),
       davetGizlisi: serializer.fromJson<Uint8List?>(json['davetGizlisi']),
-      davetBitisi: serializer.fromJson<DateTime?>(json['davetBitisi']),
+      ad: serializer.fromJson<String?>(json['ad']),
       uye: serializer.fromJson<String?>(json['uye']),
       karsiUye: serializer.fromJson<String?>(json['karsiUye']),
       karsiAd: serializer.fromJson<String?>(json['karsiAd']),
+      biten: serializer.fromJson<String?>(json['biten']),
     );
   }
   @override
@@ -5104,10 +5125,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       'durum': serializer.toJson<String?>(durum),
       'davet': serializer.toJson<String?>(davet),
       'davetGizlisi': serializer.toJson<Uint8List?>(davetGizlisi),
-      'davetBitisi': serializer.toJson<DateTime?>(davetBitisi),
+      'ad': serializer.toJson<String?>(ad),
       'uye': serializer.toJson<String?>(uye),
       'karsiUye': serializer.toJson<String?>(karsiUye),
       'karsiAd': serializer.toJson<String?>(karsiAd),
+      'biten': serializer.toJson<String?>(biten),
     };
   }
 
@@ -5122,10 +5144,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     Value<String?> durum = const Value.absent(),
     Value<String?> davet = const Value.absent(),
     Value<Uint8List?> davetGizlisi = const Value.absent(),
-    Value<DateTime?> davetBitisi = const Value.absent(),
+    Value<String?> ad = const Value.absent(),
     Value<String?> uye = const Value.absent(),
     Value<String?> karsiUye = const Value.absent(),
     Value<String?> karsiAd = const Value.absent(),
+    Value<String?> biten = const Value.absent(),
   }) => OrtaklikKaydi(
     tek: tek ?? this.tek,
     kisisel: kisisel ?? this.kisisel,
@@ -5137,10 +5160,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     durum: durum.present ? durum.value : this.durum,
     davet: davet.present ? davet.value : this.davet,
     davetGizlisi: davetGizlisi.present ? davetGizlisi.value : this.davetGizlisi,
-    davetBitisi: davetBitisi.present ? davetBitisi.value : this.davetBitisi,
+    ad: ad.present ? ad.value : this.ad,
     uye: uye.present ? uye.value : this.uye,
     karsiUye: karsiUye.present ? karsiUye.value : this.karsiUye,
     karsiAd: karsiAd.present ? karsiAd.value : this.karsiAd,
+    biten: biten.present ? biten.value : this.biten,
   );
   OrtaklikKaydi copyWithCompanion(OrtakliklarCompanion data) {
     return OrtaklikKaydi(
@@ -5156,12 +5180,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       davetGizlisi: data.davetGizlisi.present
           ? data.davetGizlisi.value
           : this.davetGizlisi,
-      davetBitisi: data.davetBitisi.present
-          ? data.davetBitisi.value
-          : this.davetBitisi,
+      ad: data.ad.present ? data.ad.value : this.ad,
       uye: data.uye.present ? data.uye.value : this.uye,
       karsiUye: data.karsiUye.present ? data.karsiUye.value : this.karsiUye,
       karsiAd: data.karsiAd.present ? data.karsiAd.value : this.karsiAd,
+      biten: data.biten.present ? data.biten.value : this.biten,
     );
   }
 
@@ -5178,10 +5201,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
           ..write('durum: $durum, ')
           ..write('davet: $davet, ')
           ..write('davetGizlisi: $davetGizlisi, ')
-          ..write('davetBitisi: $davetBitisi, ')
+          ..write('ad: $ad, ')
           ..write('uye: $uye, ')
           ..write('karsiUye: $karsiUye, ')
-          ..write('karsiAd: $karsiAd')
+          ..write('karsiAd: $karsiAd, ')
+          ..write('biten: $biten')
           ..write(')'))
         .toString();
   }
@@ -5198,10 +5222,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     durum,
     davet,
     $driftBlobEquality.hash(davetGizlisi),
-    davetBitisi,
+    ad,
     uye,
     karsiUye,
     karsiAd,
+    biten,
   );
   @override
   bool operator ==(Object other) =>
@@ -5217,10 +5242,11 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
           other.durum == this.durum &&
           other.davet == this.davet &&
           $driftBlobEquality.equals(other.davetGizlisi, this.davetGizlisi) &&
-          other.davetBitisi == this.davetBitisi &&
+          other.ad == this.ad &&
           other.uye == this.uye &&
           other.karsiUye == this.karsiUye &&
-          other.karsiAd == this.karsiAd);
+          other.karsiAd == this.karsiAd &&
+          other.biten == this.biten);
 }
 
 class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
@@ -5234,10 +5260,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
   final Value<String?> durum;
   final Value<String?> davet;
   final Value<Uint8List?> davetGizlisi;
-  final Value<DateTime?> davetBitisi;
+  final Value<String?> ad;
   final Value<String?> uye;
   final Value<String?> karsiUye;
   final Value<String?> karsiAd;
+  final Value<String?> biten;
   const OrtakliklarCompanion({
     this.tek = const Value.absent(),
     this.kisisel = const Value.absent(),
@@ -5249,10 +5276,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     this.durum = const Value.absent(),
     this.davet = const Value.absent(),
     this.davetGizlisi = const Value.absent(),
-    this.davetBitisi = const Value.absent(),
+    this.ad = const Value.absent(),
     this.uye = const Value.absent(),
     this.karsiUye = const Value.absent(),
     this.karsiAd = const Value.absent(),
+    this.biten = const Value.absent(),
   });
   OrtakliklarCompanion.insert({
     this.tek = const Value.absent(),
@@ -5265,10 +5293,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     this.durum = const Value.absent(),
     this.davet = const Value.absent(),
     this.davetGizlisi = const Value.absent(),
-    this.davetBitisi = const Value.absent(),
+    this.ad = const Value.absent(),
     this.uye = const Value.absent(),
     this.karsiUye = const Value.absent(),
     this.karsiAd = const Value.absent(),
+    this.biten = const Value.absent(),
   }) : kisisel = Value(kisisel);
   static Insertable<OrtaklikKaydi> custom({
     Expression<int>? tek,
@@ -5281,10 +5310,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     Expression<String>? durum,
     Expression<String>? davet,
     Expression<Uint8List>? davetGizlisi,
-    Expression<DateTime>? davetBitisi,
+    Expression<String>? ad,
     Expression<String>? uye,
     Expression<String>? karsiUye,
     Expression<String>? karsiAd,
+    Expression<String>? biten,
   }) {
     return RawValuesInsertable({
       if (tek != null) 'tek': tek,
@@ -5297,10 +5327,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
       if (durum != null) 'durum': durum,
       if (davet != null) 'davet': davet,
       if (davetGizlisi != null) 'davet_gizlisi': davetGizlisi,
-      if (davetBitisi != null) 'davet_bitisi': davetBitisi,
+      if (ad != null) 'ad': ad,
       if (uye != null) 'uye': uye,
       if (karsiUye != null) 'karsi_uye': karsiUye,
       if (karsiAd != null) 'karsi_ad': karsiAd,
+      if (biten != null) 'biten': biten,
     });
   }
 
@@ -5315,10 +5346,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     Value<String?>? durum,
     Value<String?>? davet,
     Value<Uint8List?>? davetGizlisi,
-    Value<DateTime?>? davetBitisi,
+    Value<String?>? ad,
     Value<String?>? uye,
     Value<String?>? karsiUye,
     Value<String?>? karsiAd,
+    Value<String?>? biten,
   }) {
     return OrtakliklarCompanion(
       tek: tek ?? this.tek,
@@ -5331,10 +5363,11 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
       durum: durum ?? this.durum,
       davet: davet ?? this.davet,
       davetGizlisi: davetGizlisi ?? this.davetGizlisi,
-      davetBitisi: davetBitisi ?? this.davetBitisi,
+      ad: ad ?? this.ad,
       uye: uye ?? this.uye,
       karsiUye: karsiUye ?? this.karsiUye,
       karsiAd: karsiAd ?? this.karsiAd,
+      biten: biten ?? this.biten,
     );
   }
 
@@ -5371,8 +5404,8 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     if (davetGizlisi.present) {
       map['davet_gizlisi'] = Variable<Uint8List>(davetGizlisi.value);
     }
-    if (davetBitisi.present) {
-      map['davet_bitisi'] = Variable<DateTime>(davetBitisi.value);
+    if (ad.present) {
+      map['ad'] = Variable<String>(ad.value);
     }
     if (uye.present) {
       map['uye'] = Variable<String>(uye.value);
@@ -5382,6 +5415,9 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     }
     if (karsiAd.present) {
       map['karsi_ad'] = Variable<String>(karsiAd.value);
+    }
+    if (biten.present) {
+      map['biten'] = Variable<String>(biten.value);
     }
     return map;
   }
@@ -5399,10 +5435,331 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
           ..write('durum: $durum, ')
           ..write('davet: $davet, ')
           ..write('davetGizlisi: $davetGizlisi, ')
-          ..write('davetBitisi: $davetBitisi, ')
+          ..write('ad: $ad, ')
           ..write('uye: $uye, ')
           ..write('karsiUye: $karsiUye, ')
-          ..write('karsiAd: $karsiAd')
+          ..write('karsiAd: $karsiAd, ')
+          ..write('biten: $biten')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OrtaklikKayitlariTable extends OrtaklikKayitlari
+    with TableInfo<$OrtaklikKayitlariTable, OrtaklikBilgisiKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OrtaklikKayitlariTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kimlikMeta = const VerificationMeta('kimlik');
+  @override
+  late final GeneratedColumn<String> kimlik = GeneratedColumn<String>(
+    'kimlik',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _turMeta = const VerificationMeta('tur');
+  @override
+  late final GeneratedColumn<String> tur = GeneratedColumn<String>(
+    'tur',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ortakMeta = const VerificationMeta('ortak');
+  @override
+  late final GeneratedColumn<bool> ortak = GeneratedColumn<bool>(
+    'ortak',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ortak" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _alanlarMeta = const VerificationMeta(
+    'alanlar',
+  );
+  @override
+  late final GeneratedColumn<String> alanlar = GeneratedColumn<String>(
+    'alanlar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kimlik, tur, ortak, alanlar];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ortaklik_kaydi';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OrtaklikBilgisiKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kimlik')) {
+      context.handle(
+        _kimlikMeta,
+        kimlik.isAcceptableOrUnknown(data['kimlik']!, _kimlikMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kimlikMeta);
+    }
+    if (data.containsKey('tur')) {
+      context.handle(
+        _turMeta,
+        tur.isAcceptableOrUnknown(data['tur']!, _turMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_turMeta);
+    }
+    if (data.containsKey('ortak')) {
+      context.handle(
+        _ortakMeta,
+        ortak.isAcceptableOrUnknown(data['ortak']!, _ortakMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ortakMeta);
+    }
+    if (data.containsKey('alanlar')) {
+      context.handle(
+        _alanlarMeta,
+        alanlar.isAcceptableOrUnknown(data['alanlar']!, _alanlarMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_alanlarMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kimlik};
+  @override
+  OrtaklikBilgisiKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OrtaklikBilgisiKaydi(
+      kimlik: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kimlik'],
+      )!,
+      tur: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tur'],
+      )!,
+      ortak: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ortak'],
+      )!,
+      alanlar: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alanlar'],
+      )!,
+    );
+  }
+
+  @override
+  $OrtaklikKayitlariTable createAlias(String alias) {
+    return $OrtaklikKayitlariTable(attachedDatabase, alias);
+  }
+}
+
+class OrtaklikBilgisiKaydi extends DataClass
+    implements Insertable<OrtaklikBilgisiKaydi> {
+  /// Kaydın kimliği.
+  final String kimlik;
+
+  /// `ortaklik` veya `uye`.
+  final String tur;
+
+  /// Hangi alanda.
+  final bool ortak;
+
+  /// Alanları, JSON.
+  final String alanlar;
+  const OrtaklikBilgisiKaydi({
+    required this.kimlik,
+    required this.tur,
+    required this.ortak,
+    required this.alanlar,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kimlik'] = Variable<String>(kimlik);
+    map['tur'] = Variable<String>(tur);
+    map['ortak'] = Variable<bool>(ortak);
+    map['alanlar'] = Variable<String>(alanlar);
+    return map;
+  }
+
+  OrtaklikKayitlariCompanion toCompanion(bool nullToAbsent) {
+    return OrtaklikKayitlariCompanion(
+      kimlik: Value(kimlik),
+      tur: Value(tur),
+      ortak: Value(ortak),
+      alanlar: Value(alanlar),
+    );
+  }
+
+  factory OrtaklikBilgisiKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OrtaklikBilgisiKaydi(
+      kimlik: serializer.fromJson<String>(json['kimlik']),
+      tur: serializer.fromJson<String>(json['tur']),
+      ortak: serializer.fromJson<bool>(json['ortak']),
+      alanlar: serializer.fromJson<String>(json['alanlar']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kimlik': serializer.toJson<String>(kimlik),
+      'tur': serializer.toJson<String>(tur),
+      'ortak': serializer.toJson<bool>(ortak),
+      'alanlar': serializer.toJson<String>(alanlar),
+    };
+  }
+
+  OrtaklikBilgisiKaydi copyWith({
+    String? kimlik,
+    String? tur,
+    bool? ortak,
+    String? alanlar,
+  }) => OrtaklikBilgisiKaydi(
+    kimlik: kimlik ?? this.kimlik,
+    tur: tur ?? this.tur,
+    ortak: ortak ?? this.ortak,
+    alanlar: alanlar ?? this.alanlar,
+  );
+  OrtaklikBilgisiKaydi copyWithCompanion(OrtaklikKayitlariCompanion data) {
+    return OrtaklikBilgisiKaydi(
+      kimlik: data.kimlik.present ? data.kimlik.value : this.kimlik,
+      tur: data.tur.present ? data.tur.value : this.tur,
+      ortak: data.ortak.present ? data.ortak.value : this.ortak,
+      alanlar: data.alanlar.present ? data.alanlar.value : this.alanlar,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrtaklikBilgisiKaydi(')
+          ..write('kimlik: $kimlik, ')
+          ..write('tur: $tur, ')
+          ..write('ortak: $ortak, ')
+          ..write('alanlar: $alanlar')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kimlik, tur, ortak, alanlar);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OrtaklikBilgisiKaydi &&
+          other.kimlik == this.kimlik &&
+          other.tur == this.tur &&
+          other.ortak == this.ortak &&
+          other.alanlar == this.alanlar);
+}
+
+class OrtaklikKayitlariCompanion extends UpdateCompanion<OrtaklikBilgisiKaydi> {
+  final Value<String> kimlik;
+  final Value<String> tur;
+  final Value<bool> ortak;
+  final Value<String> alanlar;
+  final Value<int> rowid;
+  const OrtaklikKayitlariCompanion({
+    this.kimlik = const Value.absent(),
+    this.tur = const Value.absent(),
+    this.ortak = const Value.absent(),
+    this.alanlar = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OrtaklikKayitlariCompanion.insert({
+    required String kimlik,
+    required String tur,
+    required bool ortak,
+    required String alanlar,
+    this.rowid = const Value.absent(),
+  }) : kimlik = Value(kimlik),
+       tur = Value(tur),
+       ortak = Value(ortak),
+       alanlar = Value(alanlar);
+  static Insertable<OrtaklikBilgisiKaydi> custom({
+    Expression<String>? kimlik,
+    Expression<String>? tur,
+    Expression<bool>? ortak,
+    Expression<String>? alanlar,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kimlik != null) 'kimlik': kimlik,
+      if (tur != null) 'tur': tur,
+      if (ortak != null) 'ortak': ortak,
+      if (alanlar != null) 'alanlar': alanlar,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OrtaklikKayitlariCompanion copyWith({
+    Value<String>? kimlik,
+    Value<String>? tur,
+    Value<bool>? ortak,
+    Value<String>? alanlar,
+    Value<int>? rowid,
+  }) {
+    return OrtaklikKayitlariCompanion(
+      kimlik: kimlik ?? this.kimlik,
+      tur: tur ?? this.tur,
+      ortak: ortak ?? this.ortak,
+      alanlar: alanlar ?? this.alanlar,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kimlik.present) {
+      map['kimlik'] = Variable<String>(kimlik.value);
+    }
+    if (tur.present) {
+      map['tur'] = Variable<String>(tur.value);
+    }
+    if (ortak.present) {
+      map['ortak'] = Variable<bool>(ortak.value);
+    }
+    if (alanlar.present) {
+      map['alanlar'] = Variable<String>(alanlar.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrtaklikKayitlariCompanion(')
+          ..write('kimlik: $kimlik, ')
+          ..write('tur: $tur, ')
+          ..write('ortak: $ortak, ')
+          ..write('alanlar: $alanlar, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -5638,6 +5995,8 @@ abstract class _$Veritabani extends GeneratedDatabase {
   late final $CihazlarTable cihazlar = $CihazlarTable(this);
   late final $HesaplarTable hesaplar = $HesaplarTable(this);
   late final $OrtakliklarTable ortakliklar = $OrtakliklarTable(this);
+  late final $OrtaklikKayitlariTable ortaklikKayitlari =
+      $OrtaklikKayitlariTable(this);
   late final $KapananListelerTable kapananListeler = $KapananListelerTable(
     this,
   );
@@ -5659,6 +6018,7 @@ abstract class _$Veritabani extends GeneratedDatabase {
     cihazlar,
     hesaplar,
     ortakliklar,
+    ortaklikKayitlari,
     kapananListeler,
   ];
   @override
@@ -9203,10 +9563,11 @@ typedef $$OrtakliklarTableCreateCompanionBuilder =
       Value<String?> durum,
       Value<String?> davet,
       Value<Uint8List?> davetGizlisi,
-      Value<DateTime?> davetBitisi,
+      Value<String?> ad,
       Value<String?> uye,
       Value<String?> karsiUye,
       Value<String?> karsiAd,
+      Value<String?> biten,
     });
 typedef $$OrtakliklarTableUpdateCompanionBuilder =
     OrtakliklarCompanion Function({
@@ -9220,10 +9581,11 @@ typedef $$OrtakliklarTableUpdateCompanionBuilder =
       Value<String?> durum,
       Value<String?> davet,
       Value<Uint8List?> davetGizlisi,
-      Value<DateTime?> davetBitisi,
+      Value<String?> ad,
       Value<String?> uye,
       Value<String?> karsiUye,
       Value<String?> karsiAd,
+      Value<String?> biten,
     });
 
 class $$OrtakliklarTableFilterComposer
@@ -9285,8 +9647,8 @@ class $$OrtakliklarTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get davetBitisi => $composableBuilder(
-    column: $table.davetBitisi,
+  ColumnFilters<String> get ad => $composableBuilder(
+    column: $table.ad,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9302,6 +9664,11 @@ class $$OrtakliklarTableFilterComposer
 
   ColumnFilters<String> get karsiAd => $composableBuilder(
     column: $table.karsiAd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get biten => $composableBuilder(
+    column: $table.biten,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9365,8 +9732,8 @@ class $$OrtakliklarTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get davetBitisi => $composableBuilder(
-    column: $table.davetBitisi,
+  ColumnOrderings<String> get ad => $composableBuilder(
+    column: $table.ad,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9382,6 +9749,11 @@ class $$OrtakliklarTableOrderingComposer
 
   ColumnOrderings<String> get karsiAd => $composableBuilder(
     column: $table.karsiAd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get biten => $composableBuilder(
+    column: $table.biten,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -9427,10 +9799,8 @@ class $$OrtakliklarTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<DateTime> get davetBitisi => $composableBuilder(
-    column: $table.davetBitisi,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get ad =>
+      $composableBuilder(column: $table.ad, builder: (column) => column);
 
   GeneratedColumn<String> get uye =>
       $composableBuilder(column: $table.uye, builder: (column) => column);
@@ -9440,6 +9810,9 @@ class $$OrtakliklarTableAnnotationComposer
 
   GeneratedColumn<String> get karsiAd =>
       $composableBuilder(column: $table.karsiAd, builder: (column) => column);
+
+  GeneratedColumn<String> get biten =>
+      $composableBuilder(column: $table.biten, builder: (column) => column);
 }
 
 class $$OrtakliklarTableTableManager
@@ -9483,10 +9856,11 @@ class $$OrtakliklarTableTableManager
                 Value<String?> durum = const Value.absent(),
                 Value<String?> davet = const Value.absent(),
                 Value<Uint8List?> davetGizlisi = const Value.absent(),
-                Value<DateTime?> davetBitisi = const Value.absent(),
+                Value<String?> ad = const Value.absent(),
                 Value<String?> uye = const Value.absent(),
                 Value<String?> karsiUye = const Value.absent(),
                 Value<String?> karsiAd = const Value.absent(),
+                Value<String?> biten = const Value.absent(),
               }) => OrtakliklarCompanion(
                 tek: tek,
                 kisisel: kisisel,
@@ -9498,10 +9872,11 @@ class $$OrtakliklarTableTableManager
                 durum: durum,
                 davet: davet,
                 davetGizlisi: davetGizlisi,
-                davetBitisi: davetBitisi,
+                ad: ad,
                 uye: uye,
                 karsiUye: karsiUye,
                 karsiAd: karsiAd,
+                biten: biten,
               ),
           createCompanionCallback:
               ({
@@ -9515,10 +9890,11 @@ class $$OrtakliklarTableTableManager
                 Value<String?> durum = const Value.absent(),
                 Value<String?> davet = const Value.absent(),
                 Value<Uint8List?> davetGizlisi = const Value.absent(),
-                Value<DateTime?> davetBitisi = const Value.absent(),
+                Value<String?> ad = const Value.absent(),
                 Value<String?> uye = const Value.absent(),
                 Value<String?> karsiUye = const Value.absent(),
                 Value<String?> karsiAd = const Value.absent(),
+                Value<String?> biten = const Value.absent(),
               }) => OrtakliklarCompanion.insert(
                 tek: tek,
                 kisisel: kisisel,
@@ -9530,10 +9906,11 @@ class $$OrtakliklarTableTableManager
                 durum: durum,
                 davet: davet,
                 davetGizlisi: davetGizlisi,
-                davetBitisi: davetBitisi,
+                ad: ad,
                 uye: uye,
                 karsiUye: karsiUye,
                 karsiAd: karsiAd,
+                biten: biten,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -9567,6 +9944,211 @@ typedef $$OrtakliklarTableProcessedTableManager =
         BaseReferences<_$Veritabani, $OrtakliklarTable, OrtaklikKaydi>,
       ),
       OrtaklikKaydi,
+      PrefetchHooks Function()
+    >;
+typedef $$OrtaklikKayitlariTableCreateCompanionBuilder =
+    OrtaklikKayitlariCompanion Function({
+      required String kimlik,
+      required String tur,
+      required bool ortak,
+      required String alanlar,
+      Value<int> rowid,
+    });
+typedef $$OrtaklikKayitlariTableUpdateCompanionBuilder =
+    OrtaklikKayitlariCompanion Function({
+      Value<String> kimlik,
+      Value<String> tur,
+      Value<bool> ortak,
+      Value<String> alanlar,
+      Value<int> rowid,
+    });
+
+class $$OrtaklikKayitlariTableFilterComposer
+    extends Composer<_$Veritabani, $OrtaklikKayitlariTable> {
+  $$OrtaklikKayitlariTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kimlik => $composableBuilder(
+    column: $table.kimlik,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tur => $composableBuilder(
+    column: $table.tur,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ortak => $composableBuilder(
+    column: $table.ortak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get alanlar => $composableBuilder(
+    column: $table.alanlar,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OrtaklikKayitlariTableOrderingComposer
+    extends Composer<_$Veritabani, $OrtaklikKayitlariTable> {
+  $$OrtaklikKayitlariTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kimlik => $composableBuilder(
+    column: $table.kimlik,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tur => $composableBuilder(
+    column: $table.tur,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ortak => $composableBuilder(
+    column: $table.ortak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get alanlar => $composableBuilder(
+    column: $table.alanlar,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OrtaklikKayitlariTableAnnotationComposer
+    extends Composer<_$Veritabani, $OrtaklikKayitlariTable> {
+  $$OrtaklikKayitlariTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kimlik =>
+      $composableBuilder(column: $table.kimlik, builder: (column) => column);
+
+  GeneratedColumn<String> get tur =>
+      $composableBuilder(column: $table.tur, builder: (column) => column);
+
+  GeneratedColumn<bool> get ortak =>
+      $composableBuilder(column: $table.ortak, builder: (column) => column);
+
+  GeneratedColumn<String> get alanlar =>
+      $composableBuilder(column: $table.alanlar, builder: (column) => column);
+}
+
+class $$OrtaklikKayitlariTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $OrtaklikKayitlariTable,
+          OrtaklikBilgisiKaydi,
+          $$OrtaklikKayitlariTableFilterComposer,
+          $$OrtaklikKayitlariTableOrderingComposer,
+          $$OrtaklikKayitlariTableAnnotationComposer,
+          $$OrtaklikKayitlariTableCreateCompanionBuilder,
+          $$OrtaklikKayitlariTableUpdateCompanionBuilder,
+          (
+            OrtaklikBilgisiKaydi,
+            BaseReferences<
+              _$Veritabani,
+              $OrtaklikKayitlariTable,
+              OrtaklikBilgisiKaydi
+            >,
+          ),
+          OrtaklikBilgisiKaydi,
+          PrefetchHooks Function()
+        > {
+  $$OrtaklikKayitlariTableTableManager(
+    _$Veritabani db,
+    $OrtaklikKayitlariTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OrtaklikKayitlariTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OrtaklikKayitlariTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OrtaklikKayitlariTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> kimlik = const Value.absent(),
+                Value<String> tur = const Value.absent(),
+                Value<bool> ortak = const Value.absent(),
+                Value<String> alanlar = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrtaklikKayitlariCompanion(
+                kimlik: kimlik,
+                tur: tur,
+                ortak: ortak,
+                alanlar: alanlar,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kimlik,
+                required String tur,
+                required bool ortak,
+                required String alanlar,
+                Value<int> rowid = const Value.absent(),
+              }) => OrtaklikKayitlariCompanion.insert(
+                kimlik: kimlik,
+                tur: tur,
+                ortak: ortak,
+                alanlar: alanlar,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OrtaklikKayitlariTable, OrtaklikBilgisiKaydi>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$Veritabani,
+                    $OrtaklikKayitlariTable,
+                    OrtaklikBilgisiKaydi
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OrtaklikKayitlariTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $OrtaklikKayitlariTable,
+      OrtaklikBilgisiKaydi,
+      $$OrtaklikKayitlariTableFilterComposer,
+      $$OrtaklikKayitlariTableOrderingComposer,
+      $$OrtaklikKayitlariTableAnnotationComposer,
+      $$OrtaklikKayitlariTableCreateCompanionBuilder,
+      $$OrtaklikKayitlariTableUpdateCompanionBuilder,
+      (
+        OrtaklikBilgisiKaydi,
+        BaseReferences<
+          _$Veritabani,
+          $OrtaklikKayitlariTable,
+          OrtaklikBilgisiKaydi
+        >,
+      ),
+      OrtaklikBilgisiKaydi,
       PrefetchHooks Function()
     >;
 typedef $$KapananListelerTableCreateCompanionBuilder =
@@ -9757,6 +10339,8 @@ class $VeritabaniManager {
       $$HesaplarTableTableManager(_db, _db.hesaplar);
   $$OrtakliklarTableTableManager get ortakliklar =>
       $$OrtakliklarTableTableManager(_db, _db.ortakliklar);
+  $$OrtaklikKayitlariTableTableManager get ortaklikKayitlari =>
+      $$OrtaklikKayitlariTableTableManager(_db, _db.ortaklikKayitlari);
   $$KapananListelerTableTableManager get kapananListeler =>
       $$KapananListelerTableTableManager(_db, _db.kapananListeler);
 }

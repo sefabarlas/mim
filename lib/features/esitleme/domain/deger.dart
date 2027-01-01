@@ -33,6 +33,7 @@ List<String> zorunluAlanlar(String tur) => switch (tur) {
   'ayar' => const [],
   'ek' => const ['kayit'],
   'tasindi' => const ['an'],
+  'ortaklik' => const ['alan'],
   _ => const ['ad'],
 };
 
@@ -71,6 +72,12 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'not' || 'liste' => deger is String?,
   'sira' || 'an' => deger is int,
   'kayit' => deger is String && kimlikGecerli(deger),
+  'alan' => deger is String && kimlikGecerli(deger),
+  'uye' => deger == null || deger is String && kimlikGecerli(deger),
+  'anahtar' => deger is String?,
+  'davet' => deger == null || deger is Map && _davetGecerli(deger),
+  'durum' => deger == null || deger == 'birakiyor',
+  'haber' => deger == null || deger == 'katildi' || deger == 'bitti',
   'son' => deger == null || deger == 'kisisel' || deger == 'listesiz',
   'oncelik' => Oncelik.values.any((o) => o.name == deger),
   'etiketler' =>
@@ -81,6 +88,12 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'zaman' => deger is Map<String, Object?> && _zamanGecerli(deger),
   'tercihler' =>
     deger is Map<String, Object?> && deger.values.every((d) => d is String),
+  _ => false,
+};
+
+bool _davetGecerli(Map<Object?, Object?> d) => switch (d) {
+  {'no': final String no, 'gizli': String(), 'bitis': final String bitis} =>
+    kimlikGecerli(no) && _anMi(bitis),
   _ => false,
 };
 

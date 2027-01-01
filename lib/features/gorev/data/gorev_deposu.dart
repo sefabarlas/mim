@@ -842,7 +842,7 @@ Etiket etiketKaydindan(EtiketKaydi e) =>
 
 /// Kayıttan liste.
 Liste listeKaydindan(ListeKaydi l) =>
-    Liste(kimlik: l.kimlik, ad: l.ad, renk: Renk.adla(l.renk));
+    Liste(kimlik: l.kimlik, ad: l.ad, renk: Renk.adla(l.renk), ortak: l.ortak);
 
 /// Görev, etiketleri ve alt görevleriyle; ikisi de sırasındadır.
 typedef _Butun = ({

@@ -362,6 +362,7 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<void> alanSil(String alan) async {
     final (h, _) = _oturum('alanSil');
+    if (alanHatasi?.call('alanSil', alan) case final h?) throw h;
     if (alan == h._id) throw const GecersizIstek();
     final o = _s._ortaklar[alan];
     if (o != null && o.uyeler.contains(h)) _s._ortagiSil(o);

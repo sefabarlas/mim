@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
 import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 
 void main() {
@@ -19,6 +20,7 @@ void main() {
     final kap = ProviderContainer.test();
     expect(kap.read(hesapAyariSaglayici), isNull);
     expect(kap.read(hesapSaglayici), isNull);
+    expect(kap.read(birlikteSaglayici), isNull);
   });
 
   test('eksik veya güvensiz ayar yok sayılır', () {

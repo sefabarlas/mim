@@ -325,20 +325,20 @@ class Ortakliklar extends Table {
   /// İlk okuma bitmedi mi.
   BoolColumn get ilk => boolean().withDefault(const Constant(true))();
 
-  /// Sarılı ortak anahtar; bu hesapta bilinmiyorsa boştur.
+  /// Katılırken sarılı ortak anahtar; sonra `ortaklik_kaydi` içindedir.
   BlobColumn get anahtar => blob().nullable()();
 
-  /// Yarıda kalan iş: `katiliyor` veya `birakiyor`.
+  /// Yarıda kalan iş: `aciliyor` veya `katiliyor`.
   TextColumn get durum => text().nullable()();
 
-  /// Bekleyen davetin numarası.
+  /// Katılınan davetin numarası, yanıt gelene kadar.
   TextColumn get davet => text().nullable()();
 
-  /// Bekleyen davetin sarılı gizlisi.
+  /// O davetin sarılı gizlisi.
   BlobColumn get davetGizlisi => blob().nullable()();
 
-  /// Davetin biteceği an.
-  DateTimeColumn get davetBitisi => dateTime().nullable()();
+  /// Kişinin yazdığı ad; ortaklık bitince de durur.
+  TextColumn get ad => text().nullable()();
 
   /// Kişinin ortak alandaki üye kimliği.
   TextColumn get uye => text().nullable()();
@@ -346,14 +346,40 @@ class Ortakliklar extends Table {
   /// Karşıdakinin üye kimliği; katılana kadar boştur.
   TextColumn get karsiUye => text().nullable()();
 
-  /// Karşıdakinin adı.
+  /// Karşıdakinin adı; [biten] haberi kapanana kadar durur.
   TextColumn get karsiAd => text().nullable()();
+
+  /// Karşı tarafın bıraktığı, haberi daha kapatılmamış ortak alan.
+  TextColumn get biten => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {tek};
 
   @override
   List<String> get customConstraints => ['CHECK (tek = 1)'];
+}
+
+/// Ortaklığın eşitlenen kayıtları: kişiselde ortak alanın anahtarı ve durumu,
+/// ortakta iki kişinin adı. Yedeğe girmez.
+@DataClassName('OrtaklikBilgisiKaydi')
+class OrtaklikKayitlari extends Table {
+  @override
+  String get tableName => 'ortaklik_kaydi';
+
+  /// Kaydın kimliği.
+  TextColumn get kimlik => text()();
+
+  /// `ortaklik` veya `uye`.
+  TextColumn get tur => text()();
+
+  /// Hangi alanda.
+  BoolColumn get ortak => boolean()();
+
+  /// Alanları, JSON.
+  TextColumn get alanlar => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kimlik};
 }
 
 /// Ortaklıktan çıkarılan listeler. Karşı taraf kendi kopyasını alıp ortak
@@ -449,6 +475,7 @@ void kilidiBekle(CommonDatabase vt) {
     Cihazlar,
     Hesaplar,
     Ortakliklar,
+    OrtaklikKayitlari,
     KapananListeler,
   ],
 )
@@ -511,6 +538,7 @@ class Veritabani extends _$Veritabani {
           }
         }
         await m.createTable(ortakliklar);
+        await m.createTable(ortaklikKayitlari);
         await m.createTable(kapananListeler);
       }
       await customStatement('PRAGMA user_version = $yeni');

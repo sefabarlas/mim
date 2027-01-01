@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/app/uygulama.dart';
 import 'package:mim/app/yonlendirme.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/davet.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
+import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
@@ -229,5 +231,87 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     await bekle(() => telefon.kurulu.isEmpty);
     expect(telefon.hizli.adlar, isEmpty);
+  });
+
+  testWidgets('karşıdan gelen ortak iş hatırlatır; ortaklık bitince yenisi '
+      'kurulur, eskisi kalmaz', (tester) async {
+    Future<void> gercek(Future<void> Function() yap) => tester.runAsync(yap);
+    late String ev;
+    late String is_;
+    Future<void> saatliEkle(String ad, int saat) async {
+      is_ = (await b.gorevler.ekle(
+        Cozum(
+          ad: ad,
+          tarih: const Gun(2026, 12, 28),
+          saat: GunSaati(saat, 0),
+          liste: ev,
+        ),
+      )).kimlik;
+    }
+
+    await gercek(() async {
+      await ritimKapat(a.vt);
+      await kontrolGorulsun(a.vt);
+      b.kimlik.googleHesabi = 'ayse@ornek.test';
+      for (final t in [b, a]) {
+        expect(await t.hesap.gir(Saglayici.google), isA<Girdi>());
+      }
+      ev = (await b.listeler.listeAc('Ev', Renk.cam))!.kimlik;
+      await saatliEkle('süt al', 15);
+      final davet = await b.birlikte.davetEt(ev, ad: 'Ayşe');
+      await a.birlikte.katil(
+        DavetBaglantisi.oku(davet, sunucu: HesapTelefonu.davetAdresi)!,
+        ad: 'Sefa',
+      );
+    });
+
+    Future<void> bekle(bool Function() kosul) async {
+      for (var i = 0; i < 200 && !kosul(); i++) {
+        await gercek(
+          () => Future<void>.delayed(const Duration(milliseconds: 5)),
+        );
+        await tester.pump();
+      }
+      expect(kosul(), isTrue);
+      await tester.pumpAndSettle();
+    }
+
+    final telefon = SahteTelefon();
+    await mimAc(
+      tester,
+      vt: a.vt,
+      simdi: () => an,
+      telefon: telefon,
+      ekler: [hesapSaglayici.overrideWithValue(a.hesap)],
+    );
+    await bekle(() => telefon.kurulu.length == 3);
+    expect(telefon.liste.first, 'süt al 15:00');
+    expect(telefon.hizli.adlar, ['süt al']);
+
+    Future<void> sonra(Future<void> Function() yap) async {
+      await gercek(() async {
+        an = an.add(const Duration(minutes: 1));
+        await yap();
+        await b.hesap.esitle();
+      });
+      await tester.pump(const Duration(minutes: 1));
+    }
+
+    await sonra(() => b.gorevler.tamamla(is_));
+    await bekle(() => telefon.kurulu.isEmpty);
+    expect(telefon.hizli.adlar, isEmpty);
+
+    await sonra(() => saatliEkle('ekmek al', 16));
+    await bekle(() => telefon.kurulu.length == 3);
+    await sonra(b.birlikte.birak);
+    late String yeni;
+    await gercek(() async {
+      yeni = (await a.gorevler.hepsi().first)
+          .singleWhere((g) => g.ad == 'ekmek al')
+          .kimlik;
+    });
+    await bekle(() => telefon.kurulu.length == 3);
+    expect(telefon.liste.toSet().first, startsWith('ekmek al'));
+    expect(yeni, isNot(is_));
   });
 }

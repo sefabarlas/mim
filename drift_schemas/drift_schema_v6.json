@@ -1119,9 +1119,9 @@
             "dsl_features": []
           },
           {
-            "name": "davet_bitisi",
-            "getter_name": "davetBitisi",
-            "moor_type": "dateTime",
+            "name": "ad",
+            "getter_name": "ad",
+            "moor_type": "string",
             "nullable": true,
             "customConstraints": null,
             "default_dart": null,
@@ -1157,6 +1157,16 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "biten",
+            "getter_name": "biten",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -1171,6 +1181,67 @@
     },
     {
       "id": 13,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "ortaklik_kaydi",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "kimlik",
+            "getter_name": "kimlik",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "tur",
+            "getter_name": "tur",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "ortak",
+            "getter_name": "ortak",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"ortak\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"ortak\" IN (0, 1))"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "alanlar",
+            "getter_name": "alanlar",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "kimlik"
+        ]
+      }
+    },
+    {
+      "id": 14,
       "references": [],
       "type": "table",
       "data": {
@@ -1321,7 +1392,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"ortaklik\" (\"tek\" INTEGER NOT NULL DEFAULT 1, \"kisisel\" TEXT NOT NULL, \"alan\" TEXT NULL, \"nesil\" TEXT NULL, \"sira\" INTEGER NOT NULL DEFAULT 0, \"ilk\" INTEGER NOT NULL DEFAULT 1 CHECK (\"ilk\" IN (0, 1)), \"anahtar\" BLOB NULL, \"durum\" TEXT NULL, \"davet\" TEXT NULL, \"davet_gizlisi\" BLOB NULL, \"davet_bitisi\" TEXT NULL, \"uye\" TEXT NULL, \"karsi_uye\" TEXT NULL, \"karsi_ad\" TEXT NULL, PRIMARY KEY (\"tek\"), CHECK (tek = 1));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"ortaklik\" (\"tek\" INTEGER NOT NULL DEFAULT 1, \"kisisel\" TEXT NOT NULL, \"alan\" TEXT NULL, \"nesil\" TEXT NULL, \"sira\" INTEGER NOT NULL DEFAULT 0, \"ilk\" INTEGER NOT NULL DEFAULT 1 CHECK (\"ilk\" IN (0, 1)), \"anahtar\" BLOB NULL, \"durum\" TEXT NULL, \"davet\" TEXT NULL, \"davet_gizlisi\" BLOB NULL, \"ad\" TEXT NULL, \"uye\" TEXT NULL, \"karsi_uye\" TEXT NULL, \"karsi_ad\" TEXT NULL, \"biten\" TEXT NULL, PRIMARY KEY (\"tek\"), CHECK (tek = 1));"
+        }
+      ]
+    },
+    {
+      "name": "ortaklik_kaydi",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"ortaklik_kaydi\" (\"kimlik\" TEXT NOT NULL, \"tur\" TEXT NOT NULL, \"ortak\" INTEGER NOT NULL CHECK (\"ortak\" IN (0, 1)), \"alanlar\" TEXT NOT NULL, PRIMARY KEY (\"kimlik\"));"
         }
       ]
     },
