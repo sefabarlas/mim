@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9b, ortak liste
 
-1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**, yapılıyor
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodu 2 Ocak 2027’de bitti, dağıtım ve telefon denemesi bekliyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
@@ -340,7 +340,7 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 - [x] Test yaz: bozuk ve başka adresli bağlantı Bugün’ü açar
 - [x] Kotlin ve Swift testleri: bağlantı `#` sonrasıyla birlikte isteğe çevrilir; günlüğe yazılmaz
 - [x] Android: `/davet/` için doğrulanmış bağlantı ve `com.sefabarlas.mim` şeması, Flutter’ın kendi bağlantı yakalaması kapalı. iPhone: `applinks` yetkisi ve aynı şema. Adres derleme ayarından gelir, depoda yoktur; `kurulum_test.dart` denetler
-- [ ] Hesapsız derleme iki platformda da bağlantısız derlenir ve açılır
+- [x] Hesapsız derleme iki platformda da bağlantısız derlenir ve açılır
 - [x] Commit: `feat(birlikte): davet bağlantısı ve paylaşma`
 
 ## Görev 11: Ekranlar
@@ -360,12 +360,23 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 
 ## Görev 12: Bütün denetimler, inceleme ve belgeler
 
-- [ ] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, `dotnet test`, Kotlin ve Swift testleri
-- [ ] Emülatör (Ayşe) ve simülatör (Sefa), yerel deneme sunucusuyla: davetten bırakmaya bütün akış, uçak modu, 0.9 verisinin üstüne kurulum, 0.9’un yeni sunucuyla eşitlenmesi. Süreler ve sonuçlar buraya yazılır
-- [ ] Bütün dal bağımsız bir gözle incelenir. Özellikle: kişisel veri sızması, iş kaybı, davetin kötüye kullanılması. Bulgular önce düşen testle düzeltilir
-- [ ] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `sunucu/README.md`; sürüm 0.10.0
-- [ ] Commit: `docs(birlikte): ortak liste ve kurulum`
-- [ ] **Onay:** dalı göndermek ve PR açmak; sonra birleştirmek
+- [x] `dart format --set-exit-if-changed .`, `flutter analyze --fatal-infos`, `flutter test`, `tool/esitleme-denemesi.sh`, `dotnet test`, Kotlin ve Swift testleri
+- [x] Emülatör (Ayşe) ve simülatör (Sefa), yerel deneme sunucusuyla: davetten bırakmaya bütün akış, uçak modu, 0.9 verisinin üstüne kurulum, 0.9’un yeni sunucuyla eşitlenmesi. Süreler ve sonuçlar buraya yazılır
+- [x] Bütün dal bağımsız bir gözle incelenir. Özellikle: kişisel veri sızması, iş kaybı, davetin kötüye kullanılması. Bulgular önce düşen testle düzeltilir
+- [x] `AGENTS.md`, `README.md`, `docs/kurulum.md`, `docs/hesaplar.md`, `sunucu/README.md`; sürüm 0.10.0
+- [x] Commit: `docs(birlikte): ortak liste ve kurulum`
+- [x] **Onay:** dalı göndermek ve PR açmak; sonra birleştirmek (ürün sahibi 2 Ocak 2027: “dilim 9 ve 10’daki tüm işleri bitir, tamamlandığında sıra ile birleştir”)
+
+**Sonuçlar (2 Ocak 2027):**
+
+- Denetimler: 1.864 Dart testi, sunucunun 167 testi (2’si elle çalıştırılan deneme olduğu için atlanır), gerçek sunucuya karşı 24 rastgele tur, Kotlin ve Swift testleri geçti.
+- Cihaz denemesi simülatörlerle yapıldı, gerçek telefonda değil. Android emülatörü davet etti, iPhone simülatörü katıldı: davet, giriş, katılma, ortak liste ve “katıldı” haberi; iPhone’un değişikliği iki saniyede sunucuda. Açık duran Mim sunucuya 60 saniyede bir sorar. Bağlantı kesikken biten iş bağlanınca gitti. Android bırakınca iPhone bir dakika içinde haberi gösterdi, liste ve işler kaldı.
+- 0.9 yeni sunucuya girdi ve eşitlendi. Üstüne 0.10.0 kurulunca işler ve oturum yerinde kaldı.
+- Hesapsız derleme iki platformda açıldı; hesap ve davet görünmüyor.
+- Bağımsız inceleme bir ağır, dört önemli, beş küçük bulgu verdi. Dokuzu testle düzeltildi: karşıdaki bırakmışken çıkıp silmenin listeyi götürmesi, girilmemiş telefona yüklenen yedeğin ortak işleri ezmesi, yanıtı kaybolan katılma, açık davet varken yanlış ekran, çıkılmışken silmenin iki telefonu söylememesi, dolu alanda bırakamama, artık alan silinirken katılan, bitmeyen halka, ortaklık yokken sessiz kalan paylaşma.
+- **Kabul edilen risk:** iPhone’da davet sayfasındaki “Mim’de aç” gizliyi `com.sefabarlas.mim` adresiyle verir. Aynı adresi alan kötü niyetli bir uygulama kuruluysa bağlantıyı o da okuyabilir. Doğrulanmış bağlantı çalıştığında bu düğmeye gerek kalmaz; davet tek kullanımlıktır ve beklenmeyen kişi katılırsa adı görünür.
+
+**Denenmedi:** gerçek telefonlar, doğrulanmış bağlantının (`https`) Mim’de kendiliğinden açılması, 5.000 kayıt ve yavaş bağlantı. İlk ikisi Görev 13’tedir.
 
 ## Görev 13: Dağıtım, telefonlar ve kapanış
 

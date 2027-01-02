@@ -34,6 +34,8 @@ gh secret set MIM_HESAP_AYARI --repo sefabarlas/mim < ~/Mim-imza/uygulama.json
 
 **iPhone’da iki ayrı iCloud:** kablodan kurulan Mim, anahtarı Apple’ın geliştirme ortamında, TestFlight’tan gelen ise yayın ortamında arar; ikisi birbirini görmez. TestFlight’tan önce iCloud şeması konsoldan yayın ortamına çıkarılır (CloudKit Console › `iCloud.com.sefabarlas.mim` › Deploy Schema Changes).
 
+**Davet bağlantısı:** `https://<sunucu>/davet/…` adresi Mim’de açılır. Adres aynı dosyadan gelir, ayrıca bir şey yazılmaz. Telefonun bağlantıyı tarayıcı yerine Mim’e vermesi için sunucu da Mim’i tanımalıdır: `mim.env` içindeki `MIM_ANDROID_IMZASI` ve `MIM_APPLE_UYGULAMASI` ([sunucu ayarları](#davet-bağlantısının-ayarları)). iPhone için Apple’daki `com.sefabarlas.mim` kaydında **Associated Domains** işaretli olur; değilse iPhone derlemesi imzada düşer.
+
 ## Android
 
 ### Bir kez: imza anahtarı
@@ -96,7 +98,7 @@ Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefonda
 
 ## Sunucu
 
-Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** yeni derlenen Mim ona bağlanır, telefonlardaki sürüm henüz bağlanmaz. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
+Mim’in sunucusu Omvila’nın test sunucusunda, `/srv/mim` altında ayrı bir yığındır ([yapısı](sunucu.md), [kurulum planı](dilimler/dilim-09a-kurulum.md)). **1 Ocak 2027’de kuruldu ve açıldı;** hesaplı derlenen Mim ona bağlanır. Adresi ve gizli değerleri depoda durmaz; kopyaları `~/Mim-imza/sunucu.env` ve parola yöneticisindedir.
 
 ### Günlük işler
 
@@ -116,6 +118,17 @@ Ayar değişince sunucuda, `/srv/mim` içinde:
 ```bash
 sudo docker compose --env-file mim.env --env-file imaj.env up -d --wait
 ```
+
+#### Davet bağlantısının ayarları
+
+0.10.0 ile iki değişken eklendi. İkisi de gizli değildir; boşsa sunucu çalışır ama davet bağlantısı Mim yerine tarayıcıda açılır.
+
+| Ad | Değer |
+| --- | --- |
+| `MIM_ANDROID_IMZASI` | İmza anahtarının SHA-256 parmak izi, iki noktalı yazılışıyla; birden çoksa virgülle. GitHub’daki `ANDROID_IMZA_SHA256` ile aynı anahtardır |
+| `MIM_APPLE_UYGULAMASI` | `N42G98X64W.com.sefabarlas.mim` |
+
+`compose.yml` de değiştiği için yenisi sunucuya elle konur. Sonra dışarıdan bakılır: `/.well-known/assetlinks.json` ve `/.well-known/apple-app-site-association` 200 döner.
 
 `MIM_OZET_ANAHTARI` değiştirilmez: değişirse kimse eski hesabına giremez. Veritabanı parolası yalnız ilk açılışta uygulanır; sonradan değiştirmek için önce veritabanında değiştirilir.
 
