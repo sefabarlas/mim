@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mim/shared/bilesenler/etiket_yazisi.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/oncelik_isareti.dart';
+import 'package:mim/shared/bilesenler/ortak_isareti.dart';
 import 'package:mim/shared/bilesenler/yazi_boyu.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
@@ -24,6 +25,7 @@ class GorevSatiri extends StatelessWidget {
     this.altGorev,
     this.oncelik = Oncelik.yok,
     this.liste,
+    this.ortak,
     this.etiketler = const [],
     this.onYarina,
     super.key,
@@ -52,6 +54,10 @@ class GorevSatiri extends StatelessWidget {
 
   /// Adın altında gösterilen liste.
   final String? liste;
+
+  /// Liste ortaksa yanındaki iki kişi simgesinin okunuşu: "Ayşe ile
+  /// birlikte".
+  final String? ortak;
 
   /// Adın altında gösterilen etiketler.
   final List<({String ad, Renk renk})> etiketler;
@@ -97,7 +103,18 @@ class GorevSatiri extends StatelessWidget {
       if (tekrar case final tekrar?) bilgi(tekrar),
       if (altGorev case final sayi?) bilgi(sayi, okunan: 'Alt görev $sayi'),
       if (oncelik != Oncelik.yok) OncelikIsareti(duzey: oncelik),
-      if (liste case final liste?) bilgi(liste),
+      if (liste case final liste?)
+        if (ortak case final ortak?)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: MimBosluk.b1,
+            children: [
+              OrtakIsareti(ad: ortak, renk: r.metinIkincil),
+              Flexible(child: bilgi(liste)),
+            ],
+          )
+        else
+          bilgi(liste),
       for (final (:ad, :renk) in etiketler) EtiketYazisi(ad: ad, renk: renk),
     ];
 

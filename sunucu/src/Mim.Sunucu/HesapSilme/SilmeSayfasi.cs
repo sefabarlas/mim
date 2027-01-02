@@ -1,5 +1,4 @@
 using System.Net;
-using System.Reflection;
 using Mim.Sunucu.Ben;
 using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
@@ -13,7 +12,7 @@ internal static class SilmeSayfasi
 {
     public static void SilmeSayfasiniEkle(this WebApplication app, string? istemci)
     {
-        var (sayfa, google) = (Oku("hesap-silme.html"), Oku("google.html"));
+        var (sayfa, google) = (Gomulu.Metin("hesap-silme.html"), Gomulu.Metin("google.html"));
 
         app.MapGet("/hesap-silme", async (HttpContext baglam, Hesap hesap, CancellationToken iptal) =>
         {
@@ -53,11 +52,5 @@ internal static class SilmeSayfasi
                 },
                 _ => Hata.BelgeGecersiz,
             }).WithMetadata(new GirisYolu());
-    }
-
-    private static string Oku(string ad)
-    {
-        using var okuyucu = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(ad)!);
-        return okuyucu.ReadToEnd();
     }
 }

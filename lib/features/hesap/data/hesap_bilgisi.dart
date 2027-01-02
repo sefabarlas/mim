@@ -98,6 +98,7 @@ final class Girilmis extends HesapBilgisi {
     required this.bekleyen,
     required this.girisler,
     required this.telefonlar,
+    this.kopuk,
   });
 
   /// Eşitlemenin durumu.
@@ -112,6 +113,9 @@ final class Girilmis extends HesapBilgisi {
 
   /// Hesaptaki telefonlar; bu telefon başta.
   final List<TelefonBilgisi> telefonlar;
+
+  /// Şu an eşitlenemiyorsa son eşitlemenin anı; eşitleniyorsa `null`.
+  final DateTime? kopuk;
 }
 
 /// Hesaptaki bir telefon. `ad` ve `sonEsitleme` daha öğrenilmediyse boştur.

@@ -17,6 +17,7 @@ import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/gun_saati.dart';
 
+import '../../yardimci/ortak_veri.dart';
 import '../../yardimci/uygulama.dart';
 
 void main() {
@@ -413,6 +414,29 @@ void main() {
       await bas(tester, find.text('Liste'));
       await bas(tester, find.text('Listesiz'));
       expect((await kayit()).liste, isNull);
+    });
+
+    testWidgets('ortak listeden çıkarılan iş ekranda kalır, yazılan kaydolur', (
+      tester,
+    ) async {
+      await birlikteKur(vt);
+      await listeler.listeAc('Ev', Renk.cam);
+      await listeler.ortakYap('l1');
+      await ac(tester);
+      await bas(tester, find.text('Liste'));
+      await bas(tester, find.text('Ev'));
+      expect((await kayit()).ortak, isTrue);
+
+      await bas(tester, find.text('Liste'));
+      await bas(tester, find.text('Listesiz'));
+      await tester.enterText(not(), 'iki ekmek');
+      await tester.pump(const Duration(seconds: 1));
+      await geri(tester);
+      final g = await vt.select(vt.gorevler).getSingle();
+      expect((g.ortak, g.liste, g.notMetni), (false, null, 'iki ekmek'));
+      expect(g.kimlik, isNot('k1'));
+      expect(baslik, findsOneWidget);
+      expect(find.text('market'), findsOneWidget);
     });
 
     testWidgets('yeni liste açılınca göreve verilir; vazgeçince seçim döner', (

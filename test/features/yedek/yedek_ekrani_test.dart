@@ -236,7 +236,14 @@ void main() {
         (utf8.encode('fatura'), YedekSorunu.yabanci),
         (tam.sublist(0, 500), YedekSorunu.bozuk),
         (
-          utf8.encode(utf8.decode(tam).replaceFirst('"bicim":1', '"bicim":2')),
+          utf8.encode(
+            utf8
+                .decode(tam)
+                .replaceFirst(
+                  '"bicim":$yedekBicimi',
+                  '"bicim":${yedekBicimi + 1}',
+                ),
+          ),
           YedekSorunu.yeni,
         ),
       ]) {

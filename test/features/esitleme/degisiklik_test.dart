@@ -60,7 +60,7 @@ void main() {
     final silme = vt
         .tableUpdates(TableUpdateQuery.onTable(vt.degisiklikler))
         .listen((_) => silindi++);
-    await vt.batch((b) => b.kaldirildi('gorev', g.kimlik, simdi));
+    await vt.batch((b) => b.kaldirildi(Yer.kisisel, 'gorev', g.kimlik, simdi));
     await pumpEventQueue();
     expect(silindi, 1);
     await dinleme.cancel();
@@ -79,6 +79,8 @@ void main() {
         {
           'kimlik',
           ...esitlenenAlanlar[t.actualTableName]!.keys,
+          // Hangi alanda durduğu değer olarak gönderilmez.
+          if (t == vt.listeler || t == vt.gorevler) 'ortak',
         }.difference({'etiketler'}),
         reason: t.actualTableName,
       );

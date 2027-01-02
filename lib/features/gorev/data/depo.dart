@@ -1,7 +1,10 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
+import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/ortak_kimlik.dart';
 import 'package:mim/shared/geri_alma.dart';
 
 /// [yap] işlevini tek işlemde çalıştırır. Veritabanının hatası yazılan
@@ -55,22 +58,56 @@ abstract class Depo {
     };
   }
 
-  /// Değişen [sutunlar]ı eşitlenmek üzere işaretler. Yalnız işlem içinden
-  /// çağrılır.
+  /// Değişen [sutunlar]ı, kaydın durduğu alanda işaretler. Ortak işin etiketi
+  /// ve ortak listenin sırası kişiseldir. Yalnız işlem içinden çağrılır.
   @protected
-  Future<void> kaydet(String tur, String kayit, List<String> sutunlar) =>
-      vt.batch((b) => b.degisti(tur, kayit, sutunlar, simdi()));
+  Future<void> kaydet(String tur, String kayit, List<String> sutunlar) async {
+    final yer = await vt.yeri(tur, kayit);
+    final an = simdi();
+    final ek = [
+      for (final s in sutunlar)
+        if (yer == Yer.ortak && !yer.alanlar(tur).containsKey(s)) s,
+    ];
+    await vt.batch((b) {
+      b.degisti(yer, tur, kayit, [
+        for (final s in sutunlar)
+          if (!ek.contains(s)) s,
+      ], an);
+      if (ek.isNotEmpty) {
+        b.degisti(Yer.kisisel, 'ek', ekKimligi(kayit), ['kayit', ...ek], an);
+      }
+    });
+  }
 
   /// Kaydın kalıcı silindiğini işaretler. Yalnız işlem içinden çağrılır.
   @protected
-  Future<void> kaldirildi(String tur, String kayit, {DateTime? an}) => vt.batch(
-    (b) => b.kaldirildi(tur, kayit, an ?? simdi(), sureDoldu: an != null),
+  Future<void> kaldirildi(
+    String tur,
+    String kayit, {
+    Yer yer = Yer.kisisel,
+    DateTime? an,
+  }) => vt.batch(
+    (b) => b.kaldirildi(yer, tur, kayit, an ?? simdi(), sureDoldu: an != null),
   );
 
-  /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `false` döner. Yalnız
-  /// işlem içinden çağrılır.
+  /// Kimliği [kimlik] olan görev. Ortaktan kişisele geçen işin kimliği
+  /// değişir; açık ekran, bildirim ve widget onu eskisiyle de bulur.
   @protected
-  Future<bool> gorevDegistir(GorevKaydi eski, GorevKaydi yeni) async {
+  Future<GorevKaydi?> gorevBul(String kimlik) => vt.izleyerek(
+    kimlik,
+    (k) => (vt.select(
+      vt.gorevler,
+    )..where((g) => g.kimlik.equals(k))).getSingleOrNull(),
+  );
+
+  /// Farklı alanları yazar ve kaydeder; hiç fark yoksa `null` döner. Yalnız
+  /// işlem içinden çağrılır.
+  ///
+  /// Ortak listedeki açık iş ortaktır; biten ve çöpteki iş olduğu yerde kalır.
+  /// Yeri değişen iş taşınır. Kişisele dönenin kimliği yenidir: sonrası, dönen
+  /// kayıtla sürer.
+  @protected
+  Future<GorevKaydi?> gorevDegistir(GorevKaydi eski, GorevKaydi yeni) async {
     final alanlar = [
       if (yeni.ad != eski.ad) 'ad',
       if (yeni.notMetni != eski.notMetni) 'not_metni',
@@ -85,10 +122,17 @@ abstract class Depo {
       if (yeni.seriTarih != eski.seriTarih) 'seri_tarih',
       if (yeni.seriSaat != eski.seriSaat) 'seri_saat',
     ];
-    if (alanlar.isEmpty) return false;
-    await vt.update(vt.gorevler).replace(yeni);
+    if (alanlar.isEmpty) return null;
+    final yerinde = yeni.copyWith(ortak: eski.ortak);
+    await vt.update(vt.gorevler).replace(yerinde);
     await kaydet('gorev', eski.kimlik, alanlar);
-    return true;
+    final ortakListe =
+        await vt.listeOrtakMi(yeni.liste) &&
+        (eski.ortak || yeni.tamamlanma == null && yeni.silinme == null);
+    if (ortakListe == eski.ortak) return yerinde;
+    return ortakListe
+        ? await vt.ortagaAl(yerinde, simdi())
+        : await vt.kisiseleAl(yerinde, simdi(), liste: yerinde.liste);
   }
 
   /// Görevi alt görevleri, etiket bağları ve hatırlatmalarıyla kaldırır; çöp
@@ -96,6 +140,7 @@ abstract class Depo {
   /// işlem içinden çağrılır.
   @protected
   Future<void> gorevKaldir(String kimlik, {DateTime? an}) async {
+    final yer = await vt.yeri('gorev', kimlik);
     final altlar = await (vt.select(
       vt.altGorevler,
     )..where((a) => a.gorev.equals(kimlik))).get();
@@ -110,9 +155,10 @@ abstract class Depo {
     )..where((a) => a.gorev.equals(kimlik))).go();
     await (vt.delete(vt.gorevler)..where((g) => g.kimlik.equals(kimlik))).go();
     for (final a in altlar) {
-      await kaldirildi('alt_gorev', a.kimlik, an: an);
+      await kaldirildi('alt_gorev', a.kimlik, yer: yer, an: an);
     }
-    await kaldirildi('gorev', kimlik, an: an);
+    await kaldirildi('gorev', kimlik, yer: yer, an: an);
+    if (yer == Yer.ortak) await vt.ekiKaldir(kimlik, simdi());
   }
 }
 

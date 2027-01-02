@@ -10,6 +10,8 @@ class IpucuKutusu extends StatelessWidget {
     required this.baslik,
     required this.metin,
     required this.onKapat,
+    this.ikon = LucideIcons300.smartphone,
+    this.kapatAdi = 'İpucunu kapat',
     this.dugme,
     this.onBas,
     super.key,
@@ -20,6 +22,12 @@ class IpucuKutusu extends StatelessWidget {
 
   /// Ne işe yaradığı veya nasıl yapılacağı.
   final String metin;
+
+  /// Soldaki simge.
+  final IconData ikon;
+
+  /// Çarpının ekran okuyucudaki adı.
+  final String kapatAdi;
 
   /// Düğmenin metni.
   final String? dugme;
@@ -53,7 +61,7 @@ class IpucuKutusu extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: MimBosluk.b4),
-              child: Icon(LucideIcons300.smartphone, size: 24, color: r.metin),
+              child: Icon(ikon, size: 24, color: r.metin),
             ),
             Expanded(
               child: Column(
@@ -89,7 +97,7 @@ class IpucuKutusu extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: IconButton(
-                tooltip: 'İpucunu kapat',
+                tooltip: kapatAdi,
                 onPressed: onKapat,
                 icon: Icon(LucideIcons300.x, size: 20, color: r.metinIkincil),
               ),

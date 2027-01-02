@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:mim/features/birlikte/data/birlikte_hizmeti.dart';
+import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
 import 'package:mim/features/cop/data/cop_deposu.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
@@ -70,6 +72,16 @@ class HesapTelefonu {
   /// Uygulamanın hesabı; `yenidenAc` yenisini açar.
   late Hesap hesap = _ac();
 
+  /// Birlikte kullanma; `yenidenAc`tan sonra yenisi.
+  BirlikteHizmeti get birlikte =>
+      BirlikteHizmeti(vt, hesap, listeler, adres: davetAdresi, simdi: _saat);
+
+  /// Davet bağlantısının açıldığı sunucu.
+  static final Uri davetAdresi = Uri.parse('https://mim.ornek.test');
+
+  /// Birlikte ekranlarının gördüğü.
+  Future<BirlikteBilgisi> birlikteBilgisi() => birlikte.izle().first;
+
   /// Mim kapanıp açılmış gibi.
   Hesap yenidenAc() => hesap = _ac();
 
@@ -117,6 +129,24 @@ class HesapTelefonu {
     await gorevler.sil(kimlik);
     await cop.bosalt([kimlik]);
   }
+
+  /// Ad, ortak mı; [adlar]dan farkı listeleri de söylemesi.
+  Future<List<(String, bool)>> listeAdlari() async => [
+    for (final l in await listeler.listeler().first)
+      (l.liste.ad, l.liste.ortak),
+  ];
+
+  /// Ad, ortak mı, listesinin adı.
+  Future<List<(String, bool, String?)>> isler() async => [
+    for (final s
+        in await vt
+            .customSelect(
+              'SELECT g.ad, g.ortak, l.ad AS liste FROM gorev g '
+              'LEFT JOIN liste l ON l.kimlik = g.liste ORDER BY g.ad, g.ortak',
+            )
+            .get())
+      (s.read('ad'), s.read('ortak'), s.readNullable('liste')),
+  ];
 
   /// Çöptekiler dışında bütün görevlerin adları.
   Future<List<String>> adlar() async =>

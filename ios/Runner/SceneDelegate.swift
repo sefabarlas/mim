@@ -9,13 +9,18 @@ class SceneDelegate: FlutterSceneDelegate {
     if let kisayol = connectionOptions.shortcutItem {
       HizliErisim.ortak.iste(kisayol.type)
     }
-    karsila(connectionOptions.urlContexts)
+    karsila(connectionOptions.urlContexts.map(\.url) + connectionOptions.userActivities.compactMap(\.webpageURL))
     super.scene(scene, willConnectTo: session, options: connectionOptions)
   }
 
   override func scene(_ scene: UIScene, openURLContexts adresler: Set<UIOpenURLContext>) {
-    karsila(adresler)
+    karsila(adresler.map(\.url))
     super.scene(scene, openURLContexts: adresler)
+  }
+
+  override func scene(_ scene: UIScene, continue etkinlik: NSUserActivity) {
+    karsila([etkinlik.webpageURL].compactMap { $0 })
+    super.scene(scene, continue: etkinlik)
   }
 
   override func windowScene(
@@ -26,8 +31,8 @@ class SceneDelegate: FlutterSceneDelegate {
     completionHandler(true)
   }
 
-  private func karsila(_ adresler: Set<UIOpenURLContext>) {
-    if let istek = adresler.lazy.compactMap({ Istek.coz($0.url) }).first {
+  private func karsila(_ adresler: [URL]) {
+    if let istek = adresler.lazy.compactMap(Istek.coz).first {
       HizliErisim.ortak.iste(istek)
     }
   }

@@ -1396,9 +1396,369 @@
    "is_interactive": true,
    "radius": 28
   },
-  "HizliAndroid.dc.html": {
+  "BirlikteGiris.dc.html": {
    "x": 0,
    "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Önce giriş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteGirisKoyu.dc.html": {
+   "x": 9250,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Önce giriş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Birlikte.dc.html": {
+   "x": 470,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet et",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteKoyu.dc.html": {
+   "x": 9720,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet et · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteInternet.dc.html": {
+   "x": 940,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet et · internet yok",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteInternetKoyu.dc.html": {
+   "x": 10190,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet et · internet yok · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetBekliyor.dc.html": {
+   "x": 1410,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet gönderildi",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetBekliyorKoyu.dc.html": {
+   "x": 10660,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet gönderildi · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunKatildi.dc.html": {
+   "x": 1880,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet eden · karşı taraf katıldı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunKatildiKoyu.dc.html": {
+   "x": 11130,
+   "y": 12938,
+   "w": 390,
+   "h": 844,
+   "title": "Davet eden · karşı taraf katıldı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetSayfasi.dc.html": {
+   "x": 0,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Bağlantı · Mim yüklü değilse (tarayıcı)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetSayfasiKoyu.dc.html": {
+   "x": 9250,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Bağlantı · Mim yüklü değilse (tarayıcı) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KatilGiris.dc.html": {
+   "x": 470,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Davet · önce giriş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KatilGirisKoyu.dc.html": {
+   "x": 9720,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Davet · önce giriş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Katil.dc.html": {
+   "x": 940,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Katıl",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KatilKoyu.dc.html": {
+   "x": 10190,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Katıl · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeKatildi.dc.html": {
+   "x": 1410,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Katılan · liste geldi",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeKatildiKoyu.dc.html": {
+   "x": 10660,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Katılan · liste geldi · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetGecmiyor.dc.html": {
+   "x": 1880,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Davet artık geçerli değil",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "DavetGecmiyorKoyu.dc.html": {
+   "x": 11130,
+   "y": 14202,
+   "w": 390,
+   "h": 844,
+   "title": "Davet artık geçerli değil · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListelerOrtak.dc.html": {
+   "x": 0,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "Listeler · ortak liste varken",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListelerOrtakKoyu.dc.html": {
+   "x": 9250,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "Listeler · ortak liste varken · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeOrtak.dc.html": {
+   "x": 470,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak liste",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeOrtakKoyu.dc.html": {
+   "x": 9720,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak liste · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevListeOrtak.dc.html": {
+   "x": 940,
+   "y": 15466,
+   "w": 390,
+   "h": 960,
+   "title": "Görevde liste seç (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevListeOrtakKoyu.dc.html": {
+   "x": 10190,
+   "y": 15466,
+   "w": 390,
+   "h": 960,
+   "title": "Görevde liste seç (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "PaylasIkinci.dc.html": {
+   "x": 1410,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "İkinci listeyi paylaş (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "PaylasIkinciKoyu.dc.html": {
+   "x": 10660,
+   "y": 15466,
+   "w": 390,
+   "h": 844,
+   "title": "İkinci listeyi paylaş (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarlarOrtak.dc.html": {
+   "x": 1880,
+   "y": 15466,
+   "w": 390,
+   "h": 920,
+   "title": "Ayarlar · birlikte satırı",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "AyarlarOrtakKoyu.dc.html": {
+   "x": 11130,
+   "y": 15466,
+   "w": 390,
+   "h": 920,
+   "title": "Ayarlar · birlikte satırı · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "Kisi.dc.html": {
+   "x": 0,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Birlikte kullanılan kişi",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "KisiKoyu.dc.html": {
+   "x": 9250,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Birlikte kullanılan kişi · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "PaylasmaBitir.dc.html": {
+   "x": 470,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Tek listeyi ortaklıktan çıkar (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "PaylasmaBitirKoyu.dc.html": {
+   "x": 9720,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Tek listeyi ortaklıktan çıkar (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteBirak.dc.html": {
+   "x": 940,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Tamamen bırak (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BirlikteBirakKoyu.dc.html": {
+   "x": 10190,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Tamamen bırak (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "OrtakListeSil.dc.html": {
+   "x": 1410,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak listeyi sil (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "OrtakListeSilKoyu.dc.html": {
+   "x": 10660,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak listeyi sil (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunAyrildi.dc.html": {
+   "x": 1880,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Karşı taraf bırakınca",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BugunAyrildiKoyu.dc.html": {
+   "x": 11130,
+   "y": 16846,
+   "w": 390,
+   "h": 844,
+   "title": "Karşı taraf bırakınca · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliAndroid.dc.html": {
+   "x": 0,
+   "y": 18110,
    "w": 390,
    "h": 1030,
    "title": "Android",
@@ -1407,7 +1767,7 @@
   },
   "HizliAndroidKoyu.dc.html": {
    "x": 9250,
-   "y": 12938,
+   "y": 18110,
    "w": 390,
    "h": 1030,
    "title": "Android · koyu",
@@ -1416,7 +1776,7 @@
   },
   "HizliIphone.dc.html": {
    "x": 470,
-   "y": 12938,
+   "y": 18110,
    "w": 390,
    "h": 900,
    "title": "iPhone",
@@ -1425,7 +1785,7 @@
   },
   "HizliIphoneKoyu.dc.html": {
    "x": 9720,
-   "y": 12938,
+   "y": 18110,
    "w": 390,
    "h": 900,
    "title": "iPhone · koyu",
@@ -1511,6 +1871,26 @@
   "HesapAcilmadi.dc.html",
   "HesapSifirla.dc.html",
   "YedekYukleHesap.dc.html",
+  "BirlikteGiris.dc.html",
+  "Birlikte.dc.html",
+  "BirlikteInternet.dc.html",
+  "DavetBekliyor.dc.html",
+  "BugunKatildi.dc.html",
+  "DavetSayfasi.dc.html",
+  "KatilGiris.dc.html",
+  "Katil.dc.html",
+  "ListeKatildi.dc.html",
+  "DavetGecmiyor.dc.html",
+  "ListelerOrtak.dc.html",
+  "ListeOrtak.dc.html",
+  "GorevListeOrtak.dc.html",
+  "PaylasIkinci.dc.html",
+  "AyarlarOrtak.dc.html",
+  "Kisi.dc.html",
+  "PaylasmaBitir.dc.html",
+  "BirlikteBirak.dc.html",
+  "OrtakListeSil.dc.html",
+  "BugunAyrildi.dc.html",
   "HizliAndroid.dc.html",
   "HizliIphone.dc.html",
   "AcilisKoyu.dc.html",
@@ -1590,6 +1970,26 @@
   "HesapAcilmadiKoyu.dc.html",
   "HesapSifirlaKoyu.dc.html",
   "YedekYukleHesapKoyu.dc.html",
+  "BirlikteGirisKoyu.dc.html",
+  "BirlikteKoyu.dc.html",
+  "BirlikteInternetKoyu.dc.html",
+  "DavetBekliyorKoyu.dc.html",
+  "BugunKatildiKoyu.dc.html",
+  "DavetSayfasiKoyu.dc.html",
+  "KatilGirisKoyu.dc.html",
+  "KatilKoyu.dc.html",
+  "ListeKatildiKoyu.dc.html",
+  "DavetGecmiyorKoyu.dc.html",
+  "ListelerOrtakKoyu.dc.html",
+  "ListeOrtakKoyu.dc.html",
+  "GorevListeOrtakKoyu.dc.html",
+  "PaylasIkinciKoyu.dc.html",
+  "AyarlarOrtakKoyu.dc.html",
+  "KisiKoyu.dc.html",
+  "PaylasmaBitirKoyu.dc.html",
+  "BirlikteBirakKoyu.dc.html",
+  "OrtakListeSilKoyu.dc.html",
+  "BugunAyrildiKoyu.dc.html",
   "HizliAndroidKoyu.dc.html",
   "HizliIphoneKoyu.dc.html"
  ],
@@ -1800,20 +2200,104 @@
   "r10": {
    "x": 0,
    "y": 12638,
-   "text": "Hızlı erişim",
+   "text": "Birlikte kullan: davet",
    "kind": "title1",
-   "maxW": 1330
+   "maxW": 2270
   },
   "k10": {
    "x": 9250,
    "y": 12638,
+   "text": "Koyu tema · Birlikte kullan: davet",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n10": {
+   "x": 2350,
+   "y": 12938,
+   "w": 390,
+   "fill": "orange",
+   "text": "Davet\n• Listenin sağ üstündeki iki kişi simgesi açar. Girilmemişse önce giriş çıkar, sonra kaldığı yerden sürer.\n• “Davet bağlantısı gönder” telefonun kendi paylaşma penceresini açar; Mim kimseye mesaj atmaz.\n• Ad bir kez sorulur, sonra değiştirilebilir. Karşı taraftan başka kimse göremez.\n• Davet beklerken liste eskisi gibi kullanılır. Liste adının altında “Davet bekliyor” yazar.\n• Yeniden gönder aynı bağlantıyı gönderir, süresi uzamaz.\n• Birlikte kullanım tek kişiyledir."
+  },
+  "r11": {
+   "x": 0,
+   "y": 13902,
+   "text": "Birlikte kullan: katılma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "k11": {
+   "x": 9250,
+   "y": 13902,
+   "text": "Koyu tema · Birlikte kullan: katılma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n11": {
+   "x": 2350,
+   "y": 14202,
+   "w": 390,
+   "fill": "orange",
+   "text": "Katılma\n• Girmeyen telefon hiçbir yere bağlanmaz; bu yüzden davet edenin adı girişten sonra görünür.\n• Katıl denmeden hiçbir görev gelmez ve gitmez.\n• Katılanda da “Ev” adlı liste varsa ikisi ayrı durur, birleşmez; yoksa kişisel görevler karşıya geçerdi.\n• Etiketler kişiseldir: katılan, karşı tarafın etiketlerini görmez.\n• Zaten biriyle birlikte kullanan, ikinci daveti kabul edemez; önce bırakması gerektiği yazar."
+  },
+  "r12": {
+   "x": 0,
+   "y": 15166,
+   "text": "Ortak liste",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "k12": {
+   "x": 9250,
+   "y": 15166,
+   "text": "Koyu tema · Ortak liste",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n12": {
+   "x": 2350,
+   "y": 15466,
+   "w": 390,
+   "fill": "orange",
+   "text": "Ortak liste\n• İki kişi simgesi her yerde aynı şeyi söyler: bu görev öbür telefonda da görünür. Yazarken seçilen ortak listenin çipinde de durur.\n• Ortak iş ikinizin de Bugün’ünde durur, ikinize de hatırlatır. Biri bitirince öbüründe de biter.\n• Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” Dilim 10’dadır.\n• Kişisel görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.\n• Silinen ortak görev iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz."
+  },
+  "r13": {
+   "x": 0,
+   "y": 16546,
+   "text": "Birlikte kullanmayı bırakma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "k13": {
+   "x": 9250,
+   "y": 16546,
+   "text": "Koyu tema · Birlikte kullanmayı bırakma",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n13": {
+   "x": 2350,
+   "y": 16846,
+   "w": 390,
+   "fill": "orange",
+   "text": "Bırakma\n• İki taraf da izin istemeden bırakabilir. Kimse öbürünün görevlerini silemez.\n• Sunucudaki şifreli ortak kopya silinir.\n• Hesabı silmek de bırakmak demektir; o sayfada bu da yazar.\n• Çıkış yapmak bırakmak değildir; yeniden girince ortak listeler kaldığı yerden sürer.\n• Ortak liste düzenlenirken “Sil”e basınca silme sayfası çıkar. Ad ve renk iki telefonda da değişir."
+  },
+  "r14": {
+   "x": 0,
+   "y": 17810,
+   "text": "Hızlı erişim",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "k14": {
+   "x": 9250,
+   "y": 17810,
    "text": "Koyu tema · Hızlı erişim",
    "kind": "title1",
    "maxW": 1330
   },
-  "n10": {
+  "n14": {
    "x": 940,
-   "y": 12938,
+   "y": 18110,
    "w": 390,
    "fill": "orange",
    "text": "Hızlı erişim\n• Görev ekle yazma alanını klavye açık, Sesle ekle dinleyerek getirir; amaç 5 saniyede kayıt.\n• Mikrofon yalnız orta boy widget’tadır; telefon Türkçeyi cihazında tanıyamıyorsa hiçbirinde çıkmaz.\n• Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.\n• Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var."

@@ -59,7 +59,8 @@ c('TaskRing','Görev',120,S_+'["bos","bekliyor","tamam"].map(function(d){return 
 G=[{'ad':'Çamaşırı as','zaman':'Dün','geciken':1},{'ad':'İlacı iç','zaman':'09:00','tekrar':'Her gün','durum':'tamam'},{'ad':'Ayşe’yi ara','zaman':'15:00','durum':'bekliyor'},{'ad':'Rapor gönder','zaman':'Saatsiz','oncelik':'yuksek','etiketler':[{'ad':'iş','renk':'gok'}]},{'ad':'Market','zaman':'','alt':'2/5','etiketler':[{'ad':'ev','renk':'cam'}]}]
 c('TaskItem','Görev',360,S_+KO+'"<div>"+'+j(G)+'.map(M.TaskItem).join("")+"</div>"'+X+E_,"""Listelerdeki görev satırı: zaman solda, ad ortada, halka sağda.
 
-- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `etiketler`.
+- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `ortak`, `etiketler`.
+- `ortak` liste adının önüne iki kişi simgesi koyar: görev öbür kişinin telefonunda da görünür. Ekran okuyucu “Ortak” der.
 - Halka sağdadır, çünkü tek elle kullanırken başparmak oraya ulaşır.
 - `zaman` verilmezse sütun hiç açılmaz (Gelen kutusu). Saatsiz görevlerin yalnız ilkinde "Saatsiz" yazar, sonrakilerde sütun boş kalır (`zaman: ""`).
 - Uzun zaman iki satıra iner: "Bugün 18:30". Ekran okuyucu satırı zaman, ad, ayrıntı sırasıyla okur.

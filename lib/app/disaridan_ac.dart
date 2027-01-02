@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/yonlendirme.dart';
+import 'package:mim/features/birlikte/presentation/davet_ekrani.dart';
+import 'package:mim/features/esitleme/domain/davet.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/yazma/presentation/yazma_istegi.dart';
 
 /// Ekran dışından gelen isteğin yerini açar: bildirim, widget, kutucuk,
@@ -33,8 +36,9 @@ class DisaridanAcici {
   }
 
   /// Widget, kutucuk, kısayol veya Siri'nin isteği: "yaz", "sesle",
-  /// `gorev/<kimlik>` veya "bugun".
+  /// `gorev/<kimlik>` veya "bugun"; davet bağlantısında bağlantının kendisi.
   Future<void> istek(String istek) async {
+    if (istek.contains('://')) return _davet(Uri.tryParse(istek));
     switch (istek.split('/')) {
       case ['yaz']:
         _yaz();
@@ -45,6 +49,20 @@ class DisaridanAcici {
       case _:
         _bugun();
     }
+  }
+
+  /// Davet bağlantısı; başka adresteki veya bozuk bağlantı yalnız Mim'i açar.
+  /// Gizlisi yola ve günlüğe yazılmaz.
+  void _davet(Uri? adres) {
+    final ayar = _ref.read(hesapAyariSaglayici);
+    if (adres == null || ayar == null) return _bugun();
+    final baglanti = DavetBaglantisi.oku(adres, sunucu: ayar.sunucu);
+    // Sayfa, gizlisi kaybolmuş bağlantıda Mim'i davetsiz açar.
+    if (baglanti == null && '$adres' != 'com.sefabarlas.mim://davet') {
+      return _bugun();
+    }
+    _ref.read(davetKutusuSaglayici).baglanti = baglanti;
+    _ustune('/davet');
   }
 
   void _bugun() {

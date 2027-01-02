@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
@@ -18,6 +19,13 @@ import 'package:mim/features/hesap/data/kimlik.dart';
 
 /// Kişinin Google hesabındaki dolap; izin yoksa pencere ancak `sor` ile açılır.
 typedef DriveAc = Dolap Function(String hesap, {required bool sor});
+
+/// Anahtarı da olan açık oturum.
+typedef AcikHesap = ({
+  Sunucu sunucu,
+  Birlestirici birlestirici,
+  Esitleyici esitleyici,
+});
 
 /// Bu telefonun hesabı: giriş, çıkış, telefonlar, anahtar ve eşitleme.
 ///
@@ -144,6 +152,19 @@ class Hesap {
     return await _acik?.esitleyici?.esitle() ?? const Durdu();
   }
 
+  /// Birlikte kullanmayı değiştiren iş; hesabı değiştirenlerle üst üste binmez.
+  /// Girilmediyse [StateError], hesabın anahtarı yoksa [AcilamadiHatasi] atar.
+  Future<T> ortaklikta<T>(Future<T> Function(AcikHesap) is_) =>
+      _sirada(() async {
+        final oturum = await _gerekenOturum();
+        final (b, e) = (oturum.birlestirici, oturum.esitleyici);
+        if (b == null || e == null) throw const AcilamadiHatasi();
+        return await _sunucuda(
+          oturum,
+          (s) => is_((sunucu: s, birlestirici: b, esitleyici: e)),
+        );
+      });
+
   /// Ekranların gördüğü; değiştikçe yenilenir.
   Stream<HesapBilgisi> izle() => Stream.multi((dinleyen) {
     var calisiyor = false;
@@ -196,6 +217,7 @@ class Hesap {
         etkinlik: _etkinlik,
       ),
       bekleyen: bekleyen,
+      kopuk: h.durum != null || _etkinlik is Ulasamadi ? h.sonEsitleme : null,
       girisler: _girisleri(h),
       telefonlar: [
         for (final c in {h.cihaz, ..._cihazlar.keys, ...adlar.keys})
@@ -348,8 +370,10 @@ class Hesap {
             ),
           );
       await _adYaz(g.kasa.cihaz, ad);
+      await isaretleyen.hesabaYerles();
       await isaretleyen.hepsiBeklesin();
     });
+    await oturum.birlestirici?.ortagiAc();
     _acikYap(oturum);
     _acilan.add(null);
   }
@@ -386,20 +410,36 @@ class Hesap {
   });
 
   /// Hesaptaki kopya bu arada yenilenmişse telefondakiler orada olmayabilir;
-  /// hepsi gönderilmemiş sayılır. İnternet yoksa en son bilinene güvenilir.
+  /// hepsi gönderilmemiş sayılır. İnternet yoksa kişisel işlerde en son
+  /// bilinene güvenilir. Ortak listelere güvenilmez: karşıdaki bıraktıysa
+  /// sunucudaki kopya silinmiştir, kişininki yalnız burada kalmış olabilir.
   Future<void> _hesapDuruyor(_Oturum oturum) async {
     if (await _durum() == HesapDurumu.cikarildi) throw const GirisGerekli();
+    final b = oturum.birlestirici;
+    final o = await b?.ortaklik();
     try {
-      final alan = (await _sunucuda(oturum, (s) => s.ben())).alan;
+      final ben = await _sunucuda(oturum, (s) => s.ben());
       final h = await _satir();
-      if (h != null && (alan.nesil != h.nesil || alan.son < h.sira)) {
-        await oturum.birlestirici?.hepsiBeklesin();
+      if (h != null && (ben.alan.nesil != h.nesil || ben.alan.son < h.sira)) {
+        await b?.hepsiBeklesin();
       }
+      if (o == null ||
+          ben.ortaklar.any(
+            (a) =>
+                a.alan.id == o.alan &&
+                a.alan.nesil == o.nesil &&
+                a.alan.son >= o.sira,
+          )) {
+        return;
+      }
+      // Eşitlenince ortak listeler kişisel olup hesaba gider.
+      if (await oturum.esitleyici!.esitle() is Bitti) return;
     } on GirisGerekli {
       rethrow;
     } on SunucuHatasi {
       // Sorulamadı.
     }
+    if (o != null) await b!.hepsiBeklesin(Yer.ortak);
   }
 
   /// Hesabı ve sunucudaki kopyayı siler. Görevler telefonlarda kalır. Sunucu
@@ -411,6 +451,8 @@ class Hesap {
       await s.hesapSil();
       return ben;
     });
+    // Sunucudaki ortak alan da silindi; buradaki kopya kişisel olarak kalır.
+    await oturum.birlestirici?.ortakligiKapat();
     await _ayril();
     final iz = ben.alan.iz ?? oturum.birlestirici?.iz;
     for (final dolap in _dolaplar(oturum.kasa, ben.girisler, sor: false)) {
@@ -446,6 +488,9 @@ class Hesap {
         _vt.etiketler,
         _vt.listeler,
         _vt.degisiklikler,
+        _vt.ortakliklar,
+        _vt.ortaklikKayitlari,
+        _vt.kapananListeler,
       ]) {
         await _vt.delete(t).go();
       }
@@ -538,7 +583,9 @@ class Hesap {
         .insertOnConflictUpdate(
           CihazlarCompanion.insert(kimlik: cihaz, ad: ad),
         );
-    await _vt.batch((b) => b.degisti('cihaz', cihaz, ['ad'], _simdi()));
+    await _vt.batch(
+      (b) => b.degisti(Yer.kisisel, 'cihaz', cihaz, ['ad'], _simdi()),
+    );
   }
 
   Future<void> _adlariKaldir(Set<String> cihazlar) async {
@@ -549,7 +596,7 @@ class Hesap {
       )..where((c) => c.kimlik.isIn(cihazlar))).go();
       await _vt.batch((b) {
         for (final c in cihazlar) {
-          b.kaldirildi('cihaz', c, _simdi());
+          b.kaldirildi(Yer.kisisel, 'cihaz', c, _simdi());
         }
       });
     });
@@ -654,11 +701,15 @@ class Hesap {
     await _kasa.yaz(kasa);
     await kayitIslemi(_vt, () async {
       await _hazirlariBirak();
-      await yeni.birlestirici!.bastan(nesil);
+      await yeni.birlestirici!.bastan(Yer.kisisel, nesil);
       await yeni.birlestirici!.hesabaYaz(
         const HesaplarCompanion(durum: Value(null)),
       );
     });
+    if (oturum.birlestirici case final eski?) {
+      await yeni.birlestirici!.yenidenSar(eski.sifreleme);
+    }
+    await yeni.birlestirici!.ortagiAc();
     _acikYap(yeni);
     _acilan.add(null);
   }

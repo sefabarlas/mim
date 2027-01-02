@@ -10,7 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var klavyeBekler = true
 
-    /** Widget, kutucuk veya kısayolun Dart'ın daha almadığı isteği. */
+    /** Widget, kutucuk, kısayol veya davet bağlantısının Dart'ın daha almadığı isteği. */
     private var istek: String? = null
     private var hizliKanal: MethodChannel? = null
     private var yedek: YedekKlasoru? = null
@@ -35,6 +35,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         TelefonKanali(applicationContext).bagla(flutterEngine)
+        PaylasimKanali(this).bagla(flutterEngine)
         yedek = YedekKlasoru(this).apply { bagla(flutterEngine) }
         ses = SesKanali(this).apply { bagla(flutterEngine) }
         hesap = HesapKanali(applicationContext).apply { bagla(flutterEngine) }

@@ -11,6 +11,7 @@ class BilgiCipi extends StatelessWidget {
     required this.onBas,
     required this.onKaldir,
     this.ikon,
+    this.ikonAdi,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class BilgiCipi extends StatelessWidget {
 
   /// Bilginin türü.
   final IconData? ikon;
+
+  /// İkonun ekran okuyucudaki adı; yalnız ikon bir şey söylüyorsa.
+  final String? ikonAdi;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,13 @@ class BilgiCipi extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      if (ikon != null) Icon(ikon, size: 18, color: r.metin),
+                      if (ikon != null)
+                        Icon(
+                          ikon,
+                          size: 18,
+                          color: r.metin,
+                          semanticLabel: ikonAdi,
+                        ),
                       Flexible(
                         child: Text(
                           ad,

@@ -20,6 +20,8 @@ services:
       # Boş kalırsa herkes tek IP sayılır; sunucuda bu yüzden zorunludur.
       MIM_VEKIL_AGI: ${MIM_VEKIL_AGI:?mim.env içinde tanımla}
       MIM_EN_AZ_SURUM: ${MIM_EN_AZ_SURUM:-}
+      MIM_APPLE_UYGULAMASI: ${MIM_APPLE_UYGULAMASI:-}
+      MIM_ANDROID_IMZASI: ${MIM_ANDROID_IMZASI:-}
     networks: [kenar, ic]
     depends_on:
       mim-db: { condition: service_healthy }

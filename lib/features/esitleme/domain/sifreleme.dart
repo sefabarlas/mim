@@ -24,8 +24,12 @@ Uint8List kimlikBaytlari(String kimlik) => Uuid.parseAsByteList(kimlik);
 class Sifreleme {
   const new _(this._veri, this._etiketler, this._ayar, this.iz);
 
-  /// [anahtar] 32 bayttır; ondan üç ayrı anahtar türetilir.
-  static Future<Sifreleme> kur(Uint8List anahtar) async {
+  /// [anahtar] 32 bayttır; ondan üç ayrı anahtar türetilir. [yer], hangi
+  /// türlerin tanınacağını söyler.
+  static Future<Sifreleme> kur(
+    Uint8List anahtar, {
+    Yer yer = Yer.kisisel,
+  }) async {
     if (anahtar.length != 32) throw ArgumentError('Anahtar 32 bayt değil');
     final ana = await HkdfSecretKey.importRawKey(anahtar);
     Future<Uint8List> turet(String ne) =>
@@ -39,9 +43,8 @@ class Sifreleme {
     return Sifreleme._(
       await AesGcmSecretKey.importRawKey(await turet('veri')),
       {
-        for (final MapEntry(key: tur, value: alanlar)
-            in esitlenenAlanlar.entries)
-          for (final alan in alanlar.values.toSet())
+        for (final tur in yer.turler)
+          for (final alan in yer.alanlar(tur).values.toSet())
             (tur, alan): await ozet('$tur/$alan'),
       },
       await ozet('kayit/$ayarKaydi'),

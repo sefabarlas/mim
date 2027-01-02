@@ -25,6 +25,7 @@
 		D60000000000000000000014 /* HizliErisim.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000004 /* HizliErisim.swift */; };
 		D70000000000000000000011 /* YedekDosyasi.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70000000000000000000001 /* YedekDosyasi.swift */; };
 		D80000000000000000000011 /* SesKanali.swift in Sources */ = {isa = PBXBuildFile; fileRef = D80000000000000000000001 /* SesKanali.swift */; };
+		DA0000000000000000000011 /* PaylasimKanali.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA0000000000000000000001 /* PaylasimKanali.swift */; };
 		D90000000000000000000013 /* IcloudDolabi.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000003 /* IcloudDolabi.swift */; };
 		D90000000000000000000012 /* Kasa.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000002 /* Kasa.swift */; };
 		D90000000000000000000011 /* HesapKanali.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000001 /* HesapKanali.swift */; };
@@ -100,6 +101,7 @@
 		D60000000000000000000004 /* HizliErisim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HizliErisim.swift; sourceTree = "<group>"; };
 		D70000000000000000000001 /* YedekDosyasi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YedekDosyasi.swift; sourceTree = "<group>"; };
 		D80000000000000000000001 /* SesKanali.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SesKanali.swift; sourceTree = "<group>"; };
+		DA0000000000000000000001 /* PaylasimKanali.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaylasimKanali.swift; sourceTree = "<group>"; };
 		D90000000000000000000003 /* IcloudDolabi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IcloudDolabi.swift; sourceTree = "<group>"; };
 		D90000000000000000000002 /* Kasa.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Kasa.swift; sourceTree = "<group>"; };
 		D90000000000000000000001 /* HesapKanali.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HesapKanali.swift; sourceTree = "<group>"; };
@@ -187,6 +189,7 @@
 				D60000000000000000000004 /* HizliErisim.swift */,
 				D70000000000000000000001 /* YedekDosyasi.swift */,
 				D80000000000000000000001 /* SesKanali.swift */,
+				DA0000000000000000000001 /* PaylasimKanali.swift */,
 				D90000000000000000000003 /* IcloudDolabi.swift */,
 				D90000000000000000000002 /* Kasa.swift */,
 				D90000000000000000000001 /* HesapKanali.swift */,
@@ -410,6 +413,7 @@
 				D60000000000000000000014 /* HizliErisim.swift in Sources */,
 				D70000000000000000000011 /* YedekDosyasi.swift in Sources */,
 				D80000000000000000000011 /* SesKanali.swift in Sources */,
+				DA0000000000000000000011 /* PaylasimKanali.swift in Sources */,
 				D90000000000000000000013 /* IcloudDolabi.swift in Sources */,
 				D90000000000000000000012 /* Kasa.swift in Sources */,
 				D90000000000000000000011 /* HesapKanali.swift in Sources */,

@@ -142,6 +142,7 @@ class AyarSatiri extends StatelessWidget {
     required this.ad,
     required this.onBas,
     this.ikon,
+    this.isaret,
     this.aciklama,
     this.deger,
     this.sayili = false,
@@ -150,6 +151,9 @@ class AyarSatiri extends StatelessWidget {
 
   /// Soldaki ikon.
   final IconData? ikon;
+
+  /// Soldaki işaret, ikon yerine: liste rengi.
+  final Widget? isaret;
 
   /// Ayarın adı.
   final String ad;
@@ -185,7 +189,10 @@ class AyarSatiri extends StatelessWidget {
           child: _Satir(
             enAz: 60,
             children: [
-              if (ikon case final ikon?) Icon(ikon, size: 24, color: r.metin),
+              if (isaret case final isaret?)
+                SizedBox(width: 24, child: Center(child: isaret))
+              else if (ikon case final ikon?)
+                Icon(ikon, size: 24, color: r.metin),
               Expanded(
                 child: context.yaziBuyuk
                     ? Column(

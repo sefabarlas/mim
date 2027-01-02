@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
 import 'package:mim/shared/bilesenler/renk_noktasi.dart';
@@ -58,6 +59,7 @@ class ListeSayfasi extends ConsumerWidget {
           SecimSatiri(
             ad: liste.ad,
             sol: RenkNoktasi(renk: liste.renk),
+            aciklama: liste.ortak ? ref.watch(ortakYazisiSaglayici) : null,
             secili: liste.kimlik == secili,
             onBas: () => sec(liste.kimlik),
           ),
@@ -68,6 +70,15 @@ class ListeSayfasi extends ConsumerWidget {
           onBas: () =>
               Navigator.pop<ListeSecimi>(context, (liste: null, yeni: true)),
         ),
+        if (ref.watch(ortakIsaretiSaglayici) != null &&
+            (listeler?.any((l) => l.liste.ortak) ?? false))
+          Padding(
+            padding: const EdgeInsets.only(top: MimBosluk.b2),
+            child: Text(
+              'Ortak listeye taşıdığın görev iki telefonda da görünür.',
+              style: MimYazi.ikincil.copyWith(color: r.metinIkincil),
+            ),
+          ),
       ],
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/bolumler.dart';
@@ -158,6 +159,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
   Widget build(BuildContext context) {
     final zemin = context.mimRenkler.zemin;
     final yarin = ref.watch(bugunkuGunSaglayici).ekle(1);
+    final isaret = ref.watch(ortakIsaretiSaglayici);
     return SliverMainAxisGroup(
       slivers: [
         for (final b in widget.bolumler)
@@ -188,7 +190,8 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
                     );
                     return i < 0 ? null : i;
                   },
-                  itemBuilder: (context, i) => _satir(satirlar[i], yarin),
+                  itemBuilder: (context, i) =>
+                      _satir(satirlar[i], yarin, isaret),
                 ),
               ],
             ),
@@ -196,7 +199,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
     );
   }
 
-  Widget _satir(DiziSatiri satir, Gun yarin) {
+  Widget _satir(DiziSatiri satir, Gun yarin, String? isaret) {
     final (:gorev, :zaman, :geciken, :bekliyor) = satir;
     final bitti = gorev.tamamlanma != null;
     final dokunuldu = _bekleyen.containsKey(gorev.kimlik);
@@ -240,6 +243,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
         altGorev: gorev.ilerleme,
         oncelik: gorev.oncelik,
         liste: widget.listeGizli ? null : gorev.liste?.ad,
+        ortak: gorev.liste?.ortak ?? false ? isaret : null,
         etiketler: [
           for (final e in gorev.etiketler)
             if (e.kimlik != widget.gizliEtiket) (ad: e.ad, renk: e.renk),

@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/esitleme/domain/deger.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yedek/data/yedek_verisi.dart';
@@ -37,10 +38,10 @@ void main() {
   ).veri;
 
   group('sütunlar', () {
-    /// Biçim 1'deki tablolar ve sütunlar. Değişirse [yedekBicimi] artar, bu
+    /// Biçim 2'deki tablolar ve sütunlar. Değişirse [yedekBicimi] artar, bu
     /// liste yenilenir ve `ornekler/` içine yeni biçimin örneği eklenir.
-    const bicim1 = {
-      'liste': ['kimlik', 'ad', 'renk', 'sira'],
+    const bicim2 = {
+      'liste': ['kimlik', 'ad', 'renk', 'sira', 'ortak'],
       'etiket': ['kimlik', 'ad', 'renk'],
       'gorev': [
         'kimlik',
@@ -57,6 +58,7 @@ void main() {
         'seri_tarih',
         'seri_saat',
         'liste',
+        'ortak',
       ],
       'alt_gorev': ['kimlik', 'gorev', 'ad', 'sira', 'tamamlanma'],
       'gorev_etiket': ['gorev', 'etiket', 'sira'],
@@ -65,16 +67,26 @@ void main() {
 
     test('şemaya eklenen sütun ve tablo yedek biçimini değiştirir', () {
       final vt = ac();
-      expect(yedekBicimi, 1);
+      expect(yedekBicimi, 2);
       expect({
         for (final t in yedeklenenTablolar(vt))
           t.actualTableName: [for (final s in t.$columns) s.$name],
-      }, bicim1);
+      }, bicim2);
       // Yedeğe girmeyen tablo bilerek dışarıda bırakılmıştır.
       expect(
         {for (final t in vt.allTables) t.actualTableName}
-            .difference(bicim1.keys.toSet()),
-        {'degisiklik', 'hatirlatma', 'esitlenen', 'yabanci', 'cihaz', 'hesap'},
+            .difference(bicim2.keys.toSet()),
+        {
+          'degisiklik',
+          'hatirlatma',
+          'esitlenen',
+          'yabanci',
+          'cihaz',
+          'hesap',
+          'ortaklik',
+          'ortaklik_kaydi',
+          'kapanan_liste',
+        },
       );
     });
 
@@ -82,11 +94,11 @@ void main() {
       'örnek veri her sütunu varsayılandan farklı bir değerle doldurur',
       () async {
         final veri = await yedekVerisiOku(await ornek());
-        for (final MapEntry(key: tablo, value: sutunlar) in bicim1.entries) {
+        for (final MapEntry(key: tablo, value: sutunlar) in bicim2.entries) {
           for (final s in sutunlar) {
             expect(
               {for (final satir in veri[tablo]!) satir[s]}
-                  .difference({null, 'gri', 'yok'}),
+                  .difference({null, 'gri', 'yok', 0}),
               isNotEmpty,
               reason: '$tablo.$s',
             );
@@ -101,6 +113,8 @@ void main() {
       final eski = await ornek();
       final yeni = ac();
       await yedekVerisiYaz(yeni, dosyadan(await yedekVerisiOku(eski)), an: an);
+      await eski.customStatement('UPDATE liste SET ortak = 0');
+      await eski.customStatement('UPDATE gorev SET ortak = 0');
 
       final giden = await butunSatirlar(eski);
       final gelen = await butunSatirlar(yeni);
@@ -170,7 +184,7 @@ void main() {
       );
       await telefonaOzelYaz(vt, gorev: eskisi.kimlik);
       await yedekVerisiYaz(vt, veri, an: an);
-      expect(await yedekVerisiOku(vt), veri);
+      expect(await yedekVerisiOku(vt), kisiselHali(veri));
       expect(await vt.select(vt.hatirlatmalar).get(), isEmpty);
     });
 
@@ -285,6 +299,14 @@ void main() {
       expect(kira.tamamlanma!.toUtc().year, 2026);
       expect([for (final e in kira.etiketler) e.ad], ['fatura', 'ısınma']);
       expect((await AyarDeposu(vt).oku()).tema, TemaSecimi.koyu);
+      // O zaman ortak liste yoktu.
+      expect(
+        {
+          for (final g in await vt.select(vt.gorevler).get()) g.ortak,
+          for (final l in await vt.select(vt.listeler).get()) l.ortak,
+        },
+        {false},
+      );
       // Dosyadaki hiçbir değer yolda kaybolmaz.
       final gelen = await yedekVerisiOku(vt);
       for (final MapEntry(key: tablo, value: satirlar) in veri.entries) {
@@ -293,6 +315,19 @@ void main() {
           expect({...gelen[tablo]![i], ...s}, gelen[tablo]![i]);
         }
       }
+    });
+
+    test('biçim 2 örneği örnek veriyle aynıdır', () async {
+      final metin = File('test/features/yedek/ornekler/bicim-2.json')
+          .readAsStringSync();
+      final (:ozet, :veri) = yedekCoz(utf8.encode(metin));
+      expect((ozet.gorev, ozet.liste, ozet.etiket), (4, 2, 2));
+      expect(veri, await yedekVerisiOku(await ornek()));
+      await yedekVerisiDenetle(veri);
+      expect(
+        yedekYaz(veri, tur: ozet.tur, an: ozet.an, surum: ozet.surum),
+        metin,
+      );
     });
 
     test('örnek dosyanın olmayan sütunu varsayılanını alır', () async {
@@ -444,10 +479,26 @@ void main() {
           'alt_gorev a-1 ad',
           'alt_gorev a-1 sira',
         });
-        expect(
-          {for (final d in await vt.select(vt.degisiklikler).get()) d.zaman},
-          {an.millisecondsSinceEpoch},
-        );
+        // Ortak kayıt, girilecek hesapta hâlâ ortak olabilir; yedek oradaki
+        // değişikliklerden eski sayılır.
+        final ortak = {
+          for (final tablo in ['liste', 'gorev'])
+            for (final s in veri[tablo]!)
+              if (s['ortak'] == 1) s['kimlik'],
+        };
+        expect(ortak, isNotEmpty);
+        final altlar = {
+          for (final a in veri['alt_gorev']!) a['kimlik']: a['gorev'],
+        };
+        for (final d in await vt.select(vt.degisiklikler).get()) {
+          expect(
+            d.zaman,
+            ortak.contains(altlar[d.kayit] ?? d.kayit)
+                ? olusmaAni(d.kayit)
+                : an.millisecondsSinceEpoch,
+            reason: '${d.kayit} ${d.alan}',
+          );
+        }
       },
     );
 

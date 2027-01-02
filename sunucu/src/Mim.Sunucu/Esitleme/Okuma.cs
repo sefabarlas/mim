@@ -61,6 +61,12 @@ internal sealed class Okuma(NpgsqlDataSource veri, OkumaParcasi parca)
             return Hata.Yok;
         }
 
+        // Ortak alanda biri öbürünün kopyasını silemez.
+        if (kayit.Ortak)
+        {
+            return Hata.GecersizIstek;
+        }
+
         if (kayit.Ozet.Nesil != nesil)
         {
             return AlanHatasi.Bastan(kayit.Ozet);

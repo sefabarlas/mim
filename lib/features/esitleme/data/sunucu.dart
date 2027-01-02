@@ -12,7 +12,7 @@ enum Saglayici {
   apple,
 }
 
-/// Kişisel alan. `iz`, alanda veri yoksa boştur.
+/// Kişisel veya ortak alan. `iz`, alanda veri yoksa boştur.
 typedef Alan = ({String id, String nesil, Uint8List? iz, int son});
 
 /// Girişin sonucu.
@@ -26,8 +26,27 @@ typedef CihazOzeti = ({
   bool bu,
 });
 
-/// Hesabın kendisi.
-typedef Ben = ({Set<Saglayici> girisler, List<CihazOzeti> cihazlar, Alan alan});
+/// Kişinin ortak alanı ve içindeki kişi sayısı.
+typedef OrtakAlan = ({Alan alan, int uye});
+
+/// Hesabın kendisi. `ortaklar` en çok bir alandır.
+typedef Ben = ({
+  Set<Saglayici> girisler,
+  List<CihazOzeti> cihazlar,
+  Alan alan,
+  List<OrtakAlan> ortaklar,
+});
+
+/// Telefonun hazırladığı davet; sarılı değerleri yalnız bağlantıyı alan açar.
+typedef DavetIstegi = ({
+  String no,
+  Uint8List kanitOzeti,
+  Uint8List sarili,
+  Uint8List onizleme,
+});
+
+/// Katılmadan önce alınan sarılı değerler ve davetin bittiği an.
+typedef DavetYaniti = ({Uint8List sarili, Uint8List onizleme, DateTime bitis});
 
 /// Okunan parça. `kalan` 0 olana kadar `son`dan sürülür.
 typedef Okuma = ({List<SunucuDegeri> degerler, int son, int kalan, int tam});
@@ -105,8 +124,9 @@ final class SunucuDegeri {
   };
 }
 
-/// Mim sunucusu; kurallar `dilim-09a-sunucu.md`, "Sözleşme". Başarısız her
-/// istek [SunucuHatasi] atar.
+/// Mim sunucusu; kurallar `dilim-09a-sunucu.md`, "Sözleşme" ve
+/// `dilim-09b-ortak-liste.md`, "Sözleşmeye eklenenler". Başarısız her istek
+/// [SunucuHatasi] atar.
 abstract interface class Sunucu {
   /// Girişte belgenin içine konacak tek kullanımlık sayı.
   Future<String> girisBasla();
@@ -155,6 +175,29 @@ abstract interface class Sunucu {
 
   /// Alandaki her şeyi siler; yeni nesil başlar.
   Future<Alan> sifirla(String alan, {required String nesil});
+
+  /// Kimliği telefonda üretilen ortak alanı ilk davetiyle açar. Aynı istek
+  /// yinelenirse aynı alan döner.
+  Future<Alan> alanAc(
+    String alan, {
+    required Uint8List iz,
+    required DavetIstegi davet,
+  });
+
+  /// Ortak alanı iki kişi için de siler; alan yoksa da geçer.
+  Future<void> alanSil(String alan);
+
+  /// Önceki davetin yerine yenisini koyar.
+  Future<void> davetYenile(String alan, DavetIstegi davet);
+
+  /// Kimse katılmadıysa daveti ortak alanıyla siler.
+  Future<void> davetIptal(String alan);
+
+  /// Davetin sarılı değerleri; davet harcanmaz.
+  Future<DavetYaniti> davetBak(String no, {required Uint8List kanit});
+
+  /// Davete katılır. Aynı kişi yinelerse aynı alan döner.
+  Future<Alan> davetKatil(String no, {required Uint8List kanit});
 }
 
 /// Ağdan konuşan [Sunucu].
@@ -174,7 +217,7 @@ class HttpSunucu implements Sunucu {
       (adres.isScheme('http') && adres.host == 'localhost');
 
   /// Telefonun konuştuğu sözleşme sürümü.
-  static const surum = 1;
+  static const surum = 2;
 
   final Uri _adres;
 
@@ -241,6 +284,13 @@ class HttpSunucu implements Sunucu {
           ),
       ],
       alan: _alan(j['alan']),
+      ortaklar: [
+        // Eski sunucu bunu yazmaz.
+        for (final o
+            in (j['ortaklar'] as List? ?? const [])
+                .cast<Map<String, Object?>>())
+          (alan: _alan(o['alan']), uye: o['uye']! as int),
+      ],
     ),
   );
 
@@ -313,6 +363,60 @@ class HttpSunucu implements Sunucu {
     coz: _alan,
   );
 
+  @override
+  Future<Alan> alanAc(
+    String alan, {
+    required Uint8List iz,
+    required DavetIstegi davet,
+  }) => _iste(
+    'POST',
+    '/v1/alan',
+    govde: {'alan': alan, 'iz': _metin(iz), 'davet': _davet(davet)},
+    coz: (j) => _alan(j['alan']),
+  );
+
+  @override
+  Future<void> alanSil(String alan) =>
+      _iste('DELETE', '/v1/alan/$alan', coz: _bos);
+
+  @override
+  Future<void> davetYenile(String alan, DavetIstegi davet) =>
+      _iste('POST', '/v1/alan/$alan/davet', govde: _davet(davet), coz: _bos);
+
+  @override
+  Future<void> davetIptal(String alan) =>
+      _iste('DELETE', '/v1/alan/$alan/davet', coz: _bos);
+
+  @override
+  Future<DavetYaniti> davetBak(String no, {required Uint8List kanit}) => _iste(
+    'POST',
+    '/v1/davet/$no/bak',
+    govde: {'kanit': _metin(kanit)},
+    coz: (j) => (
+      sarili: _bayt(j['sarili']),
+      onizleme: _bayt(j['onizleme']),
+      bitis: DateTime.fromMillisecondsSinceEpoch(
+        j['bitis']! as int,
+        isUtc: true,
+      ),
+    ),
+  );
+
+  @override
+  Future<Alan> davetKatil(String no, {required Uint8List kanit}) => _iste(
+    'POST',
+    '/v1/davet/$no/katil',
+    govde: {'kanit': _metin(kanit)},
+    coz: (j) => _alan(j['alan']),
+  );
+
+  static Map<String, Object?> _davet(DavetIstegi d) => {
+    'no': d.no,
+    'kanitOzeti': _metin(d.kanitOzeti),
+    'sarili': _metin(d.sarili),
+    'onizleme': _metin(d.onizleme),
+  };
+
   Future<T> _iste<T>(
     String yontem,
     String yol, {
@@ -375,6 +479,10 @@ class HttpSunucu implements Sunucu {
         'cok_buyuk' => const CokBuyuk(),
         'alan_dolu' => const AlanDolu(),
         'guncelle' => const Guncelle(),
+        'davet_yok' => const DavetYok(),
+        'kendi_davetin' => const KendiDavetin(),
+        'zaten_birlikte' => const ZatenBirlikte(),
+        'katildi' => const Katildi(),
         'yavasla' => Yavasla(
           Duration(seconds: int.tryParse(bekle ?? '') ?? 60),
         ),
@@ -488,6 +596,31 @@ final class AlanDolu extends SunucuHatasi {
 final class Guncelle extends SunucuHatasi {
   /// Hata.
   const new() : super('Guncelle');
+}
+
+/// Davet geçmiyor: bağlantı yanlış, süresi dolmuş, kullanılmış veya iptal
+/// edilmiş. Sunucu hangisi olduğunu söylemez.
+final class DavetYok extends SunucuHatasi {
+  /// Hata.
+  const new() : super('DavetYok');
+}
+
+/// Kişi kendi davetini açtı.
+final class KendiDavetin extends SunucuHatasi {
+  /// Hata.
+  const new() : super('KendiDavetin');
+}
+
+/// Kişi zaten biriyle birlikte kullanıyor.
+final class ZatenBirlikte extends SunucuHatasi {
+  /// Hata.
+  const new() : super('ZatenBirlikte');
+}
+
+/// Davete bu arada katılınmış; iptal edilmez, yenilenmez.
+final class Katildi extends SunucuHatasi {
+  /// Hata.
+  const new() : super('Katildi');
 }
 
 /// Çok sık istek; [sure] kadar beklenir.

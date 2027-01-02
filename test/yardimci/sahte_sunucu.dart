@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:uuid/uuid.dart';
+import 'package:webcrypto/webcrypto.dart';
 
 typedef _Satir = ({Uint8List? veri, int zaman, bool silindi, int sira});
 
@@ -35,10 +36,41 @@ class SahteSunucu {
   /// [jeton]lu telefonun gördüğü sunucu; girişten önce `null`.
   SahteBaglanti baglan([String? jeton]) => SahteBaglanti._(this, jeton);
 
-  /// 90 günü dolan silindi bilgilerini kaldırır.
+  final _ortaklar = <String, _OrtakAlan>{};
+  final _davetler = <String, _Davet>{};
+
+  _OrtakAlan? _ortagi(SahteHesap h) =>
+      _ortaklar.values.where((o) => o.uyeler.contains(h)).firstOrNull;
+
+  void _ortagiSil(_OrtakAlan o) {
+    _ortaklar.remove(o._id);
+    _davetler.removeWhere((_, d) => d.alan == o);
+  }
+
+  /// Sunucu yedekten döndü: bütün alanlar boş ve yeni nesildedir.
+  void yedektenDon() {
+    for (final a in [..._hesaplar, ..._ortaklar.values]) {
+      a.basaDon();
+    }
+  }
+
+  /// Açık ortak alanlar.
+  Iterable<String> get ortakAlanlar => _ortaklar.keys;
+
+  /// Silinmiş [id] alanı yedekte duruyormuş; iki üyesiyle geri gelir.
+  void ortakAlaniDirilt(String id) =>
+      _ortaklar[id] = _OrtakAlan(id, [..._hesaplar.take(2)]);
+
+  /// Kimliği [id] olan ortak alan.
+  SahteAlan ortakAlan(String id) => _ortaklar[id]!;
+
+  /// 90 günü dolan silindi bilgilerini ve süresi dolan davetleri kaldırır.
   void bakim() {
+    for (final d in _davetler.values) {
+      if (!saat().isBefore(d.bitis)) d.sarili = null;
+    }
     final sinir = saat().toUtc().subtract(const Duration(days: 90));
-    for (final h in _hesaplar) {
+    for (final h in [..._hesaplar, ..._ortaklar.values]) {
       for (final MapEntry(key: k, value: an)
           in h._silinmeAni.entries.toList()) {
         if (!an.isBefore(sinir)) continue;
@@ -50,10 +82,39 @@ class SahteSunucu {
 }
 
 /// Bir kişinin hesabı ve kişisel alanı.
-class SahteHesap {
+class SahteHesap extends SahteAlan {
+  /// Yeni hesap.
+  new() : super(const Uuid().v4());
+
   final Map<Saglayici, String> _girisler = {};
   final Map<String, ({String platform, DateTime? son})> _cihazlar = {};
-  final String _id = const Uuid().v4();
+
+  /// Hesaptaki telefonlar.
+  Iterable<String> get cihazlar => _cihazlar.keys;
+}
+
+class _OrtakAlan extends SahteAlan {
+  new(super._id, this.uyeler);
+
+  final List<SahteHesap> uyeler;
+}
+
+class _Davet {
+  new(this.alan, this.kanitOzeti, this.sarili, this.bitis);
+
+  final _OrtakAlan alan;
+  final String kanitOzeti;
+  ({Uint8List sarili, Uint8List onizleme})? sarili;
+  final DateTime bitis;
+  SahteHesap? katilan;
+}
+
+/// Kişisel veya ortak bir alanın değerleri.
+class SahteAlan {
+  /// Boş alan.
+  new(this._id);
+
+  final String _id;
 
   /// Alanın nesli.
   String nesil = const Uuid().v4();
@@ -70,9 +131,6 @@ class SahteHesap {
   /// Kalıcı silindi bilgisi olan kayıtlar, onaltılık.
   Set<String> get silinenler => {..._silinmeAni.keys};
 
-  /// Hesaptaki telefonlar.
-  Iterable<String> get cihazlar => _cihazlar.keys;
-
   /// Şifreli değerlerin kapladığı yer.
   int get bayt => _degerler.values.fold(0, (t, d) => t + d.veri!.length + 100);
 
@@ -81,6 +139,25 @@ class SahteHesap {
 
   /// Sunucu yedekten döndü.
   void nesliYenile() => nesil = const Uuid().v4();
+
+  /// Bütün değerleri bırakır; yeni nesli verir.
+  String basaDon() {
+    nesliYenile();
+    _son = 0;
+    _temizlenen = 0;
+    _isaretler.clear();
+    _silinmeAni.clear();
+    _degerler.clear();
+    return nesil;
+  }
+
+  /// [kayit] hiç yazılmamış gibi olur; silindi bilgisi de kalmaz.
+  void kaydiUnut(Uint8List kayit) {
+    final k = _hex(kayit);
+    _degerler.removeWhere((a, _) => a.$1 == k);
+    _isaretler.remove(k);
+    _silinmeAni.remove(k);
+  }
 }
 
 /// Bir telefonun [Sunucu]su. Bağlantısı koparılabilir, yanıtı kaybettirilir.
@@ -93,8 +170,21 @@ class SahteBaglanti implements Sunucu {
   /// Atılacak hata; boşalana kadar her istekte atılır.
   SunucuHatasi? hata;
 
-  /// Bu kadar yazma veya giriş ekleme sunucuya ulaşır ama yanıtı gelmez.
+  /// Bu telefondaki Mim'in sözleşme sürümü.
+  int surum = 2;
+
+  /// Bu kadar yazma, giriş ekleme veya ortak alan isteği sunucuya ulaşır ama
+  /// yanıtı gelmez.
   int kaybolacakYanit = 0;
+
+  /// Bir alana giden isteğin, işlenmeden geri çevrileceği hata.
+  SunucuHatasi? Function(String ne, String alan)? alanHatasi;
+
+  /// Hesap isteğinin geri çevrileceği hata.
+  SunucuHatasi? benHatasi;
+
+  /// Bu kadar istekten sonra internet kesilir; boşsa kesilmez.
+  int? kalanIstek;
 
   /// Yazma isteğinin işlenmeden geri çevrileceği hata.
   SunucuHatasi? yazmaHatasi;
@@ -117,6 +207,9 @@ class SahteBaglanti implements Sunucu {
   /// Yapılan istekler: "oku", "yaz"…
   final List<String> istekler = [];
 
+  /// Giden yazma isteklerinin alanları.
+  final List<String> yazilanAlanlar = [];
+
   /// Giden yazma istekleri.
   final List<({List<SunucuDegeri> canlandir, List<SunucuDegeri> degerler})>
   yazilanlar = [];
@@ -137,6 +230,10 @@ class SahteBaglanti implements Sunucu {
   (SahteHesap, String) _oturum(String ne) {
     istekler.add(ne);
     if (hata case final h?) throw h;
+    if (kalanIstek case final k?) {
+      if (k == 0) throw const Ulasilamadi(internetYok: true);
+      kalanIstek = k - 1;
+    }
     return _s._jetonlar[_jeton] ?? (throw const GirisGerekli());
   }
 
@@ -179,6 +276,7 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<Ben> ben() async {
     final (h, bu) = _oturum('ben');
+    if (benHatasi case final h?) throw h;
     final yanit = (
       girisler: {...h._girisler.keys},
       cihazlar: [
@@ -186,6 +284,9 @@ class SahteBaglanti implements Sunucu {
           (cihaz: c, platform: b.platform, sonEsitleme: b.son, bu: c == bu),
       ],
       alan: h.alan,
+      ortaklar: [
+        if (_s._ortagi(h) case final o?) (alan: o.alan, uye: o.uyeler.length),
+      ],
     );
     await benden?.call();
     return yanit;
@@ -220,10 +321,142 @@ class SahteBaglanti implements Sunucu {
   Future<void> hesapSil() async {
     final (h, _) = _oturum('hesapSil');
     _s._hesaplar.remove(h);
+    if (_s._ortagi(h) case final o?) _s._ortagiSil(o);
     _s._jetonlar.removeWhere((_, o) => o.$1 == h);
   }
 
-  SahteHesap _alan(
+  /// Alan isteklerinde eski Mim'in durması.
+  void _surumDenetle(SahteHesap h) {
+    if (surum < 2 && _s._ortagi(h) != null) throw const Guncelle();
+  }
+
+  @override
+  Future<Alan> alanAc(
+    String alan, {
+    required Uint8List iz,
+    required DavetIstegi davet,
+  }) async {
+    final (h, _) = _oturum('alanAc');
+    _davetGecerli(davet);
+    if (iz.length != 32) throw const GecersizIstek();
+    var o = _s._ortagi(h);
+    if (o != null) {
+      final d = _s._davetler[davet.no];
+      if (o._id != alan || d?.kanitOzeti != _hex(davet.kanitOzeti)) {
+        throw const ZatenBirlikte();
+      }
+    } else {
+      if (_s._ortaklar.containsKey(alan) ||
+          _s._hesaplar.any((h) => h._id == alan) ||
+          _s._davetler.containsKey(davet.no)) {
+        throw const GecersizIstek();
+      }
+      o = _OrtakAlan(alan, [h]).._iz = iz;
+      _s._ortaklar[alan] = o;
+      _davetYaz(o, davet);
+    }
+    _kaybet();
+    return o.alan;
+  }
+
+  @override
+  Future<void> alanSil(String alan) async {
+    final (h, _) = _oturum('alanSil');
+    if (alanHatasi?.call('alanSil', alan) case final h?) throw h;
+    if (alan == h._id) throw const GecersizIstek();
+    final o = _s._ortaklar[alan];
+    if (o != null && o.uyeler.contains(h)) _s._ortagiSil(o);
+    _kaybet();
+  }
+
+  @override
+  Future<void> davetYenile(String alan, DavetIstegi davet) async {
+    final (h, _) = _oturum('davetYenile');
+    _davetGecerli(davet);
+    if (alan == h._id) throw const GecersizIstek();
+    final o = _s._ortaklar[alan];
+    if (o == null || !o.uyeler.contains(h)) throw const Yok();
+    if (o.uyeler.length > 1) throw const Katildi();
+    if (_s._davetler[davet.no] case final d? when d.alan != o) {
+      throw const GecersizIstek();
+    }
+    _s._davetler.removeWhere((_, d) => d.alan == o);
+    _davetYaz(o, davet);
+    _kaybet();
+  }
+
+  @override
+  Future<void> davetIptal(String alan) async {
+    final (h, _) = _oturum('davetIptal');
+    if (alan == h._id) throw const GecersizIstek();
+    final o = _s._ortaklar[alan];
+    if (o != null && o.uyeler.contains(h)) {
+      if (o.uyeler.length > 1) throw const Katildi();
+      _s._ortagiSil(o);
+    }
+    _kaybet();
+  }
+
+  @override
+  Future<DavetYaniti> davetBak(String no, {required Uint8List kanit}) async {
+    final ozet = _hex(await Hash.sha256.digestBytes(kanit));
+    final (h, _) = _oturum('davetBak');
+    final d = _davetBul(no, ozet);
+    final s = _acik(d);
+    _engel(h, d.alan);
+    return (sarili: s.sarili, onizleme: s.onizleme, bitis: d.bitis);
+  }
+
+  @override
+  Future<Alan> davetKatil(String no, {required Uint8List kanit}) async {
+    final ozet = _hex(await Hash.sha256.digestBytes(kanit));
+    final (h, _) = _oturum('davetKatil');
+    final d = _davetBul(no, ozet);
+    if (d.katilan != h) {
+      _acik(d);
+      _engel(h, d.alan);
+      d.alan.uyeler.add(h);
+      d
+        ..katilan = h
+        ..sarili = null;
+    }
+    _kaybet();
+    return d.alan.alan;
+  }
+
+  void _davetYaz(_OrtakAlan o, DavetIstegi d) => _s._davetler[d.no] = _Davet(
+    o,
+    _hex(d.kanitOzeti),
+    (sarili: d.sarili, onizleme: d.onizleme),
+    _s.saat().toUtc().add(const Duration(hours: 24)),
+  );
+
+  _Davet _davetBul(String no, String ozet) {
+    final d = _s._davetler[no];
+    if (d == null || d.kanitOzeti != ozet) throw const DavetYok();
+    return d;
+  }
+
+  ({Uint8List sarili, Uint8List onizleme}) _acik(_Davet d) {
+    final s = d.sarili;
+    if (s == null || !_s.saat().isBefore(d.bitis)) throw const DavetYok();
+    return s;
+  }
+
+  void _engel(SahteHesap h, _OrtakAlan alan) {
+    final o = _s._ortagi(h);
+    if (o == alan) throw const KendiDavetin();
+    if (o != null) throw const ZatenBirlikte();
+  }
+
+  static void _davetGecerli(DavetIstegi d) {
+    bool sigar(Uint8List b) => b.isNotEmpty && b.length <= 4096;
+    if (d.kanitOzeti.length != 32 || !sigar(d.sarili) || !sigar(d.onizleme)) {
+      throw const GecersizIstek();
+    }
+  }
+
+  SahteAlan _alan(
     String ne,
     String alan,
     String nesil,
@@ -231,12 +464,25 @@ class SahteBaglanti implements Sunucu {
     required bool yazma,
     int tam = 0,
   }) {
-    final (h, bu) = _oturum(ne);
-    if (alan != h._id) throw const Yok();
+    final (kisi, bu) = _oturum(ne);
+    if (alanHatasi?.call(ne, alan) case final h?) throw h;
+    _surumDenetle(kisi);
+    final ortak = _s._ortagi(kisi);
+    final SahteAlan h;
+    if (alan == kisi._id) {
+      h = kisi;
+    } else if (ortak != null && alan == ortak._id) {
+      h = ortak;
+    } else {
+      throw const Yok();
+    }
     final n = max(sonra, tam);
     if (nesil != h.nesil || n > h._son) throw Bastan(h.alan);
     if (n < h._temizlenen && (yazma || sonra > 0)) throw const Geride();
-    h._cihazlar[bu] = (platform: h._cihazlar[bu]!.platform, son: _s.saat());
+    kisi._cihazlar[bu] = (
+      platform: kisi._cihazlar[bu]!.platform,
+      son: _s.saat(),
+    );
     return h;
   }
 
@@ -288,6 +534,7 @@ class SahteBaglanti implements Sunucu {
   }) async {
     final h = _alan('yaz', alan, nesil, sonra, yazma: true);
     yazilanlar.add((canlandir: canlandir, degerler: degerler));
+    yazilanAlanlar.add(alan);
     if (yazmaHatasi case final h?) throw h;
     if (canlandir.length + degerler.length > enCokDeger) throw const CokBuyuk();
     _gecerli(iz, canlandir, degerler);
@@ -385,16 +632,13 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<Alan> sifirla(String alan, {required String nesil}) async {
     final (h, _) = _oturum('sifirla');
+    _surumDenetle(h);
+    if (alan == _s._ortagi(h)?._id) throw const GecersizIstek();
     if (alan != h._id) throw const Yok();
     if (nesil != h.nesil) throw Bastan(h.alan);
     h
-      ..nesliYenile()
       .._iz = null
-      .._son = 0
-      .._temizlenen = 0
-      .._isaretler.clear()
-      .._silinmeAni.clear()
-      .._degerler.clear();
+      ..basaDon();
     return h.alan;
   }
 
@@ -427,7 +671,7 @@ class SahteBaglanti implements Sunucu {
   }
 
   static _Satir _satir(
-    SahteHesap h,
+    SahteAlan h,
     Uint8List? veri,
     int zaman, {
     bool silindi = false,

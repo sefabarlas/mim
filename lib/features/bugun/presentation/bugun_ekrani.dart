@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_haberi.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/bugun/presentation/ilk_ekran.dart';
 import 'package:mim/features/bugun/presentation/widget_ipucu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
@@ -50,6 +52,10 @@ class BugunEkrani extends ConsumerWidget {
       null when ref.watch(yedekUyarisiSaglayici) => const YedekUyarisi(),
       null => null,
     };
+    final haber = switch (ref.watch(birlikteHaberiSaglayici)) {
+      final h? => BirlikteHaberi(h),
+      null => null,
+    };
     if (liste == null) {
       return okunan.hasError
           ? SekmeEkrani.hata(ad: _ad, alt: tarih)
@@ -77,15 +83,18 @@ class BugunEkrani extends ConsumerWidget {
             ),
           ),
           GorevDizisi.tek(satirlar: _satirlar(kalan, an)),
-          if (ref.watch(widgetIpucuSaglayici))
-            const SliverPadding(
-              padding: EdgeInsets.fromLTRB(
+          // Aynı anda tek kutu; haber ipucundan önce gelir.
+          if (haber ??
+                  (ref.watch(widgetIpucuSaglayici) ? const WidgetIpucu() : null)
+              case final kutu?)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
                 MimBosluk.b3,
                 MimBosluk.b3,
                 MimBosluk.b3,
                 0,
               ),
-              sliver: SliverToBoxAdapter(child: WidgetIpucu()),
+              sliver: SliverToBoxAdapter(child: kutu),
             ),
         ],
       );
@@ -94,7 +103,13 @@ class BugunEkrani extends ConsumerWidget {
     return SekmeEkrani.bos(
       ad: _ad,
       alt: tarih,
-      uyari: uyari,
+      uyari: haber == null
+          ? uyari
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: MimBosluk.b2,
+              children: [?uyari, haber],
+            ),
       bos: ozet.ilk ? ilkEkran(context, ref, an) : _bitti(context, ozet),
     );
   }
@@ -266,6 +281,9 @@ class _BlokDurumu extends ConsumerState<_Blok> {
           bekliyor: widget.bekliyor,
           ad: g.ad,
           alt: _alt(g),
+          ortak: g.liste?.ortak ?? false
+              ? ref.watch(ortakIsaretiSaglayici)
+              : null,
           onTamamla: () => _uygula(g, GorevEylemi.tamamla),
           onBirSaat: () => ertele(GorevEylemi.birSaat),
           onYarin: () => ertele(GorevEylemi.yarin),

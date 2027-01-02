@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Mim.Sunucu;
 using Mim.Sunucu.Ben;
+using Mim.Sunucu.Birlikte;
 using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
@@ -22,6 +23,7 @@ kurucu.Services.AddSingleton(new HizSiniri());
 kurucu.Services.AddSingleton(_ => NpgsqlDataSource.Create(ayarlar.Db));
 kurucu.Services.AddSingleton<BelgeDenetimi>();
 kurucu.Services.AddSingleton<Hesap>();
+kurucu.Services.AddSingleton<Davet>();
 kurucu.Services.AddSingleton<Yazma>();
 kurucu.Services.AddSingleton<Okuma>();
 kurucu.Services.AddSingleton(new OkumaParcasi());
@@ -71,11 +73,13 @@ app.MapGet("/saglik", async (NpgsqlDataSource kaynak, CancellationToken iptal) =
     }
 }).DisableRateLimiting();
 app.SilmeSayfasiniEkle(ayarlar.GoogleWebIstemcisi);
+app.DavetSayfasiniEkle(ayarlar);
 
 var v1 = app.MapGroup("/v1");
 v1.GirisUclariniEkle();
 var girisli = v1.MapGroup("").WithMetadata(new GirisIster());
 girisli.BenUclariniEkle();
 girisli.EsitlemeUclariniEkle();
+girisli.DavetUclariniEkle();
 
 await app.RunAsync();

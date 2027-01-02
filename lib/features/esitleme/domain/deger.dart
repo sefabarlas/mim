@@ -31,30 +31,34 @@ Object? varsayilan(String alan) => switch (alan) {
 List<String> zorunluAlanlar(String tur) => switch (tur) {
   'alt_gorev' => const ['ad', 'gorev'],
   'ayar' => const [],
+  'ek' => const ['kayit'],
+  'tasindi' => const ['an'],
+  'ortaklik' => const ['alan'],
   _ => const ['ad'],
 };
 
 /// Veritabanı satırından alanlar; etiketler ayrı tablodan gelir.
 Alanlar satirdanAlanlar(
+  Yer yer,
   String tur,
   Map<String, Object?> satir, [
   List<String> etiketler = const [],
 ]) => {
-  for (final MapEntry(key: sutun, value: alan)
-      in esitlenenAlanlar[tur]!.entries)
+  for (final MapEntry(key: sutun, value: alan) in yer.alanlar(tur).entries)
     if (alan != 'zaman') alan: alan == 'etiketler' ? etiketler : satir[sutun],
   if (tur == 'gorev') 'zaman': {for (final s in _zamanSutunlari) s: satir[s]},
 };
 
-/// Alanların veritabanı sütunları; etiketler hariç.
-Map<String, Object?> alanlardanSutunlar(String tur, Alanlar alanlar) => {
-  for (final MapEntry(key: sutun, value: alan)
-      in esitlenenAlanlar[tur]!.entries)
-    if (alan != 'etiketler')
-      sutun: alan == 'zaman'
-          ? (alanDegeri(alanlar, alan)! as Map)[sutun]
-          : alanDegeri(alanlar, alan),
-};
+/// Alanların veritabanı sütunları; ayrı tablolarda duran etiketler ve `son`
+/// hariç.
+Map<String, Object?> alanlardanSutunlar(Yer yer, String tur, Alanlar alanlar) =>
+    {
+      for (final MapEntry(key: sutun, value: alan) in yer.alanlar(tur).entries)
+        if (alan != 'etiketler' && alan != 'son')
+          sutun: alan == 'zaman'
+              ? (alanDegeri(alanlar, alan)! as Map)[sutun]
+              : alanDegeri(alanlar, alan),
+    };
 
 /// [alan]ın değeri; gelmediyse varsayılanı.
 Object? alanDegeri(Alanlar alanlar, String alan) =>
@@ -66,7 +70,15 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'ad' => deger is String && deger.trim().isNotEmpty,
   'renk' || 'gorev' => deger is String,
   'not' || 'liste' => deger is String?,
-  'sira' => deger is int,
+  'sira' || 'an' => deger is int,
+  'kayit' => deger is String && kimlikGecerli(deger),
+  'alan' => deger is String && kimlikGecerli(deger),
+  'uye' => deger == null || deger is String && kimlikGecerli(deger),
+  'anahtar' => deger is String?,
+  'davet' => deger == null || deger is Map && _davetGecerli(deger),
+  'durum' => deger == null || deger == 'birakiyor',
+  'haber' => deger == null || deger == 'katildi' || deger == 'bitti',
+  'son' => deger == null || deger == 'kisisel' || deger == 'listesiz',
   'oncelik' => Oncelik.values.any((o) => o.name == deger),
   'etiketler' =>
     deger is List &&
@@ -76,6 +88,12 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'zaman' => deger is Map<String, Object?> && _zamanGecerli(deger),
   'tercihler' =>
     deger is Map<String, Object?> && deger.values.every((d) => d is String),
+  _ => false,
+};
+
+bool _davetGecerli(Map<Object?, Object?> d) => switch (d) {
+  {'no': final String no, 'gizli': String(), 'bitis': final String bitis} =>
+    kimlikGecerli(no) && _anMi(bitis),
   _ => false,
 };
 

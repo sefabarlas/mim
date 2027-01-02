@@ -60,6 +60,15 @@ final class OzetTests: XCTestCase {
     XCTAssertNil(WidgetOzeti.coz(nil))
   }
 
+  func testDavetinIstegiBaglantininKendisidir() throws {
+    for metin in ["https://ornek.test/davet/no#gizli", "com.sefabarlas.mim://davet/no/gizli"] {
+      XCTAssertEqual(Istek.coz(try XCTUnwrap(URL(string: metin))), metin)
+    }
+    for metin in ["https://ornek.test/baska#x", "com.sefabarlas.mim://baska", "com.ornek://davet/no"] {
+      XCTAssertNil(Istek.coz(try XCTUnwrap(URL(string: metin))))
+    }
+  }
+
   func testAdres() throws {
     for istek in [Istek.yaz, Istek.sesle, Istek.bugun, Istek.gorev("01JF-a_b")] {
       XCTAssertEqual(Istek.coz(try XCTUnwrap(Istek.adres(istek))), istek)

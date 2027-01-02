@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -29,7 +30,7 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
         await using var sunucu = Ortam.WithWebHostBuilder(kurucu => kurucu
             .ConfigureLogging(gunluk => gunluk.ClearProviders())
             .ConfigureTestServices(hizmetler => hizmetler.AddSingleton<IStartupFilter>(new DenemeYollari(Ortam))));
-        sunucu.UseKestrel(0);
+        sunucu.UseKestrel(secenek => secenek.Listen(IPAddress.Loopback, 0));
         sunucu.StartServer();
         var kapi = sunucu.ClientOptions.BaseAddress.Port;
 
@@ -127,6 +128,17 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
                 ortam.Saat.Advance(TimeSpan.FromMilliseconds(long.Parse(baglam.Request.Query["ms"]!, CultureInfo.InvariantCulture)));
                 await baglam.RequestServices.GetRequiredService<Bakim>().CalistirAsync(baglam.RequestAborted);
                 await baglam.Response.WriteAsync(ortam.Saat.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
+            }));
+            app.Map("/deneme/yedek", dal => dal.Run(async _ => await ortam.SorAsync<object>(
+                "with bos as (delete from deger) update alan set nesil = gen_random_uuid(), iz = null, son_sira = 0, temizlenen_sira = 0, bayt = 0")));
+            app.Map("/deneme/satir", dal => dal.Run(async baglam =>
+            {
+                var alan = Guid.Parse(baglam.Request.Query["alan"]!);
+                var satir = await ortam.SorAsync<long>(
+                    "select (select count(*) from alan where id = $1) + (select count(*) from deger where alan = $1) "
+                    + "+ (select count(*) from uyelik where alan = $1) + (select count(*) from davet where alan = $1)",
+                    alan);
+                await baglam.Response.WriteAsync(satir.ToString(CultureInfo.InvariantCulture));
             }));
             app.Map("/deneme/dolap", dal => dal.Run(async baglam =>
             {

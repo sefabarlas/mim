@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
@@ -144,25 +145,29 @@ class _ListelerDurumu extends ConsumerState<_Listeler> {
   }
 
   @override
-  Widget build(BuildContext context) => SliverReorderableList(
-    itemCount: _satirlar.length,
-    onReorderStart: (_) => unawaited(satirKalkti()),
-    onReorderItem: (eski, yeni) => unawaited(_tasi(eski, yeni)),
-    proxyDecorator: (satir, _, _) => tasinanSatir(context, satir),
-    itemBuilder: (_, i) {
-      final (:liste, :acik) = _satirlar[i];
-      return ReorderableDelayedDragStartListener(
-        key: ValueKey(liste.kimlik),
-        index: i,
-        child: _Satir(
-          sol: RenkNoktasi(renk: liste.renk),
-          ad: liste.ad,
-          sayi: acik,
-          onBas: () => unawaited(context.push('/liste/${liste.kimlik}')),
-        ),
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    final ortak = ref.watch(ortakYazisiSaglayici);
+    return SliverReorderableList(
+      itemCount: _satirlar.length,
+      onReorderStart: (_) => unawaited(satirKalkti()),
+      onReorderItem: (eski, yeni) => unawaited(_tasi(eski, yeni)),
+      proxyDecorator: (satir, _, _) => tasinanSatir(context, satir),
+      itemBuilder: (_, i) {
+        final (:liste, :acik) = _satirlar[i];
+        return ReorderableDelayedDragStartListener(
+          key: ValueKey(liste.kimlik),
+          index: i,
+          child: _Satir(
+            sol: RenkNoktasi(renk: liste.renk),
+            ad: liste.ad,
+            alt: liste.ortak ? ortak : null,
+            sayi: acik,
+            onBas: () => unawaited(context.push('/liste/${liste.kimlik}')),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// Bir yere götüren satır: solda nokta veya simge, ad, varsa sayı.
@@ -171,6 +176,7 @@ class _Satir extends StatelessWidget {
     required this.sol,
     required this.ad,
     required this.onBas,
+    this.alt,
     this.sayi,
     this.renk,
   });
@@ -178,6 +184,9 @@ class _Satir extends StatelessWidget {
   final Widget sol;
   final String ad;
   final VoidCallback onBas;
+
+  /// Adın altındaki bilgi.
+  final String? alt;
 
   /// İçindeki görev sayısı.
   final int? sayi;
@@ -207,9 +216,24 @@ class _Satir extends StatelessWidget {
                 children: [
                   SizedBox(width: 22, child: Center(child: sol)),
                   Expanded(
-                    child: Text(
-                      ad,
-                      style: MimYazi.gorevAdi.copyWith(color: renk ?? r.metin),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          ad,
+                          style: MimYazi.gorevAdi.copyWith(
+                            color: renk ?? r.metin,
+                          ),
+                        ),
+                        if (alt case final alt?)
+                          Text(
+                            alt,
+                            style: MimYazi.ikincil.copyWith(
+                              color: r.metinIkincil,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   if (sayi case final sayi?)

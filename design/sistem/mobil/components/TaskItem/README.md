@@ -2,7 +2,8 @@
 
 Listelerdeki görev satırı: zaman solda, ad ortada, halka sağda.
 
-- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `etiketler`.
+- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `ortak`, `etiketler`.
+- `ortak` liste adının önüne iki kişi simgesi koyar: görev öbür kişinin telefonunda da görünür. Ekran okuyucu “Ortak” der.
 - Halka sağdadır, çünkü tek elle kullanırken başparmak oraya ulaşır.
 - `zaman` verilmezse sütun hiç açılmaz (Gelen kutusu). Saatsiz görevlerin yalnız ilkinde "Saatsiz" yazar, sonrakilerde sütun boş kalır (`zaman: ""`).
 - Uzun zaman iki satıra iner: "Bugün 18:30". Ekran okuyucu satırı zaman, ad, ayrıntı sırasıyla okur.

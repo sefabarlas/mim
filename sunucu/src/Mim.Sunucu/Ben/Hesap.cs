@@ -6,6 +6,9 @@ namespace Mim.Sunucu.Ben;
 /// <summary>Telefonun bir alan için bildiği: kimliği, kaçıncı kez baştan başladığı, anahtarının izi, son sırası.</summary>
 internal sealed record AlanOzeti(Guid Id, Guid Nesil, byte[]? Iz, long Son);
 
+/// <summary>Kişinin başkasıyla paylaştığı alan ve o andaki üye sayısı.</summary>
+internal sealed record OrtakOzeti(AlanOzeti Alan, int Uye);
+
 internal enum IslemSonucu
 {
     Tamam,
@@ -17,8 +20,8 @@ internal enum IslemSonucu
 internal sealed record YeniOturum(string Jeton, Guid Cihaz, bool Yeni, AlanOzeti Alan);
 
 /// <summary>
-/// Kişi, girişleri, telefonları ve kişisel alanı. Kişiyi açan, değiştiren ve silen işler tek kilitten geçer:
-/// aynı anda iki kişi açılmaz, silinen hesaba telefon eklenmez.
+/// Kişi, girişleri, telefonları ve alanları. Kişiyi açan, değiştiren ve silen işler tek kilitten geçer:
+/// aynı anda iki kişi açılmaz, silinen hesaba telefon eklenmez. Davet de aynı kilidi kullanır.
 /// </summary>
 internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider saat)
 {
@@ -93,7 +96,7 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
         return sahibi == kisi ? IslemSonucu.Tamam : IslemSonucu.Kullaniliyor;
     }
 
-    /// <summary>Kişiyi, kişisel alanını ve bütün değerlerini siler. Kişi yoksa bir şey yapmaz.</summary>
+    /// <summary>Kişiyi, üyesi olduğu alanları ve bütün değerlerini siler. Kişi yoksa bir şey yapmaz.</summary>
     public async Task SilAsync(Guid kisi, CancellationToken iptal)
     {
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
@@ -127,26 +130,42 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
         await using var komut = baglanti.Komut(
             "select a.id, a.nesil, a.iz, a.son_sira from alan a join uyelik u on u.alan = a.id where u.kisi = $1 and a.tur = 'kisisel'", kisi);
         await using var satir = await komut.ExecuteReaderAsync(iptal);
-        return await satir.ReadAsync(iptal)
-            ? new(satir.GetGuid(0), satir.GetGuid(1), satir.IsDBNull(2) ? null : satir.GetFieldValue<byte[]>(2), satir.GetInt64(3))
-            : null;
+        return await satir.ReadAsync(iptal) ? Oku(satir) : null;
     }
 
-    private static async Task SilAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)
+    public static async Task<List<OrtakOzeti>> OrtaklarAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)
     {
-        await baglanti.YazAsync("delete from alan a using uyelik u where u.alan = a.id and u.kisi = $1 and a.tur = 'kisisel'", [kisi], iptal);
-        await baglanti.YazAsync("delete from kisi where id = $1", [kisi], iptal);
+        var ortaklar = new List<OrtakOzeti>();
+        await using var komut = baglanti.Komut(
+            "select a.id, a.nesil, a.iz, a.son_sira, (select count(*)::int from uyelik where alan = a.id) " +
+            "from alan a join uyelik u on u.alan = a.id where u.kisi = $1 and a.tur = 'ortak'", kisi);
+        await using var satir = await komut.ExecuteReaderAsync(iptal);
+        while (await satir.ReadAsync(iptal))
+        {
+            ortaklar.Add(new(Oku(satir), satir.GetInt32(4)));
+        }
+
+        return ortaklar;
     }
 
-    private static async Task<Guid?> KisiBulAsync(NpgsqlConnection baglanti, string saglayici, byte[] ozet, CancellationToken iptal) =>
-        (Guid?)await baglanti.TekAsync("select kisi from giris where saglayici = $1 and ozet = $2", [saglayici, ozet], iptal);
-
-    private static async Task<NpgsqlTransaction> KilitleAsync(NpgsqlConnection baglanti, CancellationToken iptal)
+    public static async Task<NpgsqlTransaction> KilitleAsync(NpgsqlConnection baglanti, CancellationToken iptal)
     {
         var islem = await baglanti.BeginTransactionAsync(iptal);
         await baglanti.YazAsync("select pg_advisory_xact_lock($1)", [Kilit], iptal);
         return islem;
     }
+
+    private static AlanOzeti Oku(NpgsqlDataReader satir) =>
+        new(satir.GetGuid(0), satir.GetGuid(1), satir.IsDBNull(2) ? null : satir.GetFieldValue<byte[]>(2), satir.GetInt64(3));
+
+    private static async Task SilAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)
+    {
+        await baglanti.YazAsync("delete from alan a using uyelik u where u.alan = a.id and u.kisi = $1", [kisi], iptal);
+        await baglanti.YazAsync("delete from kisi where id = $1", [kisi], iptal);
+    }
+
+    private static async Task<Guid?> KisiBulAsync(NpgsqlConnection baglanti, string saglayici, byte[] ozet, CancellationToken iptal) =>
+        (Guid?)await baglanti.TekAsync("select kisi from giris where saglayici = $1 and ozet = $2", [saglayici, ozet], iptal);
 
     private async Task<bool> SayiHarcaAsync(NpgsqlConnection baglanti, string sayi, CancellationToken iptal) =>
         await baglanti.YazAsync("delete from giris_sayisi where ozet = $1 and bitis >= $2", [Giris.Jeton.Ozet(sayi), saat.GetUtcNow()], iptal) == 1;

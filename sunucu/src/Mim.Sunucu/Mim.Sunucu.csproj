@@ -7,6 +7,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Veri/goc/*.sql" LogicalName="goc/%(Filename)" />
     <EmbeddedResource Include="HesapSilme/*.html" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Birlikte/*.html;Birlikte/*.woff2" LogicalName="%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="Mim.Sunucu.Testleri" />
   </ItemGroup>
 </Project>

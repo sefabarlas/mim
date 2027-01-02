@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
@@ -282,7 +283,9 @@ void main() {
       // a eşitlemeden, b de aynı işi bitirir ve ilk o gönderir.
       ilerle();
       await b.gorevler.tamamla(g);
-      await b.birlestirici.isle(const [], tamKopya: false, sira: 1);
+      await b.birlestirici.isle(
+        kisisel: (gelen: const [], tamKopya: false, sira: 1),
+      );
       await b.gonder();
       await esitle();
       expect((await acik(a)).single.seriTarih, const Gun(2026, 12, 29));
@@ -489,7 +492,7 @@ void main() {
     ];
     // Eşitleme araya girip aynı kayıtları, adları değişmiş olarak getirdi.
     await a.vt.customStatement(
-      "INSERT INTO liste VALUES ('$ev', 'Yuva', 'cam', 1)",
+      "INSERT INTO liste VALUES ('$ev', 'Yuva', 'cam', 1, 0)",
     );
     await a.vt.customStatement("INSERT INTO etiket VALUES ('$x', 'y', 'gri')");
     await a.vt.customStatement(
@@ -558,6 +561,7 @@ void main() {
         .into(b.vt.yabancilar)
         .insert(
           YabanciKaydi(
+            ortak: false,
             kayit: yer.kayit,
             etiket: yer.etiket,
             zaman: yer.zaman,
@@ -565,9 +569,7 @@ void main() {
           ),
         );
     await b.yeniBirlestirici().isle(
-      const [],
-      tamKopya: false,
-      sira: (await b.hesap()).sira,
+      kisisel: (gelen: const [], tamKopya: false, sira: (await b.hesap()).sira),
     );
     expect((await b.gorevler.gorev(g).first)!.not, 'eski sürümden');
     expect(await b.vt.select(b.vt.yabancilar).get(), hasLength(1));
@@ -586,12 +588,16 @@ void main() {
     final ad = b.birlestirici.sifreleme.etiket('gorev', 'ad');
     bool adMi(SunucuDegeri d) => '${d.etiket}' == '$ad';
     await b.birlestirici.isle(
-      [...hepsi.where((d) => !adMi(d))],
-      tamKopya: true,
-      sira: 1,
+      kisisel: (
+        gelen: [...hepsi.where((d) => !adMi(d))],
+        tamKopya: true,
+        sira: 1,
+      ),
     );
     expect(await b.gorevler.hepsi().first, isEmpty);
-    await b.birlestirici.isle([...hepsi.where(adMi)], tamKopya: false, sira: 2);
+    await b.birlestirici.isle(
+      kisisel: (gelen: [...hepsi.where(adMi)], tamKopya: false, sira: 2),
+    );
     expect((await b.gorevler.hepsi().first).single.not, 'yarım yağlı');
   });
 
@@ -738,14 +744,14 @@ void main() {
       final gorulen = <String>{};
       var kac = 0;
       while (true) {
-        final p = await a.birlestirici.bekleyenler(enCok: 30);
+        final p = await a.birlestirici.bekleyenler(Yer.kisisel, enCok: 30);
         if (p == null) break;
         kac++;
         expect(p.degerler.length, lessThanOrEqualTo(30));
         final kayitlar = {for (final d in p.degerler) '${d.kayit}'};
         expect(kayitlar.intersection(gorulen), isEmpty);
         gorulen.addAll(kayitlar);
-        await a.birlestirici.gonderildi(p, const []);
+        await a.birlestirici.gonderildi(Yer.kisisel, p, const []);
       }
       expect(gorulen, hasLength(41));
       expect(kac, greaterThan(5));
@@ -753,15 +759,15 @@ void main() {
 
     test('yinelenince aynı baytlar gider', () async {
       final g = (await a.gorevler.ekle(const Cozum(ad: 'süt'))).kimlik;
-      final p1 = (await a.birlestirici.bekleyenler())!;
-      final p2 = (await a.birlestirici.bekleyenler())!;
+      final p1 = (await a.birlestirici.bekleyenler(Yer.kisisel))!;
+      final p2 = (await a.birlestirici.bekleyenler(Yer.kisisel))!;
       expect(
         [for (final d in p2.degerler) '${d.veri}'],
         [for (final d in p1.degerler) '${d.veri}'],
       );
       ilerle();
       await a.gorevler.guncelle(g, ad: 'yoğurt');
-      final p3 = (await a.birlestirici.bekleyenler())!;
+      final p3 = (await a.birlestirici.bekleyenler(Yer.kisisel))!;
       expect(
         {for (final d in p3.degerler) '${d.veri}'}
             .intersection({for (final d in p1.degerler) '${d.veri}'}),
@@ -800,7 +806,7 @@ void main() {
 
       // Küçük paketlerde de.
       await a.gorevler.ekle(const Cozum(ad: 'üçüncü'));
-      final p = await a.birlestirici.bekleyenler(enCok: 1);
+      final p = await a.birlestirici.bekleyenler(Yer.kisisel, enCok: 1);
       expect(p?.degerler, isNotEmpty);
 
       // Sınırdaki not gider.
@@ -817,7 +823,7 @@ void main() {
       await a.gonder();
       fail('geçti');
     } on SaatIleri catch (h) {
-      await a.birlestirici.saatiDuzelt(h.enIleri);
+      await a.birlestirici.saatiDuzelt(Yer.kisisel, h.enIleri);
     }
     await esitle();
     expect((await b.gorevler.hepsi().first).single.ad, 'süt');

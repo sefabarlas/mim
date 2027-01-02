@@ -6,6 +6,9 @@ import 'package:mim/features/arama/presentation/arama_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_bildirim_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_gun_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
+import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_ekrani.dart';
+import 'package:mim/features/birlikte/presentation/davet_ekrani.dart';
 import 'package:mim/features/bugun/presentation/bugun_ekrani.dart';
 import 'package:mim/features/cop/presentation/cop_ekrani.dart';
 import 'package:mim/features/gelen_kutusu/presentation/gelen_kutusu_ekrani.dart';
@@ -42,6 +45,22 @@ final yonlendirmeSaglayici = Provider<GoRouter>((ref) {
           key: durum.pageKey,
           child: ListeEkrani(kimlik: durum.pathParameters['kimlik']!),
         ),
+      ),
+      for (final yol in ['/birlikte', '/liste/:kimlik/birlikte'])
+        GoRoute(
+          path: yol,
+          redirect: (_, _) =>
+              ref.read(birlikteSaglayici) == null ? '/listeler' : null,
+          pageBuilder: (_, durum) => MaterialPage(
+            key: durum.pageKey,
+            child: BirlikteEkrani(liste: durum.pathParameters['kimlik']),
+          ),
+        ),
+      GoRoute(
+        path: '/davet',
+        redirect: (_, _) => ref.read(birlikteSaglayici) == null ? '/' : null,
+        pageBuilder: (_, durum) =>
+            MaterialPage(key: durum.pageKey, child: const DavetEkrani()),
       ),
       GoRoute(
         path: '/etiket/:kimlik',

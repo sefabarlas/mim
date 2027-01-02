@@ -65,6 +65,12 @@ final listelerSaglayici = StreamProvider<List<ListeOzeti>>(
   (ref) => ref.watch(listeDeposuSaglayici).listeler(),
 );
 
+/// Kimliği verilen liste; ortaklıktan çıkıp kimlik değiştirse de izlenir.
+// ignore: specify_nonobvious_property_types
+final listeSaglayici = StreamProvider.autoDispose.family<ListeOzeti?, String>(
+  (ref, kimlik) => ref.watch(listeDeposuSaglayici).liste(kimlik),
+);
+
 /// Bütün etiketler.
 final etiketlerSaglayici = StreamProvider<List<Etiket>>(
   (ref) => ref.watch(listeDeposuSaglayici).etiketler(),

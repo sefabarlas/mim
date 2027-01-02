@@ -50,7 +50,8 @@ void main() {
     expect(jsonDecode(dartAyari.readAsStringSync()), tamam);
     expect(
       iphoneAyari.readAsStringSync(),
-      'MIM_GOOGLE_DONUS = com.googleusercontent.apps.1-iphone\n',
+      'MIM_GOOGLE_DONUS = com.googleusercontent.apps.1-iphone\n'
+      'MIM_DAVET_SUNUCUSU = mim.ornek.test\n',
     );
     // Değerler ekrana yazılmaz.
     for (final d in tamam.values) {
@@ -107,5 +108,6 @@ void main() {
       satirlar,
       contains('::add-mask::com.googleusercontent.apps.1-iphone'),
     );
+    expect(satirlar, contains('::add-mask::mim.ornek.test'));
   });
 }

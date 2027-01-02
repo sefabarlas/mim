@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/shared/geri_alma.dart';
 
@@ -15,12 +16,13 @@ class AltGorevDeposu extends Depo {
   /// eklemez.
   Future<String?> ekle(String gorev, String ad) => islem(() async {
     final temiz = ad.trim();
-    if (temiz.isEmpty || !await _gorevVar(gorev)) return null;
+    final ana = await _gorev(gorev);
+    if (temiz.isEmpty || ana == null) return null;
     final kayit = AltGorevKaydi(
       kimlik: kimlikUret(),
-      gorev: gorev,
+      gorev: ana,
       ad: temiz,
-      sira: ((await _kardesler(gorev)).lastOrNull?.sira ?? 0) + 1,
+      sira: ((await _kardesler(ana)).lastOrNull?.sira ?? 0) + 1,
     );
     await vt.into(vt.altGorevler).insert(kayit);
     await kaydet(_tur, kayit.kimlik, ['gorev', 'ad', 'sira']);
@@ -33,7 +35,7 @@ class AltGorevDeposu extends Depo {
     final temiz = ad.trim();
     if (eski == null || temiz.isEmpty || temiz == eski.ad) return;
     await vt.update(vt.altGorevler).replace(eski.copyWith(ad: temiz));
-    await kaydet(_tur, kimlik, ['ad']);
+    await kaydet(_tur, eski.kimlik, ['ad']);
   });
 
   /// Bitti işaretini koyar veya kaldırır.
@@ -46,7 +48,7 @@ class AltGorevDeposu extends Depo {
             .replace(
               eski.copyWith(tamamlanma: Value(tamam ? simdi().toUtc() : null)),
             );
-        await kaydet(_tur, kimlik, ['tamamlanma']);
+        await kaydet(_tur, eski.kimlik, ['tamamlanma']);
       });
 
   /// Görevin içinde [yer]. sıraya taşır; ilk yer sıfırdır.
@@ -56,7 +58,7 @@ class AltGorevDeposu extends Depo {
     final eski = await _kardesler(a.gorev);
     final yeni = [
       for (final k in eski)
-        if (k.kimlik != kimlik) k,
+        if (k.kimlik != a.kimlik) k,
     ]..insert(yer, a);
     for (final (i, k) in yeni.indexed) {
       final sira = eski[i].sira;
@@ -70,15 +72,17 @@ class AltGorevDeposu extends Depo {
   Future<GeriAlma?> sil(String kimlik) => islem(() async {
     final eski = await _oku(kimlik);
     if (eski == null) return null;
+    final yer = await vt.yeri(_tur, eski.kimlik);
     await (vt.delete(
       vt.altGorevler,
-    )..where((a) => a.kimlik.equals(kimlik))).go();
-    await kaldirildi(_tur, kimlik);
+    )..where((a) => a.kimlik.equals(eski.kimlik))).go();
+    await kaldirildi(_tur, eski.kimlik, yer: yer);
     return birKez(() async {
       // Başka telefon onu geri getirmiş veya görevi silmiş olabilir.
-      if (await _oku(kimlik) != null || !await _gorevVar(eski.gorev)) return;
-      await vt.into(vt.altGorevler).insert(eski);
-      await kaydet(_tur, kimlik, [
+      final ana = await _gorev(eski.gorev);
+      if (await _oku(eski.kimlik) != null || ana == null) return;
+      await vt.into(vt.altGorevler).insert(eski.copyWith(gorev: ana));
+      await kaydet(_tur, eski.kimlik, [
         'gorev',
         'ad',
         'sira',
@@ -87,9 +91,12 @@ class AltGorevDeposu extends Depo {
     });
   });
 
-  Future<AltGorevKaydi?> _oku(String kimlik) => (vt.select(
-    vt.altGorevler,
-  )..where((a) => a.kimlik.equals(kimlik))).getSingleOrNull();
+  Future<AltGorevKaydi?> _oku(String kimlik) => vt.izleyerek(
+    kimlik,
+    (k) => (vt.select(
+      vt.altGorevler,
+    )..where((a) => a.kimlik.equals(k))).getSingleOrNull(),
+  );
 
   Future<List<AltGorevKaydi>> _kardesler(String gorev) =>
       (vt.select(vt.altGorevler)
@@ -100,10 +107,9 @@ class AltGorevDeposu extends Depo {
             ]))
           .get();
 
-  Future<bool> _gorevVar(String kimlik) async {
-    final g = await (vt.select(
-      vt.gorevler,
-    )..where((g) => g.kimlik.equals(kimlik))).getSingleOrNull();
-    return g != null && g.silinme == null;
+  /// Görevin bugünkü kimliği; yoksa veya çöpteyse `null`.
+  Future<String?> _gorev(String kimlik) async {
+    final g = await gorevBul(kimlik);
+    return g?.silinme == null ? g?.kimlik : null;
   }
 }

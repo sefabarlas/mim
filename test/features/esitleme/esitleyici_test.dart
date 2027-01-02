@@ -289,7 +289,7 @@ void main() {
     await b.esitle();
     a.baglanti.istekler.clear();
     expect(await a.esitleyici.esitle(), isA<Olmadi>());
-    expect(a.baglanti.istekler, ['oku']);
+    expect(a.baglanti.istekler, ['oku', 'ben']);
     expect(await adlar(a), ['yeni', 'öbür']);
     a.baglanti.yazmaHatasi = null;
     ilerle(const Duration(minutes: 15));

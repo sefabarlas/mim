@@ -6,6 +6,7 @@ import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
+import 'package:mim/shared/paylasim.dart';
 
 import 'sahte_ses.dart';
 import 'sahte_yedek.dart';
@@ -16,6 +17,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   new({Map<Izin, bool>? ayarlar, this.kapasite = 390, SahteYedekKlasoru? yedek})
     : ayarlar = ayarlar ?? {for (final i in Izin.values) i: true},
       yedek = yedek ?? SahteYedekKlasoru();
+
+  /// Paylaşma penceresi.
+  final paylasim = SahtePaylasim();
 
   final Map<Izin, bool> ayarlar;
 
@@ -223,5 +227,20 @@ class SahteHizliErisim implements HizliErisim {
     final istek = bekleyen;
     bekleyen = null;
     return istek;
+  }
+}
+
+/// Bellekteki paylaşma penceresi.
+class SahtePaylasim implements Paylasim {
+  /// Pencerenin açıldığı metinler, sırasıyla.
+  final metinler = <String>[];
+
+  /// Pencere açılamasın.
+  bool bozuk = false;
+
+  @override
+  Future<void> ac(String metin) async {
+    if (bozuk) throw StateError(metin);
+    metinler.add(metin);
   }
 }

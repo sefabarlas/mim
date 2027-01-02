@@ -110,7 +110,12 @@ final class Etiket {
 /// Kullanıcının açtığı liste.
 final class Liste {
   /// Listeyi kurar.
-  const new({required this.kimlik, required this.ad, required this.renk});
+  const new({
+    required this.kimlik,
+    required this.ad,
+    required this.renk,
+    this.ortak = false,
+  });
 
   /// UUID v7.
   final String kimlik;
@@ -120,6 +125,9 @@ final class Liste {
 
   /// Noktasının rengi.
   final Renk renk;
+
+  /// Birlikte mi kullanılıyor.
+  final bool ortak;
 }
 
 /// Görevin bir adımı; tarihi ve önceliği yoktur.

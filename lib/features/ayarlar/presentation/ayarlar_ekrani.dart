@@ -8,6 +8,9 @@ import 'package:mim/app/hazirlik.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/ayarlar/presentation/ayar_yaz.dart';
+import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
+import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_metinleri.dart';
 import 'package:mim/features/cop/data/cop_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
 import 'package:mim/features/hatirlatma/presentation/hatirlatma_kontrolu.dart';
@@ -18,6 +21,7 @@ import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
 import 'package:mim/features/yedek/presentation/yedek_metinleri.dart';
 import 'package:mim/shared/bilesenler/alt_ekran.dart';
 import 'package:mim/shared/bilesenler/ayar_satiri.dart';
+import 'package:mim/shared/bilesenler/ortak_isareti.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
@@ -99,6 +103,14 @@ class AyarlarEkrani extends ConsumerWidget {
                       null => null,
                     },
                     onBas: () => unawaited(context.push('/hesap')),
+                  ),
+                if (ref.watch(birlikteBilgisiSaglayici).value case final b?
+                    when b is! Yalniz)
+                  AyarSatiri(
+                    ikon: OrtakIsareti.simge,
+                    ad: 'Birlikte',
+                    deger: birlikteDegeri(b),
+                    onBas: () => unawaited(context.push('/birlikte')),
                   ),
                 AyarSatiri(
                   ikon: LucideIcons300.folder,

@@ -31,7 +31,8 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         await Task.WhenAll(Goc.UygulaAsync(kaynak, Iptal), Goc.UygulaAsync(kaynak, Iptal));
         await Goc.UygulaAsync(kaynak, Iptal);
         await using var komut = kaynak.CreateCommand("select count(*) from goc");
-        Assert.Equal(1L, await komut.ExecuteScalarAsync(Iptal));
+        var gocler = typeof(Goc).Assembly.GetManifestResourceNames().LongCount(g => g.StartsWith("goc/", StringComparison.Ordinal));
+        Assert.Equal(gocler, await komut.ExecuteScalarAsync(Iptal));
     }
 
     [Theory]
@@ -43,6 +44,8 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     [InlineData("MIM_YENI_KAYIT", "belki")]
     [InlineData("MIM_GOOGLE_WEB_ISTEMCISI", "listede-olmayan")]
     [InlineData("MIM_VEKIL_AGI", "caddy")]
+    [InlineData("MIM_APPLE_UYGULAMASI", "com.sefabarlas.mim")]
+    [InlineData("MIM_ANDROID_IMZASI", "AB:CD")]
     [InlineData("MIM_EN_AZ_SURUM", "bir")]
     public void EksikAyarlaAcilmaz(string ad, string? deger)
     {

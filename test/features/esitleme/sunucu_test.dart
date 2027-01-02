@@ -5,6 +5,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
+
+import '../../yardimci/davet_denemesi.dart';
 
 void main() {
   late HttpServer karsi;
@@ -79,7 +82,7 @@ void main() {
     final i = istekler.single;
     expect(i.yol, '/v1/alan/$alan/degisiklik?nesil=$nesil&sonra=7&tam=20');
     expect(i.bas.value('authorization'), 'Bearer gizli-jeton');
-    expect(i.bas.value('x-mim-surum'), '1');
+    expect(i.bas.value('x-mim-surum'), '2');
   });
 
   test('yazar: değer, silme ve canlandırma sözleşmedeki gibi', () async {
@@ -142,6 +145,8 @@ void main() {
     });
     final ben = await kur().ben();
     expect(ben.girisler, {Saglayici.apple, Saglayici.google});
+    // Ortak listeyi tanımayan sunucu alanı hiç yazmaz.
+    expect(ben.ortaklar, isEmpty);
     expect(
       (ben.cihazlar.first.bu, ben.cihazlar.first.sonEsitleme),
       (true, DateTime.fromMillisecondsSinceEpoch(1000, isUtc: true)),
@@ -161,6 +166,77 @@ void main() {
     json(200, alanJson);
     expect((await s.sifirla(alan, nesil: nesil)).nesil, nesil);
     expect(istekler.last.g, {'nesil': nesil});
+  });
+
+  group('ortak alan', () {
+    test('istekler sözleşmedeki gibi', () async {
+      final anahtar = Sifreleme.yeniAnahtar();
+      final (:gizli, :istek) = await ornekDavet(anahtar);
+      final davet = {
+        'no': istek.no,
+        'kanitOzeti': _metin(istek.kanitOzeti),
+        'sarili': _metin(istek.sarili),
+        'onizleme': _metin(istek.onizleme),
+      };
+      final s = kur();
+      json(200, {'alan': alanJson});
+      expect((await s.alanAc(alan, iz: iz, davet: istek)).nesil, nesil);
+      expect((await s.davetKatil(istek.no, kanit: gizli.kanit)).id, alan);
+      json(200, {
+        'sarili': davet['sarili'],
+        'onizleme': davet['onizleme'],
+        'bitis': 1000,
+      });
+      final b = await s.davetBak(istek.no, kanit: gizli.kanit);
+      expect(b.sarili, istek.sarili);
+      expect(b.onizleme, istek.onizleme);
+      expect(b.bitis, DateTime.fromMillisecondsSinceEpoch(1000, isUtc: true));
+      json(204, null);
+      await s.davetYenile(alan, istek);
+      await s.davetIptal(alan);
+      await s.alanSil(alan);
+
+      final kanit = {'kanit': _metin(gizli.kanit)};
+      expect(
+        [
+          for (final i in istekler) ['${i.yontem} ${i.yol}', i.g],
+        ],
+        [
+          [
+            'POST /v1/alan',
+            {'alan': alan, 'iz': _metin(iz), 'davet': davet},
+          ],
+          ['POST /v1/davet/${istek.no}/katil', kanit],
+          ['POST /v1/davet/${istek.no}/bak', kanit],
+          ['POST /v1/alan/$alan/davet', davet],
+          ['DELETE /v1/alan/$alan/davet', null],
+          ['DELETE /v1/alan/$alan', null],
+        ],
+      );
+
+      // Ne gizli ne ortak anahtar telefondan çıkar.
+      for (final i in istekler) {
+        final giden = '${i.yol}\n${i.bas}\n${jsonEncode(i.g)}';
+        for (final sakli in [gizli.baytlar, anahtar]) {
+          expect(giden, isNot(contains(_metin(sakli))));
+          expect(giden, isNot(contains(base64.encode(sakli))));
+          expect(giden, isNot(contains(_hex(sakli))));
+        }
+      }
+    });
+
+    test('hesaptaki ortak alan ve üye sayısı okunur', () async {
+      json(200, {
+        'girisler': <String>[],
+        'cihazlar': <Object>[],
+        'alan': alanJson,
+        'ortaklar': [
+          {'alan': alanJson, 'uye': 2},
+        ],
+      });
+      final o = (await kur().ben()).ortaklar.single;
+      expect((o.alan.id, o.uye), (alan, 2));
+    });
   });
 
   for (final (durum, govde, tur) in <(int, Map<String, Object?>, Matcher)>[
@@ -187,6 +263,10 @@ void main() {
       {'kod': 'saat_ileri', 'simdi': 42},
       isA<SaatIleri>().having((h) => h.simdi, 'simdi', 42),
     ),
+    (404, {'kod': 'davet_yok'}, isA<DavetYok>()),
+    (409, {'kod': 'kendi_davetin'}, isA<KendiDavetin>()),
+    (409, {'kod': 'zaten_birlikte'}, isA<ZatenBirlikte>()),
+    (409, {'kod': 'katildi'}, isA<Katildi>()),
     (413, {'kod': 'cok_buyuk'}, isA<CokBuyuk>()),
     (413, {'kod': 'alan_dolu'}, isA<AlanDolu>()),
     (426, {'kod': 'guncelle'}, isA<Guncelle>()),
@@ -271,5 +351,7 @@ final Matcher _ulasilamadi = isA<Ulasilamadi>().having(
   isFalse,
 );
 Duration _sn(int s) => Duration(seconds: s);
-String _b(int ilk) =>
-    base64Url.encode(Uint8List(16)..[0] = ilk).replaceAll('=', '');
+String _b(int ilk) => _metin(Uint8List(16)..[0] = ilk);
+String _metin(Uint8List b) => base64Url.encode(b).replaceAll('=', '');
+String _hex(Uint8List b) =>
+    [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();

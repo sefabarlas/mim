@@ -332,6 +332,9 @@ Widget _ekran(
         (liste: _kisisel, acik: 3),
       ]),
     ),
+    for (final (liste, acik) in [(_ev, 6), (_kisisel, 3)])
+      listeSaglayici(liste.kimlik)
+          .overrideWithValue(AsyncData((liste: liste, acik: acik))),
     etiketlerSaglayici.overrideWithValue(
       const AsyncData([_alisveris, _fatura, _isEtiketi, _telefon]),
     ),

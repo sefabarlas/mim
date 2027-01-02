@@ -16,16 +16,22 @@ Widget telefonCikarOnayi(String ad) => OnaySayfasi(
   tehlike: true,
 );
 
-/// "Hesap silinsin mi?"
-Widget hesapSilOnayi() => const OnaySayfasi(
+/// "Hesap silinsin mi?" [birlikte], ortak liste kullanılıyorsa verilir.
+Widget hesapSilOnayi({bool birlikte = false}) => OnaySayfasi(
   soru: 'Hesap silinsin mi?',
   metinler: [
-    TextSpan(
+    const TextSpan(
       text:
           'Sunucudaki kopya silinir ve telefonların artık eşitlenmez. Bu '
           'işlem geri alınamaz.',
     ),
-    TextSpan(text: 'Görevlerin telefonlarında kalır.'),
+    const TextSpan(text: 'Görevlerin telefonlarında kalır.'),
+    if (birlikte)
+      const TextSpan(
+        text:
+            'Birlikte kullanım da biter; ortak listeler iki telefonda kişisel '
+            'olarak kalır.',
+      ),
   ],
   eylem: 'Hesabı sil',
   tehlike: true,

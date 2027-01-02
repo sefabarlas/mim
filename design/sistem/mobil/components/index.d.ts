@@ -9,8 +9,8 @@ export interface AddButtonProps {}
 export interface TaskRingProps { durum?: 'bos' | 'bekliyor' | 'tamam'; boy?: number }
 export interface TagLabelProps { ad: string; renk?: Renk }
 export interface PriorityMarkProps { duzey: Oncelik; yalniz?: boolean }
-export interface TaskItemProps { ad: string; zaman?: string; durum?: 'bos' | 'bekliyor' | 'tamam'; geciken?: boolean; tekrar?: string; alt?: string; oncelik?: Oncelik; liste?: string; etiketler?: TagLabelProps[] }
-export interface FocusTaskProps { ust: string; ad: string; alt?: string; durum?: 'bekliyor'; eylemler?: string[]; oturuyor?: boolean }
+export interface TaskItemProps { ad: string; zaman?: string; durum?: 'bos' | 'bekliyor' | 'tamam'; geciken?: boolean; tekrar?: string; alt?: string; oncelik?: Oncelik; liste?: string; ortak?: boolean; etiketler?: TagLabelProps[] }
+export interface FocusTaskProps { ust: string; ad: string; alt?: string; ortak?: boolean; durum?: 'bekliyor'; eylemler?: string[]; oturuyor?: boolean }
 export interface SubtaskItemProps { ad: string; tamam?: boolean }
 export interface ChipProps { ad: string; ikon?: string; sil?: boolean; bos?: boolean; secili?: boolean }
 export interface QuickAddProps { parcalar?: (string | { mim: string })[]; cipler?: ChipProps[]; secenekler?: ('zaman' | 'liste' | 'etiket' | 'oncelik')[]; dinliyor?: boolean; ses?: boolean; klavyesiz?: boolean; yeniden?: boolean; mesaj?: string; eylem?: string }

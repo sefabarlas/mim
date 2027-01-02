@@ -3,7 +3,8 @@
 # durmaz: MIM_HESAP_AYARI (GitHub gizli değeri) veya ~/Mim-imza/uygulama.json.
 # Ürettikleri de depoya girmez:
 #   hesap.json                    flutter … --dart-define-from-file=hesap.json
-#   ios/Flutter/Hesap.xcconfig    iPhone'da Google girişinin dönüş adresi
+#   ios/Flutter/Hesap.xcconfig    iPhone'da Google girişinin dönüş adresi ve
+#                                 davet bağlantısının sunucusu
 # Kaynak yoksa Mim hesapsız derlenir; --zorunlu ise düşer. Ayrıntı:
 # docs/kurulum.md
 set -euo pipefail
@@ -41,14 +42,16 @@ ayar=$(printf '%s' "$ham" | jq -e '
 
 iphone=$(printf '%s' "$ayar" | jq -r .MIM_GOOGLE_IPHONE)
 donus=com.googleusercontent.apps.${iphone%.apps.googleusercontent.com}
+sunucu=$(printf '%s' "$ayar" | jq -r '.MIM_SUNUCU | sub("^https://"; "") | sub(":[0-9]+$"; "")')
 
 # Depo herkese açık: iş akışının günlüğü de öyledir.
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
   printf '%s' "$ayar" | jq -r 'to_entries[] |
     "::add-mask::\(.value)", "::add-mask::\("\(.key)=\(.value)" | @base64)"'
   echo "::add-mask::$donus"
+  echo "::add-mask::$sunucu"
 fi
 
 printf '%s\n' "$ayar" > "$DART"
-printf 'MIM_GOOGLE_DONUS = %s\n' "$donus" > "$IPHONE"
+printf 'MIM_GOOGLE_DONUS = %s\nMIM_DAVET_SUNUCUSU = %s\n' "$donus" "$sunucu" > "$IPHONE"
 echo "Hesap ayarı hazır."

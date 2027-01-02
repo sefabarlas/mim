@@ -1,3 +1,4 @@
+using Mim.Sunucu.Ben;
 using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
@@ -7,11 +8,29 @@ namespace Mim.Sunucu.Esitleme;
 
 internal static class EsitlemeUclari
 {
+    /// <summary>Ortak alanı bilen ilk sözleşme sürümü.</summary>
+    private const int OrtakSurumu = 2;
+
     private static readonly TimeSpan SonEsitlemeAraligi = TimeSpan.FromMinutes(1);
 
     public static void EsitlemeUclariniEkle(this IEndpointRouteBuilder yollar)
     {
         var grup = yollar.MapGroup("/alan/{a}");
+        grup.AddEndpointFilter(async (baglam, sonraki) =>
+        {
+            // Eski uygulama ortak alana taşınan işi silinmiş sanır; güncellenene kadar eşitlemesi durur.
+            if (Sinirlar.Surum(baglam.HttpContext) < OrtakSurumu && Jeton.Oturum(baglam.HttpContext) is { } oturum)
+            {
+                await using var baglanti = await baglam.HttpContext.RequestServices.GetRequiredService<NpgsqlDataSource>()
+                    .OpenConnectionAsync(baglam.HttpContext.RequestAborted);
+                if ((await Hesap.OrtaklarAsync(baglanti, oturum.Kisi, baglam.HttpContext.RequestAborted)).Count > 0)
+                {
+                    return Hata.Guncelle;
+                }
+            }
+
+            return await sonraki(baglam);
+        });
         grup.AddEndpointFilter(async (baglam, sonraki) =>
         {
             var sonuc = await sonraki(baglam);
