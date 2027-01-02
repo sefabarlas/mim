@@ -11,9 +11,12 @@ import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/ayarlar/presentation/gun_saat_sayfasi.dart';
+import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
+import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
 import 'package:mim/features/cop/presentation/cop_ekrani.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/gorev/presentation/duzenle_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
@@ -36,13 +39,15 @@ final _simdi = DateTime(2026, 12, 24, 15, 5);
 const _bugun = Gun(2026, 12, 24);
 
 class _HazirTaslak extends TaslakDenetimi {
-  new(this._metin, this._liste, {required this._sesli});
+  new(this._metin, this._liste, this._kim, {required this._sesli});
   final String _metin;
   final String? _liste;
+  final Kisi? _kim;
   final bool _sesli;
 
   @override
-  Taslak build() => Taslak(metin: _metin, liste: _liste, sesli: _sesli);
+  Taslak build() =>
+      Taslak(metin: _metin, liste: _liste, kim: _kim, sesli: _sesli);
 }
 
 class _HazirDinleme extends DinlemeDenetimi {
@@ -58,13 +63,18 @@ class _HazirDinleme extends DinlemeDenetimi {
 }
 
 const _ev = Liste(kimlik: 'l1', ad: 'Ev', renk: Renk.cam);
+const _ortak = Liste(kimlik: 'l4', ad: 'Ev', renk: Renk.cam, ortak: true);
 
-final List<Override> _kayitlar = [
+List<Override> _kayitlar({Liste? ek}) => [
   listelerSaglayici.overrideWithValue(
-    const AsyncData([
-      (liste: _ev, acik: 6),
-      (liste: Liste(kimlik: 'l2', ad: 'İş', renk: Renk.gok), acik: 4),
-      (liste: Liste(kimlik: 'l3', ad: 'Kişisel', renk: Renk.mor), acik: 3),
+    AsyncData([
+      const (liste: _ev, acik: 6),
+      const (liste: Liste(kimlik: 'l2', ad: 'İş', renk: Renk.gok), acik: 4),
+      const (
+        liste: Liste(kimlik: 'l3', ad: 'Kişisel', renk: Renk.mor),
+        acik: 3,
+      ),
+      if (ek != null) (liste: ek, acik: 6),
     ]),
   ),
   etiketlerSaglayici.overrideWithValue(
@@ -80,6 +90,7 @@ final List<Override> _kayitlar = [
 Widget _yazma(
   String metin, {
   String? liste,
+  Kisi? kim,
   DinlemeHali ses = DinlemeHali.bos,
 }) => ProviderScope(
   overrides: [
@@ -88,9 +99,12 @@ Widget _yazma(
     mikrofonVarSaglayici.overrideWithValue(true),
     dinlemeSaglayici.overrideWith(() => _HazirDinleme(ses)),
     taslakSaglayici.overrideWith(
-      () => _HazirTaslak(metin, liste, sesli: ses != DinlemeHali.bos),
+      () => _HazirTaslak(metin, liste, kim, sesli: ses != DinlemeHali.bos),
     ),
-    ..._kayitlar,
+    birlikteBilgisiSaglayici.overrideWithValue(
+      const AsyncData(Birlikte('Ayşe', yeni: false)),
+    ),
+    ..._kayitlar(ek: _ortak),
   ],
   child: const HizliEkleme(),
 );
@@ -143,6 +157,10 @@ Future<void> main() async {
     _yazma('pazartesi sunumu hazırla #iş !yüksek'),
     _yazma('bisiklet kaskı al'),
     _yazma('yarın ampulü değiştir', liste: _ev.kimlik),
+  ]);
+  await _golden('hizli_ekleme_kim', [
+    _yazma('eczaneden ilacı al 18’de', liste: _ortak.kimlik),
+    _yazma('eczaneden ilacı al 18’de', liste: _ortak.kimlik, kim: Kisi.karsi),
   ]);
   const soz = 'yarın akşam sekizde annemi ara';
   await _golden('hizli_ekleme_ses', [
@@ -225,11 +243,11 @@ Future<void> main() async {
   ]);
   final secim = [
     ProviderScope(
-      overrides: _kayitlar,
+      overrides: _kayitlar(),
       child: _sayfa(ListeSayfasi(secili: _ev.kimlik)),
     ),
     ProviderScope(
-      overrides: _kayitlar,
+      overrides: _kayitlar(),
       child: _sayfa(const EtiketSayfasi(secili: ['alışveriş'])),
     ),
   ];

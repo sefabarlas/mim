@@ -20,6 +20,15 @@ final ortakYazisiSaglayici = Provider<String?>((ref) {
   );
 });
 
+/// Karşıdakinin, işi kimin yapacağı yazarken geçen adı; karşı tarafta kimse
+/// yokken `null`.
+final karsiAdiSaglayici = Provider<String?>(
+  (ref) => switch (ref.watch(birlikteBilgisiSaglayici).value) {
+    Birlikte(:final ad) => ad ?? 'Öbür kişi',
+    _ => null,
+  },
+);
+
 /// Ortak listedeki işin yanındaki iki kişi simgesinin okunuşu. Karşı tarafta
 /// kimse yokken `null`: simge "öbür telefonda da görünür" demektir.
 final ortakIsaretiSaglayici = Provider<String?>(

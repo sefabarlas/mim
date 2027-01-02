@@ -22,7 +22,7 @@ Bu planın sonunda ortak bir işin kimde olduğu bellidir: bir kişiye verirsin,
 | `alindi` | Verilen işte Aldım’a bastı | “Ayşe aldı” |
 | `kendi` | Belli olmayan işi üstlendi veya kendini seçti | “Ayşe aldı” |
 
-- Karşıdakindeki iş Bugün’de, Yaklaşan’da, widget’ta, sabah özetinde ve gün sonu sayısında yoktur, hatırlatmaz. Listesinde, aramada ve Tamamlananlar’da vardır.
+- Karşıdakindeki iş Bugün’de, Yaklaşan’da, haftalık bakışta, widget’ta, sabah özetinde ve gün sonu sayısında yoktur, hatırlatmaz. Listesinde, aramada ve Tamamlananlar’da vardır.
 - Karşıdaki daha katılmadıysa seçim çıkmaz. Kişisele dönen işte kim yapacağı kalkar.
 - Tekrarlayan işin sonraki seferi aynı kişide, aynı hâlde açılır.
 
@@ -89,22 +89,22 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 
 ### Görev 3: Telefondaki veri
 
-- [ ] Şema 7: `gorev.yapacak`, `gonderilen_hal`, `ulasma`, `ortaklik.ulastirilan`; geçiş testi
-- [ ] `yapacak` eşitlenen ortak alan; yedeğe girer, kişiselde boşalır
+- [x] Şema 7: `gorev.yapacak`, `gonderilen_hal`, `ulasma`, `ortaklik.ulastirilan`; geçiş testi
+- [x] `yapacak` eşitlenen ortak alan; yedeğe girer, kişiselde boşalır
 
 ### Görev 4: Kimde olduğu
 
-- [ ] `yapacakSec`, `aldim`; süzgeçler; sonraki sefer; geri alma
-- [ ] Haberin farktan çıkması, bütün tablo
+- [x] `yapacakSec`, `aldim`; süzgeçler; sonraki sefer; geri alma
+- [x] Haberin farktan çıkması, bütün tablo
 
 ### Görev 5: Eşitleme
 
-- [ ] Gönderirken bildirimler, `ulasma`; okurken `ulasti`; hatırlatma kurulduktan sonra onay
+- [x] Gönderirken bildirimler, `ulasma`; okurken `ulasti`; hatırlatma kurulduktan sonra onay
 - [ ] Gerçek sunucuyla ve rastgele denemede kim yapacak
 
 ### Görev 6: Ekranların kodu
 
-- [ ] Görev ekranı, yazma alanı, satırlar, Ayarlar; golden
+- [x] Görev ekranı, yazma alanı, satırlar, Ayarlar; golden
 
 ### Görev 7: Android
 

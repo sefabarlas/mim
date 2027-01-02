@@ -81,6 +81,8 @@ class UyariSeridi extends StatelessWidget {
                       style: TextButton.styleFrom(
                         foregroundColor: r.metinIsaret,
                         padding: EdgeInsets.zero,
+                        // Kısa düğme de metnin hizasında başlar.
+                        alignment: AlignmentDirectional.centerStart,
                         textStyle: kalin.copyWith(
                           fontSize: MimYazi.ikincil.fontSize,
                           decoration: TextDecoration.underline,

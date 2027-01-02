@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/ayarlar/presentation/ayar_yaz.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
 import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
 import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
@@ -382,6 +384,13 @@ class KisiEkrani extends ConsumerWidget {
     if (yol?.isCurrent ?? false) gezgin.pop();
   }
 
+  /// Sunucu kapalı haberi görünmeden iletir; hemen söylenir.
+  Future<void> _haberler(BuildContext context, WidgetRef ref, bool acik) async {
+    final hesap = ref.read(hesapSaglayici);
+    await ayarYaz(context, ref, (depo) => depo.yaz(Ayar.haberler, acik: acik));
+    await hesap?.adresiBildir();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ikincil = MimYazi.ikincil.copyWith(
@@ -464,6 +473,17 @@ class KisiEkrani extends ConsumerWidget {
                         ),
                       ),
                     ),
+                  ),
+                ],
+              ),
+              AyarBolumu(
+                ad: 'Bildirimler',
+                satirlar: [
+                  AnahtarSatiri(
+                    ad: 'Alındı ve bitti haberleri',
+                    aciklama: 'Verdiğin işten haber gelir, ses çıkarmaz',
+                    acik: tercihleriIzle(ref).haberler,
+                    onDegis: (acik) => unawaited(_haberler(context, ref, acik)),
                   ),
                 ],
               ),

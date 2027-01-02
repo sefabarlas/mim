@@ -20,6 +20,9 @@ enum IsaretTuru {
 
   /// Liste; yazılandan tanınmaz, yalnız elle seçilir.
   liste,
+
+  /// Kim yapacak; yazılandan tanınmaz, yalnız elle seçilir.
+  kim,
 }
 
 /// Yazılan metinde tanınan aralık; `metin`, `bas` ile `son` arasıdır.

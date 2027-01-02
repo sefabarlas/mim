@@ -26,6 +26,7 @@ class GorevSatiri extends StatelessWidget {
     this.oncelik = Oncelik.yok,
     this.liste,
     this.ortak,
+    this.kim,
     this.etiketler = const [],
     this.onYarina,
     super.key,
@@ -58,6 +59,9 @@ class GorevSatiri extends StatelessWidget {
   /// Liste ortaksa yanındaki iki kişi simgesinin okunuşu: "Ayşe ile
   /// birlikte".
   final String? ortak;
+
+  /// Ortak işin kimde olduğu: "Sende", "Ayşe aldı".
+  final String? kim;
 
   /// Adın altında gösterilen etiketler.
   final List<({String ad, Renk renk})> etiketler;
@@ -115,6 +119,7 @@ class GorevSatiri extends StatelessWidget {
           )
         else
           bilgi(liste),
+      if (kim case final kim?) bilgi(kim),
       for (final (:ad, :renk) in etiketler) EtiketYazisi(ad: ad, renk: renk),
     ];
 
