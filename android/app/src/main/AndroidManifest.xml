@@ -41,9 +41,38 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Bağlantıyı DavetKapisi karşılar; Flutter kendi yollarına çevirmesin. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Davet bağlantısı. Adres derleme ayarından gelir; hesapsız derlemede hiçbir yere bağlı değildir. -->
+        <activity
+            android:name=".DavetKapisi"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="${davetSunucusu}"/>
+                <data android:pathPrefix="/davet/"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data
+                    android:scheme="com.sefabarlas.mim"
+                    android:host="davet"/>
             </intent-filter>
         </activity>
         <!-- Bildirim paketi: kurulu hatırlatma ve bildirim düğmeleri. -->

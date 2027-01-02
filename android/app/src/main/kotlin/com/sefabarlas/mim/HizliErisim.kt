@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
+import android.net.Uri
 
 /** Widget, kutucuk ve kısayolun ortak açma yolu; Dart tarafı `hizli_erisim.dart`. */
 object HizliErisim {
@@ -14,6 +15,11 @@ object HizliErisim {
     const val BUGUN = "bugun"
 
     fun gorev(kimlik: String) = "gorev/$kimlik"
+
+    /** Davet bağlantısı; adresi niyetin verisinde durur, telefonun günlüğüne yazılan adında değil. */
+    private const val DAVET = "davet"
+
+    fun davetNiyeti(context: Context, adres: Uri): Intent = niyet(context, DAVET).setData(adres)
 
     private const val ON_EK = "com.sefabarlas.mim."
 
@@ -36,8 +42,13 @@ object HizliErisim {
         )
 
     /** Mim'i açan [niyet]in isteği; başka yoldan açıldıysa `null`. */
-    fun istek(niyet: Intent?): String? =
-        niyet?.action?.takeIf { it.startsWith(ON_EK) }?.removePrefix(ON_EK)
+    fun istek(niyet: Intent?): String? = coz(niyet?.action, niyet?.dataString)
+
+    /** Davetin isteği bağlantının kendisidir, `#` sonrasıyla birlikte; doğruluğuna Dart bakar. */
+    fun coz(ad: String?, adres: String?): String? {
+        val istek = ad?.takeIf { it.startsWith(ON_EK) }?.removePrefix(ON_EK)
+        return if (istek == DAVET) adres else istek
+    }
 
     /** Simge menüsü, sırasıyla. */
     fun kisayollar(ses: Boolean): List<String> = if (ses) listOf(YAZ, SESLE) else listOf(YAZ)

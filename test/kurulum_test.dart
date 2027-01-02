@@ -420,6 +420,59 @@ void main() {
       }
     });
 
+    test('davet bağlantısı Mim’i açar; adresi derleme verir', () {
+      // Android: bağlantıyı tek kapı karşılar, Flutter kendi yoluna çevirmez.
+      expect(bildirim, contains('android:name=".DavetKapisi"'));
+      expect(bildirim, contains('android:autoVerify="true"'));
+      expect(bildirim, contains(r'android:host="${davetSunucusu}"'));
+      expect(bildirim, contains('android:pathPrefix="/davet/"'));
+      expect(
+        bildirim,
+        matches(
+          RegExp(
+            r'android:scheme="com\.sefabarlas\.mim"\s+android:host="davet"',
+          ),
+        ),
+      );
+      expect(
+        bildirim,
+        matches(
+          RegExp(r'"flutter_deeplinking_enabled"\s+android:value="false"'),
+        ),
+      );
+      expect(
+        oku('android/app/build.gradle.kts'),
+        contains('?: "hesapsiz.invalid"'),
+      );
+
+      // iPhone.
+      expect(
+        oku('ios/Runner/Runner.entitlements'),
+        matches(
+          RegExp(
+            r'com\.apple\.developer\.associated-domains</key>\s*<array>\s*'
+            r'<string>applinks:\$\(MIM_DAVET_SUNUCUSU\)</string>\s*</array>',
+          ),
+        ),
+      );
+      expect(
+        oku('ios/Runner/Info.plist'),
+        matches(
+          RegExp(
+            r'CFBundleURLSchemes</key>\s*<array>\s*'
+            r'<string>com\.sefabarlas\.mim</string>\s*</array>',
+          ),
+        ),
+      );
+      for (final d in ['Debug', 'Release']) {
+        final ayar = oku('ios/Flutter/$d.xcconfig');
+        expect(
+          ayar.indexOf('#include? "Hesap.xcconfig"'),
+          greaterThan(ayar.indexOf('MIM_DAVET_SUNUCUSU = hesapsiz.invalid')),
+        );
+      }
+    });
+
     test('ayar dosyaları depoya girmez', () {
       final disarida = const LineSplitter().convert(oku('.gitignore'));
       expect(disarida, contains('/hesap.json'));

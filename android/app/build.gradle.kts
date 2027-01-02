@@ -1,8 +1,18 @@
+import java.net.URI
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Davet bağlantısının sunucusu, Dart'a verilen MIM_SUNUCU'dan okunur; depoda durmaz.
+val davetSunucusu = (findProperty("dart-defines") as String?).orEmpty().split(",")
+    .map { String(Base64.getDecoder().decode(it)) }
+    .firstOrNull { it.startsWith("MIM_SUNUCU=") }
+    ?.let { URI(it.substringAfter("=")).host }
+    ?: "hesapsiz.invalid"
 
 android {
     namespace = "com.sefabarlas.mim"
@@ -26,6 +36,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["davetSunucusu"] = davetSunucusu
     }
 
     // Yayın anahtarı depoda durmaz; yolu ve parolası ortam değişkeninden gelir (docs/kurulum.md).

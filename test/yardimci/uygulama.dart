@@ -16,6 +16,7 @@ import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
 import 'package:mim/features/yedek/data/yedek_saglayicilari.dart';
+import 'package:mim/shared/paylasim.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
 import 'sahte_telefon.dart';
@@ -33,6 +34,7 @@ List<Override> telefonla(SahteTelefon telefon) => [
   hizliErisimSaglayici.overrideWithValue(telefon.hizli),
   yedekKlasoruSaglayici.overrideWithValue(telefon.yedek),
   sesDinleyiciSaglayici.overrideWithValue(telefon.ses),
+  paylasimSaglayici.overrideWithValue(telefon.paylasim),
 ];
 
 /// [ekran]'ı sağlayıcılar, Mim teması ve Türkçe ile açar.
