@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,17 +11,35 @@ import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/hesap/presentation/giris_dugmesi.dart';
 import 'package:mim/features/hesap/presentation/hesap_metinleri.dart';
 import 'package:mim/shared/bilesenler/ariza_karti.dart';
+import 'package:mim/shared/bilesenler/buyuk_ekran.dart';
 import 'package:mim/shared/bilesenler/kisa_mesaj.dart';
 import 'package:mim/shared/bilesenler/onay_sayfasi.dart';
 import 'package:mim/shared/bilesenler/secim_sayfasi.dart';
-import 'package:mim/shared/bilesenler/ust_cubuk.dart';
-import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:mim/shared/zaman/an_saglayici.dart';
 
 /// Girmeden önce: ne olacağı ve düğmeler. Girilince yerini Hesap alır.
 class GirisEkrani extends ConsumerStatefulWidget {
   /// Ekranı kurar.
-  const new({this.cikarildi = false, this.sorun, super.key});
+  const new({
+    this.cikarildi = false,
+    this.baslik = 'Görevlerin her telefonunda',
+    this.metinler = _metinler,
+    this.sorun,
+    super.key,
+  });
+
+  static const List<String> _metinler = [_neOlur, _kimGorur];
+  static const _neOlur =
+      'Girince bütün görevlerin şifreli olarak hesabınla eşitlenir. Başka '
+      'telefonda girince hepsi gelir.';
+  static const _kimGorur =
+      'Onları yalnız sen görürsün, Mim’in sunucusu da okuyamaz.';
+
+  /// Büyük başlık.
+  final String baslik;
+
+  /// Girince ne olacağı.
+  final List<String> metinler;
 
   /// Telefon hesaptan çıkarılmış mı.
   final bool cikarildi;
@@ -95,66 +112,31 @@ class _GirisEkraniState extends ConsumerState<GirisEkrani> {
 
   @override
   Widget build(BuildContext context) {
-    final ikincil = context.mimRenkler.metinIkincil;
     final suruyor = ref.watch(hesapIsiSaglayici) == HesapIsi.suruyor;
     // Ekrandan çıkılıp dönülmüş olabilir; neyle girildiğini iş bilir.
     final giren = suruyor ? ref.read(hesapIsiSaglayici.notifier).giren : null;
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const UstCubuk(),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, yer) => SingleChildScrollView(
-                  // Düğmeler altta durur; yazı büyükse metinle birlikte kayar.
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: yer.maxHeight),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _Metinler(
-                          kart: switch (_sorun) {
-                            final sorun? => ArizaKarti(
-                              ad: 'Eşitleme başlamadı',
-                              metin: girisSorunuMetni(sorun, _saglayici),
-                            ),
-                            null when widget.cikarildi => _cikarildiKarti(),
-                            null => null,
-                          },
-                        ),
-                        _Alt(
-                          children: [
-                            for (final s in [
-                              if (_iphone) Saglayici.apple,
-                              Saglayici.google,
-                            ])
-                              GirisDugmesi(
-                                saglayici: s,
-                                suruyor: s == giren,
-                                onBas: suruyor
-                                    ? null
-                                    : () => unawaited(_gir(s)),
-                              ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: MimBosluk.b1),
-                              child: Text(
-                                _not,
-                                style: MimYazi.ikincil.copyWith(color: ikincil),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return BuyukEkran(
+      baslik: widget.baslik,
+      metinler: widget.metinler,
+      icerik: [
+        ?switch (_sorun) {
+          final sorun? => ArizaKarti(
+            ad: 'Eşitleme başlamadı',
+            metin: girisSorunuMetni(sorun, _saglayici),
+          ),
+          null when widget.cikarildi => _cikarildiKarti(),
+          null => null,
+        },
+      ],
+      alt: [
+        for (final s in [if (_iphone) Saglayici.apple, Saglayici.google])
+          GirisDugmesi(
+            saglayici: s,
+            suruyor: s == giren,
+            onBas: suruyor ? null : () => unawaited(_gir(s)),
+          ),
+        AltNot(_not),
+      ],
     );
   }
 
@@ -173,85 +155,3 @@ Widget birlesmeOnayi(int gorev) => OnaySayfasi(
   metinler: [TextSpan(text: birlesmeMetni(gorev))],
   eylem: 'Birleştir',
 );
-
-class _Metinler extends StatelessWidget {
-  const new({this.kart});
-
-  final Widget? kart;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = context.mimRenkler;
-    final govde = MimYazi.govde.copyWith(color: r.metinIkincil);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            MimBosluk.b5,
-            MimBosluk.b2,
-            MimBosluk.b5,
-            0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: MimBosluk.b3,
-            children: [
-              Semantics(
-                header: true,
-                // Başlık zaten büyük; en uzun sözcük bölünmesin.
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.6,
-                  child: Text(
-                    'Görevlerin her telefonunda',
-                    style: MimYazi.buyukBaslik.copyWith(color: r.metin),
-                  ),
-                ),
-              ),
-              Text(
-                'Girince bütün görevlerin şifreli olarak hesabınla eşitlenir. '
-                'Başka telefonda girince hepsi gelir.',
-                style: govde,
-              ),
-              Text(
-                'Onları yalnız sen görürsün, Mim’in sunucusu da okuyamaz.',
-                style: govde,
-              ),
-            ],
-          ),
-        ),
-        if (kart case final kart?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              MimBosluk.b3,
-              MimBosluk.b6,
-              MimBosluk.b3,
-              0,
-            ),
-            child: kart,
-          ),
-      ],
-    );
-  }
-}
-
-class _Alt extends StatelessWidget {
-  const new({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      MimBosluk.b5,
-      MimBosluk.b6,
-      MimBosluk.b5,
-      max(36, MediaQuery.viewPaddingOf(context).bottom + MimBosluk.b3),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: MimBosluk.b3,
-      children: children,
-    ),
-  );
-}

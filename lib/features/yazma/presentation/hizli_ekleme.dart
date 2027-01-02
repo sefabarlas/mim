@@ -9,7 +9,9 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
 import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
+import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
@@ -21,6 +23,7 @@ import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/presentation/isaretli_denetleyici.dart';
 import 'package:mim/features/yazma/presentation/yazma_saglayicisi.dart';
 import 'package:mim/shared/bilesenler/bilgi_cipi.dart';
+import 'package:mim/shared/bilesenler/ortak_isareti.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar_metni.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
@@ -313,8 +316,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         .value
         ?.where((o) => o.liste.kimlik == cozum.liste)
         .firstOrNull
-        ?.liste
-        .ad;
+        ?.liste;
     _metin
       ..isaretler = cozum.isaretler
       ..isaretRengi = r.metinIsaret;
@@ -400,7 +402,14 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                           runSpacing: 2,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            ..._bilgiler(cozum, liste, Gun.an(simdi)),
+                            ..._bilgiler(
+                              cozum,
+                              liste,
+                              Gun.an(simdi),
+                              ortak: liste?.ortak ?? false
+                                  ? ref.watch(ortakIsaretiSaglayici)
+                                  : null,
+                            ),
                             if (dinliyor)
                               _SesDuzeyi(_dinleme.duzey)
                             else
@@ -556,10 +565,12 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     required String kaldirAdi,
     required IsaretTuru tur,
     required VoidCallback onKaldir,
+    String? ikonAdi,
   }) => Padding(
     padding: const EdgeInsets.only(right: MimBosluk.b1),
     child: BilgiCipi(
       ikon: ikon,
+      ikonAdi: ikonAdi,
       ad: ad,
       kaldirAdi: kaldirAdi,
       onBas: () => _sec(tur),
@@ -568,7 +579,12 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   );
 
   /// Verilen bilgiler çiptir ve öndedir.
-  List<Widget> _bilgiler(Cozum c, String? liste, Gun bugun) => [
+  List<Widget> _bilgiler(
+    Cozum c,
+    Liste? liste,
+    Gun bugun, {
+    required String? ortak,
+  }) => [
     if (c.tarih case final tarih?)
       _cip(
         ikon: c.saat == null ? LucideIcons300.calendar : LucideIcons300.bell,
@@ -588,8 +604,9 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
       ),
     if (liste != null)
       _cip(
-        ikon: LucideIcons300.list,
-        ad: liste,
+        ikon: ortak == null ? LucideIcons300.list : OrtakIsareti.simge,
+        ikonAdi: ortak,
+        ad: liste.ad,
         kaldirAdi: 'Listeyi kaldır',
         tur: IsaretTuru.liste,
         onKaldir: () => _denetim.listeSec(null),
@@ -613,7 +630,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   ];
 
   /// Verilmeyenler arkada simge olur.
-  List<Widget> _secenekler(Cozum c, String? liste) => [
+  List<Widget> _secenekler(Cozum c, Liste? liste) => [
     for (final (verilmedi, ikon, ad, tur) in [
       (c.tarih == null, LucideIcons300.calendar, 'Zaman seç', IsaretTuru.zaman),
       (liste == null, LucideIcons300.list, 'Liste seç', IsaretTuru.liste),

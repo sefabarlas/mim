@@ -45,6 +45,23 @@ class ListeDeposu extends Depo {
     );
   }
 
+  /// [kimlik]teki liste; ortaklıktan çıkıp kimlik değiştirdiyse yenisi. Yoksa
+  /// `null`.
+  Stream<ListeOzeti?> liste(String kimlik) => listeler().asyncMap((hepsi) {
+    final bul = {for (final l in hepsi) l.liste.kimlik: l};
+    return vt.izleyerek(kimlik, (k) async => bul[k]);
+  });
+
+  /// Birlikte kullanılan listelerin şimdiki hâli, kullanıcının sırasıyla.
+  Future<List<Liste>> ortaklar() async => [
+    for (final k
+        in await (vt.select(vt.listeler)
+              ..where((l) => l.ortak)
+              ..orderBy([for (final o in _sirala(vt.listeler)) (_) => o]))
+            .get())
+      listeKaydindan(k),
+  ];
+
   /// Bütün etiketler, Türkçe alfabe sırasıyla.
   Stream<List<Etiket>> etiketler() => vt
       .select(vt.etiketler)

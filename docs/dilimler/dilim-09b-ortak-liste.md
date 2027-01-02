@@ -333,28 +333,28 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 
 **Verdiği:** `Paylasim.ac(String metin)`; `DisaridanAcici.istek('davet/<no>#<gizli>')`; sayfadaki düğmeden gelen `davet/<no>/<gizli>` de aynı isteğe çevrilir.
 
-- [ ] Test yaz: bağlantı Mim kapalıyken, arkadayken ve açıkken aynı ekrana gider; yazılmakta olan görev taslağı durur
-- [ ] Test yaz: girilmemişken önce giriş, sonra Katıl; girişten vazgeçilirse davet unutulur, tek istek gitmez
-- [ ] Test yaz: bozuk ve başka adresli bağlantı Bugün’ü açar
-- [ ] Kotlin ve Swift testleri: bağlantı `#` sonrasıyla birlikte isteğe çevrilir; günlüğe yazılmaz
-- [ ] Android: `/davet/` için doğrulanmış bağlantı ve `com.sefabarlas.mim` şeması, Flutter’ın kendi bağlantı yakalaması kapalı. iPhone: `applinks` yetkisi ve aynı şema. Adres derleme ayarından gelir, depoda yoktur; `kurulum_test.dart` denetler
+- [x] Test yaz: bağlantı Mim kapalıyken, arkadayken ve açıkken aynı ekrana gider; yazılmakta olan görev taslağı durur
+- [x] Test yaz: girilmemişken önce giriş, sonra Katıl; girişten vazgeçilirse davet unutulur, tek istek gitmez
+- [x] Test yaz: bozuk ve başka adresli bağlantı Bugün’ü açar
+- [x] Kotlin ve Swift testleri: bağlantı `#` sonrasıyla birlikte isteğe çevrilir; günlüğe yazılmaz
+- [x] Android: `/davet/` için doğrulanmış bağlantı ve `com.sefabarlas.mim` şeması, Flutter’ın kendi bağlantı yakalaması kapalı. iPhone: `applinks` yetkisi ve aynı şema. Adres derleme ayarından gelir, depoda yoktur; `kurulum_test.dart` denetler
 - [ ] Hesapsız derleme iki platformda da bağlantısız derlenir ve açılır
-- [ ] Commit: `feat(birlikte): davet bağlantısı ve paylaşma`
+- [x] Commit: `feat(birlikte): davet bağlantısı ve paylaşma`
 
 ## Görev 11: Ekranlar
 
 **Sonuç:** Onaylı 20 ekranın Mim içindeki 19’u ve yukarıdaki çizilmemiş hâller.
 
-- [ ] Test yaz: iki kişi simgesi girilmemişken girişe, davet beklerken davete, yalnız listede paylaşmaya, ortak listede Kişi’ye gider; hesapsız derlemede görünmez
-- [ ] Test yaz: sayılar yalnız açık işlerdir; giriş kaldığı yerden sürer; ad boşken düğme kapalı, ad bir kez sorulur
-- [ ] Test yaz: ortak işaret Bugün’de, listelerde, görevde, aramada ve yazarken seçilen listenin çipinde; ekran okuyucu “Ayşe ile birlikte” der
-- [ ] Test yaz: görevi ortak listeye koyarken seçim sayfasındaki not görünür; ek onay istenmez
-- [ ] Test yaz: ortak listede “Sil” silme sayfasını açar; üç düğme doğru işi yapar; iki kez basınca tek istek gider
-- [ ] Test yaz: “Değişiklikler gitmiyor” bir günden sonra çıkar, eşitlenince kalkar
-- [ ] Test yaz: 2 kat yazı, 40 harflik ad, en az 48 dokunma alanı
-- [ ] Düştüğünü gör, yaz, geçtiğini gör: `fvm flutter test test/features/birlikte test/features/listeler test/features/bugun test/features/ayarlar`
-- [ ] Golden: hepsi açık ve koyu; tuvalden farklar `dilim-09b-tasarim-karsilastirma.md` içine
-- [ ] Commit: `feat(birlikte): ekranlar`
+- [x] Test yaz: iki kişi simgesi girilmemişken girişe, davet beklerken davete, yalnız listede paylaşmaya, ortak listede Kişi’ye gider; hesapsız derlemede görünmez
+- [x] Test yaz: sayılar yalnız açık işlerdir; giriş kaldığı yerden sürer; ad boşken düğme kapalı, ad bir kez sorulur
+- [x] Test yaz: ortak işaret Bugün’de, listelerde, görevde, aramada ve yazarken seçilen listenin çipinde; ekran okuyucu “Ayşe ile birlikte” der
+- [x] Test yaz: görevi ortak listeye koyarken seçim sayfasındaki not görünür; ek onay istenmez
+- [x] Test yaz: ortak listede “Sil” silme sayfasını açar; üç düğme doğru işi yapar; iki kez basınca tek istek gider
+- [x] Test yaz: “Değişiklikler gitmiyor” bir günden sonra çıkar, eşitlenince kalkar
+- [x] Test yaz: 2 kat yazı, 40 harflik ad, en az 48 dokunma alanı
+- [x] Düştüğünü gör, yaz, geçtiğini gör (ekranlar testlerinden önce yazıldı; testler düşerken yalnız kendi buldukları hatalarda görüldü): `fvm flutter test test/features/birlikte test/features/listeler test/features/bugun test/features/ayarlar`
+- [x] Golden: hepsi açık ve koyu; tuvalden farklar `dilim-09b-tasarim-karsilastirma.md` içine
+- [x] Commit: `feat(birlikte): ekranlar`
 
 ## Görev 12: Bütün denetimler, inceleme ve belgeler
 

@@ -2,16 +2,19 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
-/// Alt ekranların üst çubuğu: solda geri, sağda en çok bir düğme.
+/// Alt ekranların üst çubuğu: solda geri, sağda en çok iki düğme.
 class UstCubuk extends StatelessWidget {
   /// Çubuğu kurar.
-  const new({this.ad, this.sag, super.key});
+  const new({this.ad, this.alt, this.sag = const [], super.key});
 
   /// Ekranın adı; büyük başlığı olan ekranda yoktur.
   final String? ad;
 
-  /// Sağdaki düğme.
-  final Widget? sag;
+  /// Adın altındaki bilgi.
+  final String? alt;
+
+  /// Sağdaki düğmeler.
+  final List<Widget> sag;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -30,18 +33,30 @@ class UstCubuk extends StatelessWidget {
                 ? const SizedBox.shrink()
                 : Padding(
                     padding: const EdgeInsets.only(left: MimBosluk.b1),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        ad!,
-                        style: MimYazi.ustBarBasligi.copyWith(
-                          color: context.mimRenkler.metin,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            ad!,
+                            style: MimYazi.ustBarBasligi.copyWith(
+                              color: context.mimRenkler.metin,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (alt case final alt?)
+                          Text(
+                            alt,
+                            style: MimYazi.ikincil.copyWith(
+                              color: context.mimRenkler.metinIkincil,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
           ),
-          ?sag,
+          ...sag,
         ],
       ),
     ),

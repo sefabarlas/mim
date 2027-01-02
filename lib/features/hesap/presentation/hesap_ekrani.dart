@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/features/ayarlar/presentation/ayarlar_ekrani.dart';
+import 'package:mim/features/birlikte/data/birlikte_saglayicilari.dart';
+import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
@@ -231,7 +233,13 @@ class _HesapEkraniState extends ConsumerState<HesapEkrani> {
   };
 
   Future<void> _hesapSil() async {
-    if (await _sor(hesapSilOnayi())) await _ayril(_hesap.hesapSil);
+    final birlikte = switch (ref.read(birlikteBilgisiSaglayici).value) {
+      Birlikte() || Acilamiyor() => true,
+      _ => false,
+    };
+    if (await _sor(hesapSilOnayi(birlikte: birlikte))) {
+      await _ayril(_hesap.hesapSil);
+    }
   }
 
   /// Hesaptan ayrılan işi yapar, bitince Ayarlar'a döner.

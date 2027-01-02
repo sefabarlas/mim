@@ -217,6 +217,7 @@ class Hesap {
         etkinlik: _etkinlik,
       ),
       bekleyen: bekleyen,
+      kopuk: h.durum != null || _etkinlik is Ulasamadi ? h.sonEsitleme : null,
       girisler: _girisleri(h),
       telefonlar: [
         for (final c in {h.cihaz, ..._cihazlar.keys, ...adlar.keys})

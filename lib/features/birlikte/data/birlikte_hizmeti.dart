@@ -83,6 +83,7 @@ class BirlikteHizmeti {
     return Birlikte(
       karsiAd,
       yeni: karsiAd != null && kayit['haber'] == null,
+      davetEden: kayit['davet'] != null,
       adim: adim,
     );
   }

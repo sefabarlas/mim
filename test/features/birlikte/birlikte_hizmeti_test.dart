@@ -100,6 +100,8 @@ void main() {
   Matcher birlikte(String? ad, {required bool yeni}) => isA<Birlikte>()
       .having((b) => b.ad, 'ad', ad)
       .having((b) => b.yeni, 'yeni', yeni);
+  Matcher davetEden({required bool mi}) =>
+      isA<Birlikte>().having((b) => b.davetEden, 'davetEden', mi);
   Matcher yalniz([String? ayrilan]) =>
       isA<Yalniz>().having((b) => b.ayrilan, 'ayrilan', ayrilan);
 
@@ -140,7 +142,9 @@ void main() {
         await esitle([s2, s1]);
         for (final t in [s1, s2]) {
           expect(await t.birlikteBilgisi(), birlikte('Ayşe', yeni: false));
+          expect(await t.birlikteBilgisi(), davetEden(mi: true));
         }
+        expect(await y.birlikteBilgisi(), davetEden(mi: false));
         await s1.birlikte.adDegistir('Sefacan');
         await esitle([s1, y, s2]);
         expect(await y.birlikteBilgisi(), birlikte('Sefacan', yeni: true));

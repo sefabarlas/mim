@@ -498,6 +498,24 @@ void main() {
       expect((await kayit(yeniKimlik(acik)))!.ortak, isTrue);
     });
 
+    test('açık duran ekran, çıkarılan listeyi yeni kimliğiyle izler', () async {
+      final gorulen = <(String, bool)?>[];
+      final dinleme = listeler.liste(ev).listen((o) {
+        final l = o?.liste;
+        final simdiki = l == null ? null : (l.kimlik, l.ortak);
+        if (gorulen.isEmpty || gorulen.last != simdiki) gorulen.add(simdiki);
+      });
+      await pumpEventQueue();
+      final yeni = (await listeler.ortakliktanCikar(ev))!;
+      await pumpEventQueue();
+      expect(gorulen, [(ev, true), (yeni, false)]);
+      expect(await listeler.ortaklar(), isEmpty);
+      await listeler.listeSil(yeni);
+      await pumpEventQueue();
+      expect(gorulen.last, isNull);
+      await dinleme.cancel();
+    });
+
     test('kişisel liste için ikisi de bir şey yapmaz', () async {
       final is_ = await liste('İş');
       expect(await listeler.ortakliktanCikar(is_), isNull);

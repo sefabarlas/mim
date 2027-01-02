@@ -90,6 +90,7 @@ void main() {
     );
     final g = await depo.ekle(const Cozum(ad: 'süt'));
     await tester.pump(const Duration(seconds: 2));
+    final l = await testListeDeposu(vt, () => an).listeAc('Ev', Renk.cam);
     final yollar = kapsayan(tester).read(yonlendirmeSaglayici);
     for (final yol in [
       '/yaklasan',
@@ -105,6 +106,10 @@ void main() {
       '/hesap',
       '/cop',
       '/haftalik',
+      '/birlikte',
+      '/liste/${l!.kimlik}',
+      '/liste/${l.kimlik}/birlikte',
+      '/davet',
       '/kontrol',
       '/',
     ]) {

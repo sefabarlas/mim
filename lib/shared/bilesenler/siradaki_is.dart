@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/shared/bilesenler/mim_isareti.dart';
+import 'package:mim/shared/bilesenler/ortak_isareti.dart';
 import 'package:mim/shared/bilesenler/yazi_boyu.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 
@@ -17,6 +18,7 @@ class SiradakiIs extends StatefulWidget {
     required this.onYarin,
     required this.onBas,
     this.alt,
+    this.ortak,
     this.bekliyor = false,
     super.key,
   });
@@ -29,6 +31,9 @@ class SiradakiIs extends StatefulWidget {
 
   /// Liste ve etiket gibi ek bilgi.
   final String? alt;
+
+  /// İş ortaksa [alt]ın başındaki iki kişi simgesinin okunuşu.
+  final String? ortak;
 
   /// Hatırlatması yanıt bekliyor mu; bekliyorsa halkanın noktası vardır.
   final bool bekliyor;
@@ -157,11 +162,27 @@ class _SiradakiIsState extends State<SiradakiIs>
                             if (alt != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  alt,
-                                  style: MimYazi.ikincil.copyWith(
-                                    color: r.metinTersIkincil,
-                                  ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: MimBosluk.b1,
+                                  children: [
+                                    if (widget.ortak case final ortak?)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: OrtakIsareti(
+                                          ad: ortak,
+                                          renk: r.metinTersIkincil,
+                                        ),
+                                      ),
+                                    Flexible(
+                                      child: Text(
+                                        alt,
+                                        style: MimYazi.ikincil.copyWith(
+                                          color: r.metinTersIkincil,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],

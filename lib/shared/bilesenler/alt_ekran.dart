@@ -13,6 +13,7 @@ class AltEkran extends StatelessWidget {
     required this.cubuk,
     this.icerik = const [],
     this.bos,
+    this.bosUstu,
     this.onEkle,
     this.altCubuk,
     super.key,
@@ -26,6 +27,9 @@ class AltEkran extends StatelessWidget {
 
   /// Verilirse içerik yerine ortada durur.
   final BosDurum? bos;
+
+  /// Boş durumun üstünde duran parça.
+  final Widget? bosUstu;
 
   /// Verilirse sağ altta + düğmesi yüzer.
   final VoidCallback? onEkle;
@@ -56,6 +60,7 @@ class AltEkran extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
+                  if (bos != null) ?bosUstu,
                   if (bos case final bos?)
                     OrtadaBos(
                       bos,

@@ -27,13 +27,16 @@ final class DavetBekliyor extends BirlikteBilgisi {
 /// Biriyle birlikte.
 final class Birlikte extends BirlikteBilgisi {
   /// Hâl.
-  const new(this.ad, {required this.yeni, super.adim});
+  const new(this.ad, {required this.yeni, this.davetEden = false, super.adim});
 
   /// Karşıdakinin adı; daha gelmediyse `null`.
   final String? ad;
 
   /// Katıldığı haberi daha kapatılmadı mı.
   final bool yeni;
+
+  /// Daveti bu kişi mi gönderdi.
+  final bool davetEden;
 }
 
 /// Ortak alan var ama bu hesabın anahtarıyla açılamıyor; yalnız bırakılabilir.

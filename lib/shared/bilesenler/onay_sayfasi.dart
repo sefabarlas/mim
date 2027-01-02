@@ -49,6 +49,7 @@ class SoruSayfasi extends StatelessWidget {
     required this.soru,
     required this.metinler,
     required this.eylemler,
+    this.kart,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class SoruSayfasi extends StatelessWidget {
 
   /// Ne olacağını anlatan paragraflar.
   final List<InlineSpan> metinler;
+
+  /// Paragrafların altındaki kart: işin neden olmadığı.
+  final Widget? kart;
 
   /// Düğmeler, önerilen üstte.
   final List<Widget> eylemler;
@@ -74,6 +78,11 @@ class SoruSayfasi extends StatelessWidget {
               color: context.mimRenkler.metinIkincil,
             ),
           ),
+        ),
+      if (kart case final kart?)
+        Padding(
+          padding: const EdgeInsets.only(top: MimBosluk.b4),
+          child: kart,
         ),
     ],
     alt: Column(
@@ -113,7 +122,10 @@ class TehlikeDugmesi extends StatelessWidget {
         side: BorderSide(color: renk, width: 1.5),
       ),
       onPressed: onBas,
-      child: Text(ad),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: MimBosluk.b1),
+        child: Text(ad, textAlign: TextAlign.center),
+      ),
     );
   }
 }

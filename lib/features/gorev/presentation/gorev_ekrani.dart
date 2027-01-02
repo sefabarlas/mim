@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
@@ -24,6 +25,7 @@ import 'package:mim/shared/bilesenler/duz_alan.dart';
 import 'package:mim/shared/bilesenler/eylem_cubugu.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/oncelik_isareti.dart';
+import 'package:mim/shared/bilesenler/ortak_isareti.dart';
 import 'package:mim/shared/bilesenler/renk_noktasi.dart';
 import 'package:mim/shared/bilesenler/ust_cubuk.dart';
 import 'package:mim/shared/bilesenler/uyari_seridi.dart';
@@ -239,13 +241,14 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
         child: Column(
           children: [
             UstCubuk(
-              sag: g == null
-                  ? null
-                  : UstDugme(
-                      ad: 'Görevi sil',
-                      ikon: LucideIcons300.trash2,
-                      onBas: () => unawaited(_uygula(GorevEylemi.sil)),
-                    ),
+              sag: [
+                if (g != null)
+                  UstDugme(
+                    ad: 'Görevi sil',
+                    ikon: LucideIcons300.trash2,
+                    onBas: () => unawaited(_uygula(GorevEylemi.sil)),
+                  ),
+              ],
             ),
             if (g != null)
               Expanded(child: _icerik(g, an, hal))
@@ -331,7 +334,15 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       ikon: LucideIcons300.list,
       ad: 'Liste',
       isaret: switch (g.liste) {
-        final l? => RenkNoktasi(renk: l.renk),
+        final l? => Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: MimBosluk.b2,
+          children: [
+            if (ref.watch(ortakIsaretiSaglayici) case final ad? when l.ortak)
+              OrtakIsareti(ad: ad, renk: context.mimRenkler.metinIkincil),
+            RenkNoktasi(renk: l.renk),
+          ],
+        ),
         null => null,
       },
       deger: g.liste?.ad,
