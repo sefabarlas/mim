@@ -390,9 +390,10 @@ Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 - [x] **Sen ve Ayşe:** 0.11.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
 - [x] **Onay:** TestFlight’a göndermek (**ios** iş akışı): 0.11.0 (7), 2 Ocak 2027
 - [x] İki iPhone’da da 0.11.0’dan sonra görev sayısı aynı (ürün sahibi, 2 Ocak 2027)
-- [ ] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı
+- [x] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı. 2 Ocak 2027: katıldı; sunucuya göre davetin Mim’de açılmasından katılmaya dokuz saniye
 - [ ] İkiniz aynı işi değiştirir, internetsiz yazar, tekrarlayan işi birlikte bitirirsiniz. Saatli iş iki telefonda da hatırlatır
-- [ ] Ayşe’nin telefonunda senin kişisel listelerinden hiçbiri yok; sunucudaki dökümde deneme işinin adı okunmuyor
+- [ ] Ayşe’nin telefonunda senin kişisel listelerinden hiçbiri yok
+- [x] Sunucudaki dökümde deneme işinin adı okunmuyor (2 Ocak 2027)
 - [ ] Deneme listesi ortaklıktan çıkarılır, yeniden paylaşılır, sonra **Birlikte kullanmayı bırak**: liste iki telefonda da kalır, sunucuda ortak alan yoktur
 - [ ] Gerçek listeni paylaşırsın; birkaç gün kullanılır
 - [ ] Sana göster; onayınla dilim kapanır
