@@ -109,6 +109,8 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.
 
+**Nisan 2027’den önce:** Apple, Nisan 2027’den itibaren iOS 27 SDK’sıyla (Xcode 27) derlenmemiş yapıyı almayacağını söylüyor. 2 Ocak 2027’de GitHub’ın çalıştırıcısı iOS 26.5 SDK’sını kullandı; 1 Mayıs’taki kendiliğinden yükleme ondan önce değişmezse düşer.
+
 **Her yapıda şifreleme sorusu:** Mim görevleri paketle gelen kitaplıkla (BoringSSL) şifreler, bu yüzden `Info.plist`’te hazır beyan yoktur. App Store Connect › TestFlight’ta yapının yanında “Missing Compliance” yazar; hesap sahibi soruları yanıtlayana kadar yapı telefonlara gitmez. Kendiliğinden yüklenen yapı için de böyledir. Fransa’da App Store’da dağıtılırsa Apple [ayrıca belge ister](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/).
 
 ## Sunucu
