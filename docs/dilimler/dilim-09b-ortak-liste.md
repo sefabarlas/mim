@@ -383,13 +383,13 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 
 - [x] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak (2 Ocak 2027, `92fed6d`; Dilim 10’un sunucusu da bununla çıktı)
-- [ ] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitleniyor mu. Sefa’nın iPhone’u 2 Ocak 2027’de okudu ve yazdı, görevleri yerinde; Ayşe’nin telefonu daha bağlanmadı
+- [x] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitlendi (2 Ocak 2027)
 - [x] `.well-known` dosyaları dışarıdan açılır; Google’ın denetimi bağlı diyor, Apple’ın kopyası doğru (2 Ocak 2027)
 - [x] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek (2 Ocak 2027)
 - [x] **Onay:** Redmi’ye imzalı sürüm kurmak. 2 Ocak 2027’de 0.9.0’ın üstüne 0.11.0 (6) kuruldu; açıldı, eşitlendi, davet bağlantısı doğrulandı, görevler yerinde
-- [ ] **Sen ve Ayşe:** 0.10.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
+- [x] **Sen ve Ayşe:** 0.11.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
 - [x] **Onay:** TestFlight’a göndermek (**ios** iş akışı): 0.11.0 (7), 2 Ocak 2027
-- [ ] İki iPhone’da da görev sayısı aynı mı bakılır
+- [x] İki iPhone’da da 0.11.0’dan sonra görev sayısı aynı (ürün sahibi, 2 Ocak 2027)
 - [ ] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı
 - [ ] İkiniz aynı işi değiştirir, internetsiz yazar, tekrarlayan işi birlikte bitirirsiniz. Saatli iş iki telefonda da hatırlatır
 - [ ] Ayşe’nin telefonunda senin kişisel listelerinden hiçbiri yok; sunucudaki dökümde deneme işinin adı okunmuyor
