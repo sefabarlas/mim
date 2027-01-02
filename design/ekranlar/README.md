@@ -232,7 +232,7 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 ## Aldım
 
-Ürün sahibinin onayını bekliyor.
+Ürün sahibi 2 Ocak 2027’de onayladı; kodda.
 
 | Dosya | Ekran | Dilim |
 | --- | --- | --- |

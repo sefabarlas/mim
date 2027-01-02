@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 10, Aldım
 
-2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, **ekranları ve planı ayrıca onaylanmadan** kodlandı. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
+2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, ekranları ve planı ayrıca onaylanmadan kodlandı. **Ekranları 2 Ocak 2027’de onaylandı**; dağıtım ve telefon denemesi bekliyor. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
 
 > **Kodu yazan ajan için:** görevler sırayla yapılır, önce test yazılır, biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur.
 
