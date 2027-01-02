@@ -130,8 +130,22 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 | Uzun not? | 20.000 harfte durur; daha uzun eski not kısaltılmaz | Sunucudaki kaydın sınırı | Notu bölmek | Orta |
 | Yayın derlemesi ayarsız çalışsın mı? | Hayır, düşer | Hesapsız bir sürüm sessizce telefonlara gitmesin | Hesapsız çıkmak | Küçük |
 
+## Dilim 10, Aldım
+
+1–2 Ocak 2027 gecesi. Ekranlar [tasarımda](../design/ekranlar/README.md), onayını bekliyor; değişirse kod sonra uydurulur.
+
+| Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
+| --- | --- | --- | --- | --- |
+| Saati gelen hatırlatmada da **Aldım** düğmesi olsun mu? | Hayır; yalnız “Sefa sana iş verdi” bildiriminde | O anda işi yapacaksın; Tamamla ve ertele yeter | Düğmeyi oraya da koymak | Küçük |
+| “Belli değil” iş nasıl alınır? | Kim yapacak’ta **Ben** seçilir; bildirimi olmadığı için Aldım düğmesi de yoktur | Yeni “belli değil” iş kimseye haber göndermez | Görevde ayrıca Aldım göstermek | Küçük |
+| “Belli değil” işi biri alınca kapalı iPhone hemen bilir mi? | Çoğunlukla; Apple sessiz bildirimi geciktirebilir, Mim kaydırılıp kapatıldıysa hiç vermez | O zaman en kötü hâl fazladan bir hatırlatma | Görünen bildirim göndermek | Küçük |
+| iPhone’da internet yokken basılan Aldım ne zaman gider? | Mim bir daha uyanınca: açınca veya sonraki bildirimde. Android’de internet gelince kendiliğinden | iPhone’da bunun için ayrı bir arka plan izni gerekir | O izni eklemek | Orta |
+| Android’de haberler nasıl ayrılsın? | İki kanal: “Ortak işler” sesli, “Alınan ve biten işler” sessiz | Telefon ayarlarından ayrı ayrı kısılabilsin | Tek kanal | Küçük |
+| iPhone’daki bildirim eklentisi neyi bilsin? | Yalnız ortak listenin bildirim anahtarını ve telefonun oturum jetonunu; asıl anahtarları almaz | “Ulaştı” diyebilmesi için oturum gerekir | Ulaştı bilgisini Mim açılana bırakmak; o zaman “henüz ulaşmadı” uzun kalır | Orta |
+
 ## Senden cevap bekleyen
 
+- Yukarıdaki Dilim 10 satırları ve ekranları.
 - Yukarıdaki Dilim 9a satırları.
 - “Bu telefondan sil” yedek dosyalarını silmiyor, bunu da söylemiyor. Önerim: soruya “Yedek dosyaların klasöründe kalır.” cümlesini eklemek.
 - Telefonun giriş bilgisi kalıcı olarak açılamazsa (çok nadir) eşitleme durur, Hesap ekranı bunu söylemez. Görev kaybolmaz. Önerim: durum satırına “Telefonun giriş bilgisine ulaşılamadı. Çıkıp yeniden gir.” yazmak.

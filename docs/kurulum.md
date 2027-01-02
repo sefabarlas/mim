@@ -10,11 +10,19 @@ Mim’in hangi sunucuya bağlanacağı ve Google girişinin kimlikleri derlemede
 {
   "MIM_SUNUCU": "https://…",
   "MIM_GOOGLE_SUNUCU": "….apps.googleusercontent.com",
-  "MIM_GOOGLE_IPHONE": "….apps.googleusercontent.com"
+  "MIM_GOOGLE_IPHONE": "….apps.googleusercontent.com",
+  "MIM_FIREBASE_PROJE": "…",
+  "MIM_FIREBASE_GONDEREN": "…",
+  "MIM_FIREBASE_ANDROID_UYGULAMA": "1:…:android:…",
+  "MIM_FIREBASE_ANDROID_ANAHTAR": "…",
+  "MIM_FIREBASE_IPHONE_UYGULAMA": "1:…:ios:…",
+  "MIM_FIREBASE_IPHONE_ANAHTAR": "…"
 }
 ```
 
 `MIM_GOOGLE_SUNUCU` Google’daki **Web** istemcisi (`Mim sunucu`), `MIM_GOOGLE_IPHONE` **iOS** istemcisidir. Android istemcisinin kimliği yazılmaz; Google onu paket adından ve imzadan tanır.
+
+**Bildirim (0.11.0):** altı `MIM_FIREBASE_` değeri [Firebase ayar dosyalarından](hesaplar.md#1-firebase-projesi) gelir. Android: `google-services.json` içinde `com.sefabarlas.mim` kaydının `project_id`, `project_number` (gönderen), `mobilesdk_app_id` ve `current_key` değerleri. iPhone: `GoogleService-Info.plist` içinde `GOOGLE_APP_ID` ve `API_KEY`. Altısı birlikte verilir. Bilgisayarda hiçbiri yoksa Mim bildirimsiz derlenir; GitHub’da derleme düşer.
 
 **Bilgisayarda:** önce betik, sonra derleme. Dosya yoksa betik bunu söyler ve Mim hesapsız derlenir.
 
@@ -90,6 +98,13 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 4. Actions › **ios** › Run workflow. Profilleri iş akışı kendisi alır; `ios.yml` içinde değişecek bir şey yoktur. App Store Connect’te widget için ayrı uygulama açılmaz.
 5. İş akışı imzada düşerse Arşiv adımındaki `error:` satırlarına bak: “App Groups” veya “doesn’t include … entitlement” diyorsa 2. veya 3. adımda grup seçilmemiştir.
 
+### Bir kez: bildirim kaydı
+
+0.11.0 ile gelen `MimBildirim` eklentisi kapalı Mim’in haberini açar ve Apple’da ayrı kimlik ister. **Bu kayıt daha yapılmadı.** 0.11.0’ın ilk iPhone derlemesinden önce [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında:
+
+1. Artı › App IDs › App: açıklama `Mim bildirim`, kimlik (Explicit) `com.sefabarlas.mim.bildirim`. **App Groups** kutusu işaretli, grup `group.com.sefabarlas.mim`.
+2. `com.sefabarlas.mim` kaydında **Push Notifications** açık olmalı (28 Aralık 2026’da açıldı).
+
 ### Her sürümde
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.
@@ -129,6 +144,14 @@ sudo docker compose --env-file mim.env --env-file imaj.env up -d --wait
 | `MIM_APPLE_UYGULAMASI` | `N42G98X64W.com.sefabarlas.mim` |
 
 `compose.yml` de değiştiği için yenisi sunucuya elle konur. Sonra dışarıdan bakılır: `/.well-known/assetlinks.json` ve `/.well-known/apple-app-site-association` 200 döner.
+
+#### Bildirim ayarı
+
+0.11.0 ile bir gizli değişken eklendi: `MIM_FIREBASE_ANAHTARI`, `mim-bildirim` hizmet hesabının JSON dosyasının tek satır base64’ü. Boşsa sunucu çalışır, bildirim gitmez; bozuksa açılmaz. Yeni `compose.yml` yine elle konur. Sunucu, 0.11.0 telefonlara kurulmadan önce dağıtılır.
+
+```bash
+base64 < ~/Mim-imza/firebase/mim-bildirim.json | tr -d '\n' | pbcopy
+```
 
 `MIM_OZET_ANAHTARI` değiştirilmez: değişirse kimse eski hesabına giremez. Veritabanı parolası yalnız ilk açılışta uygulanır; sonradan değiştirmek için önce veritabanında değiştirilir.
 
