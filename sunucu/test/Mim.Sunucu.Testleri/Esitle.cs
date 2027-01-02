@@ -34,7 +34,8 @@ internal static class Esitle
     public static object Silme(string kayit, long zaman) => new { kayit = No(kayit), zaman, silindi = true };
 
     public static Task<HttpResponseMessage> GonderAsync(
-        this Telefon telefon, object[] degerler, long sonra = 0, (string Kayit, long Zaman)[]? canlandir = null, Guid? nesil = null, byte[]? iz = null, Guid? alan = null) =>
+        this Telefon telefon, object[] degerler, long sonra = 0, (string Kayit, long Zaman)[]? canlandir = null, Guid? nesil = null, byte[]? iz = null, Guid? alan = null,
+        object[]? bildirimler = null) =>
         telefon.Istemci.PostAsJsonAsync($"/v1/alan/{alan ?? telefon.Alan}/degisiklik", new
         {
             nesil = nesil ?? telefon.Nesil,
@@ -42,7 +43,38 @@ internal static class Esitle
             sonra,
             canlandir = (canlandir ?? []).Select(c => new { kayit = No(c.Kayit), zaman = c.Zaman }),
             degerler,
+            bildirimler,
         });
+
+    public static object Haberi(string kayit, string tur, string? veri = null) =>
+        veri is null ? new { kayit = No(kayit), tur } : new { kayit = No(kayit), tur, veri = Sifreli(veri) };
+
+    /// <summary>Yazar ve karşı tarafa bildirim ister.</summary>
+    public static async Task<JsonElement> BildirAsync(this Telefon telefon, object[] degerler, params object[] bildirimler) =>
+        await (await telefon.GonderAsync(degerler, bildirimler: bildirimler)).TamamAsync();
+
+    /// <summary>Ortak alan açar ve katılanı alır; ikisi de o alana bakan hâliyle döner.</summary>
+    public static async Task<(Telefon DavetEden, Telefon Katilan)> BirlestirAsync(this Telefon davetEden, Telefon katilan)
+    {
+        var (alan, no, kanit) = (Guid.NewGuid(), Guid.NewGuid(), RandomNumberGenerator.GetBytes(32));
+        var davet = new { no, kanitOzeti = Base64Url.EncodeToString(SHA256.HashData(kanit)), sarili = Sifreli("sarılı"), onizleme = Sifreli("önizleme") };
+        var acilan = await (await davetEden.Istemci.PostAsJsonAsync("/v1/alan", new { alan, iz = Base64Url.EncodeToString(Iz), davet })).TamamAsync();
+        await (await katilan.Istemci.PostAsJsonAsync($"/v1/davet/{no}/katil", new { kanit = Base64Url.EncodeToString(kanit) })).TamamAsync();
+        var nesil = acilan.GetProperty("alan").GetProperty("nesil").GetGuid();
+        return (davetEden with { Alan = alan, Nesil = nesil }, katilan with { Alan = alan, Nesil = nesil });
+    }
+
+    /// <summary>“Buraya kadar hepsini aldım”; kayıt verilirse yalnız onu.</summary>
+    public static Task<HttpResponseMessage> UlastiAsync(this Telefon telefon, long sira, string? kayit = null, Guid? nesil = null) =>
+        telefon.Istemci.PutAsJsonAsync($"/v1/alan/{telefon.Alan}/ulasti", kayit is null
+            ? new { nesil = nesil ?? telefon.Nesil, sira }
+            : (object)new { nesil = nesil ?? telefon.Nesil, sira, kayit = No(kayit) });
+
+    public static Task<HttpResponseMessage> AdresAsync(this Telefon telefon, string? adres, bool haber = true) =>
+        telefon.Istemci.PutAsJsonAsync("/v1/cihaz/bildirim", new { adres, haber });
+
+    public static async Task BosYanitAsync(this HttpResponseMessage yanit) =>
+        Assert.Equal((204, ""), ((int)yanit.StatusCode, await yanit.Content.ReadAsStringAsync()));
 
     /// <summary>Gönderir, başarılı olmasını bekler.</summary>
     public static async Task<JsonElement> YazAsync(this Telefon telefon, params object[] degerler) =>

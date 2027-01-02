@@ -130,13 +130,14 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
                 await baglam.Response.WriteAsync(ortam.Saat.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
             }));
             app.Map("/deneme/yedek", dal => dal.Run(async _ => await ortam.SorAsync<object>(
-                "with bos as (delete from deger) update alan set nesil = gen_random_uuid(), iz = null, son_sira = 0, temizlenen_sira = 0, bayt = 0")));
+                "with bos as (delete from deger), onay as (delete from ulasti), tekil as (delete from ulasti_kayit) update alan set nesil = gen_random_uuid(), iz = null, son_sira = 0, temizlenen_sira = 0, bayt = 0")));
             app.Map("/deneme/satir", dal => dal.Run(async baglam =>
             {
                 var alan = Guid.Parse(baglam.Request.Query["alan"]!);
                 var satir = await ortam.SorAsync<long>(
                     "select (select count(*) from alan where id = $1) + (select count(*) from deger where alan = $1) "
-                    + "+ (select count(*) from uyelik where alan = $1) + (select count(*) from davet where alan = $1)",
+                    + "+ (select count(*) from uyelik where alan = $1) + (select count(*) from davet where alan = $1) "
+                    + "+ (select count(*) from ulasti where alan = $1) + (select count(*) from ulasti_kayit where alan = $1) + (select count(*) from bildirim where alan = $1)",
                     alan);
                 await baglam.Response.WriteAsync(satir.ToString(CultureInfo.InvariantCulture));
             }));

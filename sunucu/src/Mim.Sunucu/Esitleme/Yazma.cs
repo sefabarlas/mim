@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using Mim.Sunucu.Bildirim;
+using Mim.Sunucu.Giris;
 using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
 using Npgsql;
@@ -9,7 +11,7 @@ namespace Mim.Sunucu.Esitleme;
 /// Telefonun değişikliklerini yazar. Kurallar plandaki “Değerin geçerliliği” bölümündedir: büyük zaman kazanır,
 /// silme her düzenlemeyi yener, canlandırma silmeyi kaldırır, aynı istek iki kez gelirse sonuç değişmez.
 /// </summary>
-internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
+internal sealed class Yazma(NpgsqlDataSource veri, Kuyruk kuyruk, TimeProvider saat)
 {
     /// <summary>Kaydın işareti: silindi ya da canlandı.</summary>
     private readonly record struct Isaret(long Zaman, bool Silindi, long Sira, bool Degisti);
@@ -18,6 +20,16 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
     {
         var canlandir = istek.Canlandir ?? [];
         if (istek.Iz.Length != Sinir.IzBayt || istek.Sonra < 0 || istek.Degerler.Length + canlandir.Length > Sinir.IstekBasinaDeger)
+        {
+            return false;
+        }
+
+        if (istek.Bildirimler is { } bildirimler && (bildirimler.Length > Sinir.IstekBasinaBildirim || !Array.TrueForAll(bildirimler, b => b switch
+        {
+            { Kayit.Length: Sinir.KimlikBayt, Tur: "is" or "haber", Veri.Length: > 0 and <= Sinir.BildirimBayt } => true,
+            { Kayit.Length: Sinir.KimlikBayt, Tur: "sessiz", Veri: null } => true,
+            _ => false,
+        })))
         {
             return false;
         }
@@ -34,13 +46,18 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             });
     }
 
-    public async Task<IResult> YazAsync(Guid alan, Guid kisi, YazmaIstegi istek, CancellationToken iptal)
+    public async Task<IResult> YazAsync(Guid alan, Oturum oturum, YazmaIstegi istek, CancellationToken iptal)
     {
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await using var islem = await baglanti.BeginTransactionAsync(iptal);
-        if (await AlanKaydi.KilitleAsync(baglanti, alan, kisi, iptal) is not { } kayit)
+        if (await AlanKaydi.KilitleAsync(baglanti, alan, oturum.Kisi, iptal) is not { } kayit)
         {
             return Hata.Yok;
+        }
+
+        if (!kayit.Ortak && istek.Bildirimler is { Length: > 0 })
+        {
+            return Hata.GecersizIstek;
         }
 
         if (kayit.SurdurmeHatasi(istek.Nesil, istek.Sonra, yazma: true) is { } surdurme)
@@ -180,7 +197,22 @@ internal sealed class Yazma(NpgsqlDataSource veri, TimeProvider saat)
             return Hata.CokBuyuk;
         }
 
+        // 5. Onay ve bildirimler. Yinelenen istek sırayı ilerletmez, bir şey göndermez.
+        if (sira > kayit.Ozet.Son)
+        {
+            var cihazlar = await Kuyruk.CihazlarAsync(baglanti, alan, iptal);
+            if (kayit.Ortak && cihazlar.Exists(c => c.Id == oturum.Cihaz))
+            {
+                await Ulasti.YazaniIlerletAsync(baglanti, alan, oturum.Cihaz, kayit.Ozet.Son, sira, iptal);
+            }
+
+            var yazilan = yazilacak.Select(y => No(y.Deger.Kayit)).Concat(isaretler.Where(i => i.Value.Degisti).Select(i => i.Key)).ToHashSet();
+            var bildirimler = (istek.Bildirimler ?? []).Where(b => yazilan.Contains(No(b.Kayit))).ToArray();
+            await kuyruk.EkleAsync(baglanti, alan, kayit.Ortak, sira, oturum, cihazlar, bildirimler, simdi, iptal);
+        }
+
         await islem.CommitAsync(iptal);
+        kuyruk.Cal();
         return Results.Ok(new YazmaYaniti(kayit.Ozet.Son, sira, gecersiz));
     }
 

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Mim.Sunucu;
 using Mim.Sunucu.Ben;
+using Mim.Sunucu.Bildirim;
 using Mim.Sunucu.Birlikte;
 using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Giris;
@@ -26,10 +27,16 @@ kurucu.Services.AddSingleton<Hesap>();
 kurucu.Services.AddSingleton<Davet>();
 kurucu.Services.AddSingleton<Yazma>();
 kurucu.Services.AddSingleton<Okuma>();
+kurucu.Services.AddSingleton<Ulasti>();
+kurucu.Services.AddSingleton<Kuyruk>();
+kurucu.Services.AddSingleton<Firebase>();
+kurucu.Services.AddSingleton<Gonderen>();
+kurucu.Services.AddHostedService(hizmetler => hizmetler.GetRequiredService<Gonderen>());
 kurucu.Services.AddSingleton(new OkumaParcasi());
 kurucu.Services.AddSingleton<Bakim>();
 kurucu.Services.AddHostedService(hizmetler => hizmetler.GetRequiredService<Bakim>());
 kurucu.Services.AddHttpClient("kimlik", istemci => istemci.Timeout = TimeSpan.FromSeconds(10));
+kurucu.Services.AddHttpClient("firebase", istemci => istemci.Timeout = TimeSpan.FromSeconds(10));
 kurucu.Services.HizSiniriEkle();
 kurucu.Services.Configure<RouteHandlerOptions>(secenek => secenek.ThrowOnBadRequest = true);
 kurucu.Services.ConfigureHttpJsonOptions(secenek =>
@@ -79,6 +86,7 @@ var v1 = app.MapGroup("/v1");
 v1.GirisUclariniEkle();
 var girisli = v1.MapGroup("").WithMetadata(new GirisIster());
 girisli.BenUclariniEkle();
+girisli.AdresUclariniEkle();
 girisli.EsitlemeUclariniEkle();
 girisli.DavetUclariniEkle();
 

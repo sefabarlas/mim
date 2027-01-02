@@ -9,8 +9,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
+using Mim.Sunucu.Bildirim;
 using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Ortak;
 using Mim.Sunucu.Veri;
@@ -94,6 +96,11 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
 
     public SahteKimlik Kimlik { get; } = new();
 
+    public SahteFirebase Firebase { get; } = new();
+
+    /// <summary>Kapalıyken kuyruğu test kendisi boşaltır; ne zaman bittiği belli olur.</summary>
+    public bool KendiGonderir { get; set; }
+
     /// <summary>Testler hız sınırına takılmasın; sınırı deneyen test gerçeğini koyar.</summary>
     internal HizSiniri Hiz { get; set; } = new(int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue);
 
@@ -120,12 +127,24 @@ public sealed class SunucuOrtami : WebApplicationFactory<Program>
         {
             hizmetler.Replace(ServiceDescriptor.Singleton<TimeProvider>(Saat));
             hizmetler.AddHttpClient("kimlik").ConfigurePrimaryHttpMessageHandler(() => Kimlik);
+            hizmetler.AddHttpClient("firebase").ConfigurePrimaryHttpMessageHandler(() => Firebase);
+            if (!KendiGonderir)
+            {
+                hizmetler.Remove(hizmetler.Single(h => h.ServiceType == typeof(IHostedService) && h.ImplementationFactory is Func<IServiceProvider, Gonderen>));
+            }
+
             hizmetler.Replace(ServiceDescriptor.Singleton(Hiz));
             hizmetler.Replace(ServiceDescriptor.Singleton(Parca));
             hizmetler.AddSingleton<ILoggerProvider>(new GunlukTutucu(Gunluk));
             hizmetler.AddSingleton<IStartupFilter, SahteIp>();
         });
     }
+
+    /// <summary>İlk istemciden önce çağrılır.</summary>
+    public void FirebaseAc() => Ayar["MIM_FIREBASE_ANAHTARI"] = SahteFirebase.Ayar;
+
+    /// <summary>Günü gelmiş bildirimleri gönderir.</summary>
+    public Task BosaltAsync(CancellationToken iptal) => Services.GetRequiredService<Gonderen>().BosaltAsync(iptal);
 
     public async Task<T?> SorAsync<T>(string sql, params object[] degerler)
     {

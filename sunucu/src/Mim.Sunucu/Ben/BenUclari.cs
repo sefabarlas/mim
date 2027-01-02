@@ -66,11 +66,8 @@ internal static class BenUclari
             };
         }).WithMetadata(new GirisYolu());
 
-        yollar.MapDelete("/ben/cihaz/{c}", async (Guid c, Oturum oturum, NpgsqlDataSource veri, CancellationToken iptal) =>
-        {
-            await using var komut = veri.Komut("delete from cihaz where id = $1 and kisi = $2", c, oturum.Kisi);
-            return await komut.ExecuteNonQueryAsync(iptal) == 1 ? Results.NoContent() : Hata.Yok;
-        });
+        yollar.MapDelete("/ben/cihaz/{c}", async (Guid c, Oturum oturum, Hesap hesap, CancellationToken iptal) =>
+            await hesap.CihazSilAsync(c, oturum.Kisi, iptal) ? Results.NoContent() : Hata.Yok);
 
         yollar.MapDelete("/ben", async (Oturum oturum, Hesap hesap, CancellationToken iptal) =>
         {

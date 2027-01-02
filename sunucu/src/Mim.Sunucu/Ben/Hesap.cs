@@ -21,7 +21,8 @@ internal sealed record YeniOturum(string Jeton, Guid Cihaz, bool Yeni, AlanOzeti
 
 /// <summary>
 /// Kişi, girişleri, telefonları ve alanları. Kişiyi açan, değiştiren ve silen işler tek kilitten geçer:
-/// aynı anda iki kişi açılmaz, silinen hesaba telefon eklenmez. Davet de aynı kilidi kullanır.
+/// aynı anda iki kişi açılmaz, silinen hesaba telefon eklenmez. Davet de aynı kilidi kullanır. Kilit her zaman
+/// satırlardan önce alınır.
 /// </summary>
 internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider saat)
 {
@@ -125,6 +126,44 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
         return kisi is null ? IslemSonucu.HesapYok : IslemSonucu.Tamam;
     }
 
+    /// <summary>Telefonu çıkarır; kuyruğu ve onayları da gider.</summary>
+    public async Task<bool> CihazSilAsync(Guid cihaz, Guid kisi, CancellationToken iptal)
+    {
+        await using var baglanti = await veri.OpenConnectionAsync(iptal);
+        await using var islem = await KilitleAsync(baglanti, iptal);
+        var silinen = await baglanti.YazAsync("delete from cihaz where id = $1 and kisi = $2", [cihaz, kisi], iptal);
+        await islem.CommitAsync(iptal);
+        return silinen == 1;
+    }
+
+    /// <summary>
+    /// Telefonun bildirim adresini yazar; telefon bu arada çıkarıldıysa <c>false</c>. Adres başka bir cihazdaysa telefon
+    /// başka hesaba girmiştir, oradan silinir. Adresi silinen cihazın bekleyen bildirimleri de silinir.
+    /// </summary>
+    public async Task<bool> AdresYazAsync(Guid cihaz, string? adres, bool haber, CancellationToken iptal)
+    {
+        await using var baglanti = await veri.OpenConnectionAsync(iptal);
+        await using var islem = await KilitleAsync(baglanti, iptal);
+        await baglanti.YazAsync(
+            """
+            with eski as (update cihaz set bildirim_adresi = null where bildirim_adresi = $2::text and id <> $1 returning id)
+            delete from bildirim b using eski where b.cihaz = eski.id
+            """,
+            [cihaz, adres], iptal);
+        if (await baglanti.YazAsync("update cihaz set bildirim_adresi = $2::text, haber = $3 where id = $1", [cihaz, adres, haber], iptal) == 0)
+        {
+            return false;
+        }
+
+        if (adres is null)
+        {
+            await baglanti.YazAsync("delete from bildirim where cihaz = $1", [cihaz], iptal);
+        }
+
+        await islem.CommitAsync(iptal);
+        return true;
+    }
+
     public static async Task<AlanOzeti?> KisiselAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)
     {
         await using var komut = baglanti.Komut(
@@ -155,12 +194,24 @@ internal sealed class Hesap(NpgsqlDataSource veri, Ayarlar ayarlar, TimeProvider
         return islem;
     }
 
+    /// <summary>
+    /// Alanları değerleri ve bekleyen bildirimleriyle siler. Bildirimler önce, yazarkenki sırayla kilitlenir: aynı
+    /// telefonlara başka alandan yazan biriyle birbirlerini beklemesinler.
+    /// </summary>
+    public static async Task AlanlariSilAsync(NpgsqlConnection baglanti, Guid[] alanlar, CancellationToken iptal)
+    {
+        await baglanti.YazAsync("select 1 from alan where id = any($1) order by id for update", [alanlar], iptal);
+        await baglanti.YazAsync("select 1 from bildirim where alan = any($1) order by cihaz, id for update", [alanlar], iptal);
+        await baglanti.YazAsync("delete from alan where id = any($1)", [alanlar], iptal);
+    }
+
     private static AlanOzeti Oku(NpgsqlDataReader satir) =>
         new(satir.GetGuid(0), satir.GetGuid(1), satir.IsDBNull(2) ? null : satir.GetFieldValue<byte[]>(2), satir.GetInt64(3));
 
     private static async Task SilAsync(NpgsqlConnection baglanti, Guid kisi, CancellationToken iptal)
     {
-        await baglanti.YazAsync("delete from alan a using uyelik u where u.alan = a.id and u.kisi = $1", [kisi], iptal);
+        var alanlar = (Guid[])(await baglanti.TekAsync("select coalesce(array_agg(alan), '{}') from uyelik where kisi = $1", [kisi], iptal))!;
+        await AlanlariSilAsync(baglanti, alanlar, iptal);
         await baglanti.YazAsync("delete from kisi where id = $1", [kisi], iptal);
     }
 

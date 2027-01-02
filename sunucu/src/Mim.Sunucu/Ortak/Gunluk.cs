@@ -26,9 +26,7 @@ internal static partial class Gunluk
             var baslangic = Stopwatch.GetTimestamp();
             var hata = await CalistirAsync(baglam, sonraki);
             var yol = (baglam.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "yok";
-            var yontem = HttpMethods.IsGet(baglam.Request.Method) || HttpMethods.IsPost(baglam.Request.Method) || HttpMethods.IsDelete(baglam.Request.Method)
-                ? baglam.Request.Method
-                : "BASKA";
+            var yontem = baglam.Request.Method is "GET" or "POST" or "PUT" or "DELETE" ? baglam.Request.Method : "BASKA";
             var sure = (long)Stopwatch.GetElapsedTime(baslangic).TotalMilliseconds;
             Istek(gunluk, yontem, yol, baglam.Response.StatusCode, sure);
             if (hata is not null)

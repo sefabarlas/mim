@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using Mim.Sunucu.Bildirim;
 
 namespace Mim.Sunucu;
 
@@ -15,7 +16,8 @@ internal sealed partial record Ayarlar(
     IPNetwork? VekilAgi,
     int EnAzSurum,
     string? AppleUygulamasi,
-    IReadOnlyList<string>? AndroidImzalari)
+    IReadOnlyList<string>? AndroidImzalari,
+    FirebaseAnahtari? Firebase)
 {
     public static Ayarlar Oku(IConfiguration kaynak)
     {
@@ -56,7 +58,12 @@ internal sealed partial record Ayarlar(
         },
         Istege(kaynak, "MIM_ANDROID_IMZASI") is null ? null
         : Liste(kaynak, "MIM_ANDROID_IMZASI") is var imzalar && Array.TrueForAll(imzalar, ImzaKalibi.IsMatch) ? imzalar
-        : throw Bozuk("MIM_ANDROID_IMZASI"));
+        : throw Bozuk("MIM_ANDROID_IMZASI"),
+        Istege(kaynak, "MIM_FIREBASE_ANAHTARI") switch
+        {
+            null => null,
+            var metin => FirebaseAnahtari.Coz(metin) ?? throw Bozuk("MIM_FIREBASE_ANAHTARI"),
+        });
 
     /// <summary>Takım kimliği ve uygulama kimliği.</summary>
     [GeneratedRegex(@"^[A-Z0-9]{10}\.[A-Za-z0-9.-]+$")]

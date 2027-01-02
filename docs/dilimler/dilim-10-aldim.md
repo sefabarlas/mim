@@ -84,8 +84,8 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 
 ### Görev 2: Sunucu
 
-- [ ] `0003_bildirim.sql`, dört istek, kuyruk, Firebase göndereni; sahte Firebase ile testler
-- [ ] `MIM_FIREBASE_ANAHTARI` isteğe bağlı; `docs/sunucu.md`
+- [x] `0003_bildirim.sql`, dört istek, kuyruk, Firebase göndereni; sahte Firebase ile testler
+- [x] `MIM_FIREBASE_ANAHTARI` isteğe bağlı; `docs/sunucu.md`
 
 ### Görev 3: Telefondaki veri
 
@@ -100,7 +100,7 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 ### Görev 5: Eşitleme
 
 - [x] Gönderirken bildirimler, `ulasma`; okurken `ulasti`; hatırlatma kurulduktan sonra onay
-- [ ] Gerçek sunucuyla ve rastgele denemede kim yapacak
+- [x] Gerçek sunucuyla ve rastgele denemede kim yapacak
 
 ### Görev 6: Ekranların kodu
 

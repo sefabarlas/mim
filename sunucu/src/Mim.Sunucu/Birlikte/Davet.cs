@@ -164,7 +164,7 @@ internal sealed class Davet(NpgsqlDataSource veri, TimeProvider saat)
             case { Uye: > 1 } when yalnizKatilanYoksa: return Katildi;
         }
 
-        await baglanti.YazAsync("delete from alan where id = $1", [alan], iptal);
+        await Hesap.AlanlariSilAsync(baglanti, [alan], iptal);
         await islem.CommitAsync(iptal);
         return Results.NoContent();
     }

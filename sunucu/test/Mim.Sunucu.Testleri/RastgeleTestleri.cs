@@ -12,8 +12,10 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     private const int Adim = 200;
 
     /// <summary>Tohumlar sabittir; başka tohum denemek için <c>MIM_TOHUM</c>, çok tur için <c>MIM_TUR</c>.</summary>
-    [Fact]
-    public async Task RastgeleSiralardaTelefonlarAyniHaleGelir()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RastgeleSiralardaTelefonlarAyniHaleGelir(bool ortak)
     {
         var ilk = Sayi("MIM_TOHUM", 0);
         var tur = Sayi("MIM_TUR", 100);
@@ -26,7 +28,7 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
             {
                 try
                 {
-                    await TurAsync(ortam, tohum);
+                    await TurAsync(ortam, tohum, ortak);
                 }
                 catch (Exception hata)
                 {
@@ -39,22 +41,30 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         Assert.True(Array.TrueForAll(dusenler, d => d is null), string.Join('\n', dusenler.OfType<string>()));
     }
 
-    private static async Task TurAsync(SunucuOrtami ortam, int tohum)
+    /// <summary>Ortak alanda üçüncü telefon karşı üyenindir; telefonlar arada aldıklarını onaylar.</summary>
+    private static async Task TurAsync(SunucuOrtami ortam, int tohum, bool ortak)
     {
         var r = new Random(tohum);
+        var onay = new Random(tohum);
         var kim = $"kisi{tohum}";
         var telefonlar = new List<TelefonModeli>();
-        for (var i = 0; i < 3; i++)
+        var asil = await ortam.GirAsync(kim, surum: 2);
+        var karsi = asil;
+        if (ortak)
         {
-            telefonlar.Add(new(await ortam.GirAsync(kim), ortam));
+            (asil, karsi) = await asil.BirlestirAsync(await ortam.GirAsync($"es{tohum}", surum: 2));
         }
 
-        var asil = await ortam.GirAsync(kim);
+        for (var i = 0; i < 3; i++)
+        {
+            telefonlar.Add(new(ortak && i == 2 ? karsi : await ortam.GirAsync(kim, surum: 2) with { Alan = asil.Alan, Nesil = asil.Nesil }, ortam));
+        }
+
         var bakim = ortam.Services.GetRequiredService<Bakim>();
         var acilan = new HashSet<string>();
         var silinen = new HashSet<string>();
         var canlanan = new HashSet<string>();
-        var sifirlanir = r.Next(4) == 0;
+        var sifirlanir = r.Next(4) == 0 && !ortak;
         var sifirlandi = false;
 
         // Saatler doğruyken geri getirilen iş kaybolmamalı; yanlış saatte eski bir silme haklı olarak yenebilir.
@@ -127,6 +137,11 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
                     sifirlandi = true;
                     break;
             }
+
+            if (ortak && onay.Next(4) == 0)
+            {
+                await OnaylaAsync(ortam, asil, telefonlar, onay);
+            }
         }
 
         for (var i = 0; i < 4 || telefonlar.Exists(t => t.BekleyenVar); i++)
@@ -139,6 +154,15 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
                 await t.GonderAsync();
                 await t.AlAsync();
             }
+        }
+
+        if (ortak)
+        {
+            await UlasanlarGercektenUlasmisAsync(ortam, asil, telefonlar);
+            await telefonlar[0].UlastirAsync();
+            await telefonlar[2].UlastirAsync();
+            var son = await ortam.SorAsync<long>("select son_sira from alan where id = $1", asil.Alan);
+            Assert.Equal((son, son), ((await telefonlar[0].KarsidaAsync()).Sira, (await telefonlar[2].KarsidaAsync()).Sira));
         }
 
         var nesil = await ortam.SorAsync<Guid>("select nesil from alan where id = $1", asil.Alan);
@@ -170,6 +194,52 @@ public sealed class RastgeleTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         {
             Assert.True(TelefonModeli.Etiketler.All(e => sunucu.ContainsKey((kayit, e))), $"{kayit} yarım");
         }
+    }
+
+    private static async Task OnaylaAsync(SunucuOrtami ortam, Telefon asil, List<TelefonModeli> telefonlar, Random r)
+    {
+        var t = telefonlar[r.Next(3)];
+        var duran = await DuranlarAsync(ortam, asil.Alan);
+        if (duran.Count > 0 && r.Next(2) == 0)
+        {
+            var kayit = duran[r.Next(duran.Count)].Kayit;
+            var son = await ortam.SorAsync<long>("select son_sira from alan where id = $1", asil.Alan);
+            await t.BildirimleAlAsync(kayit, son, duran.Where(d => d.Kayit == kayit).Select(d => (d.Etiket, d.Zaman, d.Veri)));
+        }
+        else
+        {
+            await t.UlastirAsync();
+        }
+
+        await UlasanlarGercektenUlasmisAsync(ortam, asil, telefonlar);
+    }
+
+    /// <summary>Ulaşmış görünen her değeri karşı tarafın bir telefonu gerçekten almış olmalıdır.</summary>
+    private static async Task UlasanlarGercektenUlasmisAsync(SunucuOrtami ortam, Telefon asil, List<TelefonModeli> telefonlar)
+    {
+        var duran = await DuranlarAsync(ortam, asil.Alan);
+        foreach (var (bakan, karsidakiler) in new[] { (telefonlar[0], telefonlar[2..]), (telefonlar[2], telefonlar[..2]) })
+        {
+            var (sira, kayitlar) = await bakan.KarsidaAsync();
+            var ulasmamis = duran.Where(d => d.Sira <= Math.Max(sira, kayitlar.GetValueOrDefault(d.Kayit)))
+                .Where(d => !karsidakiler.Exists(k => k.Gordu.Contains((d.Kayit, d.Etiket, d.Zaman, d.Veri)))).ToList();
+            Assert.True(ulasmamis.Count == 0, $"almadığı hâlde ulaştı görünen: {string.Join("; ", ulasmamis.Take(5))}");
+        }
+    }
+
+    private static async Task<List<(string Kayit, string Etiket, long Zaman, string Veri, long Sira)>> DuranlarAsync(SunucuOrtami ortam, Guid alan)
+    {
+        var duran = new List<(string, string, long, string, long)>();
+        await using var komut = ortam.Veri.CreateCommand("select kayit, etiket, zaman, veri, sira from deger where alan = $1 and veri is not null order by sira");
+        komut.Parameters.Add(new() { Value = alan });
+        await using var satir = await komut.ExecuteReaderAsync(Iptal);
+        while (await satir.ReadAsync(Iptal))
+        {
+            duran.Add((Ad(Base64Url.EncodeToString(satir.GetFieldValue<byte[]>(0))), Ad(Base64Url.EncodeToString(satir.GetFieldValue<byte[]>(1))),
+                satir.GetInt64(2), Encoding.UTF8.GetString(satir.GetFieldValue<byte[]>(3)), satir.GetInt64(4)));
+        }
+
+        return duran;
     }
 
     [Fact]
