@@ -143,5 +143,6 @@ Bilerek bırakılanlar, ikisi de çok nadir: çakışmayı kaybeden “iş verdi
 - [ ] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek
 - [ ] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır; iki yönde
 - [ ] iPhone’da simülatörün gösteremediği üçü: Mim arkadayken sessiz bildirimle uyanıyor mu (Ayşe işi bitirince hatırlatman kalkar); hiç açılmamış Mim’de kilit ekranındaki Aldım gidiyor mu; Odak açıkken eklentinin kurduğu hatırlatma çıkıyor mu
+- [x] Redmi’de kapalı Mim gerçek Firebase bildirimiyle uyanır (2 Ocak 2027): iPhone’da yazılan saatli iş bir saniyede sunucudan alındı. Telefon kabloda ve uyanıktı; kablosuz, uzun beklemiş hâli denenmedi
 - [ ] Redmi’de Mim birkaç gün açılmamışken basılan Aldım gidiyor mu
 - [ ] Bir hafta kullanım
