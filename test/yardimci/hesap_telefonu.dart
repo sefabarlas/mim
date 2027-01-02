@@ -46,6 +46,10 @@ class HesapTelefonu {
   final Veritabani vt = bellekVeritabani();
   final SahteKasa kasa = SahteKasa();
   final SahteKimlik kimlik = SahteKimlik();
+  final SahteAdres adres = SahteAdres();
+
+  /// Eşitleme hatırlatmaları kaç kez kurdurdu.
+  int kurulma = 0;
 
   /// "Bu telefondan sil" kaç kez haber verdi.
   int silindi = 0;
@@ -100,6 +104,8 @@ class HesapTelefonu {
     telefonAdi: () async => ad,
     simdi: _saat,
     silindi: () async => silindi++,
+    kur: () async => kurulma++,
+    adres: adres,
   );
 
   String _kimlikUret() => denemeKimligi(_saat().millisecondsSinceEpoch, _zar);

@@ -65,7 +65,7 @@ typedef Okuma = ({
 });
 
 /// Yazılan kaydın karşı telefonlara nasıl bildirileceği.
-enum BildirimTuru {
+enum GidenTur {
   /// Sesli.
   is_('is'),
 
@@ -82,7 +82,7 @@ enum BildirimTuru {
 }
 
 /// Yazmayla giden bildirim; `veri` şifreli içeriktir.
-typedef GidenBildirim = ({Uint8List kayit, BildirimTuru tur, Uint8List? veri});
+typedef GidenBildirim = ({Uint8List kayit, GidenTur tur, Uint8List? veri});
 
 /// Yazmanın sonucu; `gecersiz`, sunucuda gönderilenden farklı kalanlardır.
 typedef Yazma = ({int onceki, int son, List<SunucuDegeri> gecersiz});

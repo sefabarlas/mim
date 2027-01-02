@@ -1129,7 +1129,7 @@ class Birlestirici {
       case null:
         return null;
       case Sessiz():
-        return (kayit: kayit, tur: BildirimTuru.sessiz, veri: null);
+        return (kayit: kayit, tur: GidenTur.sessiz, veri: null);
       case Gorunen(:final tur):
         final tarih = h.zaman['tarih'] as String?;
         final saat = h.zaman['saat'] as String?;
@@ -1143,7 +1143,7 @@ class Birlestirici {
         ));
         return (
           kayit: kayit,
-          tur: tur.sessiz ? BildirimTuru.haber : BildirimTuru.is_,
+          tur: tur.sessiz ? GidenTur.haber : GidenTur.is_,
           veri: await ortakSifreleme!.bildirimSifrele(alan, kayit, icerik),
         );
     }

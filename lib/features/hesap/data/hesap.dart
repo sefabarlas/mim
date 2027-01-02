@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
@@ -11,11 +12,14 @@ import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/kilit.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/kasa.dart';
 import 'package:mim/features/hesap/data/kimlik.dart';
+import 'package:uuid/uuid.dart';
 
 /// Kişinin Google hesabındaki dolap; izin yoksa pencere ancak `sor` ile açılır.
 typedef DriveAc = Dolap Function(String hesap, {required bool sor});
@@ -36,6 +40,8 @@ typedef AcikHesap = ({
 class Hesap {
   /// `baglan` verilen jetonla konuşan sunucuyu açar. `icloud` yalnız
   /// iPhone'da vardır. `silindi`, görevler telefondan silinince çağrılır.
+  /// `kur` hatırlatmaları kurar; karşı tarafa işin ulaştığı ondan sonra
+  /// söylenir. `adres` yoksa bu telefona bildirim gelmez.
   new(
     this._vt, {
     required this._kasa,
@@ -46,6 +52,8 @@ class Hesap {
     required this._telefonAdi,
     required this._simdi,
     required this._silindi,
+    required this._kur,
+    this._adres,
   });
 
   final Veritabani _vt;
@@ -57,6 +65,11 @@ class Hesap {
   final Future<String> Function() _telefonAdi;
   final DateTime Function() _simdi;
   final Future<void> Function() _silindi;
+  final Future<void> Function() _kur;
+  final BildirimAdresi? _adres;
+
+  /// Aynı veritabanını açan öbür Mim'den ayırır: [kilitliyken].
+  final String _sahip = const Uuid().v4();
 
   /// Açık oturum. [_bakildi] olana kadar bilinmez.
   _Oturum? _acik;
@@ -108,6 +121,45 @@ class Hesap {
   /// öğrenilirse yenisi bir kez, pencere açmadan aranır. O an ulaşılamadıysa
   /// sonraki eşitlemede yeniden denenir.
   Future<EsitlemeSonu> esitle() async {
+    final son = await _esitle();
+    if (son is Bitti) {
+      await adresiBildir();
+    } else if (await _durum() == HesapDurumu.cikarildi) {
+      if (_acik case final o? when !o.birakildi) {
+        o.birakildi = true;
+        await _adresiBirak();
+      }
+    }
+    return son;
+  }
+
+  /// Bu telefonun bildirim adresini ve haber isteyip istemediğini, son
+  /// söylenenden farklıysa sunucuya söyler. Olmazsa sonraki eşitlemede yeniden
+  /// denenir.
+  Future<void> adresiBildir() async {
+    final oturum = await _oturumVarsa();
+    final adres = _adres;
+    if (oturum == null || adres == null) return;
+    try {
+      final haber = await AyarDeposu(_vt).acik(Ayar.haberler);
+      final yeni = (await adres.al(), haber);
+      if (oturum.adres == yeni || _acik != oturum) return;
+      await oturum.sunucu.bildirimAdresi(yeni.$1, haber: haber);
+      oturum.adres = yeni;
+    } on Exception {
+      // Bildirimsiz de eşitlenir.
+    }
+  }
+
+  Future<void> _adresiBirak() async {
+    try {
+      await _adres?.birak();
+    } on Exception {
+      // Sunucu bu telefonu zaten unuttu; kalan adrese bir şey gitmez.
+    }
+  }
+
+  Future<EsitlemeSonu> _esitle() async {
     final oturum = await _oturumVarsa();
     if (oturum == null) return const Durdu();
     final once = await _satir();
@@ -491,12 +543,15 @@ class Hesap {
         _vt.ortakliklar,
         _vt.ortaklikKayitlari,
         _vt.kapananListeler,
+        _vt.gonderilenHaller,
+        _vt.ulasmalar,
       ]) {
         await _vt.delete(t).go();
       }
     });
     if (kalan case final n?) throw GonderilmemisVar(n);
     _acikYap(null);
+    unawaited(_adresiBirak());
     try {
       await _kasa.sil();
     } on KasaHatasi {
@@ -778,9 +833,18 @@ class Hesap {
       sunucu,
       kasa,
       birlestirici: birlestirici,
-      esitleyici: Esitleyici(sunucu, birlestirici, simdi: _simdi),
+      esitleyici: Esitleyici(
+        sunucu,
+        birlestirici,
+        simdi: _simdi,
+        kilitle: _kilitle,
+        kur: _kur,
+      ),
     );
   }
+
+  Future<T> _kilitle<T>(Future<T> Function() is_) =>
+      kilitliyken(_vt, 'esitleme', sahip: _sahip, simdi: _simdi, is_: is_);
 
   Future<Birlestirici> _birlestirici(String cihaz, Uint8List anahtar) async =>
       Birlestirici(
@@ -873,6 +937,12 @@ class _Oturum {
   KasaIcerigi kasa;
   final Birlestirici? birlestirici;
   final Esitleyici? esitleyici;
+
+  /// Sunucuya en son söylenen bildirim adresi ve haber isteği.
+  (String?, bool)? adres;
+
+  /// Hesaptan çıkarıldığı görülüp adresi bırakıldı.
+  bool birakildi = false;
 }
 
 /// Sunucudan alınmış, telefona daha yerleşmemiş giriş. [eski], çıkarılmış

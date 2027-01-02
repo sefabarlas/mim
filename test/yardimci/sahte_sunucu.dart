@@ -251,6 +251,7 @@ class SahteBaglanti implements Sunucu {
 
   /// Söylenen bildirim adresi ve ayarı.
   (String?, bool)? adres;
+  SunucuHatasi? adresHatasi;
 
   void _kaybet() {
     if (kaybolacakYanit == 0) return;
@@ -703,6 +704,7 @@ class SahteBaglanti implements Sunucu {
   @override
   Future<void> bildirimAdresi(String? adres, {required bool haber}) async {
     _oturum('bildirimAdresi');
+    if (adresHatasi case final h?) throw h;
     this.adres = (adres, haber);
   }
 

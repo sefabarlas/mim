@@ -5,6 +5,7 @@ import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/features/hesap/data/drive_dolabi.dart';
 import 'package:mim/features/hesap/data/hesap.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
@@ -55,6 +56,11 @@ final hesapKimligiSaglayici = Provider<Kimlik?>((ref) {
   return ayar == null ? null : TelefonKimligi(ayar.google);
 });
 
+/// Telefonun bildirim adresi; testler sahtesini verir.
+final bildirimAdresiSaglayici = Provider<BildirimAdresi?>(
+  (ref) => const TelefonAdresi(),
+);
+
 /// Bu telefonun hesabı; hesapsız derlemede `null`.
 final hesapSaglayici = Provider<Hesap?>((ref) {
   final ayar = ref.watch(hesapAyariSaglayici);
@@ -75,6 +81,8 @@ final hesapSaglayici = Provider<Hesap?>((ref) {
     telefonAdi: telefonAdi,
     simdi: ref.watch(saatSaglayici),
     silindi: () => telefonuTazele(ref),
+    kur: () => ref.read(telefonEsitleyiciSaglayici).esitle(),
+    adres: ref.watch(bildirimAdresiSaglayici),
   );
 });
 

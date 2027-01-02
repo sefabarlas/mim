@@ -1153,4 +1153,71 @@ void main() {
       await dinleme.cancel();
     });
   });
+
+  group('bildirim adresi', () {
+    test('girilmeden istenmez, girince bir kez söylenir', () async {
+      await a.hesap.esitle();
+      expect(a.adres.alindi, 0);
+      await gir(a);
+      expect(a.baglantilar.last.adres, ('adres-1', true));
+      await a.hesap.esitle();
+      expect(a.istekler.where((i) => i == 'bildirimAdresi'), hasLength(1));
+      await a.hesap.cik(sil: false);
+      expect(a.adres.birakildi, 1);
+    });
+
+    test('adres veya ayar değişince yeniden söylenir', () async {
+      await gir(a);
+      a.adres.adres = 'adres-2';
+      await a.hesap.esitle();
+      expect(a.baglantilar.last.adres, ('adres-2', true));
+      await AyarDeposu(a.vt).yaz(Ayar.haberler, acik: false);
+      await a.hesap.esitle();
+      expect(a.baglantilar.last.adres, ('adres-2', false));
+      a.adres.adres = null;
+      await a.hesap.esitle();
+      expect(a.baglantilar.last.adres, (null, false));
+    });
+
+    test('alınamaması veya söylenememesi eşitlemeyi bozmaz', () async {
+      a.adres.bozuk = true;
+      await gir(a);
+      expect(await a.hesap.esitle(), isA<Bitti>());
+      expect(a.istekler, isNot(contains('bildirimAdresi')));
+      a.adres.bozuk = false;
+      a.baglantilar.last.adresHatasi = const Ulasilamadi();
+      expect(await a.hesap.esitle(), isA<Bitti>());
+      a.baglantilar.last.adresHatasi = null;
+      await a.hesap.esitle();
+      expect(a.baglantilar.last.adres, ('adres-1', true));
+    });
+
+    test('çıkarılan telefon adresini bırakır', () async {
+      await gir(a);
+      await gir(b);
+      await b.hesap.telefonCikar((await a.satir())!.cihaz);
+      await a.hesap.esitle();
+      expect(a.adres.birakildi, 1);
+    });
+  });
+
+  test('açık Mim ile arkadaki Mim aynı anda eşitlemez', () async {
+    await gir(a);
+    final on = a.hesap;
+    final onBag = a.baglantilar.last;
+    final arka = a.yenidenAc();
+    await arka.esitle();
+    var icerde = 0;
+    var gorulen = 0;
+    for (final b in [onBag, a.baglantilar.last]) {
+      b.okurken = () async {
+        gorulen++;
+        expect(++icerde, 1);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        icerde--;
+      };
+    }
+    await [arka.esitle(), on.esitle()].wait;
+    expect(gorulen, 2);
+  });
 }

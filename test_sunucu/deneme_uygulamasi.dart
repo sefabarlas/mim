@@ -56,6 +56,7 @@ Future<void> main() async {
           telefonAdi: telefonAdi,
           simdi: ref.watch(saatSaglayici),
           silindi: () => telefonuTazele(ref),
+          kur: () => ref.read(telefonEsitleyiciSaglayici).esitle(),
         ),
       ),
     ],

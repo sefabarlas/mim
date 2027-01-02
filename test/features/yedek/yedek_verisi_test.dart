@@ -245,6 +245,7 @@ void main() {
         'sabahOzeti',
         'aksamSorusu',
         'haftalikBakis',
+        'haberler',
         'sabahOzetiSaati',
         'aksamSorusuSaati',
         'haftalikBakisSaati',

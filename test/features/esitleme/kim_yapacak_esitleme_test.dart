@@ -126,7 +126,7 @@ void main() {
         continue;
       }
       final h = haberCoz(await s.bildirimCoz(alan, b.kayit, b.veri!))!;
-      expect(b.tur, h.tur.sessiz ? BildirimTuru.haber : BildirimTuru.is_);
+      expect(b.tur, h.tur.sessiz ? GidenTur.haber : GidenTur.is_);
       expect(s.kimlik(b.kayit), h.gorev);
       sonuc.add(h.tur);
     }
@@ -203,7 +203,7 @@ void main() {
     final k = await ekle(s1);
     await s1.esitle();
     // Belli olmayan saatli iş, kapalı telefonda da hatırlatsın diye uyandırır.
-    expect(await haberler(s1), [BildirimTuru.sessiz]);
+    expect(await haberler(s1), [GidenTur.sessiz]);
     ilerle();
     await s1.gorevler.yapacakSec(k, Kisi.karsi);
     ilerle();
@@ -219,7 +219,7 @@ void main() {
     ilerle();
     await s1.gorevler.yapacakSec(k, Kisi.ben);
     await s1.esitle();
-    expect(await haberler(s1), [BildirimTuru.sessiz]);
+    expect(await haberler(s1), [GidenTur.sessiz]);
     await y.esitle();
     expect(await kimde(y, k), Kimde.ondaAldi);
   });
@@ -279,11 +279,11 @@ void main() {
     await haberler(s1);
     await s1.gorevler.sil(a);
     await s1.esitle();
-    expect(await haberler(s1), [BildirimTuru.sessiz]);
+    expect(await haberler(s1), [GidenTur.sessiz]);
     ilerle();
     await s1.gorevler.listeyeTasi(b, null);
     await s1.esitle();
-    expect(await haberler(s1), [BildirimTuru.sessiz]);
+    expect(await haberler(s1), [GidenTur.sessiz]);
     await durul();
     final kalan = await y.gorevler.hepsi().first;
     expect(kalan, isEmpty);
@@ -310,7 +310,7 @@ void main() {
     };
     await s1.esitle();
     await s1.esitle();
-    expect(await haberler(s1), [HaberTuru.verildi, BildirimTuru.sessiz]);
+    expect(await haberler(s1), [HaberTuru.verildi, GidenTur.sessiz]);
     await durul();
     expect(await kimde(y, k), isNull);
   });
