@@ -1,0 +1,130 @@
+# Yapım planı: Dilim 10, Aldım
+
+2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, **ekranları ve planı ayrıca onaylanmadan** kodlandı. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
+
+> **Kodu yazan ajan için:** görevler sırayla yapılır, önce test yazılır, biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur.
+
+Bu planın sonunda ortak bir işin kimde olduğu bellidir: bir kişiye verirsin, onun telefonunda Mim kapalıyken de hatırlatma kurulur, “Aldım” deyince sen görürsün.
+
+**Dayanak:** [Birlikte](../urun/birlikte.md) (“Kim yapacak”, “Aldım”, “Haber veren bildirimler”), [Mim sunucusu](../sunucu.md), [bildirim denemesi](dilim-09-mim-deneme.md). Çelişirse bunlar geçerlidir.
+
+**Mimari:** İşin kimde olduğu, ortak görevin eşitlenen tek alanıdır. Yazan telefon, karşıya en son ne gönderdiğini bilir; gönderirken farktan hangi haberin gideceğini çıkarır ve şifreli olarak sunucuya verir. Sunucu Firebase ile iletir. Alan telefon işi yazıp hatırlatmasını kurunca “ulaştı” der. Android’de bunu kapalı Mim’in Dart kodu yapar. iPhone’da Dart çalıştırılamadığı için görünen bildirimi küçük bir Swift eklentisi açar, hatırlatmayı o kurar; Mim ilk fırsatta aynı hesabı yeniden yapar.
+
+**Bu planda yok:** sohbet, ikiden çok kişi, sunucunun saati bilmesi (B planı), varınca hatırlatma (Dilim 11).
+
+## Kim yapacak
+
+`gorev.yapacak`, `<üye>/<hâl>` biçiminde tek sütun ve yalnız ortak alanda tek eşitlenen alandır; kişi ile hâl ayrı birleşirse “Ayşe aldı” yazısı Sefa’ya geçebilirdi. Boşsa “belli değil”dir.
+
+| Hâl | Ne zaman | Karşı tarafta |
+| --- | --- | --- |
+| `verildi` | Öbür kişi verdi | “Ayşe” veya “Ayşe · henüz ulaşmadı” |
+| `alindi` | Verilen işte Aldım’a bastı | “Ayşe aldı” |
+| `kendi` | Belli olmayan işi üstlendi veya kendini seçti | “Ayşe aldı” |
+
+- Karşıdakindeki iş Bugün’de, Yaklaşan’da, widget’ta, sabah özetinde ve gün sonu sayısında yoktur, hatırlatmaz. Listesinde, aramada ve Tamamlananlar’da vardır.
+- Karşıdaki daha katılmadıysa seçim çıkmaz. Kişisele dönen işte kim yapacağı kalkar.
+- Tekrarlayan işin sonraki seferi aynı kişide, aynı hâlde açılır.
+
+## Hangi haber gider
+
+Yazan telefon, işin karşıya en son giden hâlini `gonderilen_hal` tablosunda tutar; gönderirken bugünküyle karşılaştırır. Yapılıp geri alınan şey haber olmaz. Bir işten bir gönderimde en çok bir haber gider; ilk uyan satır geçerlidir.
+
+| Fark | Haber | Türü |
+| --- | --- | --- |
+| Bendeki verilmiş işi bitirdim | “Ayşe bitirdi” | sessiz görünen |
+| İş bitti, silindi veya bana geçti | yok, öbür telefon hemen uyanır | uyandırma |
+| İş karşıya geçti veya orada yeniden açıldı | “Sefa sana iş verdi”, **Aldım** | sesli |
+| Bana verilmişti, belli değil yaptım | “Ayşe işi bıraktı” | sesli |
+| Bana verilen işi aldım | “Ayşe aldı” | sessiz görünen |
+| Karşıdakindeki işin günü veya saati değişti | “Sefa saati değiştirdi” ve yeni zamanı | sesli |
+
+Şifreli içerik ortak anahtardan türeyen ayrı bir anahtarla (`mim/1/bildirim`) yazılır; bağlamı alan ve kayıttır. İçinde tür, gönderenin adı, işin kimliği, adı (en çok 200 harf), günü ve saati vardır; not ve alt görev yoktur.
+
+## Henüz ulaşmadı
+
+Karşıdaki, okuduğunu veritabanına yazıp hatırlatmalarını kurduktan sonra “N’ye kadar aldım” der. Veren telefon, kim yapacağı veya zamanı giden her iş için o gönderimin sırasını `ulasma` tablosunda tutar; onay o sıraya gelince satır silinir. Satır duruyorsa veya değişiklik daha gönderilmediyse “henüz ulaşmadı” yazar. iPhone eklentisi yalnız açtığı işi onaylar: öbür değişiklikleri görmemiştir.
+
+## Sözleşmeye eklenenler
+
+Yalnız ekleme; `X-Mim-Surum` 2 kalır.
+
+| İstek | Gövde → yanıt | Kural |
+| --- | --- | --- |
+| `PUT /v1/cihaz/bildirim` | `{adres, haber}` → 204 | Boş adres bildirimi kapatır. `haber`: alındı ve bitti görünsün mü |
+| `PUT /v1/alan/{a}/ulasti` | `{nesil, sira, kayit?}` → 204 | `kayit` varsa yalnız o iş |
+| `GET /v1/alan/{a}/degisiklik` | yanıta `ulasti: {sira, kayitlar}` | Ortak alanda; karşı üyenin en ileri telefonu |
+| `POST /v1/alan/{a}/degisiklik` | gövdeye `bildirimler: [{kayit, tur, veri}]` | `tur`: `is`, `haber`, `sessiz`. Yalnız o istekte gerçekten yazılan kayıt için |
+
+Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 saniyede bir.
+
+## Her görevde geçerli kurallar
+
+Önceki dilimlerinkilerin hepsi. Ek olarak:
+
+- **Girilmeden Firebase’e de istek gitmez:** adres girişten sonra alınır, çıkınca silinir. Firebase’in kendiliğinden başlayan parçaları kapatılır; analitik paketi yoktur.
+- Bildirim adresi, içerik ve işin adı günlüğe yazılmaz. Firebase hizmet hesabı depoya girmez.
+- Ada ek getirilmez.
+- Şüphede hatırlatılır: kimde olduğu okunamayan iş ikisine de hatırlatır.
+
+## Özellikle denenecek durumlar
+
+1. **Verdikten sonra hemen vazgeçersin.** Gönderilmediyse haber gitmez; gittiyse Ayşe’nin hatırlatması kalkar (Görev 4).
+2. **Ayşe Aldım derken sen saati değiştirirsin.** İkisi de kalır, yeni saat ulaşana kadar “henüz ulaşmadı” yazar (Görev 5).
+3. **Bildirim iki kez gelir veya işten önce gelir.** Tek bildirim durur; iş o sırada eşitlenemese de bildirim açılır (Görev 7).
+4. **Ayşe’nin iki telefonu var.** Birine ulaşması yeter; birinde Aldım deyince öbüründeki bildirim kalkar (Görev 5, 7).
+5. **Birlikte kullanma biter.** Ayşe’deki iş sende kişisel olarak, yeniden sana hatırlatacak biçimde kalır (Görev 4).
+
+## Görevler
+
+### Görev 1: Ekranlar
+
+- [ ] Tuvalde “Aldım” satırı: Kim yapacak sayfası, yazma simgesi, ortak listede üç hâl, görev ekranında verilen iş, haber bildirimleri, Ayarlar anahtarı
+- [ ] Görüntüler ve `design/ekranlar/README.md`
+
+### Görev 2: Sunucu
+
+- [ ] `0003_bildirim.sql`, dört istek, kuyruk, Firebase göndereni; sahte Firebase ile testler
+- [ ] `MIM_FIREBASE_ANAHTARI` isteğe bağlı; `docs/sunucu.md`
+
+### Görev 3: Telefondaki veri
+
+- [ ] Şema 7: `gorev.yapacak`, `gonderilen_hal`, `ulasma`, `ortaklik.ulastirilan`; geçiş testi
+- [ ] `yapacak` eşitlenen ortak alan; yedeğe girer, kişiselde boşalır
+
+### Görev 4: Kimde olduğu
+
+- [ ] `yapacakSec`, `aldim`; süzgeçler; sonraki sefer; geri alma
+- [ ] Haberin farktan çıkması, bütün tablo
+
+### Görev 5: Eşitleme
+
+- [ ] Gönderirken bildirimler, `ulasma`; okurken `ulasti`; hatırlatma kurulduktan sonra onay
+- [ ] Gerçek sunucuyla ve rastgele denemede kim yapacak
+
+### Görev 6: Ekranların kodu
+
+- [ ] Görev ekranı, yazma alanı, satırlar, Ayarlar; golden
+
+### Görev 7: Android
+
+- [ ] Firebase servisi, kapalıyken eşitleme, haber bildirimleri, Aldım düğmesi
+- [ ] Bildirimden yapılan iş hemen gider; internet yoksa bağlanınca
+
+### Görev 8: iPhone
+
+- [ ] Bildirim yetkisi, sessiz bildirimle uyanma, `MimBildirim` eklentisi
+- [ ] Şifreleme ve numara hesabı `test/ornekler` içindeki ortak örneklerle denetlenir
+
+### Görev 9: Denetim ve kapanış
+
+- [ ] Bağımsız inceleme, bütün testler, emülatör ve simülatör denemesi, belgeler, 0.11.0
+
+### Görev 10: Telefon denemesi
+
+Ürün sahibiyle. **Onay** her adımda.
+
+- [ ] **Onay** Sunucuya Firebase anahtarı ve dağıtım
+- [ ] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek
+- [ ] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır; iki yönde
+- [ ] Bir hafta kullanım
