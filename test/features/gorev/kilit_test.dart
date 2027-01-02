@@ -12,7 +12,7 @@ void main() {
   late Veritabani acik;
   late Veritabani arka;
 
-  setUp(() {
+  setUp(() async {
     simdi = DateTime(2026, 12, 24, 9);
     final klasor = Directory.systemTemp.createTempSync('mim_kilit');
     final dosya = File('${klasor.path}/mim.sqlite');
@@ -23,6 +23,10 @@ void main() {
       await arka.close();
       klasor.deleteSync(recursive: true);
     });
+    // Açılış yavaş olabilir; beklemeler yalnız kilidi ölçsün.
+    for (final vt in [acik, arka]) {
+      await vt.select(vt.kilitler).get();
+    }
   });
 
   Future<T> yap<T>(Veritabani vt, String sahip, Future<T> Function() is_) =>
@@ -37,14 +41,16 @@ void main() {
 
   test('iki bağlantı aynı işi sırayla yapar', () async {
     final sira = <String>[];
+    final girdi = Completer<void>();
     final bekle = Completer<void>();
     final bir = yap(acik, 'a', () async {
       sira.add('a girdi');
+      girdi.complete();
       await bekle.future;
       sira.add('a çıktı');
       return 1;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await girdi.future;
     final iki = yap(arka, 'b', () async => sira.add('b girdi'));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(sira, ['a girdi']);
