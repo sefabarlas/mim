@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 10, Aldım
 
-2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, **ekranları ve planı ayrıca onaylanmadan** kodlandı. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
+2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, ekranları ve planı ayrıca onaylanmadan kodlandı. **Ekranları 2 Ocak 2027’de onaylandı**; sunucusu aynı gün dağıtıldı, telefon denemesi bekliyor. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
 
 > **Kodu yazan ajan için:** görevler sırayla yapılır, önce test yazılır, biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur.
 
@@ -139,9 +139,11 @@ Bilerek bırakılanlar, ikisi de çok nadir: çakışmayı kaybeden “iş verdi
 
 Ürün sahibiyle. **Onay** her adımda.
 
-- [ ] **Onay** Sunucuya Firebase anahtarı ve dağıtım
-- [ ] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek
-- [ ] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır; iki yönde
+- [x] **Onay** Sunucuya Firebase anahtarı ve dağıtım (2 Ocak 2027, `92fed6d`). Sunucu anahtarla açıldı; gerçek bildirim telefonda denenecek
+- [x] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek (2 Ocak 2027: Redmi 0.11.0 (6), iki iPhone 0.11.0 (7))
+- [x] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır: Sefa’dan Ayşe’ye, kısa süreyle (ürün sahibi, 2 Ocak 2027)
+- [ ] Aynısı ters yönde ve en az bir saat bekleyerek
 - [ ] iPhone’da simülatörün gösteremediği üçü: Mim arkadayken sessiz bildirimle uyanıyor mu (Ayşe işi bitirince hatırlatman kalkar); hiç açılmamış Mim’de kilit ekranındaki Aldım gidiyor mu; Odak açıkken eklentinin kurduğu hatırlatma çıkıyor mu
+- [x] Redmi’de kapalı Mim gerçek Firebase bildirimiyle uyanır (2 Ocak 2027): iPhone’da yazılan saatli iş bir saniyede sunucudan alındı. Telefon kabloda ve uyanıktı; kablosuz, uzun beklemiş hâli denenmedi
 - [ ] Redmi’de Mim birkaç gün açılmamışken basılan Aldım gidiyor mu
 - [ ] Bir hafta kullanım

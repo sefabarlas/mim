@@ -100,14 +100,16 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 
 ### Bir kez: bildirim kaydı
 
-0.11.0 ile gelen `MimBildirim` eklentisi kapalı Mim’in haberini açar ve Apple’da ayrı kimlik ister. **Bu kayıt daha yapılmadı.** 0.11.0’ın ilk iPhone derlemesinden önce [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında:
+0.11.0 ile gelen `MimBildirim` eklentisi kapalı Mim’in haberini açar ve Apple’da ayrı kimlik ister. **2 Ocak 2027’de yapıldı.** [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında:
 
 1. Artı › App IDs › App: açıklama `Mim bildirim`, kimlik (Explicit) `com.sefabarlas.mim.bildirim`. **App Groups** kutusu işaretli, grup `group.com.sefabarlas.mim`.
-2. `com.sefabarlas.mim` kaydında **Push Notifications** açık olmalı (28 Aralık 2026’da açıldı).
+2. `com.sefabarlas.mim` kaydında **Push Notifications** (28 Aralık 2026) ve davet bağlantısı için **Associated Domains** (2 Ocak 2027) açık.
 
 ### Her sürümde
 
 Actions › **ios** çalıştırılır; yapı, Apple işledikten sonra telefondaki TestFlight'ta görünür. TestFlight yapıları 90 gün sonra açılmadığı için iş akışı iki ayda bir (tek ayların 1'i) ana daldan kendiliğinden yeni yapı yükler.
+
+**Nisan 2027’den önce:** Apple, Nisan 2027’den itibaren iOS 27 SDK’sıyla (Xcode 27) derlenmemiş yapıyı almayacağını söylüyor. 2 Ocak 2027’de GitHub’ın çalıştırıcısı iOS 26.5 SDK’sını kullandı; 1 Mayıs’taki kendiliğinden yükleme ondan önce değişmezse düşer.
 
 **Her yapıda şifreleme sorusu:** Mim görevleri paketle gelen kitaplıkla (BoringSSL) şifreler, bu yüzden `Info.plist`’te hazır beyan yoktur. App Store Connect › TestFlight’ta yapının yanında “Missing Compliance” yazar; hesap sahibi soruları yanıtlayana kadar yapı telefonlara gitmez. Kendiliğinden yüklenen yapı için de böyledir. Fransa’da App Store’da dağıtılırsa Apple [ayrıca belge ister](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/).
 

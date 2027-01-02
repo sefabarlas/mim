@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9b, ortak liste
 
-1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodu 2 Ocak 2027’de bitti, dağıtım ve telefon denemesi bekliyor
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodu 2 Ocak 2027’de bitti, sunucusu aynı gün dağıtıldı; telefon denemesi bekliyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
@@ -382,15 +382,18 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 
 Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 
-- [ ] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak. Sonra iki iPhone’daki 0.9 eskisi gibi eşitleniyor mu bakılır
-- [ ] `.well-known` dosyaları dışarıdan açılır; Apple’ın ve Google’ın doğrulaması geçer
-- [ ] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek
-- [ ] **Onay:** Redmi’ye imzalı 0.10.0 kurmak; 0.9 verisi yerinde mi bakılır
-- [ ] **Sen ve Ayşe:** 0.10.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
-- [ ] **Onay:** TestFlight’a 0.10.0 göndermek (**ios** iş akışı). İki iPhone’da da görev sayısı aynı mı bakılır
-- [ ] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı
+- [x] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak (2 Ocak 2027, `92fed6d`; Dilim 10’un sunucusu da bununla çıktı)
+- [x] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitlendi (2 Ocak 2027)
+- [x] `.well-known` dosyaları dışarıdan açılır; Google’ın denetimi bağlı diyor, Apple’ın kopyası doğru (2 Ocak 2027)
+- [x] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek (2 Ocak 2027)
+- [x] **Onay:** Redmi’ye imzalı sürüm kurmak. 2 Ocak 2027’de 0.9.0’ın üstüne 0.11.0 (6) kuruldu; açıldı, eşitlendi, davet bağlantısı doğrulandı, görevler yerinde
+- [x] **Sen ve Ayşe:** 0.11.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
+- [x] **Onay:** TestFlight’a göndermek (**ios** iş akışı): 0.11.0 (7), 2 Ocak 2027
+- [x] İki iPhone’da da 0.11.0’dan sonra görev sayısı aynı (ürün sahibi, 2 Ocak 2027)
+- [x] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı. 2 Ocak 2027: katıldı; sunucuya göre davetin Mim’de açılmasından katılmaya dokuz saniye
 - [ ] İkiniz aynı işi değiştirir, internetsiz yazar, tekrarlayan işi birlikte bitirirsiniz. Saatli iş iki telefonda da hatırlatır
-- [ ] Ayşe’nin telefonunda senin kişisel listelerinden hiçbiri yok; sunucudaki dökümde deneme işinin adı okunmuyor
+- [ ] Ayşe’nin telefonunda senin kişisel listelerinden hiçbiri yok
+- [x] Sunucudaki dökümde deneme işinin adı okunmuyor (2 Ocak 2027)
 - [ ] Deneme listesi ortaklıktan çıkarılır, yeniden paylaşılır, sonra **Birlikte kullanmayı bırak**: liste iki telefonda da kalır, sunucuda ortak alan yoktur
 - [ ] Gerçek listeni paylaşırsın; birkaç gün kullanılır
 - [ ] Sana göster; onayınla dilim kapanır

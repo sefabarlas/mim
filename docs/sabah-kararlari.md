@@ -132,7 +132,7 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 
 ## Dilim 10, Aldım
 
-1–2 Ocak 2027 gecesi. Ekranlar [tasarımda](../design/ekranlar/README.md), onayını bekliyor; değişirse kod sonra uydurulur.
+1–2 Ocak 2027 gecesi. Ekranlar [tasarımda](../design/ekranlar/README.md); onları 2 Ocak 2027’de onayladın. Aşağıdaki satırlar seni bekliyor.
 
 | Soru | Seçilen yol | Neden | Diğer seçenek | Değiştirmenin maliyeti |
 | --- | --- | --- | --- | --- |
@@ -146,7 +146,7 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 
 ## Senden cevap bekleyen
 
-- Yukarıdaki Dilim 10 satırları ve ekranları.
+- Yukarıdaki Dilim 10 satırları.
 - Yukarıdaki Dilim 9a satırları.
 - “Bu telefondan sil” yedek dosyalarını silmiyor, bunu da söylemiyor. Önerim: soruya “Yedek dosyaların klasöründe kalır.” cümlesini eklemek.
 - Telefonun giriş bilgisi kalıcı olarak açılamazsa (çok nadir) eşitleme durur, Hesap ekranı bunu söylemez. Görev kaybolmaz. Önerim: durum satırına “Telefonun giriş bilgisine ulaşılamadı. Çıkıp yeniden gir.” yazmak.
