@@ -113,8 +113,10 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 
 ### Görev 8: iPhone
 
-- [ ] Bildirim yetkisi, sessiz bildirimle uyanma, `MimBildirim` eklentisi
-- [ ] Şifreleme ve numara hesabı `test/ornekler` içindeki ortak örneklerle denetlenir
+- [x] Bildirim yetkisi, sessiz bildirimle uyanma, `MimBildirim` eklentisi
+- [x] Şifreleme ve numara hesabı `test/features/esitleme/ornekler` içindeki ortak örneklerle denetlenir
+
+Simülatör bildirim eklentisini çalıştırmaz (`simctl push` eklentiyi atlar). Eklentinin kodu bu yüzden geçici olarak uygulamanın içinden çağrılarak denendi; eklentinin kendisi ve Apple'ın gerçek bildirimi telefon denemesindedir.
 
 ### Görev 9: Denetim ve kapanış
 

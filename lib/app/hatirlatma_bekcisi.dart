@@ -11,6 +11,7 @@ import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
+import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim_saglayicilari.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
 import 'package:mim/features/ses/presentation/dinleme.dart';
@@ -63,6 +64,13 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   final degisen = vt
       .tableUpdates(TableUpdateQuery.onAllTables([vt.gorevler, vt.ayarlar]))
       .listen((_) => kur());
+  final gorunum = vt
+      .tableUpdates(TableUpdateQuery.onTable(vt.ayarlar))
+      .listen(
+        (_) => _calistir(
+          () async => await ref.read(hesapSaglayici)?.eklentiyiYenile(),
+        ),
+      );
   final yasam = AppLifecycleListener(
     onResume: () {
       // Türkçe paketi bu arada inmiş veya silinmiş olabilir.
@@ -87,6 +95,7 @@ final hatirlatmaBekcisiSaglayici = Provider<void>((ref) {
   IsolateNameServer.registerPortWithName(kapi.sendPort, degisiklikKapisi);
   ref.onDispose(() {
     unawaited(degisen.cancel());
+    unawaited(gorunum.cancel());
     yasam.dispose();
     kapi.close();
     IsolateNameServer.removePortNameMapping(degisiklikKapisi);

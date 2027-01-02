@@ -74,5 +74,12 @@ if [ "${GITHUB_ACTIONS:-}" = true ]; then
 fi
 
 printf '%s\n' "$ayar" > "$DART"
-printf 'MIM_GOOGLE_DONUS = %s\nMIM_DAVET_SUNUCUSU = %s\n' "$donus" "$sunucu" > "$IPHONE"
+{
+  printf 'MIM_GOOGLE_DONUS = %s\nMIM_DAVET_SUNUCUSU = %s\n' "$donus" "$sunucu"
+  printf '%s' "$bildirim" | jq -r 'select(. != {}) |
+    "MIM_FIREBASE_PROJE = \(.MIM_FIREBASE_PROJE)",
+    "MIM_FIREBASE_GONDEREN = \(.MIM_FIREBASE_GONDEREN)",
+    "MIM_FIREBASE_UYGULAMA = \(.MIM_FIREBASE_IPHONE_UYGULAMA)",
+    "MIM_FIREBASE_ANAHTAR = \(.MIM_FIREBASE_IPHONE_ANAHTAR)"'
+} > "$IPHONE"
 echo "Hesap ayarı hazır."

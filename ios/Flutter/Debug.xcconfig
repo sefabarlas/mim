@@ -3,4 +3,9 @@
 MIM_GOOGLE_DONUS = com.sefabarlas.mim.hesapsiz
 // Davet bağlantısının sunucusu; hesapsız derlemede hiçbir yere bağlı değildir.
 MIM_DAVET_SUNUCUSU = hesapsiz.invalid
+// Kapalı Mim'e bildirim; boşsa Firebase hiç kurulmaz.
+MIM_FIREBASE_PROJE =
+MIM_FIREBASE_GONDEREN =
+MIM_FIREBASE_UYGULAMA =
+MIM_FIREBASE_ANAHTAR =
 #include? "Hesap.xcconfig"

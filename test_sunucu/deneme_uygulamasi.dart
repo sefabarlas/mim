@@ -61,7 +61,7 @@ Future<void> main() async {
           simdi: ref.watch(saatSaglayici),
           silindi: () => telefonuTazele(ref),
           kur: () => ref.read(telefonEsitleyiciSaglayici).esitle(),
-          adres: const _DenemeAdresi(),
+          adres: _DenemeAdresi(adres),
           okununca: () => ref.read(gorevDeposuSaglayici).bekleyenleriAl(),
         ),
       ),
@@ -132,14 +132,11 @@ Future<String> _iste(String yontem, Uri adres, [String? govde]) async {
 }
 
 /// Firebase yerine: iletileri `tool/deneme-bildirimi.py` taşır.
-class _DenemeAdresi implements BildirimAdresi {
-  const new();
+class _DenemeAdresi extends TelefonAdresi {
+  const new(super._sunucu);
 
   @override
   Future<String?> al() async => 'deneme-$_kim-${Platform.operatingSystem}';
-
-  @override
-  Future<void> birak() async {}
 }
 
 class _DenemeKimligi implements Kimlik {

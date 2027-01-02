@@ -102,6 +102,12 @@ class SahteEkranHesabi implements Hesap {
   @override
   Stream<void> get oturumAcildi => const Stream.empty();
 
+  /// Görünüm ayarı kaç kez eklentiye bırakıldı.
+  int eklenti = 0;
+
+  @override
+  Future<void> eklentiyiYenile() async => eklenti++;
+
   @override
   Object? noSuchMethod(Invocation c) => super.noSuchMethod(c);
 }

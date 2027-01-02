@@ -1,0 +1,394 @@
+{
+  "ortakAnahtar": "yMfGxcTDwsHAv769vLu6ubi3trW0s7KxsK-urayrqqk",
+  "bildirimAnahtari": "fNriMh6fh27Udm8AVtd6Oan1kX1HWn90N4Qp7hj-mjw",
+  "alan": "0193f5a0-0000-7000-8000-0000000000aa",
+  "dilim": "Europe/Istanbul",
+  "ornekler": [
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000001",
+        "ad": "Eczaneden ilacı al",
+        "tarih": "2026-12-25",
+        "saat": "18:00"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAAAQ",
+      "iv": "AQIDBAUGBwgJCgsM",
+      "veri": "AQECAwQFBgcICQoLDNPj5S32eCJZwoHbl3Mhdd7JfZ4Be0bc_294HQIIlznTEqPd_LKoaT_PROSa8cOWXmTMYsf_8SThvSmTd1lqJJISM9QxzrT1-d6Dw9tRo1k_iavKqsOtS62aokZJzoQAvVAL6GMc4qhcUN07bFX-8ydWE-uf1-PyGsLg2lnqToEJ6hRPeXfJFuPhH4ihQuZV_YIooL_76_KLhA7DpQ",
+      "no": 153628331,
+      "baslik": "Sefa sana iş verdi",
+      "govde": "Eczaneden ilacı al, bugün 18:00",
+      "gorevAni": 1798210800000,
+      "hatirlatmalar": [
+        {
+          "no": 58126972,
+          "an": 1798210800000,
+          "baslik": "Eczaneden ilacı al",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798210800000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 58126973,
+          "an": 1798211400000,
+          "baslik": "Eczaneden ilacı al",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798211400000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 58126974,
+          "an": 1798214400000,
+          "baslik": "Eczaneden ilacı al",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798214400000,\"kesin\":true,\"odakta\":false}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "  ",
+        "gorev": "0193f5a0-1111-7000-8000-000000000002",
+        "ad": " ığdır çayı “demle” 🫖 ",
+        "tarih": "2026-12-25",
+        "saat": "17:00"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": true,
+      "karsiAd": "Ayşe",
+      "kayit": "AZP1oBERcACAAAAAAAAAAg",
+      "iv": "Dg8QERITFBUWFxgZ",
+      "veri": "AQ4PEBESExQVFhcYGXlU6BSUoDu9B0u4sfGUbNY4T6h1I0G0OMIXvozGYE_BgNC_SqAhs2iT_34K7IBNFqJ82cVu4My7Zj9DRS4jK4Ya2ZyOArOUJe8C7sr7Wst3nbQ2Qb3E_g6Lr2WR29_SMsAm-U-wnXM8bYEMlKRTJ_ByemT3zyJL20Ev660aPQc74hrOca8ryX4r4eWqFWGzgEzD2ZSzwGLDhZJgbA9NVh1i_N_VjGL_MRU",
+      "no": 19458627,
+      "baslik": "Ayşe sana iş verdi",
+      "govde": "ığdır çayı “demle” 🫖, bugün 17:00",
+      "gorevAni": 1798207200000,
+      "hatirlatmalar": [
+        {
+          "no": 96111901,
+          "an": 1798207800000,
+          "baslik": " ığdır çayı “demle” 🫖 ",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798207800000,\"omur\":3005,\"kesin\":true,\"odakta\":true}"
+        },
+        {
+          "no": 96111902,
+          "an": 1798210800000,
+          "baslik": " ığdır çayı “demle” 🫖 ",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798210800000,\"kesin\":true,\"odakta\":true}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "",
+        "gorev": "0193f5a0-1111-7000-8000-000000000003",
+        "ad": "su",
+        "tarih": "2027-01-05"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAAAw",
+      "iv": "GxwdHh8gISIjJCUm",
+      "veri": "ARscHR4fICEiIyQlJrXMwfKM1Y5R6Gl1BD-5oyo8VoA9DpkDz0-j1_6PjrYvFutrKYCsZ_5188MA828u1figOQzwY2TKxgal5UCo_wGOqPHx7F9dofq7it17vRXb0tSL4mip97LzPLPNr5CCkoedMBS7r7tkIlCoAwAxXMmEilKQENs-6w",
+      "no": 153682747,
+      "baslik": "Öbür kişi sana iş verdi",
+      "govde": "su, 5 Ocak",
+      "gorevAni": null,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-00000000000c",
+        "ad": "muayene",
+        "tarih": "2027-10-21",
+        "saat": "10:00"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAADA",
+      "iv": "kJGSk5SVlpeYmZqb",
+      "veri": "AZCRkpOUlZaXmJmam7edXWcpZEsZU7Le2x53XEhgO8dfkzl66Xi8IyzRi9eEXEgQvgiQrepvXa0hp-tshqW42RAX1YQGCdc3D-SmNlbUabAF6h0KautnzJOs29lXZPAbdqvUmTJIjYjBXwiYWO8P_F2ntFW_pisumVcjgYfduKib07Z0g_9UQq8t4QsAiSBNZ8yoKimPlJKiz5RLSw",
+      "no": 153276851,
+      "baslik": "Sefa sana iş verdi",
+      "govde": "muayene, 21 Ekim 10:00",
+      "gorevAni": 1824102000000,
+      "hatirlatmalar": [
+        {
+          "no": 22406564,
+          "an": 1824102000000,
+          "baslik": "muayene",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102000000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 22406565,
+          "an": 1824102600000,
+          "baslik": "muayene",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102600000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 22406566,
+          "an": 1824105600000,
+          "baslik": "muayene",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824105600000,\"kesin\":true,\"odakta\":false}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-00000000000d",
+        "ad": "muayene",
+        "tarih": "2027-10-22"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAADQ",
+      "iv": "nZ6foKGio6Slpqeo",
+      "veri": "AZ2en6ChoqOkpaanqB92O_C-nRn6OV8Wtg2SYCDEE0Z4-rjJ0l-22hI58zjihCRVtuk7wB1_Y3g0JLSWaR62OHao76FOH5-AUqRaNq3DIM1GlM00-d96SF9Bjn9M5rIjexkAhzEMxXch7CRJqBsRTlc7N6QtXHQ2spEbkw5979SWFCFqPSZp4WqG6tZ8iQ",
+      "no": 19055515,
+      "baslik": "Sefa sana iş verdi",
+      "govde": "muayene, 22 Ekim 2027",
+      "gorevAni": null,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000004",
+        "ad": "gizli iş",
+        "tarih": "2026-12-26",
+        "saat": "00:05"
+      },
+      "simdi": 1798232340000,
+      "gizli": true,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAABA",
+      "iv": "KCkqKywtLi8wMTIz",
+      "veri": "ASgpKissLS4vMDEyM1ZSeBuwnBBvJR4jkeGqtVCgPnqqn49lrNrlfE-w8qOnwzIxt1gM_Nm3PztZF4i0SPwBlvnZki5IQXbKqnf7VRP_okL3_si3YnMkE0ku9VJSEPJFT7aJw1pYEolukvclFuyBM_UGuGq0rWUPMKcc8hkC1YIfEeW7bTElGAwOwUsjpX27D8zIdaxxSJkEseXs2qNh",
+      "no": 19408147,
+      "baslik": "Sefa sana iş verdi",
+      "govde": null,
+      "gorevAni": 1798232700000,
+      "hatirlatmalar": [
+        {
+          "no": 238787280,
+          "an": 1798232700000,
+          "baslik": "Bir hatırlatman var",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798232700000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 238787281,
+          "an": 1798233300000,
+          "baslik": "Bir hatırlatman var",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798233300000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 238787282,
+          "an": 1798236300000,
+          "baslik": "Bir hatırlatman var",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798236300000,\"kesin\":true,\"odakta\":false}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "verildi",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000005",
+        "ad": "tarihsiz"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAABQ",
+      "iv": "NTY3ODk6Ozw9Pj9A",
+      "veri": "ATU2Nzg5Ojs8PT4_QHDRW9yUKel-1jAy2mSjEixRQdwXfQB19dgr0SPnAv_HnEdNZE7PjS6GkSfF0PD_7z7R6biwA1UNWI8CO2iuV0C2Xn4K-8Et3BT3BBypY3AzoJLqRroFoIGx8rcjOlqm4-1AFWaPtcCIpnGxPI4",
+      "no": 153649227,
+      "baslik": "Sefa sana iş verdi",
+      "govde": "tarihsiz",
+      "gorevAni": null,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "saat",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000006",
+        "ad": "faturayı öde",
+        "tarih": "2026-12-26",
+        "saat": "09:30"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAABg",
+      "iv": "QkNERUZHSElKS0xN",
+      "veri": "AUJDREVGR0hJSktMTZRatVOfny-vROZlRY5O_zFw5nl0-hG5u4iJf0kJZOz7MXdNWtFJlYZvu0UtRQf5zLYIc_NN36glqcR4EBCzzQMXiuofZbb_1aCnQMLZ98tFKEnEfGxbRNaQefrFerlZiKI6_t68sSsfzQyVbOUrWK7UIyVD6f1m-nb7tC5gUQc37h4h8zKN-CCL_Wt-zg3xOsV1EWk",
+      "no": 19430759,
+      "baslik": "Sefa saati değiştirdi",
+      "govde": "faturayı öde, yarın 09:30",
+      "gorevAni": 1798266600000,
+      "hatirlatmalar": [
+        {
+          "no": 224687732,
+          "an": 1798266600000,
+          "baslik": "faturayı öde",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798266600000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 224687733,
+          "an": 1798267200000,
+          "baslik": "faturayı öde",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798267200000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 224687734,
+          "an": 1798270200000,
+          "baslik": "faturayı öde",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798270200000,\"kesin\":true,\"odakta\":false}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "saat",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000007",
+        "ad": "faturayı öde"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAABw",
+      "iv": "T1BRUlNUVVZXWFla",
+      "veri": "AU9QUVJTVFVWV1hZWn7yHWgRJGN9RdEa4inUiFnxyX8aiuDo_cUHtkFI4wqxEa8yf7f5ZPzrIlhr0OzuGtq_f26U8a9tmswuxJWMejeDBtSRL1I6filadvoih-cP2PCM4s2gAIxtXlKc-xRYDgzCiwipdBKvC3jDxDIKBqw",
+      "no": 153626207,
+      "baslik": "Sefa saati değiştirdi",
+      "govde": "faturayı öde, tarihi kalktı",
+      "gorevAni": null,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "saat",
+        "kim": "Sefa",
+        "gorev": "0193f5a0-1111-7000-8000-000000000008",
+        "ad": "geçmiş",
+        "tarih": "2026-12-24",
+        "saat": "09:30"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAACA",
+      "iv": "XF1eX2BhYmNkZWZn",
+      "veri": "AVxdXl9gYWJjZGVmZx_PYIi8DMNquwDCK6ncpnGZNF4kROsjB_POJCX79dbXyQpJ7A8yGqZhssTLxUuDLP-ZaGdqWAXm44vJnzP4X2emCc0pnkaaHWc9DDAz5zX5ezj9pGohZz5WlgOaKbnjHRYgjqDZefV8j2BP4F18mTM8ERhjb0DvWrbDB_MZ_M2mQF-LBUZW25OehXj5-hs",
+      "no": 19405495,
+      "baslik": "Sefa saati değiştirdi",
+      "govde": "geçmiş, dün 09:30",
+      "gorevAni": 1798093800000,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "birakti",
+        "kim": "Ayşe",
+        "gorev": "0193f5a0-1111-7000-8000-000000000009",
+        "ad": "çiçekleri sula",
+        "tarih": "2026-12-28",
+        "saat": "08:00"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAACQ",
+      "iv": "aWprbG1ub3BxcnN0",
+      "veri": "AWlqa2xtbm9wcXJzdLa-eqHG4IZzNIg8hsMd1Pl_1XhaXewCxJltKwNE_zrlsAxFjjJfkeyzvJFxay2BOQK5iCX9P24TZOkQ-xkb46T41mC0beP7SKhEzrObGNnFgYQEZvVrt3tlNup7Or2TrZR8kSiXHKKbNC2AbXcNpNod9HB5lgfa_EVk4Sk9n6INK9JFS__BEbi78TdejTINiGVAmpVN9eS0rxs",
+      "no": 153621359,
+      "baslik": "Ayşe işi bıraktı",
+      "govde": "çiçekleri sula",
+      "gorevAni": 1798434000000,
+      "hatirlatmalar": [
+        {
+          "no": 267148868,
+          "an": 1798434000000,
+          "baslik": "çiçekleri sula",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434000000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 267148869,
+          "an": 1798434600000,
+          "baslik": "çiçekleri sula",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434600000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+        },
+        {
+          "no": 267148870,
+          "an": 1798437600000,
+          "baslik": "çiçekleri sula",
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798437600000,\"kesin\":true,\"odakta\":false}"
+        }
+      ]
+    },
+    {
+      "icerik": {
+        "tur": "alindi",
+        "kim": "Ayşe",
+        "gorev": "0193f5a0-1111-7000-8000-00000000000a",
+        "ad": "süt",
+        "tarih": "2026-12-25",
+        "saat": "20:00"
+      },
+      "simdi": 1798207500000,
+      "gizli": false,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAACg",
+      "iv": "dnd4eXp7fH1-f4CB",
+      "veri": "AXZ3eHl6e3x9fn-Agav0VmrEjqeoA3Iz1Uoy30AINkDUMhBIxladmo-WznQYy1Zeeak9wvUtCjkg1lJgq81KVPw2h500nDyL9nIYkGfeF_LC9LBYj4KGN83OQCRVfPK4Ud6ZkRhvoJvJZEE1VO5nnwMONNxCBXIvY_3rL-NL-kYCRPTH7EUTDqQ7twH9_PRAMYTPE7cBBLmtgw",
+      "no": 153282855,
+      "baslik": "Ayşe aldı",
+      "govde": "süt",
+      "gorevAni": null,
+      "hatirlatmalar": []
+    },
+    {
+      "icerik": {
+        "tur": "bitti",
+        "kim": "Ayşe",
+        "gorev": "0193f5a0-1111-7000-8000-00000000000b",
+        "ad": "süt"
+      },
+      "simdi": 1798207500000,
+      "gizli": true,
+      "odakta": false,
+      "karsiAd": null,
+      "kayit": "AZP1oBERcACAAAAAAAAACw",
+      "iv": "g4SFhoeIiYqLjI2O",
+      "veri": "AYOEhYaHiImKi4yNjjDF8DtfbLwP9EO7_K5XxRIYmDzs8RSa_eQ4ejzWwdYjQjWSDjsDnkeFgCL993-ndmnOQ7FxchXZQhcUFEa2RfkGzJ0LnDCNV64MRAN1RbhEYEZLiLdIrbQDk38XKzghe1At3UkY50j9",
+      "no": 19064527,
+      "baslik": "Ayşe bitirdi",
+      "govde": null,
+      "gorevAni": null,
+      "hatirlatmalar": []
+    }
+  ]
+}

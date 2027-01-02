@@ -154,6 +154,8 @@ class Hesap {
     final adres = _adres;
     if (oturum == null || adres == null) return;
     try {
+      // Açılamayacak bildirim istenmez.
+      await _eklentiyeBirak(oturum, adres);
       final haber = await AyarDeposu(_vt).acik(Ayar.haberler);
       final yeni = (await adres.al(), haber);
       if (oturum.adres == yeni || _acik != oturum) return;
@@ -162,6 +164,41 @@ class Hesap {
     } on Exception {
       // Bildirimsiz de eşitlenir.
     }
+  }
+
+  /// Bildirimlerin nasıl görüneceğini söyleyen ayar değişti; internet
+  /// gerekmez. Olmazsa sonraki eşitlemede yeniden denenir.
+  Future<void> eklentiyiYenile() async {
+    final oturum = await _oturumVarsa();
+    final adres = _adres;
+    if (oturum == null || adres == null) return;
+    try {
+      await _eklentiyeBirak(oturum, adres);
+    } on Exception {
+      // Haberler eski ayarla görünür.
+    }
+  }
+
+  Future<void> _eklentiyeBirak(_Oturum oturum, BildirimAdresi adres) async {
+    final b = oturum.birlestirici;
+    final o = await b?.ortaklik();
+    final acik = b != null && o?.alan != null && await b.ortagiAc();
+    final ayarlar = AyarDeposu(_vt);
+    final yeni = !acik
+        ? null
+        : (
+            jeton: oturum.kasa.jeton,
+            alan: o!.alan!,
+            nesil: o.nesil!,
+            anahtar: b.ortakSifreleme!.bildirimAnahtari,
+            karsiAd: o.karsiAd,
+            gizli: await ayarlar.acik(Ayar.adiGizle),
+            odakta: await ayarlar.acik(Ayar.odaktaGoster),
+          );
+    if (oturum.eklenti case (final son,) when son == yeni) return;
+    if (_acik != oturum) return;
+    await adres.eklentiyeBirak(yeni);
+    oturum.eklenti = (yeni,);
   }
 
   /// Sunucudan gelen bildirimi açar; girilmediyse veya açılamıyorsa `null`.
@@ -958,6 +995,9 @@ class _Oturum {
 
   /// Sunucuya en son söylenen bildirim adresi ve haber isteği.
   (String?, bool)? adres;
+
+  /// iPhone eklentisine en son bırakılan.
+  (EklentiBilgisi?,)? eklenti;
 
   /// Hesaptan çıkarıldığı görülüp adresi bırakıldı.
   bool birakildi = false;

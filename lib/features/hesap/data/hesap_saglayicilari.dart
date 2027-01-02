@@ -60,7 +60,10 @@ final hesapKimligiSaglayici = Provider<Kimlik?>((ref) {
 
 /// Telefonun bildirim adresi; testler sahtesini verir.
 final bildirimAdresiSaglayici = Provider<BildirimAdresi?>(
-  (ref) => const TelefonAdresi(),
+  (ref) => switch (ref.watch(hesapAyariSaglayici)) {
+    null => null,
+    final ayar => TelefonAdresi(ayar.sunucu),
+  },
 );
 
 /// Bu Mim ekransız mı uyandı: bildirim, telefonun açılması, bildirim düğmesi.

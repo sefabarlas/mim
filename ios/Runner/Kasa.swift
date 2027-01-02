@@ -10,9 +10,13 @@ import Security
 struct Kasa {
   struct Hata: Error {}
 
-  static let ortak = Kasa(ad: "mim-kasa")
+  static let ortak = Kasa(ad: "mim-kasa", grup: nil)
+
+  /// Bildirim eklentisinin de okuduğu kayıt: `EklentiAyari`.
+  static let eklenti = Kasa(ad: "mim-eklenti", grup: AppGrubu.ad)
 
   let ad: String
+  let grup: String?
 
   /// Boşsa `nil`. Keychain o an açılamıyorsa hata atar.
   func oku() throws -> Data? {
@@ -44,6 +48,10 @@ struct Kasa {
   }
 
   private var kayit: [CFString: Any] {
-    [kSecClass: kSecClassGenericPassword, kSecAttrService: ad, kSecAttrAccount: "kasa"]
+    var k: [CFString: Any] = [
+      kSecClass: kSecClassGenericPassword, kSecAttrService: ad, kSecAttrAccount: "kasa",
+    ]
+    if let grup { k[kSecAttrAccessGroup] = grup }
+    return k
   }
 }

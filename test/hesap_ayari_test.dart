@@ -60,7 +60,11 @@ void main() {
     expect(
       iphoneAyari.readAsStringSync(),
       'MIM_GOOGLE_DONUS = com.googleusercontent.apps.1-iphone\n'
-      'MIM_DAVET_SUNUCUSU = mim.ornek.test\n',
+      'MIM_DAVET_SUNUCUSU = mim.ornek.test\n'
+      'MIM_FIREBASE_PROJE = mim-ornek\n'
+      'MIM_FIREBASE_GONDEREN = 123456\n'
+      'MIM_FIREBASE_UYGULAMA = 1:123456:ios:0a1b\n'
+      'MIM_FIREBASE_ANAHTAR = ${tamam['MIM_FIREBASE_IPHONE_ANAHTAR']}\n',
     );
     // Değerler ekrana yazılmaz.
     for (final d in tamam.values) {
@@ -89,6 +93,7 @@ void main() {
     expect(r.exitCode, 0, reason: '${r.stderr}');
     expect(r.stdout, contains('bildirimsiz'));
     expect(jsonDecode(dartAyari.readAsStringSync()), bildirimsiz);
+    expect(iphoneAyari.readAsStringSync(), isNot(contains('FIREBASE')));
     final y = calistir(dosya: bildirimsiz, zorunlu: true);
     expect(y.exitCode, isNot(0));
     expect(y.stderr, contains('Firebase'));

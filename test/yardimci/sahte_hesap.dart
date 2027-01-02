@@ -51,6 +51,15 @@ class SahteAdres implements BildirimAdresi {
     return adres;
   }
 
+  /// Eklentiye bırakılanlar, sırasıyla.
+  final List<EklentiBilgisi?> eklenti = [];
+
+  @override
+  Future<void> eklentiyeBirak(EklentiBilgisi? bilgi) async {
+    if (bozuk) throw PlatformException(code: 'kasa');
+    eklenti.add(bilgi);
+  }
+
   @override
   Future<void> birak() async => birakildi++;
 }

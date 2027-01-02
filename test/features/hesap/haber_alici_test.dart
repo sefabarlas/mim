@@ -4,8 +4,10 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
+import 'package:mim/features/esitleme/data/birlestirici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/davet.dart';
+import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
@@ -126,6 +128,49 @@ void main() {
     }
     ekran = SahteTelefon();
     ekran2 = SahteTelefon();
+  });
+
+  group('iPhone eklentisine bırakılan', () {
+    test('ortaklık varken bildirimi açmaya ve "ulaştı" demeye yeter', () async {
+      final e = y.adres.eklenti.last!;
+      final o = await y.vt.select(y.vt.ortakliklar).getSingle();
+      final birlestirici = Birlestirici(
+        y.vt,
+        await Sifreleme.kur((await y.kasa.oku())!.anahtar!),
+        cihaz: (await y.satir())!.cihaz,
+        simdi: () => simdi,
+      );
+      expect(await birlestirici.ortagiAc(), isTrue);
+      expect(e.anahtar, birlestirici.ortakSifreleme!.bildirimAnahtari);
+      expect((e.alan, e.nesil), (o.alan, o.nesil));
+      expect(e.jeton, (await y.kasa.oku())!.jeton);
+      expect((e.karsiAd, e.gizli, e.odakta), ('Sefa', false, false));
+    });
+
+    test('değişmedikçe yeniden yazılmaz', () async {
+      final once = y.adres.eklenti.length;
+      await y.hesap.esitle();
+      await y.hesap.eklentiyiYenile();
+      expect(y.adres.eklenti, hasLength(once));
+      await AyarDeposu(y.vt).yaz(Ayar.adiGizle, acik: true);
+      await AyarDeposu(y.vt).yaz(Ayar.odaktaGoster, acik: true);
+      await y.hesap.eklentiyiYenile();
+      expect(y.adres.eklenti, hasLength(once + 1));
+      final e = y.adres.eklenti.last!;
+      expect((e.gizli, e.odakta), (true, true));
+    });
+
+    test('birlikte kullanma bitince boşalır', () async {
+      await y.birlikte.birak();
+      await y.hesap.esitle();
+      expect(y.adres.eklenti.last, isNull);
+    });
+
+    test('bırakılamazsa adres de söylenmez', () async {
+      final t = telefon(9, 'yeni@ornek.test')..adres.bozuk = true;
+      await gir(t);
+      expect(t.istekler, isNot(contains('bildirimAdresi')));
+    });
   });
 
   Future<String> ver({String ad = 'ilaç'}) async {

@@ -5,6 +5,7 @@ import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/data/telefon_kanali.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/haber_bildirimi.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -218,7 +219,13 @@ class TelefonBildirimleri implements Bildirimler {
   }
 
   @override
-  Future<void> kaldir(int no) => _paket.cancel(id: no);
+  Future<void> kaldir(int no) async {
+    await _paket.cancel(id: no);
+    // iPhone'da haberi sunucu gönderir; telefondaki adı numarası değildir.
+    if (!_android && haberMi(no)) {
+      await haberKanali.invokeMethod<void>('kaldir', no);
+    }
+  }
 
   @override
   Future<void> tazele() async {

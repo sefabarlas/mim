@@ -57,6 +57,9 @@ final class HizliErisim {
         } catch {
           sonuc(FlutterError(code: "ozet", message: nil, details: nil))
         }
+      case "gonder":
+        ArkaMotor.gonder()
+        sonuc(nil)
       case "widgetVar":
         WidgetCenter.shared.getCurrentConfigurations { yanit in
           // Bilinemiyorsa önerilmez. Kilit ekranındakiler sayılmaz.

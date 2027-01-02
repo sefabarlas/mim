@@ -94,6 +94,10 @@ class HatirlatmaKurucu {
       for (final k in await _vt.select(_vt.hatirlatmalar).get()) k.bildirim: k,
     };
 
+    final gorunen = await _bildirimler.gorunenler();
+    final benimsenen = _kaydiOlmayan(isler, kayitlar, gorunen, simdi);
+    kayitlar.addAll({for (final k in benimsenen) k.bildirim: k});
+
     final bekleyen = {...await _bildirimler.bekleyenler()};
     final deneme = _deneme;
     _deneme = null;
@@ -153,7 +157,7 @@ class HatirlatmaKurucu {
     }
     // Kaçan akşam sorusu ertesi gün sorulmaz; sıradaki akşama kurulur.
     if (tazele) bekleyen.remove(aksamBildirimi);
-    for (final no in await _bildirimler.gorunenler()) {
+    for (final no in gorunen) {
       final eski = switch (no) {
         // Hatırlatmalar ve özetler şimdi kuruluyor.
         uygulamayiAcBildirimi => true,
@@ -183,6 +187,7 @@ class HatirlatmaKurucu {
     }
     await _kaydet(
       eski: kayitlar,
+      benimsenen: benimsenen,
       yeni: [
         for (final h in plan.kurulacak)
           if (kurulan.contains(h.bildirim)) h,
@@ -242,6 +247,28 @@ class HatirlatmaKurucu {
       no == ozetBildirimleri[simdi.weekday - 1] &&
       !Gun.an(simdi).saatte(tercihler.sabahOzeti.saat).isAfter(simdi);
 
+  /// Ekranda duran ama kaydı olmayan hatırlatmalar: kapalı iPhone'da bildirim
+  /// eklentisi kurmuş, Mim uyanmadan gelmişlerdir.
+  static List<HatirlatmaKaydi> _kaydiOlmayan(
+    List<Hatirlatilacak> isler,
+    Map<int, HatirlatmaKaydi> kayitlar,
+    Set<int> gorunen,
+    DateTime simdi,
+  ) => [
+    for (final i in isler)
+      for (final (sira, aralik) in hatirlatmaAraliklari.indexed)
+        if (hatirlatmaNo(i, sira) case final no
+            when gorunen.contains(no) &&
+                !kayitlar.containsKey(no) &&
+                !i.an.add(aralik).isAfter(simdi))
+          HatirlatmaKaydi(
+            bildirim: no,
+            gorev: i.kimlik,
+            gorevAni: i.an.toUtc(),
+            sira: sira,
+          ),
+  ];
+
   /// Her açık görevin gelmiş son hatırlatması. Ötekiler ekranda durmaz; telefon
   /// kapalıyken kaçanlardan da yalnız bu gelir.
   Set<int> _gecerliGelenler(
@@ -265,6 +292,7 @@ class HatirlatmaKurucu {
   /// hatırlattı" diyebilsin. Fark yoksa ekranlar boşuna yenilenmez.
   Future<void> _kaydet({
     required Map<int, HatirlatmaKaydi> eski,
+    required List<HatirlatmaKaydi> benimsenen,
     required List<Hatirlatma> yeni,
     required DateTime simdi,
   }) async {
@@ -276,6 +304,7 @@ class HatirlatmaKurucu {
           k.bildirim,
     ];
     final eklenecek = [
+      ...benimsenen,
       for (final h in yeni)
         if (!eski.containsKey(h.bildirim))
           HatirlatmaKaydi(
