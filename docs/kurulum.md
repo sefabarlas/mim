@@ -100,10 +100,10 @@ API anahtarı Admin rolünde olmalıdır. `APPLE_DEVELOPMENT_CERT_P12_B64` ve `A
 
 ### Bir kez: bildirim kaydı
 
-0.11.0 ile gelen `MimBildirim` eklentisi kapalı Mim’in haberini açar ve Apple’da ayrı kimlik ister. **Bu kayıt daha yapılmadı.** 0.11.0’ın ilk iPhone derlemesinden önce [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında:
+0.11.0 ile gelen `MimBildirim` eklentisi kapalı Mim’in haberini açar ve Apple’da ayrı kimlik ister. **2 Ocak 2027’de yapıldı.** [Identifiers](https://developer.apple.com/account/resources/identifiers/list) sayfasında:
 
 1. Artı › App IDs › App: açıklama `Mim bildirim`, kimlik (Explicit) `com.sefabarlas.mim.bildirim`. **App Groups** kutusu işaretli, grup `group.com.sefabarlas.mim`.
-2. `com.sefabarlas.mim` kaydında **Push Notifications** açık olmalı (28 Aralık 2026’da açıldı).
+2. `com.sefabarlas.mim` kaydında **Push Notifications** (28 Aralık 2026) ve davet bağlantısı için **Associated Domains** (2 Ocak 2027) açık.
 
 ### Her sürümde
 

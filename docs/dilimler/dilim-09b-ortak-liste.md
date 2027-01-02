@@ -385,7 +385,7 @@ Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 - [x] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak (2 Ocak 2027, `92fed6d`; Dilim 10’un sunucusu da bununla çıktı)
 - [ ] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitleniyor mu. Sefa’nın iPhone’u 2 Ocak 2027’de okudu ve yazdı, görevleri yerinde; Ayşe’nin telefonu daha bağlanmadı
 - [x] `.well-known` dosyaları dışarıdan açılır; Google’ın denetimi bağlı diyor, Apple’ın kopyası doğru (2 Ocak 2027)
-- [ ] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek
+- [x] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek (2 Ocak 2027)
 - [ ] **Onay:** Redmi’ye imzalı 0.10.0 kurmak; 0.9 verisi yerinde mi bakılır
 - [ ] **Sen ve Ayşe:** 0.10.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
 - [ ] **Onay:** TestFlight’a 0.10.0 göndermek (**ios** iş akışı). İki iPhone’da da görev sayısı aynı mı bakılır
