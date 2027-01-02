@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:uuid/uuid.dart';
+
 /// Hesaba nasıl girildiği.
 enum Saglayici {
   /// Google hesabı.
@@ -48,8 +50,39 @@ typedef DavetIstegi = ({
 /// Katılmadan önce alınan sarılı değerler ve davetin bittiği an.
 typedef DavetYaniti = ({Uint8List sarili, Uint8List onizleme, DateTime bitis});
 
-/// Okunan parça. `kalan` 0 olana kadar `son`dan sürülür.
-typedef Okuma = ({List<SunucuDegeri> degerler, int son, int kalan, int tam});
+/// Karşı tarafın telefonuna nereye kadar ulaştığı: her şey için `sira`, tek
+/// başına ulaşanlar için `kayitlar`; anahtarı kaydın kimliğidir.
+typedef Ulasti = ({int sira, Map<String, int> kayitlar});
+
+/// Okunan parça. `kalan` 0 olana kadar `son`dan sürülür; `ulasti` yalnız ortak
+/// alandadır.
+typedef Okuma = ({
+  List<SunucuDegeri> degerler,
+  int son,
+  int kalan,
+  int tam,
+  Ulasti? ulasti,
+});
+
+/// Yazılan kaydın karşı telefonlara nasıl bildirileceği.
+enum BildirimTuru {
+  /// Sesli.
+  is_('is'),
+
+  /// Ses çıkarmadan görünür; alan kişi kapatmış olabilir.
+  haber('haber'),
+
+  /// Görünmez, hemen uyandırır.
+  sessiz('sessiz');
+
+  new(this.ad);
+
+  /// Sözleşmedeki adı.
+  final String ad;
+}
+
+/// Yazmayla giden bildirim; `veri` şifreli içeriktir.
+typedef GidenBildirim = ({Uint8List kayit, BildirimTuru tur, Uint8List? veri});
 
 /// Yazmanın sonucu; `gecersiz`, sunucuda gönderilenden farklı kalanlardır.
 typedef Yazma = ({int onceki, int son, List<SunucuDegeri> gecersiz});
@@ -171,7 +204,16 @@ abstract interface class Sunucu {
     required int sonra,
     required List<SunucuDegeri> canlandir,
     required List<SunucuDegeri> degerler,
+    List<GidenBildirim> bildirimler = const [],
   });
+
+  /// Ortak [alan] bu telefonda [sira]ya kadar yazıldı ve hatırlatmaları
+  /// kuruldu.
+  Future<void> ulasti(String alan, {required String nesil, required int sira});
+
+  /// Bu telefonun bildirim adresi; boşsa bildirim gönderilmez. [haber],
+  /// sessiz görünen haberler de gelsin mi.
+  Future<void> bildirimAdresi(String? adres, {required bool haber});
 
   /// Alandaki her şeyi siler; yeni nesil başlar.
   Future<Alan> sifirla(String alan, {required String nesil});
@@ -327,6 +369,16 @@ class HttpSunucu implements Sunucu {
       son: j['son']! as int,
       kalan: j['kalan']! as int,
       tam: j['tam']! as int,
+      ulasti: switch (j['ulasti']) {
+        {'sira': final int sira, 'kayitlar': final List<Object?> k} => (
+          sira: sira,
+          kayitlar: {
+            for (final o in k.cast<Map<String, Object?>>())
+              Uuid.unparse(_bayt(o['kayit'])): o['sira']! as int,
+          },
+        ),
+        _ => null,
+      },
     ),
   );
 
@@ -338,6 +390,7 @@ class HttpSunucu implements Sunucu {
     required int sonra,
     required List<SunucuDegeri> canlandir,
     required List<SunucuDegeri> degerler,
+    List<GidenBildirim> bildirimler = const [],
   }) => _iste(
     'POST',
     '/v1/alan/$alan/degisiklik',
@@ -347,12 +400,41 @@ class HttpSunucu implements Sunucu {
       'sonra': sonra,
       'canlandir': [for (final c in canlandir) c._json()],
       'degerler': [for (final d in degerler) d._json()],
+      if (bildirimler.isNotEmpty)
+        'bildirimler': [
+          for (final b in bildirimler)
+            {
+              'kayit': _metin(b.kayit),
+              'tur': b.tur.ad,
+              if (b.veri case final v?) 'veri': _metin(v),
+            },
+        ],
     },
     coz: (j) => (
       onceki: j['onceki']! as int,
       son: j['son']! as int,
       gecersiz: _degerler(j['gecersiz']),
     ),
+  );
+
+  @override
+  Future<void> ulasti(
+    String alan, {
+    required String nesil,
+    required int sira,
+  }) => _iste(
+    'PUT',
+    '/v1/alan/$alan/ulasti',
+    govde: {'nesil': nesil, 'sira': sira},
+    coz: _bos,
+  );
+
+  @override
+  Future<void> bildirimAdresi(String? adres, {required bool haber}) => _iste(
+    'PUT',
+    '/v1/cihaz/bildirim',
+    govde: {'adres': adres, 'haber': haber},
+    coz: _bos,
   );
 
   @override

@@ -252,7 +252,7 @@ class _Uyarlama {
           : liste;
       _gelen.add({
         for (final MapEntry(:key, :value) in g.entries)
-          if (key != 'liste') key: value,
+          if (key != 'liste' && key != 'yapacak') key: value,
         'kimlik': kimlik,
         'ortak': 0,
         'seri': ?seri,

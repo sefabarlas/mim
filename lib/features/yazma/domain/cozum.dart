@@ -1,3 +1,4 @@
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -35,6 +36,7 @@ final class Cozum {
     this.etiketler = const [],
     this.oncelik = Oncelik.yok,
     this.liste,
+    this.kim,
     this.isaretler = const [],
   });
 
@@ -58,6 +60,9 @@ final class Cozum {
 
   /// Elle seçilen listenin kimliği.
   final String? liste;
+
+  /// Ortak listedeki işi kimin yapacağı; elle seçilir.
+  final Kisi? kim;
 
   /// Tanınan aralıklar, metindeki sırayla.
   final List<Isaret> isaretler;

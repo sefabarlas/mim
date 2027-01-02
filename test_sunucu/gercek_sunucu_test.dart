@@ -62,6 +62,7 @@ class _Baglanti extends HttpSunucu {
     required int sonra,
     required List<SunucuDegeri> canlandir,
     required List<SunucuDegeri> degerler,
+    List<GidenBildirim> bildirimler = const [],
   }) async {
     _gec(alan);
     final y = await super.yaz(
@@ -71,6 +72,7 @@ class _Baglanti extends HttpSunucu {
       sonra: sonra,
       canlandir: canlandir,
       degerler: degerler,
+      bildirimler: bildirimler,
     );
     if (!kaybolsun) return y;
     kaybolsun = false;

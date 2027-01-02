@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/gonderilen_hal.dart';
 import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/domain/seri.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hatirlatma/domain/ritim.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
@@ -44,18 +46,28 @@ class GorevDeposu extends Depo {
         seriTarih: tekrar == null ? null : tarih,
         seriSaat: tekrar == null ? null : c.saat,
         ortak: false,
+        yapacak: await _yapacak(c.kim),
       );
       final etiketler = await _etiketleriBul(c.etiketler);
-      await _yeniYaz((kayit: kayit, etiketler: etiketler, altlar: const []));
+      final ortakta = await _yeniYaz((
+        kayit: kayit,
+        etiketler: etiketler,
+        altlar: const [],
+      ));
+      if (ortakta) await vt.haliSakla(kayit.kimlik, null);
       return _gorev(kayit, etiketler: etiketler);
     });
   }
 
-  /// Yeni görevi etiketleri ve alt görevleriyle yazar. Yalnız işlem içinden
-  /// çağrılır.
-  Future<void> _yeniYaz(_Butun yeni) async {
+  /// Yeni görevi etiketleri ve alt görevleriyle yazar; ortak listedeyse
+  /// `true`. Yalnız işlem içinden çağrılır.
+  Future<bool> _yeniYaz(_Butun yeni) async {
     final (:kayit, :etiketler, :altlar) = yeni;
-    final g = kayit.copyWith(ortak: await vt.listeOrtakMi(kayit.liste));
+    final ortak = await vt.listeOrtakMi(kayit.liste);
+    final g = kayit.copyWith(
+      ortak: ortak,
+      yapacak: Value(ortak ? kayit.yapacak : null),
+    );
     await vt.into(vt.gorevler).insert(g);
     await _etiketleriYaz(g.kimlik, etiketler);
     await kaydet('gorev', g.kimlik, [
@@ -69,11 +81,13 @@ class GorevDeposu extends Depo {
       if (g.oncelik != Oncelik.yok) 'oncelik',
       if (g.liste != null) 'liste',
       if (etiketler.isNotEmpty) 'etiketler',
+      if (g.yapacak != null) 'yapacak',
     ]);
     for (final a in altlar) {
       await vt.into(vt.altGorevler).insert(a);
       await kaydet('alt_gorev', a.kimlik, ['gorev', 'ad', 'sira']);
     }
+    return ortak;
   }
 
   Future<void> _etiketleriYaz(String gorev, List<Etiket> etiketler) async {
@@ -100,6 +114,46 @@ class GorevDeposu extends Depo {
   /// Görevin önceliğini değiştirir.
   Future<void> oncelikVer(String kimlik, Oncelik oncelik) =>
       _alanDegistir(kimlik, (g) async => g.copyWith(oncelik: oncelik));
+
+  /// Ortak işi kimin yapacağını seçer; `null` belli değil demektir. Kendini
+  /// seçen, ona verilmiş işi almış olur. Öbür kişi daha katılmadıysa bir şey
+  /// yapmaz.
+  Future<void> yapacakSec(String kimlik, Kisi? kim) =>
+      _alanDegistir(kimlik, (g) async {
+        final yeni = await _yapacak(kim);
+        if (yeni == null && kim != null) return g;
+        final eski = g.yapacak;
+        if (yeni?.uye != eski?.uye || yeni == null) {
+          return g.copyWith(yapacak: Value(yeni));
+        }
+        return kim == Kisi.ben ? _alinmis(g) : g;
+      });
+
+  /// Bana verilmiş açık işe "Aldım" der; değilse bir şey yapmaz.
+  Future<void> aldim(String kimlik) => _alanDegistir(kimlik, (g) async {
+    final ben = (await vt.select(vt.ortakliklar).getSingleOrNull())?.uye;
+    return ben != null && g.yapacak?.uye == ben && _acikMi(g) ? _alinmis(g) : g;
+  });
+
+  static GorevKaydi _alinmis(GorevKaydi g) => switch (g.yapacak) {
+    Yapacak(:final uye, hal: YapacakHali.verildi) => g.copyWith(
+      yapacak: Value(Yapacak(uye, YapacakHali.alindi)),
+    ),
+    _ => g,
+  };
+
+  /// [kim]in işi yeni üstlendiği hâli; iki kişi yoksa `null`.
+  Future<Yapacak?> _yapacak(Kisi? kim) async {
+    if (kim == null) return null;
+    final o = await vt.select(vt.ortakliklar).getSingleOrNull();
+    final ben = o?.uye ?? '';
+    final karsi = o?.karsiUye ?? '';
+    if (ben.isEmpty || karsi.isEmpty) return null;
+    return switch (kim) {
+      Kisi.ben => Yapacak(ben, YapacakHali.kendi),
+      Kisi.karsi => Yapacak(karsi, YapacakHali.verildi),
+    };
+  }
 
   Future<void> _alanDegistir(
     String kimlik,
@@ -452,13 +506,15 @@ class GorevDeposu extends Depo {
 
   /// [an] için Bugün ekranı; görevler değiştikçe yenilenir.
   Stream<BugunListesi> bugun(DateTime an) => _izle(
-    vt.gorevler.tarih.isSmallerOrEqualValue(Gun.an(an).iso) & _acik,
+    vt.gorevler.tarih.isSmallerOrEqualValue(Gun.an(an).iso) & _acik & _banaAit,
     _eklenme,
   ).map((gorevler) => bugunListesi(gorevler, an));
 
   /// [bugun]den sonraki günlerin açık görevleri, eklenme sırasıyla.
-  Stream<List<Gorev>> yaklasan(Gun bugun) =>
-      _izle(vt.gorevler.tarih.isBiggerThanValue(bugun.iso) & _acik, _eklenme);
+  Stream<List<Gorev>> yaklasan(Gun bugun) => _izle(
+    vt.gorevler.tarih.isBiggerThanValue(bugun.iso) & _acik & _banaAit,
+    _eklenme,
+  );
 
   /// Listenin açık görevleri, eklenme sırasıyla.
   Stream<List<Gorev>> listedekiler(String liste) =>
@@ -494,11 +550,12 @@ class GorevDeposu extends Depo {
     final biten = g.kimlik.count(
       filter:
           g.silinme.isNull() &
+          _banaAit &
           g.tamamlanma.isBiggerOrEqualValue(bas) &
           g.tamamlanma.isSmallerThanValue(son),
     );
     final yarin = g.kimlik.count(
-      filter: _acik & g.tarih.equalsValue(Gun.an(an).ekle(1)),
+      filter: _acik & _banaAit & g.tarih.equalsValue(Gun.an(an).ekle(1)),
     );
     return (vt.selectOnly(
       g,
@@ -520,7 +577,7 @@ class GorevDeposu extends Depo {
   /// Bütün tarihsiz açık görevler: önce listesizler, sonra liste sırasıyla;
   /// içlerinde yeni eklenen üstte.
   Stream<List<Gorev>> tarihsizler() =>
-      _izle(vt.gorevler.tarih.isNull() & _acik, [
+      _izle(vt.gorevler.tarih.isNull() & _acik & _banaAit, [
         OrderingTerm.asc(vt.listeler.sira),
         OrderingTerm.asc(vt.listeler.kimlik),
         ..._yeniUstte,
@@ -594,6 +651,7 @@ class GorevDeposu extends Depo {
       ..where(
         (g) =>
             _acik &
+            _banaAit &
             (g.saat.isNotNull() & g.tarih.isBiggerOrEqualValue(dun.iso) |
                 g.seriSaat.isNotNull()),
       )
@@ -609,14 +667,16 @@ class GorevDeposu extends Depo {
   /// bunlardan hesaplanır.
   Future<List<Gorev>> tarihliler({required Gun once}) async => _topla(
     await _sorgu(
-      vt.gorevler.tarih.isSmallerThanValue(once.iso) & _acik,
+      vt.gorevler.tarih.isSmallerThanValue(once.iso) & _acik & _banaAit,
       _eklenme,
     ).get(),
   );
 
   /// Bütün açık işler; günlük bildirimler bunlardan hesaplanır.
   Future<List<AcikIs>> acikIsler() async => [
-    for (final g in await (vt.select(vt.gorevler)..where((_) => _acik)).get())
+    for (final g in await (vt.select(
+      vt.gorevler,
+    )..where((_) => _acik & _banaAit)).get())
       (ad: g.ad, tarih: g.tarih, saat: g.saat, seri: _seri(g)),
   ];
 
@@ -633,6 +693,25 @@ class GorevDeposu extends Depo {
 
   Expression<bool> get _acik =>
       vt.gorevler.tamamlanma.isNull() & vt.gorevler.silinme.isNull();
+
+  /// Karşıdakinin yapacağı belli olmayan işler. Kimde olduğu bilinemeyen iş
+  /// ikisine de görünür.
+  Expression<bool> get _banaAit => CustomExpression<bool>(
+    '("gorev"."yapacak" IS NULL OR NOT EXISTS (SELECT 1 FROM ortaklik o '
+    "WHERE o.karsi_uye <> '' "
+    "AND \"gorev\".\"yapacak\" LIKE o.karsi_uye || '/%'))",
+    watchedTables: [vt.ortakliklar],
+  );
+
+  /// Son hâli karşıdakinin telefonuna daha ulaşmadı mı.
+  late final Expression<bool> _ulasmadi = CustomExpression<bool>(
+    'CASE WHEN "gorev"."yapacak" IS NULL THEN 0 ELSE '
+    'EXISTS (SELECT 1 FROM ulasma u WHERE u.gorev = "gorev"."kimlik") '
+    'OR EXISTS (SELECT 1 FROM degisiklik d WHERE d.ortak = 1 '
+    'AND d.kayit = "gorev"."kimlik" AND d.bekliyor = 1 '
+    "AND d.alan IN ('yapacak', 'zaman')) END",
+    watchedTables: [vt.ulasmalar, vt.degisiklikler],
+  );
 
   /// Koşula uyan görevler; listesi, etiketleri ve alt görevleriyle.
   Stream<List<Gorev>> _izle(
@@ -665,7 +744,9 @@ class GorevDeposu extends Depo {
             vt.hatirlatmalar,
             vt.hatirlatmalar.gorev.equalsExp(vt.gorevler.kimlik),
           ),
+          leftOuterJoin(vt.ortakliklar, vt.gorevler.yapacak.isNotNull()),
         ])
+        ..addColumns([_ulasmadi])
         ..where(kosul)
         ..orderBy([
           ...siralama,
@@ -681,7 +762,15 @@ class GorevDeposu extends Depo {
       final g = satir.readTable(vt.gorevler);
       final o = gorevler.putIfAbsent(
         g.kimlik,
-        () => _Okunan(g, satir.readTableOrNull(vt.listeler)),
+        () => _Okunan(
+          g,
+          satir.readTableOrNull(vt.listeler),
+          _kimde(
+            g,
+            satir.readTableOrNull(vt.ortakliklar),
+            ulasmadi: satir.read(_ulasmadi)!,
+          ),
+        ),
       );
       final e = satir.readTableOrNull(vt.etiketler);
       if (e != null) o.etiketler[e.kimlik] ??= etiketKaydindan(e);
@@ -824,6 +913,17 @@ Iterable<DateTime> _zamanlar(
 DateTime _seferAni(GorevKaydi g) =>
     _an(g) ?? g.tarih!.saatte(const GunSaati(23, 59));
 
+Kimde? _kimde(GorevKaydi g, OrtaklikKaydi? o, {required bool ulasmadi}) {
+  final y = g.yapacak;
+  if (y == null || o == null) return null;
+  if (y.uye == o.uye) {
+    return y.hal == YapacakHali.verildi ? Kimde.sendeVerildi : Kimde.sende;
+  }
+  if (y.uye != o.karsiUye) return null;
+  if (ulasmadi) return Kimde.ondaUlasmadi;
+  return y.hal == YapacakHali.verildi ? Kimde.onda : Kimde.ondaAldi;
+}
+
 bool _acikMi(GorevKaydi g) => g.tamamlanma == null && g.silinme == null;
 
 /// Eylemlerin değiştirdiği alanlar.
@@ -862,10 +962,11 @@ bool _ayniMi(_Butun a, _Butun b) =>
 /// Satır satır okunan görev; bir görevin etiketi, alt görevi ve hatırlatması
 /// çoksa satırı da çoktur.
 class _Okunan {
-  new(this.kayit, this.liste);
+  new(this.kayit, this.liste, this.kimde);
 
   final GorevKaydi kayit;
   final ListeKaydi? liste;
+  final Kimde? kimde;
   final etiketler = <String, Etiket>{};
   final altlar = <String, AltGorev>{};
   final kurulular = <DateTime, Set<int>>{};
@@ -880,6 +981,7 @@ class _Okunan {
       for (final MapEntry(key: an, value: siralar) in kurulular.entries)
         if (_sonrakiMi(kayit, an)) an: siralar,
     },
+    kimde: kimde,
   );
 }
 
@@ -890,6 +992,7 @@ Gorev _gorev(
   List<AltGorev> altGorevler = const [],
   Set<int> hatirlatmalar = const {},
   Map<DateTime, Set<int>> sonrakiHatirlatmalar = const {},
+  Kimde? kimde,
 }) => Gorev(
   kimlik: g.kimlik,
   ad: g.ad,
@@ -904,4 +1007,5 @@ Gorev _gorev(
   hatirlatmalar: Set.unmodifiable(hatirlatmalar),
   seri: _seri(g),
   sonrakiHatirlatmalar: Map.unmodifiable(sonrakiHatirlatmalar),
+  kimde: kimde,
 );

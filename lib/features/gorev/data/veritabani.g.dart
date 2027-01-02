@@ -514,6 +514,15 @@ class $GorevlerTable extends Gorevler
     defaultValue: const Constant(false),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<Yapacak?, String> yapacak =
+      GeneratedColumn<String>(
+        'yapacak',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Yapacak?>($GorevlerTable.$converteryapacakn);
+  @override
   List<GeneratedColumn> get $columns => [
     kimlik,
     ad,
@@ -530,6 +539,7 @@ class $GorevlerTable extends Gorevler
     seriSaat,
     liste,
     ortak,
+    yapacak,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -681,6 +691,12 @@ class $GorevlerTable extends Gorevler
         DriftSqlType.bool,
         data['${effectivePrefix}ortak'],
       )!,
+      yapacak: $GorevlerTable.$converteryapacakn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}yapacak'],
+        ),
+      ),
     );
   }
 
@@ -709,6 +725,10 @@ class $GorevlerTable extends Gorevler
       const GunSaatiCevirici();
   static TypeConverter<GunSaati?, String?> $converterseriSaatn =
       NullAwareTypeConverter.wrap($converterseriSaat);
+  static TypeConverter<Yapacak, String> $converteryapacak =
+      const YapacakCevirici();
+  static TypeConverter<Yapacak?, String?> $converteryapacakn =
+      NullAwareTypeConverter.wrap($converteryapacak);
 }
 
 class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
@@ -758,6 +778,9 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
   /// Ortak alanda mı. Açık iş listesine uyar; tamamlanmış veya çöpteki iş
   /// olduğu yerde kalır. Alt görevi de onunladır.
   final bool ortak;
+
+  /// Ortak işi kimin yapacağı; belli değilse ve kişisel işte boştur.
+  final Yapacak? yapacak;
   const GorevKaydi({
     required this.kimlik,
     required this.ad,
@@ -774,6 +797,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     this.seriSaat,
     this.liste,
     required this.ortak,
+    this.yapacak,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -827,6 +851,11 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       map['liste'] = Variable<String>(liste);
     }
     map['ortak'] = Variable<bool>(ortak);
+    if (!nullToAbsent || yapacak != null) {
+      map['yapacak'] = Variable<String>(
+        $GorevlerTable.$converteryapacakn.toSql(yapacak),
+      );
+    }
     return map;
   }
 
@@ -863,6 +892,9 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           ? const Value.absent()
           : Value(liste),
       ortak: Value(ortak),
+      yapacak: yapacak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yapacak),
     );
   }
 
@@ -889,6 +921,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       seriSaat: serializer.fromJson<GunSaati?>(json['seriSaat']),
       liste: serializer.fromJson<String?>(json['liste']),
       ortak: serializer.fromJson<bool>(json['ortak']),
+      yapacak: serializer.fromJson<Yapacak?>(json['yapacak']),
     );
   }
   @override
@@ -912,6 +945,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       'seriSaat': serializer.toJson<GunSaati?>(seriSaat),
       'liste': serializer.toJson<String?>(liste),
       'ortak': serializer.toJson<bool>(ortak),
+      'yapacak': serializer.toJson<Yapacak?>(yapacak),
     };
   }
 
@@ -931,6 +965,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     Value<GunSaati?> seriSaat = const Value.absent(),
     Value<String?> liste = const Value.absent(),
     bool? ortak,
+    Value<Yapacak?> yapacak = const Value.absent(),
   }) => GorevKaydi(
     kimlik: kimlik ?? this.kimlik,
     ad: ad ?? this.ad,
@@ -947,6 +982,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     seriSaat: seriSaat.present ? seriSaat.value : this.seriSaat,
     liste: liste.present ? liste.value : this.liste,
     ortak: ortak ?? this.ortak,
+    yapacak: yapacak.present ? yapacak.value : this.yapacak,
   );
   GorevKaydi copyWithCompanion(GorevlerCompanion data) {
     return GorevKaydi(
@@ -967,6 +1003,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
       seriSaat: data.seriSaat.present ? data.seriSaat.value : this.seriSaat,
       liste: data.liste.present ? data.liste.value : this.liste,
       ortak: data.ortak.present ? data.ortak.value : this.ortak,
+      yapacak: data.yapacak.present ? data.yapacak.value : this.yapacak,
     );
   }
 
@@ -987,7 +1024,8 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           ..write('seriTarih: $seriTarih, ')
           ..write('seriSaat: $seriSaat, ')
           ..write('liste: $liste, ')
-          ..write('ortak: $ortak')
+          ..write('ortak: $ortak, ')
+          ..write('yapacak: $yapacak')
           ..write(')'))
         .toString();
   }
@@ -1009,6 +1047,7 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
     seriSaat,
     liste,
     ortak,
+    yapacak,
   );
   @override
   bool operator ==(Object other) =>
@@ -1028,7 +1067,8 @@ class GorevKaydi extends DataClass implements Insertable<GorevKaydi> {
           other.seriTarih == this.seriTarih &&
           other.seriSaat == this.seriSaat &&
           other.liste == this.liste &&
-          other.ortak == this.ortak);
+          other.ortak == this.ortak &&
+          other.yapacak == this.yapacak);
 }
 
 class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
@@ -1047,6 +1087,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
   final Value<GunSaati?> seriSaat;
   final Value<String?> liste;
   final Value<bool> ortak;
+  final Value<Yapacak?> yapacak;
   final Value<int> rowid;
   const GorevlerCompanion({
     this.kimlik = const Value.absent(),
@@ -1064,6 +1105,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     this.seriSaat = const Value.absent(),
     this.liste = const Value.absent(),
     this.ortak = const Value.absent(),
+    this.yapacak = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   GorevlerCompanion.insert({
@@ -1082,6 +1124,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     this.seriSaat = const Value.absent(),
     this.liste = const Value.absent(),
     this.ortak = const Value.absent(),
+    this.yapacak = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kimlik = Value(kimlik),
        ad = Value(ad),
@@ -1103,6 +1146,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     Expression<String>? seriSaat,
     Expression<String>? liste,
     Expression<bool>? ortak,
+    Expression<String>? yapacak,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1121,6 +1165,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
       if (seriSaat != null) 'seri_saat': seriSaat,
       if (liste != null) 'liste': liste,
       if (ortak != null) 'ortak': ortak,
+      if (yapacak != null) 'yapacak': yapacak,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1141,6 +1186,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     Value<GunSaati?>? seriSaat,
     Value<String?>? liste,
     Value<bool>? ortak,
+    Value<Yapacak?>? yapacak,
     Value<int>? rowid,
   }) {
     return GorevlerCompanion(
@@ -1159,6 +1205,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
       seriSaat: seriSaat ?? this.seriSaat,
       liste: liste ?? this.liste,
       ortak: ortak ?? this.ortak,
+      yapacak: yapacak ?? this.yapacak,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1223,6 +1270,11 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
     if (ortak.present) {
       map['ortak'] = Variable<bool>(ortak.value);
     }
+    if (yapacak.present) {
+      map['yapacak'] = Variable<String>(
+        $GorevlerTable.$converteryapacakn.toSql(yapacak.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1247,6 +1299,7 @@ class GorevlerCompanion extends UpdateCompanion<GorevKaydi> {
           ..write('seriSaat: $seriSaat, ')
           ..write('liste: $liste, ')
           ..write('ortak: $ortak, ')
+          ..write('yapacak: $yapacak, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4746,6 +4799,18 @@ class $OrtakliklarTable extends Ortakliklar
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _ulastirilanMeta = const VerificationMeta(
+    'ulastirilan',
+  );
+  @override
+  late final GeneratedColumn<int> ulastirilan = GeneratedColumn<int>(
+    'ulastirilan',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     tek,
@@ -4763,6 +4828,7 @@ class $OrtakliklarTable extends Ortakliklar
     karsiUye,
     karsiAd,
     biten,
+    ulastirilan,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4868,6 +4934,15 @@ class $OrtakliklarTable extends Ortakliklar
         biten.isAcceptableOrUnknown(data['biten']!, _bitenMeta),
       );
     }
+    if (data.containsKey('ulastirilan')) {
+      context.handle(
+        _ulastirilanMeta,
+        ulastirilan.isAcceptableOrUnknown(
+          data['ulastirilan']!,
+          _ulastirilanMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4937,6 +5012,10 @@ class $OrtakliklarTable extends Ortakliklar
         DriftSqlType.string,
         data['${effectivePrefix}biten'],
       ),
+      ulastirilan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ulastirilan'],
+      )!,
     );
   }
 
@@ -4992,6 +5071,10 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
 
   /// Karşı tarafın bıraktığı, haberi daha kapatılmamış ortak alan.
   final String? biten;
+
+  /// Karşıya "aldım" denmiş son sıra; hatırlatmalar kurulduktan sonra
+  /// söylenir.
+  final int ulastirilan;
   const OrtaklikKaydi({
     required this.tek,
     required this.kisisel,
@@ -5008,6 +5091,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     this.karsiUye,
     this.karsiAd,
     this.biten,
+    required this.ulastirilan,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5049,6 +5133,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     if (!nullToAbsent || biten != null) {
       map['biten'] = Variable<String>(biten);
     }
+    map['ulastirilan'] = Variable<int>(ulastirilan);
     return map;
   }
 
@@ -5085,6 +5170,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       biten: biten == null && nullToAbsent
           ? const Value.absent()
           : Value(biten),
+      ulastirilan: Value(ulastirilan),
     );
   }
 
@@ -5109,6 +5195,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       karsiUye: serializer.fromJson<String?>(json['karsiUye']),
       karsiAd: serializer.fromJson<String?>(json['karsiAd']),
       biten: serializer.fromJson<String?>(json['biten']),
+      ulastirilan: serializer.fromJson<int>(json['ulastirilan']),
     );
   }
   @override
@@ -5130,6 +5217,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       'karsiUye': serializer.toJson<String?>(karsiUye),
       'karsiAd': serializer.toJson<String?>(karsiAd),
       'biten': serializer.toJson<String?>(biten),
+      'ulastirilan': serializer.toJson<int>(ulastirilan),
     };
   }
 
@@ -5149,6 +5237,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     Value<String?> karsiUye = const Value.absent(),
     Value<String?> karsiAd = const Value.absent(),
     Value<String?> biten = const Value.absent(),
+    int? ulastirilan,
   }) => OrtaklikKaydi(
     tek: tek ?? this.tek,
     kisisel: kisisel ?? this.kisisel,
@@ -5165,6 +5254,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     karsiUye: karsiUye.present ? karsiUye.value : this.karsiUye,
     karsiAd: karsiAd.present ? karsiAd.value : this.karsiAd,
     biten: biten.present ? biten.value : this.biten,
+    ulastirilan: ulastirilan ?? this.ulastirilan,
   );
   OrtaklikKaydi copyWithCompanion(OrtakliklarCompanion data) {
     return OrtaklikKaydi(
@@ -5185,6 +5275,9 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
       karsiUye: data.karsiUye.present ? data.karsiUye.value : this.karsiUye,
       karsiAd: data.karsiAd.present ? data.karsiAd.value : this.karsiAd,
       biten: data.biten.present ? data.biten.value : this.biten,
+      ulastirilan: data.ulastirilan.present
+          ? data.ulastirilan.value
+          : this.ulastirilan,
     );
   }
 
@@ -5205,7 +5298,8 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
           ..write('uye: $uye, ')
           ..write('karsiUye: $karsiUye, ')
           ..write('karsiAd: $karsiAd, ')
-          ..write('biten: $biten')
+          ..write('biten: $biten, ')
+          ..write('ulastirilan: $ulastirilan')
           ..write(')'))
         .toString();
   }
@@ -5227,6 +5321,7 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
     karsiUye,
     karsiAd,
     biten,
+    ulastirilan,
   );
   @override
   bool operator ==(Object other) =>
@@ -5246,7 +5341,8 @@ class OrtaklikKaydi extends DataClass implements Insertable<OrtaklikKaydi> {
           other.uye == this.uye &&
           other.karsiUye == this.karsiUye &&
           other.karsiAd == this.karsiAd &&
-          other.biten == this.biten);
+          other.biten == this.biten &&
+          other.ulastirilan == this.ulastirilan);
 }
 
 class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
@@ -5265,6 +5361,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
   final Value<String?> karsiUye;
   final Value<String?> karsiAd;
   final Value<String?> biten;
+  final Value<int> ulastirilan;
   const OrtakliklarCompanion({
     this.tek = const Value.absent(),
     this.kisisel = const Value.absent(),
@@ -5281,6 +5378,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     this.karsiUye = const Value.absent(),
     this.karsiAd = const Value.absent(),
     this.biten = const Value.absent(),
+    this.ulastirilan = const Value.absent(),
   });
   OrtakliklarCompanion.insert({
     this.tek = const Value.absent(),
@@ -5298,6 +5396,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     this.karsiUye = const Value.absent(),
     this.karsiAd = const Value.absent(),
     this.biten = const Value.absent(),
+    this.ulastirilan = const Value.absent(),
   }) : kisisel = Value(kisisel);
   static Insertable<OrtaklikKaydi> custom({
     Expression<int>? tek,
@@ -5315,6 +5414,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     Expression<String>? karsiUye,
     Expression<String>? karsiAd,
     Expression<String>? biten,
+    Expression<int>? ulastirilan,
   }) {
     return RawValuesInsertable({
       if (tek != null) 'tek': tek,
@@ -5332,6 +5432,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
       if (karsiUye != null) 'karsi_uye': karsiUye,
       if (karsiAd != null) 'karsi_ad': karsiAd,
       if (biten != null) 'biten': biten,
+      if (ulastirilan != null) 'ulastirilan': ulastirilan,
     });
   }
 
@@ -5351,6 +5452,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     Value<String?>? karsiUye,
     Value<String?>? karsiAd,
     Value<String?>? biten,
+    Value<int>? ulastirilan,
   }) {
     return OrtakliklarCompanion(
       tek: tek ?? this.tek,
@@ -5368,6 +5470,7 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
       karsiUye: karsiUye ?? this.karsiUye,
       karsiAd: karsiAd ?? this.karsiAd,
       biten: biten ?? this.biten,
+      ulastirilan: ulastirilan ?? this.ulastirilan,
     );
   }
 
@@ -5419,6 +5522,9 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
     if (biten.present) {
       map['biten'] = Variable<String>(biten.value);
     }
+    if (ulastirilan.present) {
+      map['ulastirilan'] = Variable<int>(ulastirilan.value);
+    }
     return map;
   }
 
@@ -5439,7 +5545,8 @@ class OrtakliklarCompanion extends UpdateCompanion<OrtaklikKaydi> {
           ..write('uye: $uye, ')
           ..write('karsiUye: $karsiUye, ')
           ..write('karsiAd: $karsiAd, ')
-          ..write('biten: $biten')
+          ..write('biten: $biten, ')
+          ..write('ulastirilan: $ulastirilan')
           ..write(')'))
         .toString();
   }
@@ -5977,6 +6084,809 @@ class KapananListelerCompanion extends UpdateCompanion<KapananListeKaydi> {
   }
 }
 
+class $GonderilenHallerTable extends GonderilenHaller
+    with TableInfo<$GonderilenHallerTable, GonderilenHalKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GonderilenHallerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _gorevMeta = const VerificationMeta('gorev');
+  @override
+  late final GeneratedColumn<String> gorev = GeneratedColumn<String>(
+    'gorev',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Yapacak?, String> yapacak =
+      GeneratedColumn<String>(
+        'yapacak',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Yapacak?>($GonderilenHallerTable.$converteryapacakn);
+  static const VerificationMeta _zamanMeta = const VerificationMeta('zaman');
+  @override
+  late final GeneratedColumn<String> zaman = GeneratedColumn<String>(
+    'zaman',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<IsDurumu?, String> durum =
+      GeneratedColumn<String>(
+        'durum',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<IsDurumu?>($GonderilenHallerTable.$converterdurumn);
+  @override
+  List<GeneratedColumn> get $columns => [gorev, yapacak, zaman, durum];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gonderilen_hal';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GonderilenHalKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('gorev')) {
+      context.handle(
+        _gorevMeta,
+        gorev.isAcceptableOrUnknown(data['gorev']!, _gorevMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gorevMeta);
+    }
+    if (data.containsKey('zaman')) {
+      context.handle(
+        _zamanMeta,
+        zaman.isAcceptableOrUnknown(data['zaman']!, _zamanMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {gorev};
+  @override
+  GonderilenHalKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GonderilenHalKaydi(
+      gorev: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gorev'],
+      )!,
+      yapacak: $GonderilenHallerTable.$converteryapacakn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}yapacak'],
+        ),
+      ),
+      zaman: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zaman'],
+      ),
+      durum: $GonderilenHallerTable.$converterdurumn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}durum'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $GonderilenHallerTable createAlias(String alias) {
+    return $GonderilenHallerTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Yapacak, String> $converteryapacak =
+      const YapacakCevirici();
+  static TypeConverter<Yapacak?, String?> $converteryapacakn =
+      NullAwareTypeConverter.wrap($converteryapacak);
+  static JsonTypeConverter2<IsDurumu, String, String> $converterdurum =
+      const EnumNameConverter<IsDurumu>(IsDurumu.values);
+  static JsonTypeConverter2<IsDurumu?, String?, String?> $converterdurumn =
+      JsonTypeConverter2.asNullable($converterdurum);
+}
+
+class GonderilenHalKaydi extends DataClass
+    implements Insertable<GonderilenHalKaydi> {
+  /// Görevin kimliği; görev artık durmuyor olabilir.
+  final String gorev;
+
+  /// Kimin yapacağı.
+  final Yapacak? yapacak;
+
+  /// Günü ve saati; `isZamani`.
+  final String? zaman;
+
+  /// `IsDurumu` adı; iş karşıya hiç gitmediyse boştur.
+  final IsDurumu? durum;
+  const GonderilenHalKaydi({
+    required this.gorev,
+    this.yapacak,
+    this.zaman,
+    this.durum,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['gorev'] = Variable<String>(gorev);
+    if (!nullToAbsent || yapacak != null) {
+      map['yapacak'] = Variable<String>(
+        $GonderilenHallerTable.$converteryapacakn.toSql(yapacak),
+      );
+    }
+    if (!nullToAbsent || zaman != null) {
+      map['zaman'] = Variable<String>(zaman);
+    }
+    if (!nullToAbsent || durum != null) {
+      map['durum'] = Variable<String>(
+        $GonderilenHallerTable.$converterdurumn.toSql(durum),
+      );
+    }
+    return map;
+  }
+
+  GonderilenHallerCompanion toCompanion(bool nullToAbsent) {
+    return GonderilenHallerCompanion(
+      gorev: Value(gorev),
+      yapacak: yapacak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yapacak),
+      zaman: zaman == null && nullToAbsent
+          ? const Value.absent()
+          : Value(zaman),
+      durum: durum == null && nullToAbsent
+          ? const Value.absent()
+          : Value(durum),
+    );
+  }
+
+  factory GonderilenHalKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GonderilenHalKaydi(
+      gorev: serializer.fromJson<String>(json['gorev']),
+      yapacak: serializer.fromJson<Yapacak?>(json['yapacak']),
+      zaman: serializer.fromJson<String?>(json['zaman']),
+      durum: $GonderilenHallerTable.$converterdurumn.fromJson(
+        serializer.fromJson<String?>(json['durum']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'gorev': serializer.toJson<String>(gorev),
+      'yapacak': serializer.toJson<Yapacak?>(yapacak),
+      'zaman': serializer.toJson<String?>(zaman),
+      'durum': serializer.toJson<String?>(
+        $GonderilenHallerTable.$converterdurumn.toJson(durum),
+      ),
+    };
+  }
+
+  GonderilenHalKaydi copyWith({
+    String? gorev,
+    Value<Yapacak?> yapacak = const Value.absent(),
+    Value<String?> zaman = const Value.absent(),
+    Value<IsDurumu?> durum = const Value.absent(),
+  }) => GonderilenHalKaydi(
+    gorev: gorev ?? this.gorev,
+    yapacak: yapacak.present ? yapacak.value : this.yapacak,
+    zaman: zaman.present ? zaman.value : this.zaman,
+    durum: durum.present ? durum.value : this.durum,
+  );
+  GonderilenHalKaydi copyWithCompanion(GonderilenHallerCompanion data) {
+    return GonderilenHalKaydi(
+      gorev: data.gorev.present ? data.gorev.value : this.gorev,
+      yapacak: data.yapacak.present ? data.yapacak.value : this.yapacak,
+      zaman: data.zaman.present ? data.zaman.value : this.zaman,
+      durum: data.durum.present ? data.durum.value : this.durum,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GonderilenHalKaydi(')
+          ..write('gorev: $gorev, ')
+          ..write('yapacak: $yapacak, ')
+          ..write('zaman: $zaman, ')
+          ..write('durum: $durum')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(gorev, yapacak, zaman, durum);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GonderilenHalKaydi &&
+          other.gorev == this.gorev &&
+          other.yapacak == this.yapacak &&
+          other.zaman == this.zaman &&
+          other.durum == this.durum);
+}
+
+class GonderilenHallerCompanion extends UpdateCompanion<GonderilenHalKaydi> {
+  final Value<String> gorev;
+  final Value<Yapacak?> yapacak;
+  final Value<String?> zaman;
+  final Value<IsDurumu?> durum;
+  final Value<int> rowid;
+  const GonderilenHallerCompanion({
+    this.gorev = const Value.absent(),
+    this.yapacak = const Value.absent(),
+    this.zaman = const Value.absent(),
+    this.durum = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GonderilenHallerCompanion.insert({
+    required String gorev,
+    this.yapacak = const Value.absent(),
+    this.zaman = const Value.absent(),
+    this.durum = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : gorev = Value(gorev);
+  static Insertable<GonderilenHalKaydi> custom({
+    Expression<String>? gorev,
+    Expression<String>? yapacak,
+    Expression<String>? zaman,
+    Expression<String>? durum,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (gorev != null) 'gorev': gorev,
+      if (yapacak != null) 'yapacak': yapacak,
+      if (zaman != null) 'zaman': zaman,
+      if (durum != null) 'durum': durum,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GonderilenHallerCompanion copyWith({
+    Value<String>? gorev,
+    Value<Yapacak?>? yapacak,
+    Value<String?>? zaman,
+    Value<IsDurumu?>? durum,
+    Value<int>? rowid,
+  }) {
+    return GonderilenHallerCompanion(
+      gorev: gorev ?? this.gorev,
+      yapacak: yapacak ?? this.yapacak,
+      zaman: zaman ?? this.zaman,
+      durum: durum ?? this.durum,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (gorev.present) {
+      map['gorev'] = Variable<String>(gorev.value);
+    }
+    if (yapacak.present) {
+      map['yapacak'] = Variable<String>(
+        $GonderilenHallerTable.$converteryapacakn.toSql(yapacak.value),
+      );
+    }
+    if (zaman.present) {
+      map['zaman'] = Variable<String>(zaman.value);
+    }
+    if (durum.present) {
+      map['durum'] = Variable<String>(
+        $GonderilenHallerTable.$converterdurumn.toSql(durum.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GonderilenHallerCompanion(')
+          ..write('gorev: $gorev, ')
+          ..write('yapacak: $yapacak, ')
+          ..write('zaman: $zaman, ')
+          ..write('durum: $durum, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UlasmalarTable extends Ulasmalar
+    with TableInfo<$UlasmalarTable, UlasmaKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UlasmalarTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _gorevMeta = const VerificationMeta('gorev');
+  @override
+  late final GeneratedColumn<String> gorev = GeneratedColumn<String>(
+    'gorev',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siraMeta = const VerificationMeta('sira');
+  @override
+  late final GeneratedColumn<int> sira = GeneratedColumn<int>(
+    'sira',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [gorev, sira];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ulasma';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UlasmaKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('gorev')) {
+      context.handle(
+        _gorevMeta,
+        gorev.isAcceptableOrUnknown(data['gorev']!, _gorevMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gorevMeta);
+    }
+    if (data.containsKey('sira')) {
+      context.handle(
+        _siraMeta,
+        sira.isAcceptableOrUnknown(data['sira']!, _siraMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siraMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {gorev};
+  @override
+  UlasmaKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UlasmaKaydi(
+      gorev: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gorev'],
+      )!,
+      sira: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sira'],
+      )!,
+    );
+  }
+
+  @override
+  $UlasmalarTable createAlias(String alias) {
+    return $UlasmalarTable(attachedDatabase, alias);
+  }
+}
+
+class UlasmaKaydi extends DataClass implements Insertable<UlasmaKaydi> {
+  /// Görevin kimliği.
+  final String gorev;
+
+  /// Karşıdakinin buraya kadar alması gerekir.
+  final int sira;
+  const UlasmaKaydi({required this.gorev, required this.sira});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['gorev'] = Variable<String>(gorev);
+    map['sira'] = Variable<int>(sira);
+    return map;
+  }
+
+  UlasmalarCompanion toCompanion(bool nullToAbsent) {
+    return UlasmalarCompanion(gorev: Value(gorev), sira: Value(sira));
+  }
+
+  factory UlasmaKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UlasmaKaydi(
+      gorev: serializer.fromJson<String>(json['gorev']),
+      sira: serializer.fromJson<int>(json['sira']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'gorev': serializer.toJson<String>(gorev),
+      'sira': serializer.toJson<int>(sira),
+    };
+  }
+
+  UlasmaKaydi copyWith({String? gorev, int? sira}) =>
+      UlasmaKaydi(gorev: gorev ?? this.gorev, sira: sira ?? this.sira);
+  UlasmaKaydi copyWithCompanion(UlasmalarCompanion data) {
+    return UlasmaKaydi(
+      gorev: data.gorev.present ? data.gorev.value : this.gorev,
+      sira: data.sira.present ? data.sira.value : this.sira,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UlasmaKaydi(')
+          ..write('gorev: $gorev, ')
+          ..write('sira: $sira')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(gorev, sira);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UlasmaKaydi &&
+          other.gorev == this.gorev &&
+          other.sira == this.sira);
+}
+
+class UlasmalarCompanion extends UpdateCompanion<UlasmaKaydi> {
+  final Value<String> gorev;
+  final Value<int> sira;
+  final Value<int> rowid;
+  const UlasmalarCompanion({
+    this.gorev = const Value.absent(),
+    this.sira = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UlasmalarCompanion.insert({
+    required String gorev,
+    required int sira,
+    this.rowid = const Value.absent(),
+  }) : gorev = Value(gorev),
+       sira = Value(sira);
+  static Insertable<UlasmaKaydi> custom({
+    Expression<String>? gorev,
+    Expression<int>? sira,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (gorev != null) 'gorev': gorev,
+      if (sira != null) 'sira': sira,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UlasmalarCompanion copyWith({
+    Value<String>? gorev,
+    Value<int>? sira,
+    Value<int>? rowid,
+  }) {
+    return UlasmalarCompanion(
+      gorev: gorev ?? this.gorev,
+      sira: sira ?? this.sira,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (gorev.present) {
+      map['gorev'] = Variable<String>(gorev.value);
+    }
+    if (sira.present) {
+      map['sira'] = Variable<int>(sira.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UlasmalarCompanion(')
+          ..write('gorev: $gorev, ')
+          ..write('sira: $sira, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KilitlerTable extends Kilitler
+    with TableInfo<$KilitlerTable, KilitKaydi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KilitlerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _adMeta = const VerificationMeta('ad');
+  @override
+  late final GeneratedColumn<String> ad = GeneratedColumn<String>(
+    'ad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sahipMeta = const VerificationMeta('sahip');
+  @override
+  late final GeneratedColumn<String> sahip = GeneratedColumn<String>(
+    'sahip',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bitisMeta = const VerificationMeta('bitis');
+  @override
+  late final GeneratedColumn<int> bitis = GeneratedColumn<int>(
+    'bitis',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ad, sahip, bitis];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'kilit';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<KilitKaydi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('ad')) {
+      context.handle(_adMeta, ad.isAcceptableOrUnknown(data['ad']!, _adMeta));
+    } else if (isInserting) {
+      context.missing(_adMeta);
+    }
+    if (data.containsKey('sahip')) {
+      context.handle(
+        _sahipMeta,
+        sahip.isAcceptableOrUnknown(data['sahip']!, _sahipMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sahipMeta);
+    }
+    if (data.containsKey('bitis')) {
+      context.handle(
+        _bitisMeta,
+        bitis.isAcceptableOrUnknown(data['bitis']!, _bitisMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bitisMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ad};
+  @override
+  KilitKaydi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KilitKaydi(
+      ad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ad'],
+      )!,
+      sahip: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sahip'],
+      )!,
+      bitis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bitis'],
+      )!,
+    );
+  }
+
+  @override
+  $KilitlerTable createAlias(String alias) {
+    return $KilitlerTable(attachedDatabase, alias);
+  }
+}
+
+class KilitKaydi extends DataClass implements Insertable<KilitKaydi> {
+  /// Kilitlenen iş.
+  final String ad;
+
+  /// Alan.
+  final String sahip;
+
+  /// Yenilenmezse bittiği an, UTC milisaniye.
+  final int bitis;
+  const KilitKaydi({
+    required this.ad,
+    required this.sahip,
+    required this.bitis,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['ad'] = Variable<String>(ad);
+    map['sahip'] = Variable<String>(sahip);
+    map['bitis'] = Variable<int>(bitis);
+    return map;
+  }
+
+  KilitlerCompanion toCompanion(bool nullToAbsent) {
+    return KilitlerCompanion(
+      ad: Value(ad),
+      sahip: Value(sahip),
+      bitis: Value(bitis),
+    );
+  }
+
+  factory KilitKaydi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KilitKaydi(
+      ad: serializer.fromJson<String>(json['ad']),
+      sahip: serializer.fromJson<String>(json['sahip']),
+      bitis: serializer.fromJson<int>(json['bitis']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ad': serializer.toJson<String>(ad),
+      'sahip': serializer.toJson<String>(sahip),
+      'bitis': serializer.toJson<int>(bitis),
+    };
+  }
+
+  KilitKaydi copyWith({String? ad, String? sahip, int? bitis}) => KilitKaydi(
+    ad: ad ?? this.ad,
+    sahip: sahip ?? this.sahip,
+    bitis: bitis ?? this.bitis,
+  );
+  KilitKaydi copyWithCompanion(KilitlerCompanion data) {
+    return KilitKaydi(
+      ad: data.ad.present ? data.ad.value : this.ad,
+      sahip: data.sahip.present ? data.sahip.value : this.sahip,
+      bitis: data.bitis.present ? data.bitis.value : this.bitis,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KilitKaydi(')
+          ..write('ad: $ad, ')
+          ..write('sahip: $sahip, ')
+          ..write('bitis: $bitis')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ad, sahip, bitis);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KilitKaydi &&
+          other.ad == this.ad &&
+          other.sahip == this.sahip &&
+          other.bitis == this.bitis);
+}
+
+class KilitlerCompanion extends UpdateCompanion<KilitKaydi> {
+  final Value<String> ad;
+  final Value<String> sahip;
+  final Value<int> bitis;
+  final Value<int> rowid;
+  const KilitlerCompanion({
+    this.ad = const Value.absent(),
+    this.sahip = const Value.absent(),
+    this.bitis = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  KilitlerCompanion.insert({
+    required String ad,
+    required String sahip,
+    required int bitis,
+    this.rowid = const Value.absent(),
+  }) : ad = Value(ad),
+       sahip = Value(sahip),
+       bitis = Value(bitis);
+  static Insertable<KilitKaydi> custom({
+    Expression<String>? ad,
+    Expression<String>? sahip,
+    Expression<int>? bitis,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ad != null) 'ad': ad,
+      if (sahip != null) 'sahip': sahip,
+      if (bitis != null) 'bitis': bitis,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  KilitlerCompanion copyWith({
+    Value<String>? ad,
+    Value<String>? sahip,
+    Value<int>? bitis,
+    Value<int>? rowid,
+  }) {
+    return KilitlerCompanion(
+      ad: ad ?? this.ad,
+      sahip: sahip ?? this.sahip,
+      bitis: bitis ?? this.bitis,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ad.present) {
+      map['ad'] = Variable<String>(ad.value);
+    }
+    if (sahip.present) {
+      map['sahip'] = Variable<String>(sahip.value);
+    }
+    if (bitis.present) {
+      map['bitis'] = Variable<int>(bitis.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KilitlerCompanion(')
+          ..write('ad: $ad, ')
+          ..write('sahip: $sahip, ')
+          ..write('bitis: $bitis, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$Veritabani extends GeneratedDatabase {
   _$Veritabani(QueryExecutor e) : super(e);
   $VeritabaniManager get managers => $VeritabaniManager(this);
@@ -6000,6 +6910,11 @@ abstract class _$Veritabani extends GeneratedDatabase {
   late final $KapananListelerTable kapananListeler = $KapananListelerTable(
     this,
   );
+  late final $GonderilenHallerTable gonderilenHaller = $GonderilenHallerTable(
+    this,
+  );
+  late final $UlasmalarTable ulasmalar = $UlasmalarTable(this);
+  late final $KilitlerTable kilitler = $KilitlerTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6020,6 +6935,9 @@ abstract class _$Veritabani extends GeneratedDatabase {
     ortakliklar,
     ortaklikKayitlari,
     kapananListeler,
+    gonderilenHaller,
+    ulasmalar,
+    kilitler,
   ];
   @override
   DriftDatabaseOptions get options =>
@@ -6338,6 +7256,7 @@ typedef $$GorevlerTableCreateCompanionBuilder = GorevlerCompanion Function({
   Value<GunSaati?> seriSaat,
   Value<String?> liste,
   Value<bool> ortak,
+  Value<Yapacak?> yapacak,
   Value<int> rowid,
 });
 typedef $$GorevlerTableUpdateCompanionBuilder = GorevlerCompanion Function({
@@ -6356,6 +7275,7 @@ typedef $$GorevlerTableUpdateCompanionBuilder = GorevlerCompanion Function({
   Value<GunSaati?> seriSaat,
   Value<String?> liste,
   Value<bool> ortak,
+  Value<Yapacak?> yapacak,
   Value<int> rowid,
 });
 
@@ -6521,6 +7441,12 @@ class $$GorevlerTableFilterComposer
     column: $table.ortak,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<Yapacak?, Yapacak, String> get yapacak =>
+      $composableBuilder(
+        column: $table.yapacak,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   $$ListelerTableFilterComposer get liste {
     final $$ListelerTableFilterComposer composer = $composerBuilder(
@@ -6700,6 +7626,11 @@ class $$GorevlerTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get yapacak => $composableBuilder(
+    column: $table.yapacak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ListelerTableOrderingComposer get liste {
     final $$ListelerTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6776,6 +7707,9 @@ class $$GorevlerTableAnnotationComposer
 
   GeneratedColumn<bool> get ortak =>
       $composableBuilder(column: $table.ortak, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Yapacak?, String> get yapacak =>
+      $composableBuilder(column: $table.yapacak, builder: (column) => column);
 
   $$ListelerTableAnnotationComposer get liste {
     final $$ListelerTableAnnotationComposer composer = $composerBuilder(
@@ -6924,6 +7858,7 @@ class $$GorevlerTableTableManager
                 Value<GunSaati?> seriSaat = const Value.absent(),
                 Value<String?> liste = const Value.absent(),
                 Value<bool> ortak = const Value.absent(),
+                Value<Yapacak?> yapacak = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GorevlerCompanion(
                 kimlik: kimlik,
@@ -6941,6 +7876,7 @@ class $$GorevlerTableTableManager
                 seriSaat: seriSaat,
                 liste: liste,
                 ortak: ortak,
+                yapacak: yapacak,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6960,6 +7896,7 @@ class $$GorevlerTableTableManager
                 Value<GunSaati?> seriSaat = const Value.absent(),
                 Value<String?> liste = const Value.absent(),
                 Value<bool> ortak = const Value.absent(),
+                Value<Yapacak?> yapacak = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GorevlerCompanion.insert(
                 kimlik: kimlik,
@@ -6977,6 +7914,7 @@ class $$GorevlerTableTableManager
                 seriSaat: seriSaat,
                 liste: liste,
                 ortak: ortak,
+                yapacak: yapacak,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9568,6 +10506,7 @@ typedef $$OrtakliklarTableCreateCompanionBuilder =
       Value<String?> karsiUye,
       Value<String?> karsiAd,
       Value<String?> biten,
+      Value<int> ulastirilan,
     });
 typedef $$OrtakliklarTableUpdateCompanionBuilder =
     OrtakliklarCompanion Function({
@@ -9586,6 +10525,7 @@ typedef $$OrtakliklarTableUpdateCompanionBuilder =
       Value<String?> karsiUye,
       Value<String?> karsiAd,
       Value<String?> biten,
+      Value<int> ulastirilan,
     });
 
 class $$OrtakliklarTableFilterComposer
@@ -9669,6 +10609,11 @@ class $$OrtakliklarTableFilterComposer
 
   ColumnFilters<String> get biten => $composableBuilder(
     column: $table.biten,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ulastirilan => $composableBuilder(
+    column: $table.ulastirilan,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9756,6 +10701,11 @@ class $$OrtakliklarTableOrderingComposer
     column: $table.biten,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get ulastirilan => $composableBuilder(
+    column: $table.ulastirilan,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OrtakliklarTableAnnotationComposer
@@ -9813,6 +10763,11 @@ class $$OrtakliklarTableAnnotationComposer
 
   GeneratedColumn<String> get biten =>
       $composableBuilder(column: $table.biten, builder: (column) => column);
+
+  GeneratedColumn<int> get ulastirilan => $composableBuilder(
+    column: $table.ulastirilan,
+    builder: (column) => column,
+  );
 }
 
 class $$OrtakliklarTableTableManager
@@ -9861,6 +10816,7 @@ class $$OrtakliklarTableTableManager
                 Value<String?> karsiUye = const Value.absent(),
                 Value<String?> karsiAd = const Value.absent(),
                 Value<String?> biten = const Value.absent(),
+                Value<int> ulastirilan = const Value.absent(),
               }) => OrtakliklarCompanion(
                 tek: tek,
                 kisisel: kisisel,
@@ -9877,6 +10833,7 @@ class $$OrtakliklarTableTableManager
                 karsiUye: karsiUye,
                 karsiAd: karsiAd,
                 biten: biten,
+                ulastirilan: ulastirilan,
               ),
           createCompanionCallback:
               ({
@@ -9895,6 +10852,7 @@ class $$OrtakliklarTableTableManager
                 Value<String?> karsiUye = const Value.absent(),
                 Value<String?> karsiAd = const Value.absent(),
                 Value<String?> biten = const Value.absent(),
+                Value<int> ulastirilan = const Value.absent(),
               }) => OrtakliklarCompanion.insert(
                 tek: tek,
                 kisisel: kisisel,
@@ -9911,6 +10869,7 @@ class $$OrtakliklarTableTableManager
                 karsiUye: karsiUye,
                 karsiAd: karsiAd,
                 biten: biten,
+                ulastirilan: ulastirilan,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -10309,6 +11268,518 @@ typedef $$KapananListelerTableProcessedTableManager =
       KapananListeKaydi,
       PrefetchHooks Function()
     >;
+typedef $$GonderilenHallerTableCreateCompanionBuilder =
+    GonderilenHallerCompanion Function({
+      required String gorev,
+      Value<Yapacak?> yapacak,
+      Value<String?> zaman,
+      Value<IsDurumu?> durum,
+      Value<int> rowid,
+    });
+typedef $$GonderilenHallerTableUpdateCompanionBuilder =
+    GonderilenHallerCompanion Function({
+      Value<String> gorev,
+      Value<Yapacak?> yapacak,
+      Value<String?> zaman,
+      Value<IsDurumu?> durum,
+      Value<int> rowid,
+    });
+
+class $$GonderilenHallerTableFilterComposer
+    extends Composer<_$Veritabani, $GonderilenHallerTable> {
+  $$GonderilenHallerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get gorev => $composableBuilder(
+    column: $table.gorev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Yapacak?, Yapacak, String> get yapacak =>
+      $composableBuilder(
+        column: $table.yapacak,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get zaman => $composableBuilder(
+    column: $table.zaman,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<IsDurumu?, IsDurumu, String> get durum =>
+      $composableBuilder(
+        column: $table.durum,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$GonderilenHallerTableOrderingComposer
+    extends Composer<_$Veritabani, $GonderilenHallerTable> {
+  $$GonderilenHallerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get gorev => $composableBuilder(
+    column: $table.gorev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get yapacak => $composableBuilder(
+    column: $table.yapacak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get zaman => $composableBuilder(
+    column: $table.zaman,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get durum => $composableBuilder(
+    column: $table.durum,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GonderilenHallerTableAnnotationComposer
+    extends Composer<_$Veritabani, $GonderilenHallerTable> {
+  $$GonderilenHallerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get gorev =>
+      $composableBuilder(column: $table.gorev, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Yapacak?, String> get yapacak =>
+      $composableBuilder(column: $table.yapacak, builder: (column) => column);
+
+  GeneratedColumn<String> get zaman =>
+      $composableBuilder(column: $table.zaman, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<IsDurumu?, String> get durum =>
+      $composableBuilder(column: $table.durum, builder: (column) => column);
+}
+
+class $$GonderilenHallerTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $GonderilenHallerTable,
+          GonderilenHalKaydi,
+          $$GonderilenHallerTableFilterComposer,
+          $$GonderilenHallerTableOrderingComposer,
+          $$GonderilenHallerTableAnnotationComposer,
+          $$GonderilenHallerTableCreateCompanionBuilder,
+          $$GonderilenHallerTableUpdateCompanionBuilder,
+          (
+            GonderilenHalKaydi,
+            BaseReferences<
+              _$Veritabani,
+              $GonderilenHallerTable,
+              GonderilenHalKaydi
+            >,
+          ),
+          GonderilenHalKaydi,
+          PrefetchHooks Function()
+        > {
+  $$GonderilenHallerTableTableManager(
+    _$Veritabani db,
+    $GonderilenHallerTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GonderilenHallerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GonderilenHallerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GonderilenHallerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> gorev = const Value.absent(),
+                Value<Yapacak?> yapacak = const Value.absent(),
+                Value<String?> zaman = const Value.absent(),
+                Value<IsDurumu?> durum = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GonderilenHallerCompanion(
+                gorev: gorev,
+                yapacak: yapacak,
+                zaman: zaman,
+                durum: durum,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String gorev,
+                Value<Yapacak?> yapacak = const Value.absent(),
+                Value<String?> zaman = const Value.absent(),
+                Value<IsDurumu?> durum = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GonderilenHallerCompanion.insert(
+                gorev: gorev,
+                yapacak: yapacak,
+                zaman: zaman,
+                durum: durum,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GonderilenHallerTable, GonderilenHalKaydi>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$Veritabani,
+                    $GonderilenHallerTable,
+                    GonderilenHalKaydi
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GonderilenHallerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $GonderilenHallerTable,
+      GonderilenHalKaydi,
+      $$GonderilenHallerTableFilterComposer,
+      $$GonderilenHallerTableOrderingComposer,
+      $$GonderilenHallerTableAnnotationComposer,
+      $$GonderilenHallerTableCreateCompanionBuilder,
+      $$GonderilenHallerTableUpdateCompanionBuilder,
+      (
+        GonderilenHalKaydi,
+        BaseReferences<
+          _$Veritabani,
+          $GonderilenHallerTable,
+          GonderilenHalKaydi
+        >,
+      ),
+      GonderilenHalKaydi,
+      PrefetchHooks Function()
+    >;
+typedef $$UlasmalarTableCreateCompanionBuilder = UlasmalarCompanion Function({
+  required String gorev,
+  required int sira,
+  Value<int> rowid,
+});
+typedef $$UlasmalarTableUpdateCompanionBuilder = UlasmalarCompanion Function({
+  Value<String> gorev,
+  Value<int> sira,
+  Value<int> rowid,
+});
+
+class $$UlasmalarTableFilterComposer
+    extends Composer<_$Veritabani, $UlasmalarTable> {
+  $$UlasmalarTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get gorev => $composableBuilder(
+    column: $table.gorev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UlasmalarTableOrderingComposer
+    extends Composer<_$Veritabani, $UlasmalarTable> {
+  $$UlasmalarTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get gorev => $composableBuilder(
+    column: $table.gorev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sira => $composableBuilder(
+    column: $table.sira,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UlasmalarTableAnnotationComposer
+    extends Composer<_$Veritabani, $UlasmalarTable> {
+  $$UlasmalarTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get gorev =>
+      $composableBuilder(column: $table.gorev, builder: (column) => column);
+
+  GeneratedColumn<int> get sira =>
+      $composableBuilder(column: $table.sira, builder: (column) => column);
+}
+
+class $$UlasmalarTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $UlasmalarTable,
+          UlasmaKaydi,
+          $$UlasmalarTableFilterComposer,
+          $$UlasmalarTableOrderingComposer,
+          $$UlasmalarTableAnnotationComposer,
+          $$UlasmalarTableCreateCompanionBuilder,
+          $$UlasmalarTableUpdateCompanionBuilder,
+          (
+            UlasmaKaydi,
+            BaseReferences<_$Veritabani, $UlasmalarTable, UlasmaKaydi>,
+          ),
+          UlasmaKaydi,
+          PrefetchHooks Function()
+        > {
+  $$UlasmalarTableTableManager(_$Veritabani db, $UlasmalarTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UlasmalarTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UlasmalarTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UlasmalarTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> gorev = const Value.absent(),
+            Value<int> sira = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => UlasmalarCompanion(gorev: gorev, sira: sira, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String gorev,
+                required int sira,
+                Value<int> rowid = const Value.absent(),
+              }) => UlasmalarCompanion.insert(
+                gorev: gorev,
+                sira: sira,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UlasmalarTable, UlasmaKaydi>(table),
+                  BaseReferences<_$Veritabani, $UlasmalarTable, UlasmaKaydi>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UlasmalarTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $UlasmalarTable,
+      UlasmaKaydi,
+      $$UlasmalarTableFilterComposer,
+      $$UlasmalarTableOrderingComposer,
+      $$UlasmalarTableAnnotationComposer,
+      $$UlasmalarTableCreateCompanionBuilder,
+      $$UlasmalarTableUpdateCompanionBuilder,
+      (UlasmaKaydi, BaseReferences<_$Veritabani, $UlasmalarTable, UlasmaKaydi>),
+      UlasmaKaydi,
+      PrefetchHooks Function()
+    >;
+typedef $$KilitlerTableCreateCompanionBuilder = KilitlerCompanion Function({
+  required String ad,
+  required String sahip,
+  required int bitis,
+  Value<int> rowid,
+});
+typedef $$KilitlerTableUpdateCompanionBuilder = KilitlerCompanion Function({
+  Value<String> ad,
+  Value<String> sahip,
+  Value<int> bitis,
+  Value<int> rowid,
+});
+
+class $$KilitlerTableFilterComposer
+    extends Composer<_$Veritabani, $KilitlerTable> {
+  $$KilitlerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sahip => $composableBuilder(
+    column: $table.sahip,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bitis => $composableBuilder(
+    column: $table.bitis,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$KilitlerTableOrderingComposer
+    extends Composer<_$Veritabani, $KilitlerTable> {
+  $$KilitlerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ad => $composableBuilder(
+    column: $table.ad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sahip => $composableBuilder(
+    column: $table.sahip,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bitis => $composableBuilder(
+    column: $table.bitis,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$KilitlerTableAnnotationComposer
+    extends Composer<_$Veritabani, $KilitlerTable> {
+  $$KilitlerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ad =>
+      $composableBuilder(column: $table.ad, builder: (column) => column);
+
+  GeneratedColumn<String> get sahip =>
+      $composableBuilder(column: $table.sahip, builder: (column) => column);
+
+  GeneratedColumn<int> get bitis =>
+      $composableBuilder(column: $table.bitis, builder: (column) => column);
+}
+
+class $$KilitlerTableTableManager
+    extends
+        RootTableManager<
+          _$Veritabani,
+          $KilitlerTable,
+          KilitKaydi,
+          $$KilitlerTableFilterComposer,
+          $$KilitlerTableOrderingComposer,
+          $$KilitlerTableAnnotationComposer,
+          $$KilitlerTableCreateCompanionBuilder,
+          $$KilitlerTableUpdateCompanionBuilder,
+          (
+            KilitKaydi,
+            BaseReferences<_$Veritabani, $KilitlerTable, KilitKaydi>,
+          ),
+          KilitKaydi,
+          PrefetchHooks Function()
+        > {
+  $$KilitlerTableTableManager(_$Veritabani db, $KilitlerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KilitlerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KilitlerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KilitlerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ad = const Value.absent(),
+                Value<String> sahip = const Value.absent(),
+                Value<int> bitis = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => KilitlerCompanion(
+                ad: ad,
+                sahip: sahip,
+                bitis: bitis,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ad,
+                required String sahip,
+                required int bitis,
+                Value<int> rowid = const Value.absent(),
+              }) => KilitlerCompanion.insert(
+                ad: ad,
+                sahip: sahip,
+                bitis: bitis,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KilitlerTable, KilitKaydi>(table),
+                  BaseReferences<_$Veritabani, $KilitlerTable, KilitKaydi>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$KilitlerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$Veritabani,
+      $KilitlerTable,
+      KilitKaydi,
+      $$KilitlerTableFilterComposer,
+      $$KilitlerTableOrderingComposer,
+      $$KilitlerTableAnnotationComposer,
+      $$KilitlerTableCreateCompanionBuilder,
+      $$KilitlerTableUpdateCompanionBuilder,
+      (KilitKaydi, BaseReferences<_$Veritabani, $KilitlerTable, KilitKaydi>),
+      KilitKaydi,
+      PrefetchHooks Function()
+    >;
 
 class $VeritabaniManager {
   final _$Veritabani _db;
@@ -10343,4 +11814,10 @@ class $VeritabaniManager {
       $$OrtaklikKayitlariTableTableManager(_db, _db.ortaklikKayitlari);
   $$KapananListelerTableTableManager get kapananListeler =>
       $$KapananListelerTableTableManager(_db, _db.kapananListeler);
+  $$GonderilenHallerTableTableManager get gonderilenHaller =>
+      $$GonderilenHallerTableTableManager(_db, _db.gonderilenHaller);
+  $$UlasmalarTableTableManager get ulasmalar =>
+      $$UlasmalarTableTableManager(_db, _db.ulasmalar);
+  $$KilitlerTableTableManager get kilitler =>
+      $$KilitlerTableTableManager(_db, _db.kilitler);
 }
