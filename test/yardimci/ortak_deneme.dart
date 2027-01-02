@@ -7,6 +7,7 @@ import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/turkce.dart';
 import 'package:mim/features/yedek/data/yedek_verisi.dart';
@@ -15,11 +16,18 @@ import 'package:mim/shared/geri_alma.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:uuid/uuid.dart';
 
 import 'davet_denemesi.dart';
 import 'deneme_telefonu.dart';
 import 'rastgele_deneme.dart';
+
+/// Kişilerin ortak alandaki kimlikleri.
+const _uyeler = {
+  's': 'a0000000-0000-4000-8000-000000000001',
+  'y': 'a0000000-0000-4000-8000-000000000002',
+};
 
 /// Açık ortaklık. Telefonlar onu kişisel alandan öğrenecek; burada deneme
 /// söyler.
@@ -84,7 +92,7 @@ class _Oyuncu {
 
   Future<void> adim() async {
     final bugun = Gun.an(t.simdi());
-    switch (_zar.nextInt(30)) {
+    switch (_zar.nextInt(35)) {
       case < 8:
         final gunluk = _zar.nextInt(4) == 0;
         await t.gorevler.ekle(
@@ -164,11 +172,27 @@ class _Oyuncu {
           final kac = await t.vt.listeler.count().getSingle();
           await t.listeler.listeTasi(l, _zar.nextInt(kac));
         }
-      case _:
+      case 29:
         final l = await _liste('ortak = 0');
         if (l != null) _geriAlinir(await t.listeler.listeSil(l));
+      case < 33:
+        final g = await _satir('$_acikOrtak ORDER BY ad');
+        if (g != null) {
+          await t.gorevler.yapacakSec(g, _sec<Kisi?>([null, ...Kisi.values]));
+        }
+      case 33:
+        final g = await _satir('$_acikOrtak ORDER BY ad');
+        if (g != null) await t.gorevler.aldim(g);
+      case _:
+        final g = await _satir('$_acikOrtak ORDER BY ad');
+        final saat = GunSaati(_zar.nextInt(24), 0);
+        if (g != null) await t.gorevler.guncelle(g, zaman: (bugun, saat));
     }
   }
+
+  static const _acikOrtak =
+      'SELECT kimlik FROM gorev WHERE ortak = 1 AND silinme IS NULL '
+      'AND tamamlanma IS NULL';
 
   Future<void> paylas() async {
     final l = await _liste('ortak = 0');
@@ -410,14 +434,20 @@ Future<void> ortakDeneme(
   Future<void> bagla(_Oyuncu o) async {
     final b = bag;
     if (b == null || !b.uyesi(o.kisi)) return;
+    final karsi = _uyeler[o.kisi == 's' ? 'y' : 's']!;
     final satir = await o.t.vt.select(o.t.vt.ortakliklar).getSingleOrNull();
     if (satir?.alan == null) {
       final alan = (await o.t.sunucu.ben()).ortaklar.single.alan;
-      await o.t.ortakOl(alan, b.anahtar, karsiUye: b.katildi ? 'o' : null);
+      await o.t.ortakOl(
+        alan,
+        b.anahtar,
+        uye: _uyeler[o.kisi]!,
+        karsiUye: b.katildi ? karsi : null,
+      );
     } else if (b.katildi) {
       await o.t.vt
           .update(o.t.vt.ortakliklar)
-          .write(const OrtakliklarCompanion(karsiUye: Value('o')));
+          .write(OrtakliklarCompanion(karsiUye: Value(karsi)));
     }
   }
 
@@ -665,6 +695,23 @@ Future<void> ortakDeneme(
       isEmpty,
       reason: 'açık iş listesine uymuyor\n$neden',
     );
+    expect(
+      await sor('SELECT ad FROM gorev WHERE ortak = 0 AND yapacak IS NOT NULL'),
+      isEmpty,
+      reason: 'kişisel işte kim yapacak\n$neden',
+    );
+    expect(
+      await sor('SELECT gorev FROM gonderilen_hal'),
+      isEmpty,
+      reason: 'giden hâl saklı kaldı: ${o.kisi}\n$neden',
+    );
+    if (bag?.katildi ?? true) {
+      expect(
+        await sor('SELECT gorev FROM ulasma'),
+        isEmpty,
+        reason: 'ulaşan iş ulaşmadı görünüyor: ${o.kisi}\n$neden',
+      );
+    }
     final adlar = [
       for (final a in await sor('SELECT ortak, ad FROM liste')) kucult(a),
     ];
