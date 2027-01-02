@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 10, Aldım
 
-2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, ekranları ve planı ayrıca onaylanmadan kodlandı. **Ekranları 2 Ocak 2027’de onaylandı**; dağıtım ve telefon denemesi bekliyor. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
+2 Oca 2027 · @Sefa Barlas · Ürün sahibinin “dilim 9 ve 10’daki tüm işleri bitir” sözüyle, ekranları ve planı ayrıca onaylanmadan kodlandı. **Ekranları 2 Ocak 2027’de onaylandı**; sunucusu aynı gün dağıtıldı, telefon denemesi bekliyor. Seçilen yollar [sabah kararlarındadır](../sabah-kararlari.md#dilim-10-aldım); hepsi geri alınabilir.
 
 > **Kodu yazan ajan için:** görevler sırayla yapılır, önce test yazılır, biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur.
 
@@ -139,7 +139,7 @@ Bilerek bırakılanlar, ikisi de çok nadir: çakışmayı kaybeden “iş verdi
 
 Ürün sahibiyle. **Onay** her adımda.
 
-- [ ] **Onay** Sunucuya Firebase anahtarı ve dağıtım
+- [x] **Onay** Sunucuya Firebase anahtarı ve dağıtım (2 Ocak 2027, `92fed6d`). Sunucu anahtarla açıldı; gerçek bildirim telefonda denenecek
 - [ ] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek
 - [ ] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır; iki yönde
 - [ ] iPhone’da simülatörün gösteremediği üçü: Mim arkadayken sessiz bildirimle uyanıyor mu (Ayşe işi bitirince hatırlatman kalkar); hiç açılmamış Mim’de kilit ekranındaki Aldım gidiyor mu; Odak açıkken eklentinin kurduğu hatırlatma çıkıyor mu

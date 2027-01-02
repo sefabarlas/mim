@@ -1,6 +1,6 @@
 # Yapım planı: Dilim 9b, ortak liste
 
-1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodu 2 Ocak 2027’de bitti, dağıtım ve telefon denemesi bekliyor
+1 Oca 2027 · @Sefa Barlas · **1 Ocak 2027’de onaylandı**; kodu 2 Ocak 2027’de bitti, sunucusu aynı gün dağıtıldı; telefon denemesi bekliyor
 
 > **Kodu yazan ajan için:** görevler sırayla, `superpowers:executing-plans` ile yapılır; biten adımın kutusu işaretlenir. **Onay** yazan adımdan önce durulur ve sorulur; bir onay yalnız o adım içindir.
 
@@ -382,8 +382,9 @@ Yedek yükleme rastgele denemeye de girdi. Yedekteki silinmiş kişisel iş list
 
 Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 
-- [ ] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak. Sonra iki iPhone’daki 0.9 eskisi gibi eşitleniyor mu bakılır
-- [ ] `.well-known` dosyaları dışarıdan açılır; Apple’ın ve Google’ın doğrulaması geçer
+- [x] **Onay:** sunucuda gece yedeğinin alındığına bakmak, iki yeni değişkeni `mim.env`’e eklemek ve yeni sunucuyu dağıtmak (2 Ocak 2027, `92fed6d`; Dilim 10’un sunucusu da bununla çıktı)
+- [ ] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitleniyor mu
+- [x] `.well-known` dosyaları dışarıdan açılır; Google’ın denetimi bağlı diyor, Apple’ın kopyası doğru (2 Ocak 2027)
 - [ ] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek
 - [ ] **Onay:** Redmi’ye imzalı 0.10.0 kurmak; 0.9 verisi yerinde mi bakılır
 - [ ] **Sen ve Ayşe:** 0.10.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır

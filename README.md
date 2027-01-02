@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9a, Hesap ve eşitleme: kod tamam, sunucu 1 Ocak 2027’de kuruldu, telefon denemeleri sürüyor. Dilim 9b, Ortak liste ve Dilim 10, Aldım: kod tamam (2 Ocak 2027); sunucuya dağıtımları ve telefon denemeleri bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9a, Hesap ve eşitleme: kod tamam, sunucu 1 Ocak 2027’de kuruldu, telefon denemeleri sürüyor. Dilim 9b, Ortak liste ve Dilim 10, Aldım: kod tamam, sunucuları dağıtıldı (2 Ocak 2027); telefon denemeleri bekliyor.
 
 | Yer | Ne |
 | --- | --- |
