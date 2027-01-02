@@ -226,9 +226,34 @@ Turuncu notlardaki davranış kuralları her bölümün altındadır.
 
 - İki kişi simgesi her yerde aynı şeyi söyler: bu görev öbür telefonda da görünür. Yazarken seçilen ortak listenin çipinde de durur.
 - Ortak iş ikinizin de Bugün’ünde durur, ikinize de hatırlatır. Biri bitirince öbüründe de biter.
-- Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” Dilim 10’dadır.
+- Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” aşağıdaki Aldım bölümündedir.
 - Kişisel görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.
 - Silinen ortak görev iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz.
+
+## Aldım
+
+Ürün sahibinin onayını bekliyor.
+
+| Dosya | Ekran | Dilim |
+| --- | --- | --- |
+| [ListeKim](ListeKim.png) | Ortak liste · kim yapacak | 10 |
+| [GorevKim](GorevKim.png) | Kim yapacak (alt sayfa) | 10 |
+| [GorevKimBelirsiz](GorevKimBelirsiz.png) | Kim yapacak · belli değil | 10 |
+| [GorevVerilen](GorevVerilen.png) | Verdiğin iş | 10 |
+| [GorevSana](GorevSana.png) | Sana verilen iş | 10 |
+| [GorevAlindi](GorevAlindi.png) | Sana verilen iş · aldın | 10 |
+| [YazKim](YazKim.png) | Yazma · ortak liste | 10 |
+| [YazKimSecili](YazKimSecili.png) | Yazma · Ayşe yapacak | 10 |
+| [BildirimlerOrtak](BildirimlerOrtak.png) | Haber veren bildirimler | 10 |
+
+- Aldım tek şey demektir: bu iş bende. Gördü bilgisi yoktur.
+- Kim yapacak yalnız ortak listede ve karşı taraf katılmışken vardır. Seçilmezse belli değildir ve satırda yazmaz.
+- Ayşe’deki iş senin Bugün’ünde, Yaklaşan’ında, widget’ında ve özetinde durmaz; listesinde adıyla görünür.
+- “Henüz ulaşmadı” iş veya yeni saati öbür telefona varana kadar yazar. Varınca yalnız “Ayşe” kalır.
+- Belli olmayan işi almak için Kim yapacak’ta Ben seçilir; öbürüne artık hatırlatmaz.
+- Ad, not, alt görev ve yeni eklenen belli olmayan iş bildirim göndermez.
+- Alındı ve bitti haberleri Birlikte ekranından kapanır. İş verme ve saat haberi kapanmaz.
+- Adlara ek getirilmez.
 
 ## Birlikte kullanmayı bırakma
 

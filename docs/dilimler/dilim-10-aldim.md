@@ -79,8 +79,8 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 
 ### Görev 1: Ekranlar
 
-- [ ] Tuvalde “Aldım” satırı: Kim yapacak sayfası, yazma simgesi, ortak listede üç hâl, görev ekranında verilen iş, haber bildirimleri, Ayarlar anahtarı
-- [ ] Görüntüler ve `design/ekranlar/README.md`
+- [x] Tuvalde “Aldım” satırı: Kim yapacak sayfası, yazma simgesi, ortak listede üç hâl, görev ekranında verilen iş, haber bildirimleri, Ayarlar anahtarı
+- [x] Görüntüler ve `design/ekranlar/README.md`
 
 ### Görev 2: Sunucu
 

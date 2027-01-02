@@ -29,7 +29,7 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |
-| [design/ekranlar](design/ekranlar) | 99 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
+| [design/ekranlar](design/ekranlar) | 108 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
 | [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |
 | [design/kaynak](design/kaynak) | Bunları üreten betikler |

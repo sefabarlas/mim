@@ -1756,9 +1756,171 @@
    "is_interactive": true,
    "radius": 28
   },
-  "HizliAndroid.dc.html": {
+  "ListeKim.dc.html": {
    "x": 0,
    "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak liste · kim yapacak",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "ListeKimKoyu.dc.html": {
+   "x": 9250,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Ortak liste · kim yapacak · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevKim.dc.html": {
+   "x": 470,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Kim yapacak (alt sayfa)",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevKimKoyu.dc.html": {
+   "x": 9720,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Kim yapacak (alt sayfa) · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevKimBelirsiz.dc.html": {
+   "x": 940,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Kim yapacak · belli değil",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevKimBelirsizKoyu.dc.html": {
+   "x": 10190,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Kim yapacak · belli değil · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevVerilen.dc.html": {
+   "x": 1410,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Verdiğin iş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevVerilenKoyu.dc.html": {
+   "x": 10660,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Verdiğin iş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevSana.dc.html": {
+   "x": 1880,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Sana verilen iş",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevSanaKoyu.dc.html": {
+   "x": 11130,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Sana verilen iş · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevAlindi.dc.html": {
+   "x": 2350,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Sana verilen iş · aldın",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "GorevAlindiKoyu.dc.html": {
+   "x": 11600,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Sana verilen iş · aldın · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazKim.dc.html": {
+   "x": 2820,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · ortak liste",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazKimKoyu.dc.html": {
+   "x": 12070,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · ortak liste · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazKimSecili.dc.html": {
+   "x": 3290,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · Ayşe yapacak",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "YazKimSeciliKoyu.dc.html": {
+   "x": 12540,
+   "y": 18110,
+   "w": 390,
+   "h": 844,
+   "title": "Yazma · Ayşe yapacak · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BildirimlerOrtak.dc.html": {
+   "x": 3760,
+   "y": 18110,
+   "w": 390,
+   "h": 1040,
+   "title": "Haber veren bildirimler",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "BildirimlerOrtakKoyu.dc.html": {
+   "x": 13010,
+   "y": 18110,
+   "w": 390,
+   "h": 1040,
+   "title": "Haber veren bildirimler · koyu",
+   "is_interactive": true,
+   "radius": 28
+  },
+  "HizliAndroid.dc.html": {
+   "x": 0,
+   "y": 19570,
    "w": 390,
    "h": 1030,
    "title": "Android",
@@ -1767,7 +1929,7 @@
   },
   "HizliAndroidKoyu.dc.html": {
    "x": 9250,
-   "y": 18110,
+   "y": 19570,
    "w": 390,
    "h": 1030,
    "title": "Android · koyu",
@@ -1776,7 +1938,7 @@
   },
   "HizliIphone.dc.html": {
    "x": 470,
-   "y": 18110,
+   "y": 19570,
    "w": 390,
    "h": 900,
    "title": "iPhone",
@@ -1785,7 +1947,7 @@
   },
   "HizliIphoneKoyu.dc.html": {
    "x": 9720,
-   "y": 18110,
+   "y": 19570,
    "w": 390,
    "h": 900,
    "title": "iPhone · koyu",
@@ -1891,6 +2053,15 @@
   "BirlikteBirak.dc.html",
   "OrtakListeSil.dc.html",
   "BugunAyrildi.dc.html",
+  "ListeKim.dc.html",
+  "GorevKim.dc.html",
+  "GorevKimBelirsiz.dc.html",
+  "GorevVerilen.dc.html",
+  "GorevSana.dc.html",
+  "GorevAlindi.dc.html",
+  "YazKim.dc.html",
+  "YazKimSecili.dc.html",
+  "BildirimlerOrtak.dc.html",
   "HizliAndroid.dc.html",
   "HizliIphone.dc.html",
   "AcilisKoyu.dc.html",
@@ -1990,6 +2161,15 @@
   "BirlikteBirakKoyu.dc.html",
   "OrtakListeSilKoyu.dc.html",
   "BugunAyrildiKoyu.dc.html",
+  "ListeKimKoyu.dc.html",
+  "GorevKimKoyu.dc.html",
+  "GorevKimBelirsizKoyu.dc.html",
+  "GorevVerilenKoyu.dc.html",
+  "GorevSanaKoyu.dc.html",
+  "GorevAlindiKoyu.dc.html",
+  "YazKimKoyu.dc.html",
+  "YazKimSeciliKoyu.dc.html",
+  "BildirimlerOrtakKoyu.dc.html",
   "HizliAndroidKoyu.dc.html",
   "HizliIphoneKoyu.dc.html"
  ],
@@ -2258,7 +2438,7 @@
    "y": 15466,
    "w": 390,
    "fill": "orange",
-   "text": "Ortak liste\n• İki kişi simgesi her yerde aynı şeyi söyler: bu görev öbür telefonda da görünür. Yazarken seçilen ortak listenin çipinde de durur.\n• Ortak iş ikinizin de Bugün’ünde durur, ikinize de hatırlatır. Biri bitirince öbüründe de biter.\n• Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” Dilim 10’dadır.\n• Kişisel görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.\n• Silinen ortak görev iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz."
+   "text": "Ortak liste\n• İki kişi simgesi her yerde aynı şeyi söyler: bu görev öbür telefonda da görünür. Yazarken seçilen ortak listenin çipinde de durur.\n• Ortak iş ikinizin de Bugün’ünde durur, ikinize de hatırlatır. Biri bitirince öbüründe de biter.\n• Değişiklikler Mim açılınca gelir. Kapalıyken gelmesi ve “Kim yapacak” aşağıdaki Aldım bölümündedir.\n• Kişisel görevi ortak listeye taşımak onu paylaşır; geri çıkarmak öbür telefondan kaldırır.\n• Silinen ortak görev iki telefonun da çöpünde 30 gün durur, ikiniz de geri alabilirsiniz."
   },
   "r13": {
    "x": 0,
@@ -2284,20 +2464,41 @@
   "r14": {
    "x": 0,
    "y": 17810,
-   "text": "Hızlı erişim",
+   "text": "Aldım",
    "kind": "title1",
-   "maxW": 1330
+   "maxW": 4150
   },
   "k14": {
    "x": 9250,
    "y": 17810,
+   "text": "Koyu tema · Aldım",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "n14": {
+   "x": 4230,
+   "y": 18110,
+   "w": 390,
+   "fill": "orange",
+   "text": "Aldım\n• Aldım tek şey demektir: bu iş bende. Gördü bilgisi yoktur.\n• Kim yapacak yalnız ortak listede ve karşı taraf katılmışken vardır. Seçilmezse belli değildir ve satırda yazmaz.\n• Ayşe’deki iş senin Bugün’ünde, Yaklaşan’ında, widget’ında ve özetinde durmaz; listesinde adıyla görünür.\n• “Henüz ulaşmadı” iş veya yeni saati öbür telefona varana kadar yazar. Varınca yalnız “Ayşe” kalır.\n• Belli olmayan işi almak için Kim yapacak’ta Ben seçilir; öbürüne artık hatırlatmaz.\n• Ad, not, alt görev ve yeni eklenen belli olmayan iş bildirim göndermez.\n• Alındı ve bitti haberleri Birlikte ekranından kapanır. İş verme ve saat haberi kapanmaz.\n• Adlara ek getirilmez."
+  },
+  "r15": {
+   "x": 0,
+   "y": 19270,
+   "text": "Hızlı erişim",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "k15": {
+   "x": 9250,
+   "y": 19270,
    "text": "Koyu tema · Hızlı erişim",
    "kind": "title1",
    "maxW": 1330
   },
-  "n14": {
+  "n15": {
    "x": 940,
-   "y": 18110,
+   "y": 19570,
    "w": 390,
    "fill": "orange",
    "text": "Hızlı erişim\n• Görev ekle yazma alanını klavye açık, Sesle ekle dinleyerek getirir; amaç 5 saniyede kayıt.\n• Mikrofon yalnız orta boy widget’tadır; telefon Türkçeyi cihazında tanıyamıyorsa hiçbirinde çıkmaz.\n• Widget’tan görev tamamlanmaz. Göreve dokununca görev açılır.\n• Menü ve kilit ekranının çevresini telefon çizer; burada yalnız bizim öğelerimiz var."
