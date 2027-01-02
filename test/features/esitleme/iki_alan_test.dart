@@ -1141,6 +1141,46 @@ void main() {
       }
     });
 
+    for (final ulasti in [false, true]) {
+      test('geri alınıp yeniden açılan sefer, ortaklık bitince sırasını '
+          'korur; karşıya ulaştı: $ulasti', () async {
+        final ev = await liste(s1, 'Ev', ortak: true);
+        await ekle(s1, 'un', liste: ev);
+        final g = await ekle(
+          s1,
+          'çöp',
+          liste: ev,
+          gunluk: true,
+          etiketler: ['a'],
+        );
+        await durul();
+        final geri = await s1.gorevler.tamamla(g);
+        await durul();
+        await geri!();
+        await durul();
+        await s1.gorevler.tamamla(g);
+        if (ulasti) await durul();
+        for (final t in [s1, s2]) {
+          await t.birlestirici.isle(
+            kisisel: await t.birlestirici.okunmus(),
+            ortakBitti: true,
+          );
+        }
+        await s1.esitle();
+        await s2.esitle();
+        await s1.esitle();
+        expect(await s2.veri(), await s1.veri());
+        for (final t in [s1, s2]) {
+          final sefer = (await aciklar(t)).singleWhere((g) => g.ad == 'çöp');
+          final kayit = (await t.vt.select(t.vt.gorevler).get()).singleWhere(
+            (g) => g.kimlik == sefer.kimlik,
+          );
+          expect(kayit.sira, isPositive);
+          expect(etiketAdlari(sefer), ['a']);
+        }
+      });
+    }
+
     test('11. karşının açtığı sefere kendi etiketlerin geçer', () async {
       final ev = await liste(s1, 'Ev', ortak: true);
       final g = await ekle(

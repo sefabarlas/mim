@@ -204,8 +204,9 @@ class Birlestirme {
     serileriDuzelt();
   }
 
-  /// Yalnız [gelenler]i işler.
-  void al(List<Gelen> gelenler) {
+  /// Yalnız [hepsi]ni işler.
+  void al(List<Gelen> hepsi) {
+    final gelenler = _silinmisleriAyikla(hepsi);
     _silmedenVazgec(gelenler);
     _geriGetirilen = _geriGetirilenler(gelenler);
     if (tamKopya) {
@@ -232,6 +233,17 @@ class Birlestirme {
     if (tamKopya) _gelmeyenleriBirak();
     if (!_otekiBelirsiz) _askidakileriBirak();
     _eksikleriSakla();
+  }
+
+  /// Silinmiş veya silinecek kaydın bekletilen değeri kaydıyla kalkar: kayıt
+  /// geri gelirse bütün değerleri de yeniden gelir.
+  List<Gelen> _silinmisleriAyikla(List<Gelen> gelenler) {
+    bool silinmis(String k) => isaret(k)?.silindi ?? false;
+    _d.yabancilar.removeWhere((a, _) => silinmis(a.$1));
+    return [
+      for (final g in gelenler)
+        if (g is! GelenAlan || !g.saklanan || !silinmis(g.kimlik)) g,
+    ];
   }
 
   /// Aynı adla iki telefonda açılan liste ve etiketler tek kalır.

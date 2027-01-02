@@ -592,7 +592,7 @@ class Tasima {
     final ek = _ekler[ekKimligi(k)];
     final ekIzleri = ek == null
         ? const <String, Iz>{}
-        : _kb.izleri(ekKimligi(k));
+        : _ekinki(tur, _kb.izleri(ekKimligi(k)));
     if (!_k.kayitlar[tur]!.containsKey(y)) {
       if (_kb.isaret(y)?.silindi ?? false) return null;
       // Baştan okunanın da alınıp alınmadığı bilinemez.
@@ -603,9 +603,7 @@ class Tasima {
       _k.kayitlar[tur]![y] = yeni;
       _k.izler[y] = _hepsiBekler(Yer.kisisel, tur, izler);
       // Ek varsa zamanı eşit de olsa değer ondadır.
-      for (final alan in const ['etiketler', 'sira']) {
-        if (ekIzleri.containsKey(alan)) _k.izler[y]!.remove(alan);
-      }
+      ekIzleri.keys.forEach(_k.izler[y]!.remove);
     } else {
       _kat(_kb, tur, y, yeni, izler);
     }
@@ -687,14 +685,10 @@ class Tasima {
   /// [_kat], ortak kayda; yalnız kişinin gördüğü alanlar ekine gider.
   void _ortagaKat(String tur, String k, Alanlar a, Map<String, Iz> izler) {
     _kat(_ob, tur, k, a, izler);
-    final alan = switch (tur) {
-      'gorev' => 'etiketler',
-      'liste' => 'sira',
-      _ => null,
-    };
-    if (izler[alan] case final i? when a.containsKey(alan)) {
-      _ekeYaz(k, {alan!: (a[alan], i.zaman)});
-    }
+    _ekeYaz(k, {
+      for (final MapEntry(key: alan, value: i) in _ekinki(tur, izler).entries)
+        if (a.containsKey(alan)) alan: (a[alan], i.zaman),
+    });
   }
 
   /// Ortaktan çıkmış [kayit]ın ekinde bekleyenler, bugünkü yerine geçer.
@@ -702,7 +696,7 @@ class Tasima {
     for (final tur in const ['gorev', 'liste']) {
       switch (_bul(tur, kayit)) {
         case (final b, final y) when b == _kb:
-          _kat(_kb, tur, y, ek, izler);
+          _kat(_kb, tur, y, ek, _ekinki(tur, izler));
         case (_, final y):
           _ekeYaz(y, {
             for (final alan in const ['etiketler', 'sira'])
@@ -714,6 +708,20 @@ class Tasima {
   }
 
   // --- Ekler ---
+
+  /// [izler]den, [tur] kaydın ekinde duran alanınki. Yeniden açılan ekin
+  /// bütün alanları gider; işin ekindeki sıranın değeri yoktur.
+  static Map<String, Iz> _ekinki(String tur, Map<String, Iz> izler) {
+    final ekte = switch (tur) {
+      'gorev' => 'etiketler',
+      'liste' => 'sira',
+      _ => null,
+    };
+    return {
+      for (final MapEntry(key: alan, value: i) in izler.entries)
+        if (alan == ekte) alan: i,
+    };
+  }
 
   bool _ortaktaVar(String kayit) =>
       _o.kayitlar['gorev']!.containsKey(kayit) ||
