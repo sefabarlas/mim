@@ -6,6 +6,7 @@ import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/hatirlatma/domain/haber_bildirimi.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hatirlatma/domain/ritim.dart';
 import 'package:mim/shared/telefon_hatasi.dart';
@@ -162,6 +163,7 @@ class HatirlatmaKurucu {
           tercihler,
           simdi,
         ),
+        _ when haberMi(no) => false,
         _ => no >= ayrilmisBildirim && !gelenler.contains(no),
       };
       // Aynı numarayla kurulu olan da kalkar, aşağıda yeniden kurulur.
@@ -170,6 +172,8 @@ class HatirlatmaKurucu {
         bekleyen.remove(no);
       }
     }
+
+    await _eskiHaberler();
 
     final kurulan = <int>{};
     for (final b in istenen.values) {
@@ -186,6 +190,24 @@ class HatirlatmaKurucu {
       simdi: simdi,
     );
     if (tazele) await _dene(_bildirimler.tazele);
+  }
+
+  /// "Sana iş verdi" diyen bildirim, iş başka telefonda alınınca, bitince veya
+  /// geri alınınca kalkar. Bu telefonun daha okumadığı değişikliğin haberi
+  /// durur. Birlikte kullanma bitince hepsi kalkar.
+  Future<void> _eskiHaberler() async {
+    final haberler = await _bildirimler.haberler();
+    if (haberler.isEmpty) return;
+    final o = await _vt.select(_vt.ortakliklar).getSingleOrNull();
+    final verilen = {
+      for (final g in await _depo.banaVerilenler()) haberNo(g, verildi: true),
+    };
+    for (final MapEntry(key: no, value: sira) in haberler.entries) {
+      if (o?.alan == null ||
+          verildiMi(no) && sira <= o!.sira && !verilen.contains(no)) {
+        await _dene(() => _bildirimler.kaldir(no));
+      }
+    }
   }
 
   static const RitimPlani _ritimYok = (

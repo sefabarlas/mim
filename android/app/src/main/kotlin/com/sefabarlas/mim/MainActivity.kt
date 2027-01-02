@@ -38,6 +38,7 @@ class MainActivity : FlutterActivity() {
         PaylasimKanali(this).bagla(flutterEngine)
         yedek = YedekKlasoru(this).apply { bagla(flutterEngine) }
         ses = SesKanali(this).apply { bagla(flutterEngine) }
+        HaberKanali(applicationContext).bagla(flutterEngine)
         hesap = HesapKanali(applicationContext).apply { bagla(flutterEngine) }
         hizliKanal = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "mim/hizli").apply {
             setMethodCallHandler { cagri, sonuc ->

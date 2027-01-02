@@ -108,8 +108,8 @@ Her yazma öbür telefonları sessizce uyandırır, cihaz başına en çok 30 sa
 
 ### Görev 7: Android
 
-- [ ] Firebase servisi, kapalıyken eşitleme, haber bildirimleri, Aldım düğmesi
-- [ ] Bildirimden yapılan iş hemen gider; internet yoksa bağlanınca
+- [x] Firebase servisi, kapalıyken eşitleme, haber bildirimleri, Aldım düğmesi
+- [x] Bildirimden yapılan iş hemen gider; internet yoksa bağlanınca
 
 ### Görev 8: iPhone
 

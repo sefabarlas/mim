@@ -9,6 +9,7 @@ import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/bekleme.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
+import 'package:mim/features/esitleme/domain/haber_icerigi.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
@@ -54,6 +55,8 @@ class Hesap {
     required this._silindi,
     required this._kur,
     this._adres,
+    this._okununca,
+    this._arkada = false,
   });
 
   final Veritabani _vt;
@@ -67,6 +70,13 @@ class Hesap {
   final Future<void> Function() _silindi;
   final Future<void> Function() _kur;
   final BildirimAdresi? _adres;
+
+  /// Her şey okununca çalışır; gönderilecek yeni iş çıkardıysa `true`.
+  final Future<bool> Function()? _okununca;
+
+  /// Ekransız uyanan Mim: açık Mim'de süren girişi yarıda kalmış sanıp
+  /// temizlemez.
+  final bool _arkada;
 
   /// Aynı veritabanını açan öbür Mim'den ayırır: [kilitliyken].
   final String _sahip = const Uuid().v4();
@@ -121,7 +131,10 @@ class Hesap {
   /// öğrenilirse yenisi bir kez, pencere açmadan aranır. O an ulaşılamadıysa
   /// sonraki eşitlemede yeniden denenir.
   Future<EsitlemeSonu> esitle() async {
-    final son = await _esitle();
+    var son = await _esitle();
+    if (son is Bitti && (await _okununca?.call() ?? false)) {
+      son = await _esitle();
+    }
     if (son is Bitti) {
       await adresiBildir();
     } else if (await _durum() == HesapDurumu.cikarildi) {
@@ -150,6 +163,10 @@ class Hesap {
       // Bildirimsiz de eşitlenir.
     }
   }
+
+  /// Sunucudan gelen bildirimi açar; girilmediyse veya açılamıyorsa `null`.
+  Future<GelenHaber?> haberAc(Map<String, String> gelen) async =>
+      await (await _oturumVarsa())?.birlestirici?.haberAc(gelen);
 
   Future<void> _adresiBirak() async {
     try {
@@ -808,6 +825,7 @@ class Hesap {
     final h = await _satir();
     final kasa = await _kasa.oku();
     if (h?.cihaz != kasa?.cihaz) {
+      if (_arkada) return;
       if (h != null) await kayitIslemi(_vt, _hesabiBosalt);
       if (kasa != null) await _kasa.sil();
     } else if (h != null && kasa != null) {

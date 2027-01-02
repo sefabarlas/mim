@@ -6,10 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// `tool/hesap-ayari.sh`: derlemeye sunucu adresini ve Google istemcilerini
 /// veren dosyaları üretir.
 void main() {
-  const tamam = {
+  const bildirimsiz = {
     'MIM_SUNUCU': 'https://mim.ornek.test',
     'MIM_GOOGLE_SUNUCU': '1-sunucu.apps.googleusercontent.com',
     'MIM_GOOGLE_IPHONE': '1-iphone.apps.googleusercontent.com',
+  };
+  final tamam = {
+    ...bildirimsiz,
+    'MIM_FIREBASE_PROJE': 'mim-ornek',
+    'MIM_FIREBASE_GONDEREN': '123456',
+    'MIM_FIREBASE_ANDROID_UYGULAMA': '1:123456:android:0a1b',
+    'MIM_FIREBASE_ANDROID_ANAHTAR': 'ornek-android-${'a' * 25}',
+    'MIM_FIREBASE_IPHONE_UYGULAMA': '1:123456:ios:0a1b',
+    'MIM_FIREBASE_IPHONE_ANAHTAR': 'ornek-iphone-${'b' * 26}',
   };
   late Directory kok;
   late File dartAyari;
@@ -75,6 +84,17 @@ void main() {
     expect(dartAyari.existsSync(), isFalse);
   });
 
+  test('Firebase yoksa bildirimsiz derlenir, yayında düşer', () {
+    final r = calistir(dosya: bildirimsiz);
+    expect(r.exitCode, 0, reason: '${r.stderr}');
+    expect(r.stdout, contains('bildirimsiz'));
+    expect(jsonDecode(dartAyari.readAsStringSync()), bildirimsiz);
+    final y = calistir(dosya: bildirimsiz, zorunlu: true);
+    expect(y.exitCode, isNot(0));
+    expect(y.stderr, contains('Firebase'));
+    expect(dartAyari.existsSync(), isFalse);
+  });
+
   test('eksik veya güvensiz ayar hiçbir zaman sessizce geçmez', () {
     for (final (ad, bozuk) in [
       ('adres yok', {...tamam}..remove('MIM_SUNUCU')),
@@ -86,6 +106,12 @@ void main() {
         'satır sonu',
         {...tamam, 'MIM_GOOGLE_IPHONE': 'a\n.apps.googleusercontent.com'},
       ),
+      ('Firebase yarım', {...tamam}..remove('MIM_FIREBASE_PROJE')),
+      (
+        'Android yerine iPhone',
+        {...tamam, 'MIM_FIREBASE_ANDROID_UYGULAMA': '1:123456:ios:0a1b'},
+      ),
+      ('tırnak', {...tamam, 'MIM_FIREBASE_IPHONE_ANAHTAR': '${'a' * 38}"'}),
     ]) {
       final r = calistir(dosya: bozuk);
       expect(r.exitCode, isNot(0), reason: ad);

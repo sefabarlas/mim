@@ -129,6 +129,25 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   @override
   Future<Set<int>> gorunenler() async => {...ekranda};
 
+  /// Haber gösterilemesin.
+  bool haberBozuk = false;
+
+  /// Gösterilen haberler; kaldırılan çıkar.
+  final gosterilen = <int, Bildirim>{};
+
+  @override
+  Future<Map<int, int>> haberler() async => {
+    for (final b in gosterilen.values) b.no: b.sira!,
+  };
+
+  @override
+  Future<void> goster(Bildirim b) async {
+    if (haberBozuk) throw StateError('olmadı: ${b.govde}');
+    islemler.add('göster ${b.baslik}');
+    gosterilen[b.no] = b;
+    ekranda.add(b.no);
+  }
+
   @override
   Future<void> kur(Bildirim b) async {
     if (kurulurken case final yap?) {
@@ -147,6 +166,7 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   Future<void> kaldir(int no) async {
     islemler.add('kaldır $no');
     kurulu.remove(no);
+    gosterilen.remove(no);
     ekranda.remove(no);
   }
 
@@ -209,6 +229,12 @@ class SahteHizliErisim implements HizliErisim {
     if (bozuk) throw StateError('yazılamadı');
     ozetler.add(ozet);
   }
+
+  /// Kapalıyken yapılan iş kaç kez gönderilmek istendi.
+  int gonderme = 0;
+
+  @override
+  Future<void> gonderIste() async => gonderme++;
 
   @override
   void dinle(void Function() geldi) => _geldi = geldi;

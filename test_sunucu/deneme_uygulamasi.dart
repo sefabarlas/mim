@@ -13,6 +13,7 @@ import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/features/hesap/data/hesap.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_kanali.dart';
@@ -27,6 +28,9 @@ import 'package:mim/features/yazma/domain/cozum.dart';
 /// `flutter run -t test_sunucu/deneme_uygulamasi.dart`; Android'de önce
 /// `adb reverse tcp:5480 tcp:5480`. `--dart-define=MIM_DENEME_GOREV=1000` boş
 /// telefona o kadar görev yazar; `MIM_DENEME_KIM` başka bir kişiyle girer.
+///
+/// Kapalıyken uyanan Mim bu dosyayı değil kendi sağlayıcılarını kullanır; onu
+/// denemek için `tool/deneme-bildirimi.py` başındaki ayarla derlenir.
 const _sunucu = String.fromEnvironment(
   'MIM_DENEME_SUNUCU',
   defaultValue: 'http://localhost:5480',
@@ -57,6 +61,8 @@ Future<void> main() async {
           simdi: ref.watch(saatSaglayici),
           silindi: () => telefonuTazele(ref),
           kur: () => ref.read(telefonEsitleyiciSaglayici).esitle(),
+          adres: const _DenemeAdresi(),
+          okununca: () => ref.read(gorevDeposuSaglayici).bekleyenleriAl(),
         ),
       ),
     ],
@@ -123,6 +129,17 @@ Future<String> _iste(String yontem, Uri adres, [String? govde]) async {
   } finally {
     istemci.close();
   }
+}
+
+/// Firebase yerine: iletileri `tool/deneme-bildirimi.py` taşır.
+class _DenemeAdresi implements BildirimAdresi {
+  const new();
+
+  @override
+  Future<String?> al() async => 'deneme-$_kim-${Platform.operatingSystem}';
+
+  @override
+  Future<void> birak() async {}
 }
 
 class _DenemeKimligi implements Kimlik {

@@ -157,6 +157,29 @@ void main() {
       expect(telefon.hizli.adlar, ['yaz']);
       expect(telefon.hizli.ozetler.last, contains('"ses":true'));
       expect(telefon.kurulu, hasLength(3));
+      // Hesap yokken hiçbir yere gidilmez.
+      expect(telefon.hizli.gonderme, 0);
+    });
+
+    test('hesaptaki telefonda düğme, yapılanı hemen göndertir', () async {
+      final k = await ekle('ara');
+      await vt
+          .into(vt.hesaplar)
+          .insert(HesaplarCompanion.insert(cihaz: 'c', alan: 'a', nesil: 'n'));
+      final kap = ProviderContainer(
+        overrides: [
+          saatSaglayici.overrideWithValue(() => an),
+          veritabaniSaglayici.overrideWithValue(vt),
+          ...telefonla(telefon),
+        ],
+      );
+      addTearDown(kap.dispose);
+      await dugmeyiUygula(kap, (
+        tur: BildirimTuru.gorev,
+        gorev: k,
+        eylem: BildirimEylemi.tamamla,
+      ));
+      expect(telefon.hizli.gonderme, 1);
     });
   });
 

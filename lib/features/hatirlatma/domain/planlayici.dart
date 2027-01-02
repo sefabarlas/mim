@@ -174,7 +174,7 @@ DateTime? _uyariAni(DateTime sigmayan, DateTime simdi) {
 /// arka plandaki düğme de aynı numarayı bulsun; çakışırsa sıradaki boş yer.
 int _taban(Hatirlatilacak i, Set<int> dolu) {
   const yer = (1 << 26) - ayrilmisBildirim;
-  var no = _ozet('${i.kimlik}|${i.an.millisecondsSinceEpoch}') % yer;
+  var no = bildirimOzeti('${i.kimlik}|${i.an.millisecondsSinceEpoch}') % yer;
   while (!dolu.add(no)) {
     no = (no + 1) % yer;
   }
@@ -182,7 +182,8 @@ int _taban(Hatirlatilacak i, Set<int> dolu) {
 }
 
 /// FNV-1a, 32 bit. `hashCode` her çalıştırmada değişebildiği için kullanılmaz.
-int _ozet(String s) {
+/// iPhone eklentisi de aynısını hesaplar.
+int bildirimOzeti(String s) {
   var h = 0x811c9dc5;
   for (final k in s.codeUnits) {
     h = ((h ^ k) * 0x01000193) & 0xffffffff;

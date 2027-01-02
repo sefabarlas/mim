@@ -27,6 +27,12 @@ abstract interface class Bildirimler {
   /// Ekranda duran bildirimlerin numaraları.
   Future<Set<int>> gorunenler();
 
+  /// Ekranda duran haberler: numara ve haberin sırası.
+  Future<Map<int, int>> haberler();
+
+  /// Haberi hemen gösterir; aynı numaralı varsa yerine geçer.
+  Future<void> goster(Bildirim b);
+
   /// Bildirimi kurar; aynı numaralı varsa yerine geçer.
   Future<void> kur(Bildirim b);
 

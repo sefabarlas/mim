@@ -1,7 +1,11 @@
 import 'dart:convert';
 
+import 'package:mim/features/esitleme/domain/haber_icerigi.dart';
+import 'package:mim/features/gorev/domain/haber.dart';
+import 'package:mim/features/hatirlatma/domain/haber_bildirimi.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hatirlatma/domain/ritim.dart';
+import 'package:mim/shared/zaman/gun.dart';
 import 'package:mim/shared/zaman/zaman_metni.dart';
 
 /// "1 dakika sonra bir deneme gelecek" bildiriminin numarası.
@@ -38,12 +42,29 @@ enum BildirimTuru {
   aksamSorusu,
 
   /// "6 işin tarihi yok".
-  haftalikBakis;
+  haftalikBakis,
+
+  /// "Ayşe sana iş verdi"; Aldım düğmesi vardır.
+  verildi,
+
+  /// Ortak işin öbür haberleri.
+  haber;
 
   /// Her gün veya her hafta gelenler; telefonun ayarlarında ayrı durur.
   bool get gunluk => switch (this) {
     sabahOzeti || aksamSorusu || haftalikBakis => true,
-    gorev || deneme || uygulamayiAc => false,
+    gorev || deneme || uygulamayiAc || verildi || haber => false,
+  };
+
+  /// Bildirimin düğmeleri, sırasıyla.
+  List<BildirimEylemi> get eylemler => switch (this) {
+    gorev => const [
+      BildirimEylemi.tamamla,
+      BildirimEylemi.birSaat,
+      BildirimEylemi.yarin,
+    ],
+    verildi => const [BildirimEylemi.aldim],
+    _ => const [],
   };
 }
 
@@ -56,7 +77,7 @@ enum BildirimTekrari {
   haftalik,
 }
 
-/// Görev bildiriminin düğmeleri; adı düğmenin kimliğidir.
+/// Bildirimlerin düğmeleri; adı düğmenin kimliğidir.
 enum BildirimEylemi {
   /// Görevi bitirir.
   tamamla('Tamamla'),
@@ -65,7 +86,10 @@ enum BildirimEylemi {
   birSaat('1 saat'),
 
   /// Ertesi güne, aynı saate alır.
-  yarin('Yarın');
+  yarin('Yarın'),
+
+  /// Verilen işi aldığını söyler.
+  aldim('Aldım');
 
   new(this.metin);
 
@@ -95,7 +119,37 @@ final class Bildirim {
     this.kesin = true,
     this.odakta = false,
     this.tekrar,
+    this.sira,
+    this.sessiz = false,
   });
+
+  /// Ortak işin haberi; hemen gösterilir. [sira], haberin ortak alandaki
+  /// yeridir.
+  factory haber(
+    HaberIcerigi h, {
+    required int sira,
+    required DateTime an,
+    required bool gizli,
+    String? karsiAd,
+  }) {
+    final verildi = h.tur == HaberTuru.verildi;
+    final (:baslik, :govde) = haberMetni(
+      h,
+      bugun: Gun.an(an),
+      gizli: gizli,
+      karsiAd: karsiAd,
+    );
+    return Bildirim(
+      no: haberNo(h.gorev, verildi: verildi),
+      tur: verildi ? BildirimTuru.verildi : BildirimTuru.haber,
+      baslik: baslik,
+      govde: govde,
+      an: an,
+      gorev: h.gorev,
+      sira: sira,
+      sessiz: h.tur.sessiz,
+    );
+  }
 
   /// Planlayıcının hatırlatmasından.
   ///
@@ -211,6 +265,12 @@ final class Bildirim {
 
   /// Doluysa [an]dan sonra yinelenir.
   final BildirimTekrari? tekrar;
+
+  /// Haberin ortak alandaki sırası.
+  final int? sira;
+
+  /// Ses çıkarmaz.
+  final bool sessiz;
 
   /// Bildirimle taşınan veri. Görevin adı burada yoktur. Bildirimi belirleyen
   /// her şey yazılır ki kurulu olanın değişip değişmediği anlaşılsın.

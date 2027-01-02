@@ -866,6 +866,38 @@ class Birlestirici {
     return true;
   }
 
+  /// Gelen bildirimi açar: sunucunun yazdığı `alan`, `kayit`, `sira` ve
+  /// şifreli `veri`. İçeriği olmayan, başka alanın veya açılamayan bildirimde
+  /// `null`.
+  Future<GelenHaber?> haberAc(Map<String, String> gelen) async {
+    final o = await ortaklik();
+    if (o == null || gelen['alan'] != o.alan) return null;
+    final sira = int.tryParse(gelen['sira'] ?? '');
+    final (kayit, veri) = (gelen['kayit'], gelen['veri']);
+    if (sira == null || kayit == null || veri == null) return null;
+    if (!await ortagiAc()) return null;
+    try {
+      final icerik = haberCoz(
+        await ortakSifreleme!.bildirimCoz(
+          o.alan!,
+          base64Url.decode(base64Url.normalize(kayit)),
+          base64Url.decode(base64Url.normalize(veri)),
+        ),
+      );
+      if (icerik == null) return null;
+      return (
+        icerik: icerik,
+        sira: sira,
+        karsiAd: o.karsiAd,
+        okundu: gelen['nesil'] == o.nesil && sira <= o.sira,
+      );
+    } on FormatException {
+      return null;
+    } on AcilamadiHatasi {
+      return null;
+    }
+  }
+
   /// Hesabın anahtarı değişti: [eski]siyle sarılı olanları yenisiyle sarar.
   Future<void> yenidenSar(Sifreleme eski) async {
     final alan = (await ortaklik())?.alan;
@@ -926,6 +958,10 @@ class Birlestirici {
     if (o.alan == null) return;
     await sifirdanOku(Yer.ortak);
     await hepsiBeklesin(Yer.ortak);
+    // Sunucu bu telefonu yeni tanıdı; ne aldığını bilmiyor.
+    await _vt
+        .update(_vt.ortakliklar)
+        .write(const OrtakliklarCompanion(ulastirilan: Value(0)));
   }
 
   /// Ortak alan artık bu hesabın değil: ortak kayıtlar kişisel olur ve

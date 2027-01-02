@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/ayarlar/data/ayar_saglayicilari.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/features/hesap/data/drive_dolabi.dart';
+import 'package:mim/features/hesap/data/haber_alici.dart';
 import 'package:mim/features/hesap/data/hesap.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_kanali.dart';
@@ -61,6 +63,9 @@ final bildirimAdresiSaglayici = Provider<BildirimAdresi?>(
   (ref) => const TelefonAdresi(),
 );
 
+/// Bu Mim ekransız mı uyandı: bildirim, telefonun açılması, bildirim düğmesi.
+final arkadaSaglayici = Provider<bool>((ref) => false);
+
 /// Bu telefonun hesabı; hesapsız derlemede `null`.
 final hesapSaglayici = Provider<Hesap?>((ref) {
   final ayar = ref.watch(hesapAyariSaglayici);
@@ -83,7 +88,24 @@ final hesapSaglayici = Provider<Hesap?>((ref) {
     silindi: () => telefonuTazele(ref),
     kur: () => ref.read(telefonEsitleyiciSaglayici).esitle(),
     adres: ref.watch(bildirimAdresiSaglayici),
+    okununca: () => ref.read(gorevDeposuSaglayici).bekleyenleriAl(),
+    arkada: ref.watch(arkadaSaglayici),
   );
+});
+
+/// Gelen bildirimi karşılayan; hesapsız derlemede `null`.
+final haberAliciSaglayici = Provider<HaberAlici?>((ref) {
+  final hesap = ref.watch(hesapSaglayici);
+  return hesap == null
+      ? null
+      : HaberAlici(
+          hesap,
+          ref.watch(gorevDeposuSaglayici),
+          ref.watch(ayarDeposuSaglayici),
+          ref.watch(bildirimlerSaglayici),
+          ref.watch(telefonEsitleyiciSaglayici),
+          simdi: ref.watch(saatSaglayici),
+        );
 });
 
 /// Hesabın ekranlarda görünen hâli; hesapsız derlemede `null`.

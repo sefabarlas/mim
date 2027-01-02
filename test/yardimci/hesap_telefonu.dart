@@ -87,9 +87,9 @@ class HesapTelefonu {
   Future<BirlikteBilgisi> birlikteBilgisi() => birlikte.izle().first;
 
   /// Mim kapanıp açılmış gibi.
-  Hesap yenidenAc() => hesap = _ac();
+  Hesap yenidenAc({bool arkada = false}) => hesap = _ac(arkada: arkada);
 
-  Hesap _ac() => Hesap(
+  Hesap _ac({bool arkada = false}) => Hesap(
     vt,
     kasa: kasa,
     kimlik: kimlik,
@@ -106,6 +106,8 @@ class HesapTelefonu {
     silindi: () async => silindi++,
     kur: () async => kurulma++,
     adres: adres,
+    okununca: () => gorevler.bekleyenleriAl(),
+    arkada: arkada,
   );
 
   String _kimlikUret() => denemeKimligi(_saat().millisecondsSinceEpoch, _zar);

@@ -80,9 +80,11 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
         var kapi = Environment.GetEnvironmentVariable("MIM_DENEME_KAPI");
         Assert.SkipWhen(string.IsNullOrWhiteSpace(kapi), "MIM_DENEME_KAPI verilmedi; tool/deneme-sunucusu.sh çalıştırır.");
 
+        Ortam.FirebaseAc();
+        Ortam.KendiGonderir = true;
         await using var sunucu = Ortam.WithWebHostBuilder(kurucu => kurucu
             .ConfigureLogging(gunluk => gunluk.ClearProviders())
-            .ConfigureTestServices(hizmetler => hizmetler.AddSingleton<IStartupFilter>(new DenemeYollari(Ortam))));
+            .ConfigureTestServices(hizmetler => hizmetler.AddSingleton<IStartupFilter>(new DenemeYollari(Ortam, elle: true))));
         sunucu.UseKestrel(secenek => secenek.ListenLocalhost(int.Parse(kapi!, CultureInfo.InvariantCulture)));
         sunucu.StartServer();
         TestContext.Current.TestOutputHelper?.WriteLine($"Deneme sunucusu açık: http://localhost:{kapi}");
@@ -111,7 +113,7 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
     }
 
     /// <summary>Telefonun kendisinin yapamayacakları: giriş belgesi almak ve sunucunun saatini ilerletmek.</summary>
-    private sealed class DenemeYollari(SunucuOrtami ortam) : IStartupFilter
+    private sealed class DenemeYollari(SunucuOrtami ortam, bool elle = false) : IStartupFilter
     {
         /// <summary>Kişinin Drive’ı yerine: dosya adı ve içi.</summary>
         private readonly ConcurrentDictionary<string, (string Icerik, long Olusma)> _dolap = new(StringComparer.Ordinal);
@@ -141,6 +143,26 @@ public sealed class TelefonDenemesi(VeritabaniKabi kap) : SunucuTesti(kap)
                     alan);
                 await baglam.Response.WriteAsync(satir.ToString(CultureInfo.InvariantCulture));
             }));
+            // Ekransız uyanan Mim’in Firebase’i yoktur, “adresim yok” der; açık Mim’in söylediği kalsın.
+            app.Use(async (baglam, sonraki) =>
+            {
+                if (baglam.Request.Path == "/v1/cihaz/bildirim")
+                {
+                    baglam.Request.EnableBuffering();
+                    using var okuyucu = new StreamReader(baglam.Request.Body, leaveOpen: true);
+                    var govde = await okuyucu.ReadToEndAsync(baglam.RequestAborted);
+                    baglam.Request.Body.Position = 0;
+                    if (elle && govde.Contains("\"adres\":null", StringComparison.Ordinal))
+                    {
+                        baglam.Response.StatusCode = StatusCodes.Status204NoContent;
+                        return;
+                    }
+                }
+
+                await sonraki();
+            });
+            // Firebase’e gidecek iletiler; tool/deneme-bildirimi.py telefona taşır.
+            app.Map("/deneme/iletiler", dal => dal.Run(baglam => baglam.Response.WriteAsJsonAsync(ortam.Firebase.Iletiler, baglam.RequestAborted)));
             app.Map("/deneme/dolap", dal => dal.Run(async baglam =>
             {
                 var ad = baglam.Request.Query["ad"].ToString();

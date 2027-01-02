@@ -135,6 +135,47 @@ class GorevDeposu extends Depo {
     return ben != null && g.yapacak?.uye == ben && _acikMi(g) ? _alinmis(g) : g;
   });
 
+  /// Bildirimdeki "Aldım". Bildirim işten önce gelmiş olabilir; o zaman basış
+  /// saklanır, iş eşitlenince [bekleyenleriAl] uygular.
+  Future<void> bildirimdenAldim(String kimlik) => vt.transaction(() async {
+    final verildi = (await banaVerilenler()).contains(kimlik);
+    await aldim(kimlik);
+    if (verildi) return;
+    await vt
+        .into(vt.ayarlar)
+        .insertOnConflictUpdate(
+          AyarKaydi(ad: '$_bekleyenAldim$kimlik', deger: 'evet'),
+        );
+  });
+
+  static const _bekleyenAldim = 'aldim/';
+
+  Future<List<String>> _bekleyenAldimlar() async => [
+    for (final a in await (vt.select(
+      vt.ayarlar,
+    )..where((a) => a.ad.like('$_bekleyenAldim%'))).get())
+      a.ad.substring(_bekleyenAldim.length),
+  ];
+
+  /// Saklanan "Aldım" var mı.
+  Future<bool> bekleyenAldimVar() async =>
+      (await _bekleyenAldimlar()).isNotEmpty;
+
+  /// Her şey okundu: saklanan "Aldım"ları uygular ve unutur. Değişen iş varsa
+  /// `true`.
+  Future<bool> bekleyenleriAl() => vt.transaction(() async {
+    final bekleyen = await _bekleyenAldimlar();
+    if (bekleyen.isEmpty) return false;
+    final verilen = await banaVerilenler();
+    for (final k in bekleyen) {
+      await aldim(k);
+    }
+    await (vt.delete(
+      vt.ayarlar,
+    )..where((a) => a.ad.like('$_bekleyenAldim%'))).go();
+    return bekleyen.any(verilen.contains);
+  });
+
   static GorevKaydi _alinmis(GorevKaydi g) => switch (g.yapacak) {
     Yapacak(:final uye, hal: YapacakHali.verildi) => g.copyWith(
       yapacak: Value(Yapacak(uye, YapacakHali.alindi)),
@@ -662,6 +703,23 @@ class GorevDeposu extends Depo {
           (kimlik: g.kimlik, ad: g.ad, an: zaman),
     ];
   }
+
+  /// Karşıdakinin bana verdiği, daha "Aldım" demediğim açık işler.
+  Future<Set<String>> banaVerilenler() async {
+    final uye = (await vt.select(vt.ortakliklar).getSingleOrNull())?.uye;
+    if (uye == null) return const {};
+    final verildi = Yapacak(uye, YapacakHali.verildi);
+    final sorgu = vt.select(vt.gorevler)
+      ..where((g) => _acik & g.yapacak.equalsValue(verildi));
+    return {for (final g in await sorgu.get()) g.kimlik};
+  }
+
+  /// İş açık mı ve bu telefonda hatırlatır mı.
+  Future<bool> bende(String kimlik) async =>
+      (await (vt.select(
+            vt.gorevler,
+          )..where((g) => g.kimlik.equals(kimlik) & _acik & _banaAit)).get())
+          .isNotEmpty;
 
   /// Günü [once]den önce olan açık görevler, eklenme sırasıyla; widget'ın özeti
   /// bunlardan hesaplanır.

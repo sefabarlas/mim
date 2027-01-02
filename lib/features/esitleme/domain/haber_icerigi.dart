@@ -19,6 +19,15 @@ typedef HaberIcerigi = ({
   GunSaati? saat,
 });
 
+/// Sunucudan gelen bildirimin açılmış hâli. `okundu`, bu telefon o değişikliği
+/// zaten eşitlemişse doğrudur.
+typedef GelenHaber = ({
+  HaberIcerigi icerik,
+  int sira,
+  String? karsiAd,
+  bool okundu,
+});
+
 /// Bildirimde taşınan adın en çok harfi.
 const enUzunHaberAdi = 200;
 
