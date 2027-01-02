@@ -41,8 +41,11 @@ class TelefonAdresi implements BildirimAdresi {
 
   final Uri _sunucu;
 
+  // Firebase yanıt vermezse eşitleme onu beklemez; sonrakinde yine sorulur.
   @override
-  Future<String?> al() => haberKanali.invokeMethod<String>('adres');
+  Future<String?> al() => haberKanali
+      .invokeMethod<String>('adres')
+      .timeout(const Duration(seconds: 10));
 
   @override
   Future<void> eklentiyeBirak(EklentiBilgisi? b) async {

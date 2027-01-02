@@ -86,15 +86,33 @@ void main() {
             gizli: gizli,
           ),
       ]..sort((a, b) => a.an.compareTo(b.an));
-      expect([
-        for (final k in kurulan)
-          {
-            'no': k.no,
-            'an': k.an.millisecondsSinceEpoch,
-            'baslik': k.baslik,
-            'veri': k.veri,
-          },
-      ], o['hatirlatmalar']);
+      final eklentinin = (o['hatirlatmalar']! as List)
+          .cast<Map<String, Object?>>();
+      for (final e in eklentinin) {
+        expect(
+          eklentininKurdugu(bildirimImzasi('ad', null, e['veri']! as String)),
+          (gorev: h.gorev, sira: 7),
+        );
+      }
+      expect(
+        [
+          for (final k in kurulan)
+            {
+              'no': k.no,
+              'an': k.an.millisecondsSinceEpoch,
+              'baslik': k.baslik,
+              'veri': k.veri,
+            },
+        ],
+        [
+          for (final e in eklentinin)
+            {...e, 'veri': '${e['veri']}'.replaceFirst(',"sira":7}', '}')},
+        ],
+      );
+      // Mim'in kurduğunda sıra yoktur.
+      for (final k in kurulan) {
+        expect(eklentininKurdugu(k.imza), isNull);
+      }
     }
   });
 }

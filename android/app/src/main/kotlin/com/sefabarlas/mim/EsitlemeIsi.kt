@@ -31,8 +31,15 @@ class EsitlemeIsi : JobService() {
         fun kur(context: Context) {
             val is_ = JobInfo.Builder(NO, ComponentName(context, EsitlemeIsi::class.java))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) is_.setExpedited(true)
-            context.getSystemService(JobScheduler::class.java).schedule(is_.build())
+                .setPersisted(true) // Telefon yeniden başlasa da gider.
+            val isler = context.getSystemService(JobScheduler::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                is_.setExpedited(true)
+                if (isler.schedule(is_.build()) == JobScheduler.RESULT_SUCCESS) return
+                // Az açılan uygulamanın hızlı iş hakkı biter; o zaman sırasını bekler.
+                is_.setExpedited(false)
+            }
+            isler.schedule(is_.build())
         }
     }
 }

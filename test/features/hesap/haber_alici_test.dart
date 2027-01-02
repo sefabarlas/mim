@@ -14,6 +14,7 @@ import 'package:mim/features/hatirlatma/data/hatirlatma_kurucu.dart';
 import 'package:mim/features/hatirlatma/data/telefon_esitleyici.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
+import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hesap/data/haber_alici.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hizli_erisim/data/widget_yazici.dart';
@@ -160,6 +161,16 @@ void main() {
       expect((e.gizli, e.odakta), (true, true));
     });
 
+    test('telefon hesaptan çıkarılınca yeniden yazılmaz', () async {
+      y
+        ..sunucuBozuk(const GirisGerekli())
+        ..yenidenAc();
+      await y.hesap.esitle();
+      final once = y.adres.eklenti.length;
+      await y.hesap.eklentiyiYenile();
+      expect(y.adres.eklenti, hasLength(once));
+    });
+
     test('birlikte kullanma bitince boşalır', () async {
       await y.birlikte.birak();
       await y.hesap.esitle();
@@ -242,6 +253,157 @@ void main() {
     expect((await s.gorevler.gorev(k).first)!.kimde, Kimde.ondaAldi);
   });
 
+  group('iPhone eklentisinin kurduğu hatırlatma', () {
+    // Eklenti haberi açmış, üç hatırlatmayı kurmuş; Mim daha okumamıştır.
+    void eklentiKurdu(String k, int sira, {int saat = 18}) {
+      final an = DateTime(gun.yil, gun.ay, gun.gun, saat);
+      for (final (i, aralik) in hatirlatmaAraliklari.indexed) {
+        final b = Bildirim(
+          no: hatirlatmaNo((kimlik: k, ad: 'ilaç', an: an), i),
+          tur: BildirimTuru.gorev,
+          baslik: 'ilaç',
+          an: an.add(aralik),
+          gorev: k,
+          sira: sira,
+        );
+        ekran.kurulu[b.no] = b;
+      }
+    }
+
+    Future<int> sira(HesapTelefonu t) async =>
+        (await t.vt.select(t.vt.ortakliklar).getSingle()).sira;
+
+    Future<void> bas(String k, BildirimEylemi e) =>
+        eylemiUygula(y.gorevler, (tur: BildirimTuru.gorev, gorev: k, eylem: e));
+
+    /// İş verilmiş, eklenti kurmuş, Mim'in interneti kesilmiştir.
+    Future<String> verKur() async {
+      final k = await ver();
+      eklentiKurdu(k, await sira(s));
+      y.sunucuBozuk(_internetYok);
+      return k;
+    }
+
+    test('iş okunana kadar durur, okununca Mim’inki olur', () async {
+      await verKur();
+      final a = alici(y, ekran);
+      expect(await a.uyan(null), isFalse);
+      expect(ekran.liste, ['ilaç 18:00', 'ilaç 18:10', 'ilaç 19:00']);
+      simdi = DateTime(2026, 12, 28, 18, 5);
+      ekran.gelsin(simdi);
+      expect(await a.uyan(null), isFalse);
+      expect(ekran.ekranda, hasLength(1));
+      expect(ekran.liste, ['ilaç 18:10', 'ilaç 19:00']);
+      y.sunucuBozuk(null);
+      ilerle();
+      expect(await a.uyan(null), isTrue);
+      expect(ekran.ekranda, hasLength(1));
+      expect(ekran.liste, ['ilaç 18:10', 'ilaç 19:00']);
+      expect(ekran.kurulu.values.map((b) => b.sira), [null, null]);
+    });
+
+    test('yeni saat okunmadan eski saate dönmez', () async {
+      final k = await ver();
+      final a = alici(y, ekran);
+      await a.uyan(null);
+      expect(ekran.liste.first, 'ilaç 18:00');
+      await s.gorevler.guncelle(k, zaman: (gun, const GunSaati(20, 0)));
+      ilerle();
+      await s.hesap.esitle();
+      ekran.kurulu.clear();
+      eklentiKurdu(k, await sira(s), saat: 20);
+      y.sunucuBozuk(_internetYok);
+      await a.uyan(null);
+      expect(ekran.liste, ['ilaç 20:00', 'ilaç 20:10', 'ilaç 21:00']);
+      y.sunucuBozuk(null);
+      ilerle();
+      await a.uyan(null);
+      expect(ekran.liste, ['ilaç 20:00', 'ilaç 20:10', 'ilaç 21:00']);
+    });
+
+    test('geri alınan işinki, okununca kalkar', () async {
+      final k = await verKur();
+      await s.gorevler.sil(k);
+      ilerle();
+      await s.hesap.esitle();
+      y.sunucuBozuk(null);
+      await alici(y, ekran).uyan(null);
+      expect(ekran.kurulu, isEmpty);
+    });
+
+    test('birlikte kullanma bitince kalkar', () async {
+      await verKur();
+      y.sunucuBozuk(null);
+      await s.birlikte.birak();
+      ilerle();
+      await alici(y, ekran).uyan(null);
+      expect(ekran.kurulu, isEmpty);
+    });
+
+    test('Tamamla iş gelmeden basılırsa susar, iş gelince biter', () async {
+      final k = await verKur();
+      simdi = DateTime(2026, 12, 28, 18, 1);
+      await bas(k, BildirimEylemi.tamamla);
+      expect(await gonderilecekVar(y.vt, y.gorevler), isTrue);
+      final a = alici(y, ekran);
+      await a.uyan(null);
+      expect(ekran.kurulu, isEmpty);
+      y.sunucuBozuk(null);
+      ilerle(const Duration(hours: 2));
+      expect(await a.uyan(null), isTrue);
+      expect(ekran.kurulu, isEmpty);
+      expect(await gonderilecekVar(y.vt, y.gorevler), isFalse);
+      await s.hesap.esitle();
+      final g = (await s.gorevler.gorev(k).first)!;
+      expect(g.tamamlanma?.toLocal(), DateTime(2026, 12, 28, 18, 1));
+    });
+
+    test('ertelemek basıldığı ana göredir; o zamana kadar susmaz', () async {
+      for (final (e, beklenen) in [
+        (BildirimEylemi.birSaat, (gun, const GunSaati(19, 1))),
+        (BildirimEylemi.yarin, (gun.ekle(1), const GunSaati(18, 0))),
+      ]) {
+        simdi = DateTime(2026, 12, 28, 12);
+        final k = await verKur();
+        simdi = DateTime(2026, 12, 28, 18, 1);
+        await bas(k, e);
+        final a = alici(y, ekran);
+        await a.uyan(null);
+        expect(ekran.kurulu, isNotEmpty);
+        y.sunucuBozuk(null);
+        ilerle(const Duration(minutes: 30));
+        await a.uyan(null);
+        final g = (await y.gorevler.gorev(k).first)!;
+        expect((g.tarih, g.saat), beklenen);
+        ekran.kurulu.clear();
+        await y.gorevler.tamamla(k);
+        ilerle();
+        await y.hesap.esitle();
+        await s.hesap.esitle();
+      }
+    });
+
+    test('bilinen iş bitirilince okunmamış hatırlatması da susar', () async {
+      final k = await ver();
+      await alici(y, ekran).uyan(null);
+      eklentiKurdu(k, await sira(s) + 1);
+      y.sunucuBozuk(_internetYok);
+      await bas(k, BildirimEylemi.tamamla);
+      await alici(y, ekran).uyan(null);
+      expect(ekran.kurulu, isEmpty);
+    });
+
+    test('ortaklık yokken bilinmeyen işin düğmesi saklanmaz', () async {
+      final t = telefon(9, 'yalniz@ornek.test');
+      await eylemiUygula(t.gorevler, (
+        tur: BildirimTuru.gorev,
+        gorev: 'yok',
+        eylem: BildirimEylemi.tamamla,
+      ));
+      expect(await t.gorevler.bekleyenDugmeVar(), isFalse);
+    });
+  });
+
   test('bir telefonda Aldım deyince öbüründeki bildirim kalkar', () async {
     final k = await ver();
     final i = await ileti(s);
@@ -267,7 +429,7 @@ void main() {
       gorev: k,
       eylem: BildirimEylemi.aldim,
     ));
-    expect(await y.gorevler.bekleyenAldimVar(), isFalse);
+    expect(await y.gorevler.bekleyenDugmeVar(), isFalse);
     await alici(y, ekran).uyan(i);
     // Bir an görünüp kalkmaz da: telefon hiç çalmaz.
     expect(ekran.islemler.where((i) => i.startsWith('göster')), isEmpty);

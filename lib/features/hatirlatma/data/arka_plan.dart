@@ -77,8 +77,13 @@ Future<void> dugmeyiUygula(ProviderContainer kap, BildirimYaniti y) async {
   final depo = kap.read(gorevDeposuSaglayici);
   await eylemiUygula(depo, y);
   // Hatırlatmaları kurmak saniyeler sürebilir; gönderme onu beklemez.
-  if (await gonderilecekVar(kap.read(veritabaniSaglayici), depo)) {
-    await kap.read(hizliErisimSaglayici).gonderIste();
+  try {
+    if (await gonderilecekVar(kap.read(veritabaniSaglayici), depo)) {
+      await kap.read(hizliErisimSaglayici).gonderIste();
+    }
+  } on Object catch (e, iz) {
+    // Mim açılınca gider; biten iş yine de susmalıdır.
+    TelefonHatasi.bildir(e, iz);
   }
   await kap.read(telefonEsitleyiciSaglayici).esitle();
 }
@@ -92,21 +97,12 @@ Future<bool> gonderilecekVar(Veritabani vt, GorevDeposu depo) async =>
                   ..limit(1))
                 .get())
             .isNotEmpty ||
-        await depo.bekleyenAldimVar());
+        await depo.bekleyenDugmeVar());
 
-/// Düğmenin işini görevde yapar. Bitmiş veya silinmiş görev değişmez.
+/// Düğmenin işini görevde yapar. Bitmiş veya silinmiş görev değişmez; daha
+/// gelmemiş ortak işinki saklanır.
 Future<void> eylemiUygula(GorevDeposu depo, BildirimYaniti y) async {
-  final gorev = y.gorev;
-  if (gorev == null) return;
-  switch (y.eylem) {
-    case BildirimEylemi.tamamla:
-      await depo.tamamla(gorev);
-    case BildirimEylemi.birSaat:
-      await depo.birSaatErtele(gorev);
-    case BildirimEylemi.yarin:
-      await depo.yarinaAl(gorev);
-    case BildirimEylemi.aldim:
-      await depo.bildirimdenAldim(gorev);
-    case null:
+  if (y case (:final gorev?, :final eylem?, tur: _)) {
+    await depo.dugme(gorev, eylem);
   }
 }

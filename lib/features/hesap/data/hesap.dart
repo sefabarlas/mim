@@ -68,7 +68,7 @@ class Hesap {
   final Future<String> Function() _telefonAdi;
   final DateTime Function() _simdi;
   final Future<void> Function() _silindi;
-  final Future<void> Function() _kur;
+  final Future<bool> Function() _kur;
   final BildirimAdresi? _adres;
 
   /// Her şey okununca çalışır; gönderilecek yeni iş çıkardıysa `true`.
@@ -172,6 +172,7 @@ class Hesap {
     final oturum = await _oturumVarsa();
     final adres = _adres;
     if (oturum == null || adres == null) return;
+    if (await _durum() == HesapDurumu.cikarildi) return;
     try {
       await _eklentiyeBirak(oturum, adres);
     } on Exception {
@@ -865,6 +866,12 @@ class Hesap {
       if (_arkada) return;
       if (h != null) await kayitIslemi(_vt, _hesabiBosalt);
       if (kasa != null) await _kasa.sil();
+      try {
+        // iPhone'da Keychain, Mim silinince boşalmaz.
+        await _adres?.eklentiyeBirak(null);
+      } on Exception {
+        // Sonraki girişte üstüne yazılır.
+      }
     } else if (h != null && kasa != null) {
       final oturum = await _oturumKur(kasa);
       final ad = await _telefonAdi();

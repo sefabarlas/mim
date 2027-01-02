@@ -24,8 +24,8 @@ abstract interface class Bildirimler {
   /// Kurulu bildirimler: numara ve imza.
   Future<Map<int, String>> bekleyenler();
 
-  /// Ekranda duran bildirimlerin numaraları.
-  Future<Set<int>> gorunenler();
+  /// Ekranda duran bildirimler: numara ve imza. Android imzayı geri vermez.
+  Future<Map<int, String>> gorunenler();
 
   /// Ekranda duran haberler: numara ve haberin sırası.
   Future<Map<int, int>> haberler();

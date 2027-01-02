@@ -8,6 +8,7 @@ import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/domain/seri.dart';
 import 'package:mim/features/gorev/domain/yapacak.dart';
+import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hatirlatma/domain/planlayici.dart';
 import 'package:mim/features/hatirlatma/domain/ritim.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
@@ -135,46 +136,95 @@ class GorevDeposu extends Depo {
     return ben != null && g.yapacak?.uye == ben && _acikMi(g) ? _alinmis(g) : g;
   });
 
-  /// Bildirimdeki "Aldım". Bildirim işten önce gelmiş olabilir; o zaman basış
-  /// saklanır, iş eşitlenince [bekleyenleriAl] uygular.
-  Future<void> bildirimdenAldim(String kimlik) => vt.transaction(() async {
-    final verildi = (await banaVerilenler()).contains(kimlik);
-    await aldim(kimlik);
-    if (verildi) return;
-    await vt
-        .into(vt.ayarlar)
-        .insertOnConflictUpdate(
-          AyarKaydi(ad: '$_bekleyenAldim$kimlik', deger: 'evet'),
-        );
-  });
+  /// Bildirimin düğmesine basıldı. Bildirim işten önce gelmiş olabilir; o zaman
+  /// basış saklanır, iş eşitlenince [bekleyenleriAl] uygular.
+  Future<void> dugme(String kimlik, BildirimEylemi eylem) =>
+      vt.transaction(() async {
+        final geldi = eylem == BildirimEylemi.aldim
+            ? (await banaVerilenler()).contains(kimlik)
+            : await _oku(kimlik) != null;
+        if (geldi) {
+          await _uygula(kimlik, eylem);
+          return;
+        }
+        final o = await vt.select(vt.ortakliklar).getSingleOrNull();
+        if (o?.alan == null) return;
+        await vt
+            .into(vt.ayarlar)
+            .insertOnConflictUpdate(
+              AyarKaydi(
+                ad: '$_bekleyenDugme${eylem.name}/$kimlik',
+                deger: '${simdi().millisecondsSinceEpoch}',
+              ),
+            );
+      });
 
-  static const _bekleyenAldim = 'aldim/';
+  /// Değişen bir şey olduysa `true`.
+  Future<bool> _uygula(String kimlik, BildirimEylemi eylem) async {
+    switch (eylem) {
+      case BildirimEylemi.tamamla:
+        return await tamamla(kimlik) != null;
+      case BildirimEylemi.birSaat:
+        return await birSaatErtele(kimlik) != null;
+      case BildirimEylemi.yarin:
+        return await yarinaAl(kimlik) != null;
+      case BildirimEylemi.aldim:
+        final verildi = (await banaVerilenler()).contains(kimlik);
+        await aldim(kimlik);
+        return verildi;
+    }
+  }
 
-  Future<List<String>> _bekleyenAldimlar() async => [
+  static const _bekleyenDugme = 'dugme/';
+
+  /// Saklanan basışlar, basılma sırasıyla.
+  Future<List<({String gorev, BildirimEylemi eylem, DateTime an})>>
+  _bekleyenDugmeler() async => [
     for (final a in await (vt.select(
       vt.ayarlar,
-    )..where((a) => a.ad.like('$_bekleyenAldim%'))).get())
-      a.ad.substring(_bekleyenAldim.length),
-  ];
+    )..where((a) => a.ad.like('$_bekleyenDugme%'))).get())
+      if (a.ad.split('/') case [_, final eylem, final gorev])
+        (
+          gorev: gorev,
+          eylem: BildirimEylemi.values.byName(eylem),
+          an: DateTime.fromMillisecondsSinceEpoch(int.parse(a.deger)),
+        ),
+  ]..sort((a, b) => a.an.compareTo(b.an));
 
-  /// Saklanan "Aldım" var mı.
-  Future<bool> bekleyenAldimVar() async =>
-      (await _bekleyenAldimlar()).isNotEmpty;
+  /// Saklanan basış var mı.
+  Future<bool> bekleyenDugmeVar() async =>
+      (await _bekleyenDugmeler()).isNotEmpty;
 
-  /// Her şey okundu: saklanan "Aldım"ları uygular ve unutur. Değişen iş varsa
-  /// `true`.
+  /// Her şey okundu: saklanan basışları, basıldıkları anda yapılmış gibi
+  /// uygular ve unutur. Değişen iş varsa `true`.
   Future<bool> bekleyenleriAl() => vt.transaction(() async {
-    final bekleyen = await _bekleyenAldimlar();
-    if (bekleyen.isEmpty) return false;
-    final verilen = await banaVerilenler();
-    for (final k in bekleyen) {
-      await aldim(k);
+    var degisti = false;
+    for (final (:gorev, :eylem, :an) in await _bekleyenDugmeler()) {
+      final oAn = GorevDeposu(vt, simdi: () => an, kimlikUret: kimlikUret);
+      degisti = await oAn._uygula(gorev, eylem) || degisti;
     }
     await (vt.delete(
       vt.ayarlar,
-    )..where((a) => a.ad.like('$_bekleyenAldim%'))).go();
-    return bekleyen.any(verilen.contains);
+    )..where((a) => a.ad.like('$_bekleyenDugme%'))).go();
+    return degisti;
   });
+
+  /// Bu telefonda bitirilen, silinen veya ertelenen, ama daha gönderilmeyen
+  /// işler.
+  Future<Set<String>> kararVerilenler() async {
+    final sorgu = vt.select(vt.degisiklikler)
+      ..where(
+        (d) =>
+            d.bekliyor &
+            d.tur.equals('gorev') &
+            d.alan.isIn(const ['tamamlanma', 'silinme', 'zaman']),
+      );
+    return {
+      for (final d in await sorgu.get()) d.kayit,
+      for (final b in await _bekleyenDugmeler())
+        if (b.eylem == BildirimEylemi.tamamla) b.gorev,
+    };
+  }
 
   static GorevKaydi _alinmis(GorevKaydi g) => switch (g.yapacak) {
     Yapacak(:final uye, hal: YapacakHali.verildi) => g.copyWith(

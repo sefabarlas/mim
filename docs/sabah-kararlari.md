@@ -142,6 +142,7 @@ Yanında **Karar** yazan satırlarda ayrıca seçim yaptın.
 | iPhone’da internet yokken basılan Aldım ne zaman gider? | Mim bir daha uyanınca: açınca veya sonraki bildirimde. Android’de internet gelince kendiliğinden | iPhone’da bunun için ayrı bir arka plan izni gerekir | O izni eklemek | Orta |
 | Android’de haberler nasıl ayrılsın? | İki kanal: “Ortak işler” sesli, “Alınan ve biten işler” sessiz | Telefon ayarlarından ayrı ayrı kısılabilsin | Tek kanal | Küçük |
 | iPhone’daki bildirim eklentisi neyi bilsin? | Yalnız ortak listenin bildirim anahtarını ve telefonun oturum jetonunu; asıl anahtarları almaz | “Ulaştı” diyebilmesi için oturum gerekir | Ulaştı bilgisini Mim açılana bırakmak; o zaman “henüz ulaşmadı” uzun kalır | Orta |
+| Bildirim izni kapalı telefona iş varınca ne yazsın? | “Ulaştı” sayılır; iş orada görünür ama ses çıkmaz. O telefonda Mim izni zaten ister | “Henüz ulaşmadı” yazmak, işin hiç gitmediğini sandırır | Veren kişiye “bildirimleri kapalı” demek; yeni ekran ve yeni bilgi ister | Orta |
 
 ## Senden cevap bekleyen
 

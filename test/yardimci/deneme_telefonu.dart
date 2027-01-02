@@ -153,11 +153,17 @@ class DenemeTelefonu {
     sunucu,
     _esitleyen,
     simdi: simdi,
-    kur: () async => kurulma++,
+    kur: () async {
+      kurulma++;
+      return kurulur;
+    },
   );
 
   /// Eşitleme hatırlatmaları kaç kez kurdurdu.
   int kurulma = 0;
+
+  /// Hatırlatmalar kurulabiliyor mu.
+  bool kurulur = true;
 
   /// Bu telefondaki ortak anahtar; açılamıyorsa boştur.
   Sifreleme? get ortakSifreleme => _ortakSifreleme;

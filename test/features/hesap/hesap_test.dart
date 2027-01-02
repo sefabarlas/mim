@@ -626,6 +626,8 @@ void main() {
       expect(await b.bilgi(), isA<Girilmemis>());
       await girilmedi(b);
       expect(b.istekler, isEmpty);
+      // Bildirim eklentisinin jetonu da silinen Mim'den kalmıştır.
+      expect(b.adres.eklenti, [null]);
     });
 
     test('kasa o an açılamıyorsa hiçbir şey temizlenmez', () async {

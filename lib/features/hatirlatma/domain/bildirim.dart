@@ -266,7 +266,8 @@ final class Bildirim {
   /// Doluysa [an]dan sonra yinelenir.
   final BildirimTekrari? tekrar;
 
-  /// Haberin ortak alandaki sırası.
+  /// Bildirimi doğuran değişikliğin ortak alandaki sırası: haberde ve iPhone
+  /// eklentisinin kurduğu hatırlatmada vardır.
   final int? sira;
 
   /// Ses çıkarmaz.
@@ -284,6 +285,7 @@ final class Bildirim {
     'omur': ?omur?.inSeconds,
     'kesin': kesin,
     'odakta': odakta,
+    'sira': ?sira,
   });
 
   /// Aynı imzalı iki bildirim aynıdır.
@@ -321,10 +323,25 @@ String bildirimImzasi(String? baslik, String? govde, String? veri) =>
     '$baslik\n$govde\n$veri';
 
 /// [bildirimImzasi]ndaki an; yinelenen veya tanınmayan bildirimde `null`.
-DateTime? bildirimAni(String? imza) {
+DateTime? bildirimAni(String? imza) => switch (_imzaVerisi(imza)) {
+  {'an': final int an} => DateTime.fromMillisecondsSinceEpoch(an),
+  _ => null,
+};
+
+/// [bildirimImzasi] iPhone eklentisinin kurduğu hatırlatmanınsa görevi ve onu
+/// kurduran değişikliğin sırası. Mim'in kurduğunda sıra yoktur.
+({String gorev, int sira})? eklentininKurdugu(String? imza) =>
+    switch (_imzaVerisi(imza)) {
+      {'tur': 'gorev', 'gorev': final String gorev, 'sira': final int sira} => (
+        gorev: gorev,
+        sira: sira,
+      ),
+      _ => null,
+    };
+
+Object? _imzaVerisi(String? imza) {
   try {
-    final veri = jsonDecode(imza!.split('\n').last) as Map<String, dynamic>;
-    return DateTime.fromMillisecondsSinceEpoch(veri['an'] as int);
+    return jsonDecode(imza!.split('\n').last);
   } on Object {
     return null;
   }

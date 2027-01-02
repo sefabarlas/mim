@@ -113,8 +113,9 @@ class TelefonBildirimleri implements Bildirimler {
   };
 
   @override
-  Future<Set<int>> gorunenler() async => {
-    for (final b in await _paket.getActiveNotifications()) ?b.id,
+  Future<Map<int, String>> gorunenler() async => {
+    for (final b in await _paket.getActiveNotifications())
+      ?b.id: bildirimImzasi(b.title, b.body, b.payload),
   };
 
   @override

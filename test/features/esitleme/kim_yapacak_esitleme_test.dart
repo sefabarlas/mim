@@ -189,8 +189,13 @@ void main() {
     await y.esitle();
     await s1.esitle();
     expect(await kimde(s1, k), Kimde.ondaUlasmadi);
-    // Söylenemediyse değişiklik olmasa da sonra söylenir, bir kez.
     y.baglanti.alanHatasi = null;
+    y.kurulur = false;
+    await y.esitle();
+    await s1.esitle();
+    expect(await kimde(s1, k), Kimde.ondaUlasmadi);
+    y.kurulur = true;
+    // Söylenemediyse değişiklik olmasa da sonra söylenir, bir kez.
     await y.esitle();
     await s1.esitle();
     expect(await kimde(s1, k), Kimde.onda);

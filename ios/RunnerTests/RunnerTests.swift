@@ -2,14 +2,26 @@ import CloudKit
 import Foundation
 import Security
 import Testing
+import UIKit
 
 @testable import Runner
+
+/// Flutter bu yöntemi yalnız bir eklenti istiyorsa var sayar; o zaman iPhone sessiz bildirimi
+/// Mim'e vermez ve kapalı Mim eşitlenmez.
+@MainActor
+@Test func uzakBildirimDuyulur() {
+  #expect(
+    AppDelegate().responds(
+      to: #selector(
+        UIApplicationDelegate.application(
+          _:didReceiveRemoteNotification:fetchCompletionHandler:))))
+}
 
 /// Simülatörün gerçek Keychain'inde, uygulamanınkinden ayrı bir adla.
 @Suite(.serialized)
 struct KasaTests {
   private let ad = "mim-kasa-deneme"
-  private var kasa: Kasa { Kasa(ad: ad) }
+  private var kasa: Kasa { Kasa(ad: ad, grup: nil) }
 
   @Test func yazilanOkunurSilinenGider() throws {
     defer { try? kasa.sil() }

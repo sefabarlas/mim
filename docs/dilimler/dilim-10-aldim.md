@@ -43,7 +43,9 @@ Yazan telefon, işin karşıya en son giden hâlini `gonderilen_hal` tablosunda 
 
 ## Henüz ulaşmadı
 
-Karşıdaki, okuduğunu veritabanına yazıp hatırlatmalarını kurduktan sonra “N’ye kadar aldım” der. Veren telefon, kim yapacağı veya zamanı giden her iş için o gönderimin sırasını `ulasma` tablosunda tutar; onay o sıraya gelince satır silinir. Satır duruyorsa veya değişiklik daha gönderilmediyse “henüz ulaşmadı” yazar. iPhone eklentisi yalnız açtığı işi onaylar: öbür değişiklikleri görmemiştir.
+Karşıdaki, okuduğunu veritabanına yazıp hatırlatmalarını kurduktan sonra “N’ye kadar aldım” der. Veren telefon, kim yapacağı veya zamanı giden her iş için o gönderimin sırasını `ulasma` tablosunda tutar; onay o sıraya gelince satır silinir. Satır duruyorsa veya değişiklik daha gönderilmediyse “henüz ulaşmadı” yazar. iPhone eklentisi yalnız açtığı işi onaylar: öbür değişiklikleri görmemiştir. Kurulamayan hatırlatma olduysa “aldım” denmez, sonraki eşitlemede yeniden denenir.
+
+Eklenti “ulaştı” dedikten sonra Mim, işi okuyana kadar onun kurduğu hatırlatmaya dokunmaz: hatırlatmanın verisindeki `sira`, Mim’in okuduğu sıradan büyüktür. O sırada basılan Tamamla, 1 saat ve Yarın da Aldım gibi saklanır ve iş gelince basıldığı ana göre uygulanır. Tamamla hatırlatmayı hemen susturur; ertelenen iş, gelene kadar eski saatinde bir kez daha çalabilir.
 
 ## Sözleşmeye eklenenler
 
@@ -120,7 +122,18 @@ Simülatör bildirim eklentisini çalıştırmaz (`simctl push` eklentiyi atlar)
 
 ### Görev 9: Denetim ve kapanış
 
-- [ ] Bağımsız inceleme, bütün testler, emülatör ve simülatör denemesi, belgeler, 0.11.0
+- [x] Bağımsız inceleme, bütün testler, emülatör ve simülatör denemesi, belgeler, 0.11.0
+
+İki bağımsız incelemenin bulduğu, düzeltilen hatalar:
+
+- iPhone sessiz bildirimi Mim’e hiç vermiyordu: Flutter, hiçbir eklenti istemeyince o yöntemi yok sayar.
+- Mim, internet yokken açılınca veya bir düğmeye basılınca eklentinin kurduğu hatırlatmayı siliyordu; veren kişide ise “ulaştı” görünüyordu.
+- İş telefona yazılmadan basılan Tamamla, 1 saat ve Yarın kayboluyordu.
+- Hatırlatma kurulamasa da “ulaştı” deniyordu.
+- Android’de hızlı iş hakkı bitince eşitleme hiç kurulmuyordu. Kurulan iş artık yeniden başlatmada da durur.
+- Küçükler: ters sırayla gelen iki haber, sırada bekleyen iPhone uyanışının süresi, yanıt vermeyen Firebase’in eşitlemeyi bekletmesi, silinen veya hesaptan çıkarılan iPhone’da eklentinin jetonunun kalması.
+
+Bilerek bırakılanlar, ikisi de çok nadir: çakışmayı kaybeden “iş verdi” için de bildirim gider, Mim eşitlenince düzelir; iki ekransız Mim aynı anda hatırlatma kurarsa biri öbürününkini silebilir, sonraki uyanışta yeniden kurulur.
 
 ### Görev 10: Telefon denemesi
 
@@ -129,4 +142,6 @@ Simülatör bildirim eklentisini çalıştırmaz (`simctl push` eklentiyi atlar)
 - [ ] **Onay** Sunucuya Firebase anahtarı ve dağıtım
 - [ ] **Onay** İmzalı kurulumlar; iPhone’dan önce yedek
 - [ ] Kilitli ve kapalı iPhone’a verilen saatli iş zamanında hatırlatır; iki yönde
+- [ ] iPhone’da simülatörün gösteremediği üçü: Mim arkadayken sessiz bildirimle uyanıyor mu (Ayşe işi bitirince hatırlatman kalkar); hiç açılmamış Mim’de kilit ekranındaki Aldım gidiyor mu; Odak açıkken eklentinin kurduğu hatırlatma çıkıyor mu
+- [ ] Redmi’de Mim birkaç gün açılmamışken basılan Aldım gidiyor mu
 - [ ] Bir hafta kullanım

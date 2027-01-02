@@ -269,13 +269,15 @@ void main() {
     final hatalar = <FlutterErrorDetails>[];
     final eski = FlutterError.onError;
     FlutterError.onError = hatalar.add;
-    await kur();
+    expect(await kurucu.kur(), isFalse);
     FlutterError.onError = eski;
 
     expect(telefon.kurulu, hasLength(2));
     expect('${hatalar.single.exception}', 'TelefonHatasi(StateError, kodsuz)');
     // Kurulamayan, hatırlatacak diye bilinmez.
     expect((await gorev(k)).$3, {1, 2});
+    telefon.bozuk.clear();
+    expect(await kurucu.kur(), isTrue);
   });
 
   test('çalışırken gelen istekler tek turda birleşir', () async {

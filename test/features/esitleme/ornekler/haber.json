@@ -29,19 +29,19 @@
           "no": 58126972,
           "an": 1798210800000,
           "baslik": "Eczaneden ilacı al",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798210800000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798210800000,\"omur\":605,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 58126973,
           "an": 1798211400000,
           "baslik": "Eczaneden ilacı al",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798211400000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798211400000,\"omur\":3005,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 58126974,
           "an": 1798214400000,
           "baslik": "Eczaneden ilacı al",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798214400000,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000001\",\"an\":1798214400000,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         }
       ]
     },
@@ -70,13 +70,13 @@
           "no": 96111901,
           "an": 1798207800000,
           "baslik": " ığdır çayı “demle” 🫖 ",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798207800000,\"omur\":3005,\"kesin\":true,\"odakta\":true}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798207800000,\"omur\":3005,\"kesin\":true,\"odakta\":true,\"sira\":7}"
         },
         {
           "no": 96111902,
           "an": 1798210800000,
           "baslik": " ığdır çayı “demle” 🫖 ",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798210800000,\"kesin\":true,\"odakta\":true}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000002\",\"an\":1798210800000,\"kesin\":true,\"odakta\":true,\"sira\":7}"
         }
       ]
     },
@@ -126,19 +126,19 @@
           "no": 22406564,
           "an": 1824102000000,
           "baslik": "muayene",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102000000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102000000,\"omur\":605,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 22406565,
           "an": 1824102600000,
           "baslik": "muayene",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102600000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824102600000,\"omur\":3005,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 22406566,
           "an": 1824105600000,
           "baslik": "muayene",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824105600000,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-00000000000c\",\"an\":1824105600000,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         }
       ]
     },
@@ -188,19 +188,19 @@
           "no": 238787280,
           "an": 1798232700000,
           "baslik": "Bir hatırlatman var",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798232700000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798232700000,\"omur\":605,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 238787281,
           "an": 1798233300000,
           "baslik": "Bir hatırlatman var",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798233300000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798233300000,\"omur\":3005,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 238787282,
           "an": 1798236300000,
           "baslik": "Bir hatırlatman var",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798236300000,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000004\",\"an\":1798236300000,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         }
       ]
     },
@@ -249,19 +249,19 @@
           "no": 224687732,
           "an": 1798266600000,
           "baslik": "faturayı öde",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798266600000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798266600000,\"omur\":605,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 224687733,
           "an": 1798267200000,
           "baslik": "faturayı öde",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798267200000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798267200000,\"omur\":3005,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 224687734,
           "an": 1798270200000,
           "baslik": "faturayı öde",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798270200000,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000006\",\"an\":1798270200000,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         }
       ]
     },
@@ -332,19 +332,19 @@
           "no": 267148868,
           "an": 1798434000000,
           "baslik": "çiçekleri sula",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434000000,\"omur\":605,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434000000,\"omur\":605,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 267148869,
           "an": 1798434600000,
           "baslik": "çiçekleri sula",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434600000,\"omur\":3005,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798434600000,\"omur\":3005,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         },
         {
           "no": 267148870,
           "an": 1798437600000,
           "baslik": "çiçekleri sula",
-          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798437600000,\"kesin\":true,\"odakta\":false}"
+          "veri": "{\"tur\":\"gorev\",\"gorev\":\"0193f5a0-1111-7000-8000-000000000009\",\"an\":1798437600000,\"kesin\":true,\"odakta\":false,\"sira\":7}"
         }
       ]
     },

@@ -11,12 +11,14 @@ class TelefonEsitleyici {
   final WidgetYazici _widget;
 
   /// Görevler, ayarlar veya saat değişti. [tazele] için
-  /// [HatirlatmaKurucu.kur]'a bak.
-  Future<void> esitle({bool tazele = false}) async {
+  /// [HatirlatmaKurucu.kur]'a bak. Kurulamayan hatırlatma olduysa `false`
+  /// döner.
+  Future<bool> esitle({bool tazele = false}) async {
     // Yüzlerce bildirimi kurmak saniyeler sürebilir; widget onu beklemez.
     await _widget.yaz();
-    await _kurucu.kur(tazele: tazele);
+    final hepsi = await _kurucu.kur(tazele: tazele);
     // Hangi işin yanıt bekleyeceği, kurulan hatırlatmalardan belli olur.
     await _widget.yaz();
+    return hepsi;
   }
 }

@@ -85,7 +85,7 @@ class Esitleyici {
   final Birlestirici _birlestirici;
   final DateTime Function() _simdi;
   final Future<T> Function<T>(Future<T> Function()) _kilitle;
-  final Future<void> Function()? _kur;
+  final Future<bool> Function()? _kur;
 
   /// Karşının nereye kadar aldığı; son okunan.
   Ulasti? _ulasan;
@@ -187,7 +187,8 @@ class Esitleyici {
     if (sira == null) return;
     final (alan, nesil, _, _) = await _yeri(Yer.ortak);
     try {
-      await _kur?.call();
+      // Kurulamayan olduysa iş ulaşmış sayılmaz; sonra yeniden denenir.
+      if (!(await _kur?.call() ?? true)) return;
       await _sunucu.ulasti(alan, nesil: nesil, sira: sira);
     } on HesapDegisti {
       rethrow;

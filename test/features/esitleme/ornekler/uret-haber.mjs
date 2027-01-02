@@ -20,6 +20,8 @@ const ozet = (s) => {
 };
 const haberNo = (gorev, verildi) =>
   16 + ((ozet(gorev) % (2 ** 25 - 16)) * 2 + (verildi ? 0 : 1)) * 4 + 3;
+// Haberin ortak alandaki sırası; eklentinin kurduğu bununla tanınır.
+const haberSirasi = 7;
 const araliklar = [0, 10, 60].map((d) => d * 60000);
 
 const ornek = (icerik, simdi, secenek, baslik, govde, ivBasi) => {
@@ -53,7 +55,7 @@ const ornek = (icerik, simdi, secenek, baslik, govde, ivBasi) => {
         veri: JSON.stringify({
           tur: 'gorev', gorev: icerik.gorev, an,
           omur: sira === 2 ? undefined : (araliklar[sira + 1] - araliklar[sira]) / 1000 + 5,
-          kesin: true, odakta,
+          kesin: true, odakta, sira: haberSirasi,
         }),
       })),
   };

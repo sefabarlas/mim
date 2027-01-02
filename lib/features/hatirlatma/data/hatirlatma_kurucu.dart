@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
@@ -25,7 +26,7 @@ class HatirlatmaKurucu {
   final DateTime Function() _simdi;
   final AyarDeposu _ayarlar;
 
-  Future<void>? _calisan;
+  Future<bool>? _calisan;
   var _yeniden = false;
   var _tazele = false;
   DateTime? _deneme;
@@ -37,8 +38,8 @@ class HatirlatmaKurucu {
   /// çalıştırır; dönen gelecek o tur da bitince tamamlanır.
   ///
   /// [tazele], kurulu alarmları telefona yeniden verir; uygulama veya telefon
-  /// yeni açıldığında gerekir.
-  Future<void> kur({bool tazele = false}) {
+  /// yeni açıldığında gerekir. Kurulamayan olduysa `false` döner.
+  Future<bool> kur({bool tazele = false}) {
     _tazele |= tazele;
     if (_calisan case final c?) {
       _yeniden = true;
@@ -68,37 +69,42 @@ class HatirlatmaKurucu {
     final bekleyen = await _bildirimler.bekleyenler();
     for (final no in [uygulamayiAcBildirimi, ...ozetBildirimleri]) {
       // Kaçan özet de artık gelmesin.
-      if (gorunen.contains(no) || _gecmis(bekleyen[no], simdi)) {
+      if (gorunen.containsKey(no) || _gecmis(bekleyen[no], simdi)) {
         await _bildirimler.kaldir(no);
       }
     }
   }
 
-  Future<void> _dongu() async {
+  Future<bool> _dongu() async {
+    bool hepsi;
     do {
       _yeniden = false;
       final tazele = _tazele;
       _tazele = false;
-      await _esitle(tazele: tazele);
+      hepsi = await _esitle(tazele: tazele);
     } while (_yeniden);
+    return hepsi;
   }
 
-  Future<void> _esitle({required bool tazele}) async {
+  Future<bool> _esitle({required bool tazele}) async {
     final simdi = _simdi();
     final izin = await _bildirimler.izinVar();
     final kesin = await _bildirimler.kesinOlur();
     final odakta = await _ayarlar.acik(Ayar.odaktaGoster);
     final tercihler = await _ayarlar.oku();
-    final isler = await _depo.hatirlatilacaklar();
     final kayitlar = {
       for (final k in await _vt.select(_vt.hatirlatmalar).get()) k.bildirim: k,
     };
 
     final gorunen = await _bildirimler.gorunenler();
-    final benimsenen = _kaydiOlmayan(isler, kayitlar, gorunen, simdi);
+    final bekleyen = {...await _bildirimler.bekleyenler()};
+    final okunmayan = await _okunmayanlar({...gorunen, ...bekleyen});
+    final isler = _okunmayansiz(await _depo.hatirlatilacaklar(), {
+      ...okunmayan.values,
+    });
+    final benimsenen = _kaydiOlmayan(isler, kayitlar, gorunen.keys, simdi);
     kayitlar.addAll({for (final k in benimsenen) k.bildirim: k});
 
-    final bekleyen = {...await _bildirimler.bekleyenler()};
     final deneme = _deneme;
     _deneme = null;
     final denemeVar = deneme != null || bekleyen.containsKey(denemeBildirimi);
@@ -121,7 +127,12 @@ class HatirlatmaKurucu {
         ? planla(
             isler,
             simdi: simdi,
-            kapasite: _bildirimler.kapasite - (denemeVar ? 1 : 0),
+            kapasite: max(
+              0,
+              _bildirimler.kapasite -
+                  (denemeVar ? 1 : 0) -
+                  bekleyen.keys.where(okunmayan.containsKey).length,
+            ),
             kurulmayanOzet: ozetler.length == ritim.ozetler.length
                 ? ritim.kurulmayanOzet
                 : ritim.ozetler.last.an,
@@ -150,6 +161,7 @@ class HatirlatmaKurucu {
     for (final no in [...bekleyen.keys]) {
       final kalsin =
           istenen.containsKey(no) ||
+          okunmayan.containsKey(no) ||
           no == denemeBildirimi ||
           kacan != null && no == ozetBildirimleri[kacan.weekday - 1] ||
           izin && gelenler.contains(no);
@@ -157,7 +169,7 @@ class HatirlatmaKurucu {
     }
     // Kaçan akşam sorusu ertesi gün sorulmaz; sıradaki akşama kurulur.
     if (tazele) bekleyen.remove(aksamBildirimi);
-    for (final no in gorunen) {
+    for (final no in gorunen.keys) {
       final eski = switch (no) {
         // Hatırlatmalar ve özetler şimdi kuruluyor.
         uygulamayiAcBildirimi => true,
@@ -167,7 +179,7 @@ class HatirlatmaKurucu {
           tercihler,
           simdi,
         ),
-        _ when haberMi(no) => false,
+        _ when haberMi(no) || okunmayan.containsKey(no) => false,
         _ => no >= ayrilmisBildirim && !gelenler.contains(no),
       };
       // Aynı numarayla kurulu olan da kalkar, aşağıda yeniden kurulur.
@@ -195,6 +207,44 @@ class HatirlatmaKurucu {
       simdi: simdi,
     );
     if (tazele) await _dene(_bildirimler.tazele);
+    return kurulan.length == istenen.length;
+  }
+
+  /// iPhone eklentisinin, Mim'in daha okumadığı bir değişiklikle kurduğu
+  /// hatırlatmalar: numara ve görev. Mim işi veya yeni saatini bilmediği için
+  /// bunlara dokunmaz; karşı tarafa "ulaştı" denmiştir. Kişi bu telefonda işi
+  /// bitirdiyse veya ertelediyse onun dediği geçer.
+  Future<Map<int, String>> _okunmayanlar(Map<int, String> duranlar) async {
+    final eklentinin = {
+      for (final MapEntry(key: no, value: imza) in duranlar.entries)
+        no: ?eklentininKurdugu(imza),
+    };
+    if (eklentinin.isEmpty) return const {};
+    final o = await _vt.select(_vt.ortakliklar).getSingleOrNull();
+    if (o?.alan == null) return const {};
+    final karar = await _depo.kararVerilenler();
+    return {
+      for (final MapEntry(key: no, value: e) in eklentinin.entries)
+        if (e.sira > o!.sira && !karar.contains(e.gorev)) no: e.gorev,
+    };
+  }
+
+  /// [isler]den, yeni saati daha okunmamış olanların ilk seferi çıkar:
+  /// eklenti de yalnız onu değiştirir.
+  static List<Hatirlatilacak> _okunmayansiz(
+    List<Hatirlatilacak> isler,
+    Set<String> okunmayan,
+  ) {
+    if (okunmayan.isEmpty) return isler;
+    final ilk = <String, DateTime>{};
+    for (final i in isler) {
+      if (ilk[i.kimlik]?.isBefore(i.an) ?? false) continue;
+      ilk[i.kimlik] = i.an;
+    }
+    return [
+      for (final i in isler)
+        if (!okunmayan.contains(i.kimlik) || ilk[i.kimlik] != i.an) i,
+    ];
   }
 
   /// "Sana iş verdi" diyen bildirim, iş başka telefonda alınınca, bitince veya
@@ -252,7 +302,7 @@ class HatirlatmaKurucu {
   static List<HatirlatmaKaydi> _kaydiOlmayan(
     List<Hatirlatilacak> isler,
     Map<int, HatirlatmaKaydi> kayitlar,
-    Set<int> gorunen,
+    Iterable<int> gorunen,
     DateTime simdi,
   ) => [
     for (final i in isler)

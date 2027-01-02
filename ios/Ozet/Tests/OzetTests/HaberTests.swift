@@ -72,17 +72,35 @@ final class HaberTests: XCTestCase {
       XCTAssertEqual(h.icerik.baslik(karsiAd: o.karsiAd), o.baslik)
       XCTAssertEqual(h.icerik.govde(simdi: o.an, takvim: takvim, gizli: o.gizli), o.govde)
       let veri = try XCTUnwrap(
-        JSONSerialization.jsonObject(with: Data(h.icerik.veri(simdi: o.an).utf8))
+        JSONSerialization.jsonObject(with: Data(h.icerik.veri(simdi: o.an, sira: 7).utf8))
           as? [String: Any])
       XCTAssertEqual(veri["tur"] as? String, o.icerik.tur == .verildi ? "verildi" : "haber")
       XCTAssertEqual(veri["gorev"] as? String, o.icerik.gorev)
+      XCTAssertEqual(veri["sira"] as? Int, 7)
       let kurulan = h.icerik.hatirlatmalar(
-        simdi: o.an, takvim: takvim, gizli: o.gizli, odakta: o.odakta)
+        simdi: o.an, takvim: takvim, gizli: o.gizli, odakta: o.odakta, sira: 7)
       XCTAssertEqual(
         kurulan.map {
           Ornek.Kurulan(no: $0.no, an: $0.an.milisaniye, baslik: $0.baslik, veri: $0.veri)
         }, o.hatirlatmalar)
     }
+  }
+
+  /// Apple sırayı bozabilir; eski haber yeni saatin hatırlatmasını geri almaz.
+  func testYeniHaberVarken() throws {
+    let o = dosya.ornekler[0].icerik
+    let saat = o.veri(simdi: Date(), sira: 6)
+    let kurulan = try XCTUnwrap(
+      o.hatirlatmalar(
+        simdi: .distantPast, takvim: takvim, gizli: false, odakta: false, sira: 6
+      ).first).veri
+    for veri in [saat, kurulan] {
+      XCTAssertTrue(yenisiVar([nil, "bozuk", veri], gorev: o.gorev, sira: 5))
+      XCTAssertFalse(yenisiVar([veri], gorev: o.gorev, sira: 6))
+      XCTAssertFalse(yenisiVar([veri], gorev: "baska", sira: 5))
+    }
+    let mimin = #"{"tur":"gorev","gorev":"\#(o.gorev)","an":1,"kesin":true,"odakta":false}"#
+    XCTAssertFalse(yenisiVar([mimin], gorev: o.gorev, sira: 0))
   }
 
   func testAcilamayan() throws {

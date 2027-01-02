@@ -54,6 +54,15 @@ import flutter_local_notifications
     ArkaMotor.uyandir { completionHandler($0 == true ? .newData : .failed) }
   }
 
+  /// Flutter yukarıdaki yöntemi yalnız bir eklenti istiyorsa var sayar; iPhone var sayılmayanı
+  /// çağırmaz.
+  override func responds(to yontem: Selector!) -> Bool {
+    yontem
+      == #selector(
+        UIApplicationDelegate.application(_:didReceiveRemoteNotification:fetchCompletionHandler:))
+      || super.responds(to: yontem)
+  }
+
   override func userNotificationCenter(
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void

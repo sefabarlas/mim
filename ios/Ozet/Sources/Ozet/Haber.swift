@@ -13,8 +13,8 @@ enum HaberTuru: String, Decodable {
 }
 
 /// Bildirimin şifreli içeriği: `haber_icerigi.dart`. Metni, numarası ve kurduğu hatırlatmalar
-/// Dart'takilerle aynıdır (`haber_bildirimi.dart`, `planlayici.dart`); Mim uyanınca aynısını bulur
-/// ve yeniden kurmaz.
+/// Dart'takilerle aynıdır (`haber_bildirimi.dart`, `planlayici.dart`); Mim uyanınca aynı numarayla
+/// yerine geçer.
 struct HaberIcerigi: Decodable, Equatable {
   let tur: HaberTuru
   let kim: String
@@ -29,9 +29,9 @@ struct HaberIcerigi: Decodable, Equatable {
   }
 
   /// Dart'ın `Bildirim.veri` metni: dokununca veya düğmesine basınca okunur.
-  func veri(simdi: Date) -> String {
+  func veri(simdi: Date, sira: Int) -> String {
     #"{"tur":"\#(tur == .verildi ? "verildi" : "haber")","gorev":"\#(gorev)""#
-      + #","an":\#(simdi.milisaniye),"kesin":true,"odakta":false}"#
+      + #","an":\#(simdi.milisaniye),"kesin":true,"odakta":false,"sira":\#(sira)}"#
   }
 
   func baslik(karsiAd: String?) -> String {
@@ -69,8 +69,11 @@ struct HaberIcerigi: Decodable, Equatable {
     return [yazi, saatCoz(saat) == nil ? nil : saat].compactMap { $0 }.joined(separator: " ")
   }
 
-  /// Saatli işin daha gelmemiş hatırlatmaları.
-  func hatirlatmalar(simdi: Date, takvim: Calendar, gizli: Bool, odakta: Bool) -> [Hatirlatma] {
+  /// Saatli işin daha gelmemiş hatırlatmaları. Mim, haberin [sira]sına kadar okumadan bunları
+  /// kaldırmaz; okuyunca yerlerine kendisininkini kurar.
+  func hatirlatmalar(simdi: Date, takvim: Calendar, gizli: Bool, odakta: Bool, sira haber: Int)
+    -> [Hatirlatma]
+  {
     guard tur.hatirlatir, var g = tarih.flatMap(gunCoz), let (s, d) = saatCoz(saat) else {
       return []
     }
@@ -81,13 +84,12 @@ struct HaberIcerigi: Decodable, Equatable {
     return araliklar.enumerated().compactMap { sira, aralik in
       let an = gorevAni + aralik
       guard an > simdi else { return nil }
-      // Sırası da Dart'taki gibidir; Mim kurulu olanı metninden tanır.
       let omur =
         sira + 1 < araliklar.count ? #","omur":\#(Int(araliklar[sira + 1] - aralik) + 5)"# : ""
       return Hatirlatma(
         no: taban + sira, an: an, baslik: gizli ? "Bir hatırlatman var" : ad,
         veri: #"{"tur":"gorev","gorev":"\#(gorev)","an":\#(an.milisaniye)\#(omur)"#
-          + #","kesin":true,"odakta":\#(odakta)}"#)
+          + #","kesin":true,"odakta":\#(odakta),"sira":\#(haber)}"#)
     }
   }
 }
@@ -124,6 +126,21 @@ func eskiHatirlatmalar(_ kurulu: [KuruluBildirim], gorev: String) -> [String] {
   }
   let ilk = isin.map(\.gorevAni).min()
   return isin.filter { $0.gorevAni == ilk }.map(\.kimlik)
+}
+
+/// Telefonda duran bildirimlerden biri, işin [sira]dan yeni bir haberinden mi; haberin kendisi veya
+/// kurdurduğu hatırlatma.
+func yenisiVar(_ veriler: [String?], gorev: String, sira: Int) -> Bool {
+  struct Veri: Decodable {
+    let gorev: String?
+    let sira: Int?
+  }
+  return veriler.contains { metin in
+    guard let metin, let v = try? JSONDecoder().decode(Veri.self, from: Data(metin.utf8)) else {
+      return false
+    }
+    return v.gorev == gorev && (v.sira ?? 0) > sira
+  }
 }
 
 /// Mim'in eklentiye bıraktıkları: `bildirim_adresi.dart`. `anahtar` yalnız bildirimleri açar.

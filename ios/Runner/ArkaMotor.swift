@@ -6,14 +6,19 @@ import UIKit
 /// Ana iş parçacığından kullanılır.
 final class ArkaMotor {
   private static var calisan: ArkaMotor?
-  private static var siradakiler: [(Bool?) -> Void] = []
+  private static var siradakiler: [(gelis: TimeInterval, bitince: (Bool?) -> Void)] = []
 
-  /// iPhone, bildirimle uyanan uygulamaya da arkadaki işe de 30 saniye verir.
   private static let sure: TimeInterval = 20
+
+  /// iPhone, bildirimle uyanan uygulamaya da arkadaki işe de 30 saniye verir; sırada beklenen de
+  /// bundan gider.
+  private static let enCok: TimeInterval = 27
+
+  private static var simdi: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
   /// Bitince eşitlenip eşitlenemediğini söyler; Dart'ın yanıtı yoksa `nil`.
   static func uyandir(_ bitince: @escaping (Bool?) -> Void) {
-    siradakiler.append(bitince)
+    siradakiler.append((simdi, bitince))
     if calisan == nil { basla() }
   }
 
@@ -32,9 +37,10 @@ final class ArkaMotor {
   private static func basla() {
     let bekleyenler = siradakiler
     siradakiler = []
-    calisan = ArkaMotor { oldu in
+    let kalan = enCok - (simdi - (bekleyenler.first?.gelis ?? simdi))
+    calisan = ArkaMotor(sure: max(1, min(sure, kalan))) { oldu in
       calisan = nil
-      bekleyenler.forEach { $0(oldu) }
+      bekleyenler.forEach { $0.bitince(oldu) }
       if calisan == nil, !siradakiler.isEmpty { basla() }
     }
   }
@@ -44,7 +50,7 @@ final class ArkaMotor {
   private let hesap = HesapKanali()
   private var sonuc: ((Bool?) -> Void)?
 
-  private init(_ sonuc: @escaping (Bool?) -> Void) {
+  private init(sure: TimeInterval, _ sonuc: @escaping (Bool?) -> Void) {
     self.sonuc = sonuc
     motor.run(
       withEntrypoint: "arkadaUyan",
@@ -60,7 +66,7 @@ final class ArkaMotor {
         sonuc(nil)
         self?.bitir(cagri.arguments as? Bool)
       }
-    DispatchQueue.main.asyncAfter(deadline: .now() + Self.sure) { [weak self] in
+    DispatchQueue.main.asyncAfter(deadline: .now() + sure) { [weak self] in
       self?.bitir(nil)
     }
   }

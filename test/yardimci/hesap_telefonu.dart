@@ -51,6 +51,9 @@ class HesapTelefonu {
   /// Eşitleme hatırlatmaları kaç kez kurdurdu.
   int kurulma = 0;
 
+  /// Hatırlatmalar kurulabiliyor mu.
+  bool kurulur = true;
+
   /// "Bu telefondan sil" kaç kez haber verdi.
   int silindi = 0;
 
@@ -104,7 +107,10 @@ class HesapTelefonu {
     telefonAdi: () async => ad,
     simdi: _saat,
     silindi: () async => silindi++,
-    kur: () async => kurulma++,
+    kur: () async {
+      kurulma++;
+      return kurulur;
+    },
     adres: adres,
     okununca: () => gorevler.bekleyenleriAl(),
     arkada: arkada,

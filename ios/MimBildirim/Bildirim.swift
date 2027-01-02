@@ -49,7 +49,7 @@ final class Bildirim: UNNotificationServiceExtension {
     // Dart haberin sırasını grubundan okur.
     yeni.threadIdentifier = Self.grup + "\(h.sira)"
     yeni.userInfo = PaketAlani.bilgi(
-      no: h.icerik.no, baslik: yeni.title, veri: h.icerik.veri(simdi: simdi),
+      no: h.icerik.no, baslik: yeni.title, veri: h.icerik.veri(simdi: simdi, sira: h.sira),
       sesli: !h.icerik.tur.sessiz)
     return yeni
   }
@@ -57,25 +57,23 @@ final class Bildirim: UNNotificationServiceExtension {
   /// Hatırlatmaları kurar; kurulamayan olduysa `false`.
   private func kur(_ h: GelenHaber, _ ayar: EklentiAyari) async -> Bool {
     let merkez = UNUserNotificationCenter.current()
-    let duranlar = await merkez.deliveredNotifications().map(\.request).filter {
-      $0.content.userInfo[PaketAlani.no] as? Int == h.icerik.no
-    }
+    let gelenler = await merkez.deliveredNotifications().map(\.request)
+    let kurulu = await merkez.pendingNotificationRequests().map(Self.kurulu)
     // Eskisi yenisinden sonra da gelebilir; yenisinin kurduğuna dokunmaz.
-    let sonra = duranlar.contains {
-      Int($0.content.threadIdentifier.dropFirst(Self.grup.count)).map { $0 > h.sira } ?? false
-    }
-    if sonra { return false }
-    merkez.removeDeliveredNotifications(withIdentifiers: duranlar.map(\.identifier))
+    let duranlar = gelenler.map(Self.kurulu) + kurulu
+    if yenisiVar(duranlar.map(\.veri), gorev: h.icerik.gorev, sira: h.sira) { return false }
+    merkez.removeDeliveredNotifications(
+      withIdentifiers: gelenler.filter {
+        $0.content.userInfo[PaketAlani.no] as? Int == h.icerik.no
+      }.map(\.identifier))
     guard h.icerik.tur.hatirlatir else { return true }
 
-    let kurulu = await merkez.pendingNotificationRequests().map {
-      KuruluBildirim(kimlik: $0.identifier, veri: $0.content.userInfo["payload"] as? String)
-    }
     merkez.removePendingNotificationRequests(
       withIdentifiers: eskiHatirlatmalar(kurulu, gorev: h.icerik.gorev))
     do {
       for y in h.icerik.hatirlatmalar(
-        simdi: Date(), takvim: .telefonun, gizli: ayar.gizli, odakta: ayar.odakta)
+        simdi: Date(), takvim: .telefonun, gizli: ayar.gizli, odakta: ayar.odakta,
+        sira: h.sira)
       {
         try await merkez.add(y.istek(gorev: h.icerik.gorev, odakta: ayar.odakta))
       }
@@ -83,6 +81,10 @@ final class Bildirim: UNNotificationServiceExtension {
     } catch {
       return false
     }
+  }
+
+  private static func kurulu(_ b: UNNotificationRequest) -> KuruluBildirim {
+    KuruluBildirim(kimlik: b.identifier, veri: b.content.userInfo["payload"] as? String)
   }
 
   private static let grup = "haber:"
