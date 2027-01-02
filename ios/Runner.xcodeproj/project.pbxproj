@@ -34,6 +34,19 @@
 		D60000000000000000000027 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D60000000000000000000007 /* Assets.xcassets */; };
 		D6000000000000000000002A /* Onest-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6000000000000000000000A /* Onest-Variable.ttf */; };
 		D6000000000000000000001B /* MimWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D6000000000000000000000B /* MimWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB0000000000000000000011 /* HaberKanali.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000001 /* HaberKanali.swift */; };
+		DB0000000000000000000012 /* ArkaMotor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000002 /* ArkaMotor.swift */; };
+		DB0000000000000000000023 /* Bildirim.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000003 /* Bildirim.swift */; };
+		DB0000000000000000000014 /* Haber.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000004 /* Haber.swift */; };
+		DB0000000000000000000024 /* Haber.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000004 /* Haber.swift */; };
+		DB0000000000000000000015 /* PaketAlani.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000005 /* PaketAlani.swift */; };
+		DB0000000000000000000025 /* PaketAlani.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000005 /* PaketAlani.swift */; };
+		DB0000000000000000000026 /* Kasa.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90000000000000000000002 /* Kasa.swift */; };
+		DB0000000000000000000016 /* AppGrubu.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000006 /* AppGrubu.swift */; };
+		DB0000000000000000000027 /* AppGrubu.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000006 /* AppGrubu.swift */; };
+		DB0000000000000000000028 /* AppGrubu.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB0000000000000000000006 /* AppGrubu.swift */; };
+		DB000000000000000000001B /* MimBildirim.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = DB000000000000000000000B /* MimBildirim.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB000000000000000000001C /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = DB0000000000000000000051 /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,6 +63,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = D60000000000000000000031;
 			remoteInfo = MimWidget;
+		};
+		DB0000000000000000000030 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DB0000000000000000000031;
+			remoteInfo = MimBildirim;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -71,6 +91,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				D6000000000000000000001B /* MimWidget.appex in Embed Foundation Extensions */,
+				DB000000000000000000001B /* MimBildirim.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -112,6 +133,15 @@
 		D60000000000000000000009 /* MimWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MimWidget.entitlements; sourceTree = "<group>"; };
 		D6000000000000000000000A /* Onest-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Onest-Variable.ttf"; path = "../fonts/Onest-Variable.ttf"; sourceTree = SOURCE_ROOT; };
 		D6000000000000000000000B /* MimWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MimWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB0000000000000000000001 /* HaberKanali.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HaberKanali.swift; sourceTree = "<group>"; };
+		DB0000000000000000000002 /* ArkaMotor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArkaMotor.swift; sourceTree = "<group>"; };
+		DB0000000000000000000003 /* Bildirim.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bildirim.swift; sourceTree = "<group>"; };
+		DB0000000000000000000004 /* Haber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haber.swift; sourceTree = "<group>"; };
+		DB0000000000000000000005 /* PaketAlani.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaketAlani.swift; sourceTree = "<group>"; };
+		DB0000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		DB0000000000000000000009 /* MimBildirim.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MimBildirim.entitlements; sourceTree = "<group>"; };
+		DB000000000000000000000B /* MimBildirim.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MimBildirim.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DB0000000000000000000006 /* AppGrubu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGrubu.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,10 +150,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+				DB000000000000000000001C /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D60000000000000000000034 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000034 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -159,6 +197,7 @@
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				D60000000000000000000037 /* MimWidget */,
+				DB0000000000000000000037 /* MimBildirim */,
 				D60000000000000000000038 /* Ozet */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
@@ -170,6 +209,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				D6000000000000000000000B /* MimWidget.appex */,
+				DB000000000000000000000B /* MimBildirim.appex */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -193,6 +233,8 @@
 				D90000000000000000000003 /* IcloudDolabi.swift */,
 				D90000000000000000000002 /* Kasa.swift */,
 				D90000000000000000000001 /* HesapKanali.swift */,
+				DB0000000000000000000001 /* HaberKanali.swift */,
+				DB0000000000000000000002 /* ArkaMotor.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -217,9 +259,22 @@
 				D60000000000000000000001 /* WidgetOzeti.swift */,
 				D60000000000000000000002 /* Istek.swift */,
 				D60000000000000000000003 /* OzetDosyasi.swift */,
+				DB0000000000000000000006 /* AppGrubu.swift */,
+				DB0000000000000000000004 /* Haber.swift */,
+				DB0000000000000000000005 /* PaketAlani.swift */,
 			);
 			name = Ozet;
 			path = Ozet/Sources/Ozet;
+			sourceTree = "<group>";
+		};
+		DB0000000000000000000037 /* MimBildirim */ = {
+			isa = PBXGroup;
+			children = (
+				DB0000000000000000000003 /* Bildirim.swift */,
+				DB0000000000000000000008 /* Info.plist */,
+				DB0000000000000000000009 /* MimBildirim.entitlements */,
+			);
+			path = MimBildirim;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -258,10 +313,12 @@
 			);
 			dependencies = (
 				D60000000000000000000032 /* PBXTargetDependency */,
+				DB0000000000000000000032 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+				DB0000000000000000000051 /* FirebaseMessaging */,
 			);
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
@@ -282,6 +339,22 @@
 			name = MimWidget;
 			productName = MimWidget;
 			productReference = D6000000000000000000000B /* MimWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DB0000000000000000000031 /* MimBildirim */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DB0000000000000000000040 /* Build configuration list for PBXNativeTarget "MimBildirim" */;
+			buildPhases = (
+				DB0000000000000000000036 /* Sources */,
+				DB0000000000000000000034 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MimBildirim;
+			productName = MimBildirim;
+			productReference = DB000000000000000000000B /* MimBildirim.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -305,6 +378,9 @@
 					D60000000000000000000031 = {
 						CreatedOnToolsVersion = 27.3;
 					};
+					DB0000000000000000000031 = {
+						CreatedOnToolsVersion = 27.3;
+					};
 				};
 			};
 			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
@@ -318,6 +394,7 @@
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+				DB0000000000000000000050 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -326,6 +403,7 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				D60000000000000000000031 /* MimWidget */,
+				DB0000000000000000000031 /* MimBildirim */,
 			);
 		};
 /* End PBXProject section */
@@ -417,9 +495,14 @@
 				D90000000000000000000013 /* IcloudDolabi.swift in Sources */,
 				D90000000000000000000012 /* Kasa.swift in Sources */,
 				D90000000000000000000011 /* HesapKanali.swift in Sources */,
+				DB0000000000000000000011 /* HaberKanali.swift in Sources */,
+				DB0000000000000000000012 /* ArkaMotor.swift in Sources */,
+				DB0000000000000000000014 /* Haber.swift in Sources */,
+				DB0000000000000000000015 /* PaketAlani.swift in Sources */,
 				D60000000000000000000011 /* WidgetOzeti.swift in Sources */,
 				D60000000000000000000012 /* Istek.swift in Sources */,
 				D60000000000000000000013 /* OzetDosyasi.swift in Sources */,
+				DB0000000000000000000016 /* AppGrubu.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -432,6 +515,19 @@
 				D60000000000000000000021 /* WidgetOzeti.swift in Sources */,
 				D60000000000000000000022 /* Istek.swift in Sources */,
 				D60000000000000000000023 /* OzetDosyasi.swift in Sources */,
+				DB0000000000000000000028 /* AppGrubu.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DB0000000000000000000036 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DB0000000000000000000023 /* Bildirim.swift in Sources */,
+				DB0000000000000000000024 /* Haber.swift in Sources */,
+				DB0000000000000000000025 /* PaketAlani.swift in Sources */,
+				DB0000000000000000000026 /* Kasa.swift in Sources */,
+				DB0000000000000000000027 /* AppGrubu.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -447,6 +543,11 @@
 			isa = PBXTargetDependency;
 			target = D60000000000000000000031 /* MimWidget */;
 			targetProxy = D60000000000000000000030 /* PBXContainerItemProxy */;
+		};
+		DB0000000000000000000032 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DB0000000000000000000031 /* MimBildirim */;
+			targetProxy = DB0000000000000000000030 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -823,6 +924,76 @@
 			};
 			name = Profile;
 		};
+		DB0000000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MimBildirim/MimBildirim.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = N42G98X64W;
+				INFOPLIST_FILE = MimBildirim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.bildirim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		DB0000000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MimBildirim/MimBildirim.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = N42G98X64W;
+				INFOPLIST_FILE = MimBildirim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.bildirim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		DB0000000000000000000043 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MimBildirim/MimBildirim.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = N42G98X64W;
+				INFOPLIST_FILE = MimBildirim/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.bildirim;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -866,6 +1037,16 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		DB0000000000000000000040 /* Build configuration list for PBXNativeTarget "MimBildirim" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB0000000000000000000041 /* Debug */,
+				DB0000000000000000000042 /* Release */,
+				DB0000000000000000000043 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -875,10 +1056,26 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		DB0000000000000000000050 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 13.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+		DB0000000000000000000051 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = DB0000000000000000000050 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

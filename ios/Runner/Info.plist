@@ -47,12 +47,29 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
+	<key>FirebaseDataCollectionDefaultEnabled</key>
+	<false/>
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>MimFirebase</key>
+	<dict>
+		<key>anahtar</key>
+		<string>$(MIM_FIREBASE_ANAHTAR)</string>
+		<key>gonderen</key>
+		<string>$(MIM_FIREBASE_GONDEREN)</string>
+		<key>proje</key>
+		<string>$(MIM_FIREBASE_PROJE)</string>
+		<key>uygulama</key>
+		<string>$(MIM_FIREBASE_UYGULAMA)</string>
+	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Görevi söyleyerek eklemen için. Ses telefonundan çıkmaz.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
@@ -91,6 +108,10 @@
 	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

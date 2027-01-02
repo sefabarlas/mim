@@ -1,4 +1,5 @@
 import 'package:mim/features/gorev/domain/seri.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/renk.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -22,6 +23,7 @@ final class Gorev {
     this.hatirlatmalar = const {},
     this.seri,
     this.sonrakiHatirlatmalar = const {},
+    this.kimde,
   });
 
   /// UUID v7.
@@ -64,6 +66,9 @@ final class Gorev {
   /// Serinin bu seferden sonraki zamanları için kurulmuş hatırlatmaların
   /// sıraları. Bu sefer bitmeden sonraki zaman gelirse görev yine hatırlatır.
   final Map<DateTime, Set<int>> sonrakiHatirlatmalar;
+
+  /// Ortak işi kimin yapacağı; belli değilse ve kişisel işte `null`.
+  final Kimde? kimde;
 
   /// Tekrar kuralı.
   Tekrar? get tekrar => seri?.tekrar;

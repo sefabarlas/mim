@@ -10,9 +10,11 @@ import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_deposu.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/gorev/presentation/alt_gorevler.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/features/gorev/presentation/kim_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
@@ -301,6 +303,18 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     await _yaz(() => _depo.listeyeTasi(widget.kimlik, secim.liste));
   }
 
+  Future<void> _kimSor(Gorev g, String karsi) async {
+    FocusScope.of(context).unfocus();
+    final secim = await kimSor(context, ad: karsi, secili: _kisi(g));
+    if (secim == null || secim.kim == _kisi(g)) return;
+    await _yaz(() => _depo.yapacakSec(widget.kimlik, secim.kim));
+  }
+
+  static Kisi? _kisi(Gorev g) => switch (g.kimde) {
+    null => null,
+    final k => k.karsida ? Kisi.karsi : Kisi.ben,
+  };
+
   Future<void> _oncelikSor(Gorev g) async {
     FocusScope.of(context).unfocus();
     final oncelik = await oncelikSor(context, secili: g.oncelik);
@@ -329,6 +343,11 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
     onBas: () => unawaited(_tekrarSor(g)),
   );
 
+  /// Karşıdakinin adı; iş ortak ve açık değilse veya kimse katılmadıysa `null`.
+  String? _karsi(Gorev g) => (g.liste?.ortak ?? false) && g.tamamlanma == null
+      ? ref.watch(karsiAdiSaglayici)
+      : null;
+
   List<Widget> _duzen(Gorev g) => [
     OzellikSatiri(
       ikon: LucideIcons300.list,
@@ -349,6 +368,18 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
       bosDeger: 'Yok',
       onBas: () => unawaited(_listeSor(g)),
     ),
+    if (_karsi(g) case final karsi?)
+      OzellikSatiri(
+        ikon: LucideIcons300.userRound,
+        ad: 'Kim yapacak',
+        deger: switch (g.kimde) {
+          null => null,
+          final k when k.karsida => kimdeMetni(k, karsi),
+          _ => kisiMetni(Kisi.ben, karsi),
+        },
+        bosDeger: 'Belli değil',
+        onBas: () => unawaited(_kimSor(g, karsi)),
+      ),
     OzellikSatiri(
       ikon: LucideIcons300.flag,
       ad: 'Öncelik',
@@ -456,6 +487,24 @@ class _GorevEkraniDurumu extends ConsumerState<GorevEkrani> {
                 ),
                 onYaz: _yazildi,
               ),
+              if (_karsi(g) case final karsi?
+                  when g.kimde == Kimde.sendeVerildi)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    MimBosluk.b3,
+                    0,
+                    MimBosluk.b3,
+                    MimBosluk.b3,
+                  ),
+                  child: UyariSeridi(
+                    ikon: LucideIcons300.userRound,
+                    baslik: '$karsi bu işi sana verdi',
+                    metin: 'Aldım dersen $karsi görür.',
+                    dugme: 'Aldım',
+                    onBas: () =>
+                        unawaited(_yaz(() => _depo.aldim(widget.kimlik))),
+                  ),
+                ),
               if (hal != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(

@@ -205,6 +205,48 @@ void main() {
     );
   });
 
+  group('iPhone’da haber veren bildirim', () {
+    final bilgi = oku('ios/Runner/Info.plist');
+    final proje = oku('ios/Runner.xcodeproj/project.pbxproj');
+
+    test('Firebase girilmeden çalışmaz, çalışınca da izlemez', () {
+      for (final ad in [
+        'FirebaseAppDelegateProxyEnabled',
+        'FirebaseMessagingAutoInitEnabled',
+        'FirebaseDataCollectionDefaultEnabled',
+      ]) {
+        expect(bilgi, matches(RegExp('<key>$ad</key>\\s*<false/>')));
+      }
+      expect(proje, contains('productName = FirebaseMessaging;'));
+      expect(proje, isNot(contains('Analytics')));
+    });
+
+    test('kapalı Mim’i uyandırır', () {
+      expect(bilgi, contains('<string>remote-notification</string>'));
+      expect(
+        oku('ios/Runner/Runner.entitlements'),
+        contains('<key>aps-environment</key>'),
+      );
+    });
+
+    test('eklenti bildirimi açar; anahtarı App Group’tan alır', () {
+      expect(
+        oku('ios/MimBildirim/Info.plist'),
+        contains('<string>com.apple.usernotifications.service</string>'),
+      );
+      expect(
+        oku('ios/MimBildirim/MimBildirim.entitlements'),
+        contains('<string>group.com.sefabarlas.mim</string>'),
+      );
+      expect(
+        'PRODUCT_BUNDLE_IDENTIFIER = com.sefabarlas.mim.bildirim;'.allMatches(
+          proje,
+        ),
+        hasLength(3),
+      );
+    });
+  });
+
   group('iPhone widget’ı', () {
     final proje = oku('ios/Runner.xcodeproj/project.pbxproj');
 
@@ -238,7 +280,7 @@ void main() {
       expect(oku('ios/Runner/Runner.entitlements'), contains(grup));
       expect(oku('ios/MimWidget/MimWidget.entitlements'), contains(grup));
       expect(
-        oku('ios/Ozet/Sources/Ozet/OzetDosyasi.swift'),
+        oku('ios/Ozet/Sources/Ozet/AppGrubu.swift'),
         contains('"group.com.sefabarlas.mim"'),
       );
       expect(

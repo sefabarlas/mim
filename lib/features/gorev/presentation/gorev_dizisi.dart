@@ -11,6 +11,7 @@ import 'package:mim/features/gorev/domain/bolumler.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/gorev/presentation/gorev_eylemleri.dart';
+import 'package:mim/features/gorev/presentation/kim_sayfasi.dart';
 import 'package:mim/shared/bilesenler/bolum_basligi.dart';
 import 'package:mim/shared/bilesenler/gorev_halkasi.dart';
 import 'package:mim/shared/bilesenler/gorev_satiri.dart';
@@ -160,6 +161,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
     final zemin = context.mimRenkler.zemin;
     final yarin = ref.watch(bugunkuGunSaglayici).ekle(1);
     final isaret = ref.watch(ortakIsaretiSaglayici);
+    final karsi = ref.watch(karsiAdiSaglayici);
     return SliverMainAxisGroup(
       slivers: [
         for (final b in widget.bolumler)
@@ -191,7 +193,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
                     return i < 0 ? null : i;
                   },
                   itemBuilder: (context, i) =>
-                      _satir(satirlar[i], yarin, isaret),
+                      _satir(satirlar[i], yarin, isaret, karsi),
                 ),
               ],
             ),
@@ -199,7 +201,7 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
     );
   }
 
-  Widget _satir(DiziSatiri satir, Gun yarin, String? isaret) {
+  Widget _satir(DiziSatiri satir, Gun yarin, String? isaret, String? karsi) {
     final (:gorev, :zaman, :geciken, :bekliyor) = satir;
     final bitti = gorev.tamamlanma != null;
     final dokunuldu = _bekleyen.containsKey(gorev.kimlik);
@@ -244,6 +246,10 @@ class _GorevDizisiDurumu extends ConsumerState<GorevDizisi> {
         oncelik: gorev.oncelik,
         liste: widget.listeGizli ? null : gorev.liste?.ad,
         ortak: gorev.liste?.ortak ?? false ? isaret : null,
+        kim: switch (gorev.kimde) {
+          final k? when !bitti && karsi != null => kimdeMetni(k, karsi),
+          _ => null,
+        },
         etiketler: [
           for (final e in gorev.etiketler)
             if (e.kimlik != widget.gizliEtiket) (ad: e.ad, renk: e.renk),

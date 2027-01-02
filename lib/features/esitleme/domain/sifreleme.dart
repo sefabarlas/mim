@@ -22,9 +22,16 @@ Uint8List kimlikBaytlari(String kimlik) => Uuid.parseAsByteList(kimlik);
 /// Şifreli değer: biçim baytı, 12 bayt rastgele başlangıç, şifreli JSON ve 16
 /// bayt doğrulama. `sifreleme.json` örnekleri bu biçimi sabitler.
 class Sifreleme {
-  const new _(this._veri, this._etiketler, this._ayar, this.iz);
+  const new _(
+    this._veri,
+    this._bildirim,
+    this._etiketler,
+    this._ayar,
+    this.iz,
+    this.bildirimAnahtari,
+  );
 
-  /// [anahtar] 32 bayttır; ondan üç ayrı anahtar türetilir. [yer], hangi
+  /// [anahtar] 32 bayttır; ondan dört ayrı anahtar türetilir. [yer], hangi
   /// türlerin tanınacağını söyler.
   static Future<Sifreleme> kur(
     Uint8List anahtar, {
@@ -40,8 +47,10 @@ class Sifreleme {
     );
     Future<Uint8List> ozet(String metin) async =>
         (await hmac.signBytes(utf8.encode(metin))).sublist(0, 16);
+    final bildirim = await turet('bildirim');
     return Sifreleme._(
       await AesGcmSecretKey.importRawKey(await turet('veri')),
+      await AesGcmSecretKey.importRawKey(bildirim),
       {
         for (final tur in yer.turler)
           for (final alan in yer.alanlar(tur).values.toSet())
@@ -49,6 +58,7 @@ class Sifreleme {
       },
       await ozet('kayit/$ayarKaydi'),
       await turet('iz'),
+      bildirim,
     );
   }
 
@@ -60,11 +70,16 @@ class Sifreleme {
   static const _dogrulamaBoyu = 16;
 
   final AesGcmSecretKey _veri;
+  final AesGcmSecretKey _bildirim;
   final Map<(String, String), Uint8List> _etiketler;
   final Uint8List _ayar;
 
   /// Anahtarın parmak izi; anahtar bundan bulunamaz.
   final Uint8List iz;
+
+  /// Yalnız haber veren bildirimleri açan anahtar; iPhone eklentisine bu
+  /// verilir, ondan asıl anahtar bulunamaz.
+  final Uint8List bildirimAnahtari;
 
   /// [tur] kaydının [alan]ı için sunucuya giden etiket.
   Uint8List etiket(String tur, String alan) => _etiketler[(tur, alan)]!;
@@ -87,16 +102,39 @@ class Sifreleme {
 
   /// [deger]i şifreler; JSON'a çevrilebilir olmalıdır. [iv] yalnız testte
   /// verilir: aynı başlangıçla iki değer şifrelemek ikisini de açığa çıkarır.
-  Future<Uint8List> sifrele(
-    DegerYeri yer,
-    Object? deger, {
+  Future<Uint8List> sifrele(DegerYeri yer, Object? deger, {Uint8List? iv}) =>
+      _kapat(_veri, _baglam(yer), deger, iv);
+
+  /// [veri]yi açar; açılamazsa [AcilamadiHatasi] atar.
+  Future<Object?> coz(DegerYeri yer, Uint8List veri) =>
+      _ac(_veri, _baglam(yer), veri);
+
+  /// [alan]daki [kayit] için gidecek bildirimin içeriğini şifreler.
+  Future<Uint8List> bildirimSifrele(
+    String alan,
+    Uint8List kayit,
+    Object? icerik, {
     Uint8List? iv,
-  }) async {
+  }) => _kapat(_bildirim, _bildirimBaglami(alan, kayit), icerik, iv);
+
+  /// Gelen bildirimin içeriğini açar; açılamazsa [AcilamadiHatasi] atar.
+  Future<Object?> bildirimCoz(String alan, Uint8List kayit, Uint8List veri) =>
+      _ac(_bildirim, _bildirimBaglami(alan, kayit), veri);
+
+  static Uint8List _bildirimBaglami(String alan, Uint8List kayit) =>
+      Uint8List.fromList([...kimlikBaytlari(alan), ...kayit]);
+
+  static Future<Uint8List> _kapat(
+    AesGcmSecretKey anahtar,
+    Uint8List baglam,
+    Object? deger,
+    Uint8List? iv,
+  ) async {
     final bas = iv ?? _rastgele(_ivBoyu);
-    final govde = await _veri.encryptBytes(
+    final govde = await anahtar.encryptBytes(
       utf8.encode(jsonEncode(deger)),
       bas,
-      additionalData: _baglam(yer),
+      additionalData: baglam,
     );
     return (BytesBuilder(copy: false)
           ..addByte(_bicim)
@@ -105,16 +143,19 @@ class Sifreleme {
         .takeBytes();
   }
 
-  /// [veri]yi açar; açılamazsa [AcilamadiHatasi] atar.
-  Future<Object?> coz(DegerYeri yer, Uint8List veri) async {
+  static Future<Object?> _ac(
+    AesGcmSecretKey anahtar,
+    Uint8List baglam,
+    Uint8List veri,
+  ) async {
     if (veri.length <= 1 + _ivBoyu + _dogrulamaBoyu || veri[0] != _bicim) {
       throw const AcilamadiHatasi();
     }
     try {
-      final acik = await _veri.decryptBytes(
+      final acik = await anahtar.decryptBytes(
         Uint8List.sublistView(veri, 1 + _ivBoyu),
         Uint8List.sublistView(veri, 1, 1 + _ivBoyu),
-        additionalData: _baglam(yer),
+        additionalData: baglam,
       );
       return jsonDecode(utf8.decode(acik));
     } on Object {

@@ -24,6 +24,8 @@ class DisaridanAcici {
     switch (y.tur) {
       case BildirimTuru.gorev:
         await _gorev(y.gorev, ek: '?bildirim');
+      case BildirimTuru.verildi || BildirimTuru.haber:
+        await _gorev(y.gorev);
       case BildirimTuru.deneme:
         _ustune('/kontrol?geldi');
       case BildirimTuru.aksamSorusu:

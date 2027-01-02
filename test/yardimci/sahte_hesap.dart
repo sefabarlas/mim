@@ -1,6 +1,6 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:mim/features/hesap/data/anahtar_yeri.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/features/hesap/data/kasa.dart';
 import 'package:mim/features/hesap/data/kimlik.dart';
 
@@ -33,6 +33,35 @@ class SahteKasa implements Kasa {
   void _denetle() {
     if (kapali) throw const KasaHatasi();
   }
+}
+
+/// Telefonun bildirim adresi.
+class SahteAdres implements BildirimAdresi {
+  String? adres = 'adres-1';
+  bool bozuk = false;
+
+  /// Kaç kez istendiği ve bırakıldığı.
+  int alindi = 0;
+  int birakildi = 0;
+
+  @override
+  Future<String?> al() async {
+    alindi++;
+    if (bozuk) throw PlatformException(code: 'firebase');
+    return adres;
+  }
+
+  /// Eklentiye bırakılanlar, sırasıyla.
+  final List<EklentiBilgisi?> eklenti = [];
+
+  @override
+  Future<void> eklentiyeBirak(EklentiBilgisi? bilgi) async {
+    if (bozuk) throw PlatformException(code: 'kasa');
+    eklenti.add(bilgi);
+  }
+
+  @override
+  Future<void> birak() async => birakildi++;
 }
 
 /// Bir Google veya iCloud hesabının Mim'e ayrılmış yeri. Birden çok telefon

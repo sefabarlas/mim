@@ -44,7 +44,8 @@ docker compose --env-file mim.env run --rm mim-api nesil-yenile
 | --- | --- |
 | `Program.cs`, `Ayarlar.cs` | Kurulum, yollar, ortam değişkenleri |
 | `Giris/`, `Ben/` | Google ve Apple belgesi, cihaz jetonu, telefonlar, hesap silme |
-| `Esitleme/` | Değişiklik yazma, okuma, sıfırlama ve sınırlar |
+| `Esitleme/` | Değişiklik yazma, okuma, ulaştı onayı, sıfırlama ve sınırlar |
+| `Bildirim/` | Bildirim adresi, kuyruk ve Firebase’e gönderme |
 | `Birlikte/` | İki kişinin ortak alanı, davet ve davet sayfası |
 | `Bakim.cs` | 90 günü dolan silindi bilgisi, süresi dolan davet, yedekten dönüş |
 | `Ortak/` | Hata gövdesi, istek günlüğü, hız sınırı |

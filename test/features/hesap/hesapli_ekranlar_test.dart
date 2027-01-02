@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mim/app/yonlendirme.dart';
+import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/esitleme/domain/esitleme_hali.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hatirlatma/domain/izinler.dart';
@@ -52,6 +53,16 @@ void main() {
     await tester.tap(yer);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('adı gizleme ayarı iPhone eklentisine de bırakılır', (
+    tester,
+  ) async {
+    await ac(tester, ornekGirilmis());
+    final once = hesap.eklenti;
+    await tester.runAsync(() => AyarDeposu(vt).yaz(Ayar.adiGizle, acik: true));
+    await tester.pumpAndSettle();
+    expect(hesap.eklenti, once + 1);
+  });
 
   group('hiç görev yokken Bugün', () {
     testWidgets('girilmemişse nereden girileceğini söyler', (tester) async {

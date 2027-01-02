@@ -38,9 +38,9 @@ void main() {
   ).veri;
 
   group('sütunlar', () {
-    /// Biçim 2'deki tablolar ve sütunlar. Değişirse [yedekBicimi] artar, bu
+    /// Biçim 3'teki tablolar ve sütunlar. Değişirse [yedekBicimi] artar, bu
     /// liste yenilenir ve `ornekler/` içine yeni biçimin örneği eklenir.
-    const bicim2 = {
+    const bicim3 = {
       'liste': ['kimlik', 'ad', 'renk', 'sira', 'ortak'],
       'etiket': ['kimlik', 'ad', 'renk'],
       'gorev': [
@@ -59,6 +59,7 @@ void main() {
         'seri_saat',
         'liste',
         'ortak',
+        'yapacak',
       ],
       'alt_gorev': ['kimlik', 'gorev', 'ad', 'sira', 'tamamlanma'],
       'gorev_etiket': ['gorev', 'etiket', 'sira'],
@@ -67,15 +68,15 @@ void main() {
 
     test('şemaya eklenen sütun ve tablo yedek biçimini değiştirir', () {
       final vt = ac();
-      expect(yedekBicimi, 2);
+      expect(yedekBicimi, 3);
       expect({
         for (final t in yedeklenenTablolar(vt))
           t.actualTableName: [for (final s in t.$columns) s.$name],
-      }, bicim2);
+      }, bicim3);
       // Yedeğe girmeyen tablo bilerek dışarıda bırakılmıştır.
       expect(
         {for (final t in vt.allTables) t.actualTableName}
-            .difference(bicim2.keys.toSet()),
+            .difference(bicim3.keys.toSet()),
         {
           'degisiklik',
           'hatirlatma',
@@ -86,6 +87,9 @@ void main() {
           'ortaklik',
           'ortaklik_kaydi',
           'kapanan_liste',
+          'gonderilen_hal',
+          'ulasma',
+          'kilit',
         },
       );
     });
@@ -94,7 +98,7 @@ void main() {
       'örnek veri her sütunu varsayılandan farklı bir değerle doldurur',
       () async {
         final veri = await yedekVerisiOku(await ornek());
-        for (final MapEntry(key: tablo, value: sutunlar) in bicim2.entries) {
+        for (final MapEntry(key: tablo, value: sutunlar) in bicim3.entries) {
           for (final s in sutunlar) {
             expect(
               {for (final satir in veri[tablo]!) satir[s]}
@@ -114,7 +118,7 @@ void main() {
       final yeni = ac();
       await yedekVerisiYaz(yeni, dosyadan(await yedekVerisiOku(eski)), an: an);
       await eski.customStatement('UPDATE liste SET ortak = 0');
-      await eski.customStatement('UPDATE gorev SET ortak = 0');
+      await eski.customStatement('UPDATE gorev SET ortak = 0, yapacak = NULL');
 
       final giden = await butunSatirlar(eski);
       final gelen = await butunSatirlar(yeni);
@@ -241,6 +245,7 @@ void main() {
         'sabahOzeti',
         'aksamSorusu',
         'haftalikBakis',
+        'haberler',
         'sabahOzetiSaati',
         'aksamSorusuSaati',
         'haftalikBakisSaati',
@@ -317,8 +322,29 @@ void main() {
       }
     });
 
-    test('biçim 2 örneği örnek veriyle aynıdır', () async {
-      final metin = File('test/features/yedek/ornekler/bicim-2.json')
+    test('biçim 2 örneği açılır, kimin yapacağı belli değildir', () async {
+      final (:ozet, :veri) = yedekCoz(
+        File('test/features/yedek/ornekler/bicim-2.json').readAsBytesSync(),
+      );
+      expect((ozet.gorev, ozet.liste, ozet.etiket), (4, 2, 2));
+      await yedekVerisiDenetle(veri);
+      final beklenen = await yedekVerisiOku(await ornek());
+      expect(veri, {
+        ...beklenen,
+        'gorev': [
+          for (final g in beklenen['gorev']!) {...g}..remove('yapacak'),
+        ],
+      });
+      final vt = ac();
+      await yedekVerisiYaz(vt, veri, an: an);
+      expect(
+        {for (final g in await vt.select(vt.gorevler).get()) g.yapacak},
+        {null},
+      );
+    });
+
+    test('biçim 3 örneği örnek veriyle aynıdır', () async {
+      final metin = File('test/features/yedek/ornekler/bicim-3.json')
           .readAsStringSync();
       final (:ozet, :veri) = yedekCoz(utf8.encode(metin));
       expect((ozet.gorev, ozet.liste, ozet.etiket), (4, 2, 2));
@@ -412,6 +438,13 @@ void main() {
           reason: neden,
         );
       }
+    });
+
+    test('kimin yapacağı okunamıyorsa bozuktur', () async {
+      await expectLater(
+        yedekVerisiDenetle(gorev('g-kira-2', {'yapacak': 'ayse/verildi'})),
+        throwsA(isA<YedekHatasi>()),
+      );
     });
 
     test('sağlam veri denetimden geçer', () => yedekVerisiDenetle(saglam));

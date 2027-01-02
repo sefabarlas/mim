@@ -22,6 +22,7 @@ services:
       MIM_EN_AZ_SURUM: ${MIM_EN_AZ_SURUM:-}
       MIM_APPLE_UYGULAMASI: ${MIM_APPLE_UYGULAMASI:-}
       MIM_ANDROID_IMZASI: ${MIM_ANDROID_IMZASI:-}
+      MIM_FIREBASE_ANAHTARI: ${MIM_FIREBASE_ANAHTARI:-}
     networks: [kenar, ic]
     depends_on:
       mim-db: { condition: service_healthy }

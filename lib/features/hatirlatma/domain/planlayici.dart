@@ -173,16 +173,26 @@ DateTime? _uyariAni(DateTime sigmayan, DateTime simdi) {
 /// Görevin üç hatırlatmasının ilk numarası. Kimlik ve saatten hesaplanır ki
 /// arka plandaki düğme de aynı numarayı bulsun; çakışırsa sıradaki boş yer.
 int _taban(Hatirlatilacak i, Set<int> dolu) {
-  const yer = (1 << 26) - ayrilmisBildirim;
-  var no = _ozet('${i.kimlik}|${i.an.millisecondsSinceEpoch}') % yer;
+  var no = _yeri(i);
   while (!dolu.add(no)) {
-    no = (no + 1) % yer;
+    no = (no + 1) % _yer;
   }
   return ayrilmisBildirim + no * 4;
 }
 
+const int _yer = (1 << 26) - ayrilmisBildirim;
+
+int _yeri(Hatirlatilacak i) =>
+    bildirimOzeti('${i.kimlik}|${i.an.millisecondsSinceEpoch}') % _yer;
+
+/// Görevin [sira]ncı hatırlatmasının, çakışma yoksa alacağı numara. iPhone
+/// eklentisi öbür görevleri bilmez, hep bunu kullanır.
+int hatirlatmaNo(Hatirlatilacak i, int sira) =>
+    ayrilmisBildirim + _yeri(i) * 4 + sira;
+
 /// FNV-1a, 32 bit. `hashCode` her çalıştırmada değişebildiği için kullanılmaz.
-int _ozet(String s) {
+/// iPhone eklentisi de aynısını hesaplar.
+int bildirimOzeti(String s) {
   var h = 0x811c9dc5;
   for (final k in s.codeUnits) {
     h = ((h ^ k) * 0x01000193) & 0xffffffff;

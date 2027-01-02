@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Mim.Sunucu.Ben;
+using Mim.Sunucu.Bildirim;
 using Mim.Sunucu.Ortak;
 
 namespace Mim.Sunucu.Esitleme;
@@ -9,7 +10,7 @@ internal sealed record GelenDeger(byte[] Kayit, long Zaman, byte[]? Etiket = nul
 
 internal sealed record Canlandirma(byte[] Kayit, long Zaman);
 
-internal sealed record YazmaIstegi(Guid Nesil, byte[] Iz, long Sonra, GelenDeger[] Degerler, Canlandirma[]? Canlandir = null);
+internal sealed record YazmaIstegi(Guid Nesil, byte[] Iz, long Sonra, GelenDeger[] Degerler, Canlandirma[]? Canlandir = null, GelenBildirim[]? Bildirimler = null);
 
 internal sealed record SifirlamaIstegi(Guid Nesil);
 
@@ -25,7 +26,13 @@ internal sealed record GidenDeger(
 
 internal sealed record YazmaYaniti(long Onceki, long Son, IReadOnlyList<GidenDeger> Gecersiz);
 
-internal sealed record OkumaYaniti(IReadOnlyList<GidenDeger> Degerler, long Son, long Kalan, long Tam);
+/// <summary><c>Ulasti</c> yalnız ortak alanda yazılır.</summary>
+internal sealed record OkumaYaniti(
+    IReadOnlyList<GidenDeger> Degerler,
+    long Son,
+    long Kalan,
+    long Tam,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] UlastiOzeti? Ulasti = null);
 
 /// <summary>Bir yanıtta en çok kaç değer olacağı; test küçültüp parçalı okumayı dener.</summary>
 internal sealed record OkumaParcasi(int Deger = Sinir.IstekBasinaDeger);
@@ -35,7 +42,12 @@ internal static class Sinir
 {
     public const int IstekBayt = 256 * 1024;
     public const int IstekBasinaDeger = 500;
+    public const int IstekBasinaBildirim = 50;
     public const int VeriBayt = 64 * 1024;
+
+    /// <summary>Base64url olunca ve yanındakilerle bildirimin 4 KB’ına sığar.</summary>
+    public const int BildirimBayt = 2400;
+
     public const int KimlikBayt = 16;
     public const int IzBayt = 32;
 
@@ -49,6 +61,9 @@ internal static class Sinir
 
     /// <summary>Kimlikler, zaman ve sıra için satır başına sayılan pay.</summary>
     public const int SatirPayi = 100;
+
+    /// <summary>Bir telefonun en çok tekil onayı; fazlasında en eskisi düşer ve o iş “henüz ulaşmadı” görünür.</summary>
+    public const int TekilOnay = 500;
 
     public static readonly TimeSpan IleriSaat = TimeSpan.FromMinutes(5);
 

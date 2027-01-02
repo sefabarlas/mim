@@ -78,6 +78,25 @@ void main() {
     },
   );
 
+  // iPhone'da kapalı Mim'in hatırlatmasını bildirim eklentisi kurar; kaydını
+  // Mim uyanınca yazar.
+  test('eklentinin kurduğu, gelmiş de olsa bilinir', () async {
+    final k = await ekle('ara', 15);
+    await kur();
+    await vt.delete(vt.hatirlatmalar).go();
+    gelsin(15, 5);
+    expect(await kur(), isEmpty);
+    expect(telefon.ekranda, hasLength(1));
+    expect((await gorev(k)).$3, {0, 1, 2});
+
+    // Mim daha da geç uyanırsa yalnız sonuncusu kalır.
+    await vt.delete(vt.hatirlatmalar).go();
+    gelsin(15, 20);
+    await kur();
+    expect(telefon.ekranda, hasLength(1));
+    expect((await gorev(k)).$3, {0, 1, 2});
+  });
+
   test('ad veya saat değişince yenilenir', () async {
     final k = await ekle('ara', 15);
     await kur();
@@ -250,13 +269,15 @@ void main() {
     final hatalar = <FlutterErrorDetails>[];
     final eski = FlutterError.onError;
     FlutterError.onError = hatalar.add;
-    await kur();
+    expect(await kurucu.kur(), isFalse);
     FlutterError.onError = eski;
 
     expect(telefon.kurulu, hasLength(2));
     expect('${hatalar.single.exception}', 'TelefonHatasi(StateError, kodsuz)');
     // Kurulamayan, hatırlatacak diye bilinmez.
     expect((await gorev(k)).$3, {1, 2});
+    telefon.bozuk.clear();
+    expect(await kurucu.kur(), isTrue);
   });
 
   test('çalışırken gelen istekler tek turda birleşir', () async {

@@ -4,6 +4,8 @@ import 'package:mim/features/hatirlatma/data/arka_plan.dart';
 import 'package:mim/features/hatirlatma/data/bildirimler.dart';
 import 'package:mim/features/hatirlatma/data/telefon_kanali.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
+import 'package:mim/features/hatirlatma/domain/haber_bildirimi.dart';
+import 'package:mim/features/hesap/data/bildirim_adresi.dart';
 import 'package:mim/shared/tema/mim_theme.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -21,6 +23,22 @@ const gunlukKanali = AndroidNotificationChannel(
   'gunluk',
   'Günlük bildirimler',
   description: 'Sabah özeti, akşam sorusu ve haftalık bakış.',
+);
+
+/// Android'de ortak listenin sesli haberleri; ayarlarda "Ortak işler".
+const ortakKanali = AndroidNotificationChannel(
+  'ortak',
+  'Ortak işler',
+  description: 'Sana verilen iş, değişen saat ve bırakılan iş.',
+  importance: Importance.high,
+);
+
+/// Android'de alınan ve biten işlerin haberi; ses çıkarmaz.
+const sessizHaberKanali = AndroidNotificationChannel(
+  'haber',
+  'Alınan ve biten işler',
+  description: 'Verdiğin iş alınınca veya bitince.',
+  importance: Importance.low,
 );
 
 /// `flutter_local_notifications` ile kurulan bildirimler.
@@ -51,13 +69,15 @@ class TelefonBildirimleri implements Bildirimler {
             requestBadgePermission: false,
             defaultPresentBadge: false,
             notificationCategories: [
-              DarwinNotificationCategory(
-                BildirimTuru.gorev.name,
-                actions: [
-                  for (final e in BildirimEylemi.values)
-                    DarwinNotificationAction.plain(e.name, e.metin),
-                ],
-              ),
+              for (final t in BildirimTuru.values)
+                if (t.eylemler.isNotEmpty)
+                  DarwinNotificationCategory(
+                    t.name,
+                    actions: [
+                      for (final e in t.eylemler)
+                        DarwinNotificationAction.plain(e.name, e.metin),
+                    ],
+                  ),
             ],
           ),
         ),
@@ -93,8 +113,9 @@ class TelefonBildirimleri implements Bildirimler {
   };
 
   @override
-  Future<Set<int>> gorunenler() async => {
-    for (final b in await _paket.getActiveNotifications()) ?b.id,
+  Future<Map<int, String>> gorunenler() async => {
+    for (final b in await _paket.getActiveNotifications())
+      ?b.id: bildirimImzasi(b.title, b.body, b.payload),
   };
 
   @override
@@ -131,9 +152,8 @@ class TelefonBildirimleri implements Bildirimler {
           when: b.an.millisecondsSinceEpoch,
           timeoutAfter: b.omur?.inMilliseconds,
           actions: [
-            if (b.tur == BildirimTuru.gorev)
-              for (final e in BildirimEylemi.values)
-                AndroidNotificationAction(e.name, e.metin),
+            for (final e in b.tur.eylemler)
+              AndroidNotificationAction(e.name, e.metin),
           ],
         ),
         iOS: DarwinNotificationDetails(
@@ -148,8 +168,65 @@ class TelefonBildirimleri implements Bildirimler {
     );
   }
 
+  // Haberin sırası grubunda durur: iki telefonda da geri okunan tek yer odur.
+  static const _grup = 'haber:';
+
   @override
-  Future<void> kaldir(int no) => _paket.cancel(id: no);
+  Future<Map<int, int>> haberler() async => {
+    for (final b in await _paket.getActiveNotifications())
+      if (b.id case final no? when haberMi(no))
+        no: switch (b.groupKey) {
+          final g? when g.startsWith(_grup) =>
+            int.tryParse(g.substring(_grup.length)) ?? 0,
+          _ => 0,
+        },
+  };
+
+  @override
+  Future<void> goster(Bildirim b) {
+    final kanal = b.sessiz ? sessizHaberKanali : ortakKanali;
+    final grup = '$_grup${b.sira}';
+    return _paket.show(
+      id: b.no,
+      title: b.baslik,
+      body: b.govde,
+      payload: b.veri,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          kanal.id,
+          kanal.name,
+          channelDescription: kanal.description,
+          importance: kanal.importance,
+          priority: b.sessiz ? Priority.low : Priority.high,
+          styleInformation: BigTextStyleInformation(b.govde ?? ''),
+          category: AndroidNotificationCategory.social,
+          color: MimRenkler.acik.marka,
+          groupKey: grup,
+          actions: [
+            for (final e in b.tur.eylemler)
+              AndroidNotificationAction(e.name, e.metin),
+          ],
+        ),
+        iOS: DarwinNotificationDetails(
+          categoryIdentifier: b.tur.name,
+          threadIdentifier: grup,
+          presentSound: !b.sessiz,
+          interruptionLevel: b.sessiz
+              ? InterruptionLevel.passive
+              : InterruptionLevel.active,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<void> kaldir(int no) async {
+    await _paket.cancel(id: no);
+    // iPhone'da haberi sunucu gönderir; telefondaki adı numarası değildir.
+    if (!_android && haberMi(no)) {
+      await haberKanali.invokeMethod<void>('kaldir', no);
+    }
+  }
 
   @override
   Future<void> tazele() async {

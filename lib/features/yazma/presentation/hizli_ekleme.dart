@@ -13,6 +13,7 @@ import 'package:mim/features/birlikte/presentation/birlikte_yazilari.dart';
 import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
 import 'package:mim/features/gorev/presentation/etiket_sayfasi.dart';
+import 'package:mim/features/gorev/presentation/kim_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/liste_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/oncelik_sayfasi.dart';
 import 'package:mim/features/gorev/presentation/tekrar_sayfasi.dart';
@@ -122,6 +123,11 @@ Future<void> _elleSec(
     case IsaretTuru.liste:
       final l = await listeSor(context, ref, secili: c.liste);
       if (l != null) denetim.listeSec(l.liste);
+    case IsaretTuru.kim:
+      final ad = ref.read(karsiAdiSaglayici);
+      if (ad == null) return;
+      final k = await kimSor(context, ad: ad, secili: c.kim);
+      if (k != null) denetim.kimSec(k.kim);
   }
 }
 
@@ -317,6 +323,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         ?.where((o) => o.liste.kimlik == cozum.liste)
         .firstOrNull
         ?.liste;
+    final karsi = liste?.ortak ?? false ? ref.watch(karsiAdiSaglayici) : null;
     _metin
       ..isaretler = cozum.isaretler
       ..isaretRengi = r.metinIsaret;
@@ -409,11 +416,12 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
                               ortak: liste?.ortak ?? false
                                   ? ref.watch(ortakIsaretiSaglayici)
                                   : null,
+                              karsi: karsi,
                             ),
                             if (dinliyor)
                               _SesDuzeyi(_dinleme.duzey)
                             else
-                              ..._secenekler(cozum, liste),
+                              ..._secenekler(cozum, liste, karsi),
                           ],
                         ),
                       ),
@@ -584,6 +592,7 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
     Liste? liste,
     Gun bugun, {
     required String? ortak,
+    required String? karsi,
   }) => [
     if (c.tarih case final tarih?)
       _cip(
@@ -611,6 +620,15 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
         tur: IsaretTuru.liste,
         onKaldir: () => _denetim.listeSec(null),
       ),
+    if (c.kim case final kim? when karsi != null)
+      _cip(
+        ikon: LucideIcons300.userRound,
+        ikonAdi: 'Kim yapacak',
+        ad: kisiMetni(kim, karsi),
+        kaldirAdi: 'Kişiyi kaldır',
+        tur: IsaretTuru.kim,
+        onKaldir: () => _denetim.kimSec(null),
+      ),
     for (final e in c.etiketler)
       _cip(
         ikon: LucideIcons300.tag,
@@ -630,10 +648,16 @@ class _HizliEklemeDurumu extends ConsumerState<HizliEkleme> {
   ];
 
   /// Verilmeyenler arkada simge olur.
-  List<Widget> _secenekler(Cozum c, Liste? liste) => [
+  List<Widget> _secenekler(Cozum c, Liste? liste, String? karsi) => [
     for (final (verilmedi, ikon, ad, tur) in [
       (c.tarih == null, LucideIcons300.calendar, 'Zaman seç', IsaretTuru.zaman),
       (liste == null, LucideIcons300.list, 'Liste seç', IsaretTuru.liste),
+      (
+        karsi != null && c.kim == null,
+        LucideIcons300.userRound,
+        'Kim yapacak',
+        IsaretTuru.kim,
+      ),
       (
         c.etiketler.isEmpty,
         LucideIcons300.tag,

@@ -46,6 +46,13 @@ class HesapTelefonu {
   final Veritabani vt = bellekVeritabani();
   final SahteKasa kasa = SahteKasa();
   final SahteKimlik kimlik = SahteKimlik();
+  final SahteAdres adres = SahteAdres();
+
+  /// Eşitleme hatırlatmaları kaç kez kurdurdu.
+  int kurulma = 0;
+
+  /// Hatırlatmalar kurulabiliyor mu.
+  bool kurulur = true;
 
   /// "Bu telefondan sil" kaç kez haber verdi.
   int silindi = 0;
@@ -83,9 +90,9 @@ class HesapTelefonu {
   Future<BirlikteBilgisi> birlikteBilgisi() => birlikte.izle().first;
 
   /// Mim kapanıp açılmış gibi.
-  Hesap yenidenAc() => hesap = _ac();
+  Hesap yenidenAc({bool arkada = false}) => hesap = _ac(arkada: arkada);
 
-  Hesap _ac() => Hesap(
+  Hesap _ac({bool arkada = false}) => Hesap(
     vt,
     kasa: kasa,
     kimlik: kimlik,
@@ -100,6 +107,13 @@ class HesapTelefonu {
     telefonAdi: () async => ad,
     simdi: _saat,
     silindi: () async => silindi++,
+    kur: () async {
+      kurulma++;
+      return kurulur;
+    },
+    adres: adres,
+    okununca: () => gorevler.bekleyenleriAl(),
+    arkada: arkada,
   );
 
   String _kimlikUret() => denemeKimligi(_saat().millisecondsSinceEpoch, _zar);

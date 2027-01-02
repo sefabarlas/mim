@@ -41,6 +41,9 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   /// Ekranda duranlar.
   final ekranda = <int>{};
 
+  /// Ekrana gelenlerin imzaları; iPhone'daki gibi geri okunur.
+  final _imzalar = <int, String>{};
+
   /// Yapılanlar, sırasıyla: "kur Ayşe’yi ara 15:00", "kaldır 17".
   final islemler = <String>[];
 
@@ -76,6 +79,7 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
       if (b.an.isAfter(an)) continue;
       kurulu.remove(b.no);
       ekranda.add(b.no);
+      _imzalar[b.no] = b.imza;
       final aralik = switch (b.tekrar) {
         BildirimTekrari.gunluk => const Duration(days: 1),
         BildirimTekrari.haftalik => const Duration(days: 7),
@@ -127,7 +131,29 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   };
 
   @override
-  Future<Set<int>> gorunenler() async => {...ekranda};
+  Future<Map<int, String>> gorunenler() async => {
+    for (final no in ekranda) no: _imzalar[no] ?? '',
+  };
+
+  /// Haber gösterilemesin.
+  bool haberBozuk = false;
+
+  /// Gösterilen haberler; kaldırılan çıkar.
+  final gosterilen = <int, Bildirim>{};
+
+  @override
+  Future<Map<int, int>> haberler() async => {
+    for (final b in gosterilen.values) b.no: b.sira!,
+  };
+
+  @override
+  Future<void> goster(Bildirim b) async {
+    if (haberBozuk) throw StateError('olmadı: ${b.govde}');
+    islemler.add('göster ${b.baslik}');
+    gosterilen[b.no] = b;
+    ekranda.add(b.no);
+    _imzalar[b.no] = b.imza;
+  }
 
   @override
   Future<void> kur(Bildirim b) async {
@@ -147,6 +173,7 @@ class SahteTelefon implements Bildirimler, TelefonIzinleri {
   Future<void> kaldir(int no) async {
     islemler.add('kaldır $no');
     kurulu.remove(no);
+    gosterilen.remove(no);
     ekranda.remove(no);
   }
 
@@ -208,6 +235,18 @@ class SahteHizliErisim implements HizliErisim {
   Future<void> ozetYaz(String ozet) async {
     if (bozuk) throw StateError('yazılamadı');
     ozetler.add(ozet);
+  }
+
+  /// Kapalıyken yapılan iş kaç kez gönderilmek istendi.
+  int gonderme = 0;
+
+  /// Gönderme isteği yazılamasın.
+  bool gondermeBozuk = false;
+
+  @override
+  Future<void> gonderIste() async {
+    if (gondermeBozuk) throw StateError('istenemedi');
+    gonderme++;
   }
 
   @override

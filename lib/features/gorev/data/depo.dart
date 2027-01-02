@@ -2,8 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
+import 'package:mim/features/gorev/data/gonderilen_hal.dart';
 import 'package:mim/features/gorev/data/tasima.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/haber.dart';
 import 'package:mim/features/gorev/domain/ortak_kimlik.dart';
 import 'package:mim/shared/geri_alma.dart';
 
@@ -108,6 +110,7 @@ abstract class Depo {
   /// kayıtla sürer.
   @protected
   Future<GorevKaydi?> gorevDegistir(GorevKaydi eski, GorevKaydi yeni) async {
+    final kimBelli = eski.ortak && yeni.yapacak != eski.yapacak;
     final alanlar = [
       if (yeni.ad != eski.ad) 'ad',
       if (yeni.notMetni != eski.notMetni) 'not_metni',
@@ -121,14 +124,21 @@ abstract class Depo {
       if (yeni.seri != eski.seri) 'seri',
       if (yeni.seriTarih != eski.seriTarih) 'seri_tarih',
       if (yeni.seriSaat != eski.seriSaat) 'seri_saat',
+      if (kimBelli) 'yapacak',
     ];
     if (alanlar.isEmpty) return null;
-    final yerinde = yeni.copyWith(ortak: eski.ortak);
+    final yerinde = yeni.copyWith(
+      ortak: eski.ortak,
+      yapacak: Value(eski.ortak ? yeni.yapacak : null),
+    );
     await vt.update(vt.gorevler).replace(yerinde);
     await kaydet('gorev', eski.kimlik, alanlar);
     final ortakListe =
         await vt.listeOrtakMi(yeni.liste) &&
         (eski.ortak || yeni.tamamlanma == null && yeni.silinme == null);
+    if (ortakListe != eski.ortak || eski.ortak && yerinde.hal != eski.hal) {
+      await vt.haliSakla(eski.kimlik, eski.ortak ? eski.hal : null);
+    }
     if (ortakListe == eski.ortak) return yerinde;
     return ortakListe
         ? await vt.ortagaAl(yerinde, simdi())
@@ -141,6 +151,12 @@ abstract class Depo {
   @protected
   Future<void> gorevKaldir(String kimlik, {DateTime? an}) async {
     final yer = await vt.yeri('gorev', kimlik);
+    if (yer == Yer.ortak) {
+      final g = await (vt.select(
+        vt.gorevler,
+      )..where((g) => g.kimlik.equals(kimlik))).getSingle();
+      if (g.hal.durum == IsDurumu.acik) await vt.haliSakla(kimlik, g.hal);
+    }
     final altlar = await (vt.select(
       vt.altGorevler,
     )..where((a) => a.gorev.equals(kimlik))).get();

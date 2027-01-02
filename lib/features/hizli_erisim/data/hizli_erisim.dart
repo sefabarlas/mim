@@ -12,6 +12,10 @@ abstract interface class HizliErisim {
   /// düğmesinin motorunda da çalışır.
   Future<void> ozetYaz(String ozet);
 
+  /// Uygulama kapalıyken yapılan işin hemen gitmesini ister; internet yoksa
+  /// bağlanınca gider. Bildirim düğmesinin motorunda çalışır.
+  Future<void> gonderIste();
+
   /// Uygulama açıkken yeni istek gelince [geldi] çalışır.
   void dinle(VoidCallback geldi);
 
@@ -39,14 +43,24 @@ class TelefonHizliErisimi implements HizliErisim {
       // App Group'un yerini yalnız yerel taraf bilir.
       return await _kanal.invokeMethod<void>('ozetYaz', ozet);
     }
-    // Android'de bildirim düğmesi, bizim kanalımızın olmadığı bir motorda
-    // çalışır. Dosyayı `MimUygulamasi.kt` izler ve widget'ı yeniler.
+    await _birak('ozet.json', ozet);
+  }
+
+  @override
+  Future<void> gonderIste() => defaultTargetPlatform == TargetPlatform.iOS
+      ? _kanal.invokeMethod<void>('gonder')
+      : _birak('gonder', '');
+
+  /// Android'de bildirim düğmesi, bizim kanalımızın olmadığı bir motorda
+  /// çalışır. Dosyayı `MimUygulamasi.kt` izler: widget'ı yeniler veya
+  /// göndermeyi başlatır.
+  static Future<void> _birak(String ad, String icerik) async {
     final kok = await getApplicationSupportDirectory();
     final klasor = await Directory('${kok.path}/widget').create();
     // Uygulama ile düğmenin motoru aynı anda yazarsa birbirini bozmasın.
     final gecici = File('${klasor.path}/${Isolate.current.hashCode}.yeni');
-    await gecici.writeAsString(ozet, flush: true);
-    await gecici.rename('${klasor.path}/ozet.json');
+    await gecici.writeAsString(icerik, flush: true);
+    await gecici.rename('${klasor.path}/$ad');
   }
 
   @override

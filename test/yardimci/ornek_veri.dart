@@ -1,6 +1,7 @@
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/yedek/domain/yedek_dosyasi.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
@@ -79,6 +80,10 @@ Future<void> ornekVeriYaz(Veritabani vt) => vt.transaction(() async {
       seriTarih: Gun(2026, 12, 31),
       liste: 'l-ev',
       ortak: true,
+      yapacak: Yapacak(
+        'a0000000-0000-4000-8000-000000000002',
+        YapacakHali.verildi,
+      ),
     ),
     GorevKaydi(
       kimlik: 'g-modem',
@@ -188,6 +193,7 @@ Future<Map<String, List<Object>>> butunSatirlar(Veritabani vt) async => {
 YedekVerisi kisiselHali(YedekVerisi veri) => {
   for (final MapEntry(:key, :value) in veri.entries)
     key: [
-      for (final s in value) {...s, if (s.containsKey('ortak')) 'ortak': 0},
+      for (final s in value)
+        {...s, if (s.containsKey('ortak')) 'ortak': 0}..remove('yapacak'),
     ],
 };

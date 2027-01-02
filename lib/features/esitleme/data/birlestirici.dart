@@ -8,17 +8,29 @@ import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/birlestirme.dart';
 import 'package:mim/features/esitleme/domain/deger.dart';
+import 'package:mim/features/esitleme/domain/haber_icerigi.dart';
 import 'package:mim/features/esitleme/domain/sifreleme.dart';
 import 'package:mim/features/esitleme/domain/tasima.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
+import 'package:mim/features/gorev/data/gonderilen_hal.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
+import 'package:mim/features/gorev/domain/haber.dart';
 import 'package:mim/features/gorev/domain/ortak_kimlik.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
+import 'package:mim/shared/zaman/gun.dart';
+import 'package:mim/shared/zaman/gun_saati.dart';
 import 'package:uuid/uuid.dart';
 
 /// Tek istekte gidecek değişiklikler.
 class Paket {
-  const new _(this.canlandir, this.degerler, this._gidenler);
+  const new _(
+    this.canlandir,
+    this.degerler,
+    this.bildirimler,
+    this._gidenler,
+    this._haller,
+  );
 
   /// Silindikten sonra geri gelen kayıtlar.
   final List<SunucuDegeri> canlandir;
@@ -26,7 +38,13 @@ class Paket {
   /// Değerler ve kalıcı silmeler.
   final List<SunucuDegeri> degerler;
 
+  /// Karşı tarafın telefonlarına gidecek bildirimler; yalnız ortak alanda.
+  final List<GidenBildirim> bildirimler;
+
   final List<_Giden> _gidenler;
+
+  /// Haber çıkarabilen işlerin bu pakette giden hâli.
+  final Map<String, IsHali> _haller;
 }
 
 /// Bir alandan baştan sona okunanlar. `tamKopya`, sıfırdan okunduğunu söyler;
@@ -56,6 +74,20 @@ enum Asama {
 typedef _Satir = ({Map<String, Object?> sutunlar, List<Object?> etiketler});
 
 typedef _Defterler = ({Defter kisisel, Defter ortak});
+
+typedef _Secilen = ({
+  String tur,
+  String kimlik,
+  Alanlar? alanlar,
+  Map<String, Iz> izler,
+});
+
+typedef _Haber = ({
+  IsHali? once,
+  IsHali simdi,
+  String ad,
+  Map<String, Object?> zaman,
+});
 
 typedef _Giden = ({String kayit, String alan, int zaman, bool? silindi});
 
@@ -121,6 +153,9 @@ class Birlestirici {
 
   /// Sunucunun aldığı en uzun şifreli değer.
   static const int enUzunDeger = 64 << 10;
+
+  /// Bir istekte giden en çok bildirim; fazlası sıradan uyandırmaya kalır.
+  static const int enCokBildirim = 50;
 
   final Veritabani _vt;
 
@@ -357,7 +392,12 @@ class Birlestirici {
       );
       if (ortak != null) {
         await _siraYaz(Yer.ortak, ob.eksik ? 0 : ortak.sira, ilk: false);
+        await _ulasacak({
+          for (final g in gelenler[Yer.ortak]!)
+            if (g is GelenAlan && _ulasanAlanlar.contains(g.alan)) g.kimlik,
+        }, ortak.sira);
       }
+      if (ortak != null || ortakBitti) await _halleriYenile();
       return kb.eksik || ob.eksik;
     });
     if (ortakBitti) ortakSifreleme = null;
@@ -420,6 +460,7 @@ class Birlestirici {
             uye: const Value(null),
             karsiUye: const Value(null),
             karsiAd: Value(birakildi ? o.karsiAd : null),
+            ulastirilan: const Value(0),
             biten: Value(birakildi ? alan : null),
           ),
         );
@@ -531,6 +572,7 @@ class Birlestirici {
             karsiUye: Value(karsiUye),
             karsiAd: const Value(null),
             biten: const Value(null),
+            ulastirilan: const Value(0),
           ),
         );
   }
@@ -824,6 +866,38 @@ class Birlestirici {
     return true;
   }
 
+  /// Gelen bildirimi açar: sunucunun yazdığı `alan`, `kayit`, `sira` ve
+  /// şifreli `veri`. İçeriği olmayan, başka alanın veya açılamayan bildirimde
+  /// `null`.
+  Future<GelenHaber?> haberAc(Map<String, String> gelen) async {
+    final o = await ortaklik();
+    if (o == null || gelen['alan'] != o.alan) return null;
+    final sira = int.tryParse(gelen['sira'] ?? '');
+    final (kayit, veri) = (gelen['kayit'], gelen['veri']);
+    if (sira == null || kayit == null || veri == null) return null;
+    if (!await ortagiAc()) return null;
+    try {
+      final icerik = haberCoz(
+        await ortakSifreleme!.bildirimCoz(
+          o.alan!,
+          base64Url.decode(base64Url.normalize(kayit)),
+          base64Url.decode(base64Url.normalize(veri)),
+        ),
+      );
+      if (icerik == null) return null;
+      return (
+        icerik: icerik,
+        sira: sira,
+        karsiAd: o.karsiAd,
+        okundu: gelen['nesil'] == o.nesil && sira <= o.sira,
+      );
+    } on FormatException {
+      return null;
+    } on AcilamadiHatasi {
+      return null;
+    }
+  }
+
   /// Hesabın anahtarı değişti: [eski]siyle sarılı olanları yenisiyle sarar.
   Future<void> yenidenSar(Sifreleme eski) async {
     final alan = (await ortaklik())?.alan;
@@ -884,6 +958,10 @@ class Birlestirici {
     if (o.alan == null) return;
     await sifirdanOku(Yer.ortak);
     await hepsiBeklesin(Yer.ortak);
+    // Sunucu bu telefonu yeni tanıdı; ne aldığını bilmiyor.
+    await _vt
+        .update(_vt.ortakliklar)
+        .write(const OrtakliklarCompanion(ulastirilan: Value(0)));
   }
 
   /// Ortak alan artık bu hesabın değil: ortak kayıtlar kişisel olur ve
@@ -931,14 +1009,21 @@ class Birlestirici {
     Set<String> atla = const {},
   }) async {
     final (hesapAlani, sifreleme) = await _alan(yer);
-    final secilen = await _islem(() async {
+    final (secilen, haller, ortak) = await _islem(() async {
       await _ayarlariDenetle();
-      return await _sec(yer, enCok, asama: asama, atla: atla);
+      final secilen = await _sec(yer, enCok, asama: asama, atla: atla);
+      return (
+        secilen,
+        yer == Yer.ortak ? await _haller(secilen) : <String, _Haber>{},
+        await _ortaklik(),
+      );
     });
 
     final canlandir = <SunucuDegeri>[];
     final degerler = <SunucuDegeri>[];
     final gidenler = <_Giden>[];
+    final bildirimler = <GidenBildirim>[];
+    final gidenHaller = <String, IsHali>{};
     final yeniHazir = <(_Giden, Uint8List)>[];
     var bayt = 0;
     for (final (:tur, :kimlik, :alanlar, :izler) in secilen) {
@@ -994,6 +1079,14 @@ class Birlestirici {
         (deger.canlandi ? canlandir : degerler).add(deger);
         if (yeni) yeniHazir.add((giden, deger.veri!));
       }
+      if (haller[kimlik] case final h?) {
+        gidenHaller[kimlik] = h.simdi;
+        if (bildirimler.length < enCokBildirim) {
+          if (await _bildirim(hesapAlani, kayit, h, ortak!) case final b?) {
+            bildirimler.add(b);
+          }
+        }
+      }
     }
     if (gidenler.isEmpty) {
       // Seçilenlerin hepsi sığmayan değerlerse arkalarındakilere geçilir.
@@ -1021,17 +1114,87 @@ class Birlestirici {
         }),
       );
     }
-    return Paket._(canlandir, degerler, gidenler);
+    return Paket._(canlandir, degerler, bildirimler, gidenler, gidenHaller);
+  }
+
+  /// Gönderilecek işlerden, karşının bildiği hâli saklanmış olanlar.
+  Future<Map<String, _Haber>> _haller(List<_Secilen> secilen) async {
+    final saklanan = {
+      for (final h in await _vt.select(_vt.gonderilenHaller).get()) h.gorev: h,
+    };
+    return {
+      for (final (:tur, :kimlik, :alanlar, izler: _) in secilen)
+        if (tur == 'gorev')
+          if (saklanan[kimlik] case final s?)
+            kimlik: (
+              once: s.hal,
+              simdi: _hal(alanlar),
+              ad: alanlar?['ad'] as String? ?? '',
+              zaman: alanlar?['zaman'] as Map<String, Object?>? ?? const {},
+            ),
+    };
+  }
+
+  /// Kalkmış işin alanı yoktur.
+  static IsHali _hal(Alanlar? a) {
+    final zaman = a?['zaman'] as Map<String, Object?>?;
+    return (
+      yapacak: switch (a?['yapacak']) {
+        final String kod => Yapacak.coz(kod),
+        _ => null,
+      },
+      zaman: isZamani(zaman?['tarih'] as String?, zaman?['saat'] as String?),
+      durum: a == null || a['silinme'] != null
+          ? IsDurumu.silindi
+          : a['tamamlanma'] != null
+          ? IsDurumu.bitti
+          : IsDurumu.acik,
+    );
+  }
+
+  Future<GidenBildirim?> _bildirim(
+    String alan,
+    Uint8List kayit,
+    _Haber h,
+    OrtaklikKaydi o,
+  ) async {
+    final karsi = o.karsiUye ?? '';
+    if (o.uye == null || karsi.isEmpty) return null;
+    final b = haberCikar(h.once, h.simdi, ben: o.uye!, karsi: karsi);
+    switch (b) {
+      case null:
+        return null;
+      case Sessiz():
+        return (kayit: kayit, tur: GidenTur.sessiz, veri: null);
+      case Gorunen(:final tur):
+        final tarih = h.zaman['tarih'] as String?;
+        final saat = h.zaman['saat'] as String?;
+        final icerik = haberJson((
+          tur: tur,
+          kim: o.ad ?? '',
+          gorev: ortakSifreleme!.kimlik(kayit),
+          ad: h.ad,
+          tarih: tarih == null ? null : Gun.coz(tarih),
+          saat: saat == null ? null : GunSaati.dene(saat),
+        ));
+        return (
+          kayit: kayit,
+          tur: tur.sessiz ? GidenTur.haber : GidenTur.is_,
+          veri: await ortakSifreleme!.bildirimSifrele(alan, kayit, icerik),
+        );
+    }
   }
 
   /// [paket] [yer]e ulaştı. [gecersiz], sunucuda gönderilenden farklı
   /// kalanlardır ve yazılır. Arada yeniden değişen alan beklemeye devam eder.
-  /// [sira] boşsa arada başka telefon da yazmıştır; yeniden okunmalıdır.
+  /// [sira] boşsa arada başka telefon da yazmıştır; yeniden okunmalıdır. [son],
+  /// yazılanların bittiği sıradır.
   Future<void> gonderildi(
     Yer yer,
     Paket paket,
     List<SunucuDegeri> gecersiz, {
     int? sira,
+    int? son,
   }) async {
     final (alan, anahtar) = await _alan(yer);
     final ortakVar = await ortaklik() != null;
@@ -1075,8 +1238,127 @@ class Birlestirici {
       });
       if (acilan.isNotEmpty) await _gecersizleriYaz(yer, acilan, ortakVar);
       if (sira != null) await _siraYaz(yer, sira);
+      if (yer == Yer.ortak) {
+        for (final MapEntry(key: k, value: h) in paket._haller.entries) {
+          if (okunacak.contains(k)) continue;
+          await (_vt.delete(
+            _vt.gonderilenHaller,
+          )..where((s) => s.gorev.equals(k))).go();
+          await _vt.haliSakla(k, h);
+        }
+        if (son ?? sira case final son?) {
+          await _ulasacak({
+            for (final g in gidenler)
+              if (_ulasanAlanlar.contains(g.alan)) g.kayit,
+          }, son);
+        }
+        await _halleriYenile();
+      }
     });
     if (gecersiz.isNotEmpty) _denetlenecek = true;
+  }
+
+  // --- Karşı tarafın bildikleri ---
+
+  /// Karşıdakinin hatırlatmasını değiştiren alanlar.
+  static const _ulasanAlanlar = {'yapacak', 'zaman'};
+
+  /// [gorevler]den karşıdakinde olanlar, onun [sira]ya kadar almasını bekler.
+  Future<void> _ulasacak(Set<String> gorevler, int sira) async {
+    if (gorevler.isEmpty) return;
+    await _vt.customUpdate(
+      'INSERT INTO ulasma (gorev, sira) SELECT g.kimlik, ?1 FROM gorev g '
+      'JOIN ortaklik o ON $_karsida '
+      'WHERE g.kimlik IN (SELECT value FROM json_each(?2)) '
+      'ON CONFLICT (gorev) DO UPDATE SET sira = max(sira, excluded.sira)',
+      variables: [
+        Variable(sira),
+        Variable(jsonEncode([...gorevler])),
+      ],
+      updates: {_vt.ulasmalar},
+    );
+  }
+
+  static const _karsida =
+      "g.ortak = 1 AND o.karsi_uye <> '' "
+      "AND g.yapacak LIKE o.karsi_uye || '/%'";
+
+  /// Karşı taraf [u]ya kadar almış.
+  Future<void> ulastiYaz(Ulasti u) => _islem(() async {
+    await _vt.customUpdate(
+      'DELETE FROM ulasma WHERE sira <= ?1 OR EXISTS '
+      '(SELECT 1 FROM json_each(?2) k WHERE k.key = ulasma.gorev '
+      'AND k.value >= ulasma.sira)',
+      variables: [Variable(u.sira), Variable(jsonEncode(u.kayitlar))],
+      updates: {_vt.ulasmalar},
+    );
+  });
+
+  /// Karşıya söylenecek sıra; söylenmişse veya ortaklık yoksa `null`.
+  Future<int?> ulastirilacak() async {
+    final o = await ortaklik();
+    if (o == null || ortakSifreleme == null) return null;
+    if ((o.karsiUye ?? '').isEmpty || o.sira <= o.ulastirilan) return null;
+    return o.sira;
+  }
+
+  /// [alan]ın [sira]ya kadar alındığı karşıya söylendi.
+  Future<void> ulastirildi(String alan, int sira) => _islem(
+    () => (_vt.update(_vt.ortakliklar)..where((o) => o.alan.equals(alan)))
+        .write(OrtakliklarCompanion(ulastirilan: Value(sira))),
+  );
+
+  /// Gönderilmeyi beklemeyen her alanı karşı taraf bilir; bekleyeni kalmayan
+  /// işin hâli saklanmaz. Artık karşıdakinde olmayan işin ulaşması beklenmez.
+  Future<void> _halleriYenile() async {
+    await _vt.customUpdate(
+      'DELETE FROM ulasma WHERE gorev NOT IN '
+      '(SELECT g.kimlik FROM gorev g JOIN ortaklik o ON $_karsida)',
+      updates: {_vt.ulasmalar},
+    );
+    for (final s in await _vt.select(_vt.gonderilenHaller).get()) {
+      final bekleyen = {
+        for (final d
+            in await (_vt.select(_vt.degisiklikler)..where(
+                  (d) =>
+                      d.ortak.equals(true) &
+                      d.kayit.equals(s.gorev) &
+                      d.bekliyor.equals(true),
+                ))
+                .get())
+          d.alan,
+      };
+      final kayit = await (_vt.select(
+        _vt.gorevler,
+      )..where((g) => g.kimlik.equals(s.gorev) & g.ortak)).getSingleOrNull();
+      final once = s.hal;
+      final simdi = kayit?.hal;
+      final kalir =
+          bekleyen.contains(isaretAlani) ||
+          bekleyen.intersection({
+            ..._ulasanAlanlar,
+            'tamamlanma',
+            'silinme',
+          }).isNotEmpty;
+      if (once != null && simdi != null && kalir) {
+        final bilinen = (
+          yapacak: bekleyen.contains('yapacak') ? once.yapacak : simdi.yapacak,
+          zaman: bekleyen.contains('zaman') ? once.zaman : simdi.zaman,
+          durum: bekleyen.contains('tamamlanma') || bekleyen.contains('silinme')
+              ? once.durum
+              : simdi.durum,
+        );
+        if (bilinen == once) continue;
+        await (_vt.delete(
+          _vt.gonderilenHaller,
+        )..where((h) => h.gorev.equals(s.gorev))).go();
+        if (bilinen != simdi) await _vt.haliSakla(s.gorev, bilinen);
+      } else if (!kalir) {
+        await (_vt.delete(
+          _vt.gonderilenHaller,
+        )..where((h) => h.gorev.equals(s.gorev))).go();
+      }
+    }
   }
 
   Future<void> _gecersizleriYaz(
@@ -1138,7 +1420,14 @@ class Birlestirici {
     if (yer == Yer.ortak) {
       await _vt
           .update(_vt.ortakliklar)
-          .write(OrtakliklarCompanion(sira: const Value(0), nesil: nesil));
+          .write(
+            OrtakliklarCompanion(
+              sira: const Value(0),
+              nesil: nesil,
+              ulastirilan: const Value(0),
+            ),
+          );
+      await _vt.delete(_vt.ulasmalar).go();
       return;
     }
     final h = await _hesap();
@@ -1270,10 +1559,7 @@ class Birlestirici {
         _ => null,
       };
 
-  Future<
-    List<({String tur, String kimlik, Alanlar? alanlar, Map<String, Iz> izler})>
-  >
-  _sec(
+  Future<List<_Secilen>> _sec(
     Yer yer,
     int enCok, {
     required Asama? asama,
@@ -1534,6 +1820,7 @@ class Birlestirici {
               ...alanlardanSutunlar(yer, tur, a),
               if (tur == 'liste' && ortakta) 'sira': ek(k, 'sira'),
               if (tur == 'liste' || tur == 'gorev') 'ortak': yer.index,
+              if (tur == 'gorev' && !ortakta) 'yapacak': null,
             },
             etiketler: tur != 'gorev'
                 ? const []

@@ -63,6 +63,8 @@ SHA-1 imzanın herkese açık parmak izidir, gizli değildir. Uygulama Play’e 
 
 İzinler değişince o güne kadarki imza profilleri geçersiz oldu: sonraki iPhone kurulumundan önce `com.sefabarlas.mim` profili yenilenir.
 
+**Duruyor (0.11.0’dan önce):** `com.sefabarlas.mim.bildirim` kimliği, App Groups ile ([adımları](kurulum.md#bir-kez-bildirim-kaydı)).
+
 **Duruyor (0.10.0’dan önce):** aynı kayıtta **Associated Domains** işaretlenir; davet bağlantısı iPhone’da onunla Mim’de açılır. Profil bundan sonra da yenilenir.
 
 ## 5. Sunucu

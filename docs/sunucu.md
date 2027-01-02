@@ -95,14 +95,15 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | --- | --- |
 | `kisi` | kimlik, oluşma anı |
 | `giris` | kişi, sağlayıcı (Google, Apple), numaranın anahtarlı özeti |
-| `cihaz` | kimlik, kişi, jeton özeti, platform, bildirim adresi, son eşitleme anı. Telefonun adı (“Redmi Note 15”) kişisel alanda şifreli durur |
+| `cihaz` | kimlik, kişi, jeton özeti, platform, bildirim adresi, haberleri istiyor mu, son eşitleme ve son uyandırma anı. Telefonun adı (“Redmi Note 15”) kişisel alanda şifreli durur |
 | `giris_sayisi` | giriş için verilen tek kullanımlık sayının özeti, bitiş anı |
 | `alan` | kimlik, tür (kişisel, ortak), oluşma anı, son sıra numarası, anahtarın parmak izi, nesil |
 | `uyelik` | alan, kişi |
-| `ulasti` | alan, cihaz, cihazın aldığı son sıra |
+| `ulasti` | alan, cihaz, cihazın hepsini aldığı son sıra |
+| `ulasti_kayit` | alan, cihaz, kayıt, sıra: bildirimle tek başına gelen iş. Telefon o sıraya kadar her şeyi alınca silinir; cihaz başına en çok 500 |
 | `davet` | numara, alan, kanıtın özeti, sarılı anahtar ve önizleme, bitiş anı, katılan |
 | `deger` | alan, kayıt kimliği, alan etiketi, değişiklik zamanı, **şifreli değer**, sıra |
-| `bildirim` | hedef cihaz, şifreli içerik, denenme sayısı, sıradaki deneme anı |
+| `bildirim` | hedef cihaz, alan, tür, kayıt, sıra, şifreli içerik, denenme sayısı, sıradaki deneme ve oluşma anı. Gidince silinir |
 
 - `deger` her görevin her alanı için yalnız son değeri tutar. Böylece sen saati, Ayşe adı değiştirince ikisi de kalır ve tablo büyümez.
 - Alan etiketi (“ad”, “saat”) de anahtarla karıştırılmıştır; sunucu neyin değiştiğini göremez.
@@ -119,14 +120,14 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 | `POST /v1/giris/basla`, `POST /v1/giris` | Tek kullanımlık sayıyı verir; belgeyi denetler, jeton verir |
 | `POST /v1/ben/giris` | İkinci giriş yolunu ekler; başka bir Mim hesabında kullanılan giriş eklenemez |
 | `GET /v1/ben`, `DELETE /v1/ben/cihaz/{c}` | Girişlerini ve telefonlarını listeler; çıkış yapar veya birini iptal eder |
-| `PUT /v1/cihaz/bildirim` | Bildirim adresini yeniler |
+| `PUT /v1/cihaz/bildirim` | `{adres, haber}`: bildirim adresini ve “aldı”, “bitirdi” haberlerinin görünüp görünmeyeceğini yazar. Adres boşsa bildirim gitmez |
 | `POST /v1/alan` | Ortak alanı ve ilk daveti birlikte açar; kişi başına en çok bir ortak alan |
 | `POST` ve `DELETE /v1/alan/{a}/davet` | Daveti yeniler; kimse katılmadıysa iptal eder |
 | `POST /v1/davet/{no}/bak` | Sarılı anahtarı ve önizlemeyi verir, daveti harcamaz |
 | `POST /v1/davet/{no}/katil` | Üye yapar, sarılı anahtarı siler |
-| `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler |
-| `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; istenirse karşı cihaza bildirim kuyruğa girer |
-| `PUT /v1/alan/{a}/ulasti` | “N’ye kadar aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
+| `GET /v1/alan/{a}/degisiklik?sonra=N` | N’den sonraki değerler; ortak alanda karşı tarafa neyin ulaştığı (`ulasti`) |
+| `POST /v1/alan/{a}/degisiklik` | Değerleri yazar; ortak alanda en çok 50 `bildirimler` ile karşı tarafa bildirim ister |
+| `PUT /v1/alan/{a}/ulasti` | `{nesil, sira, kayit?}`: “N’ye kadar hepsini aldım”, kayıt varsa “yalnız bunu aldım”; “henüz ulaşmadı” yazısı buradan kalkar |
 | `POST /v1/alan/{a}/sifirla` | Sıfırdan başla: açılamayan kopyayı siler |
 | `DELETE /v1/alan/{a}` | Ayrılma: alan ve bütün değerleri silinir |
 | `DELETE /v1/ben` | Hesabı ve sunucudaki her şeyi siler |
@@ -141,7 +142,21 @@ Biri ayrılınca ortak alan kapanır. Yeniden bağlanmak yeni alan ve yeni anaht
 
 ## Bildirim
 
-İki telefona da Firebase üzerinden gider; Omvila’da çalışan yol budur, kodu örnek alınır ama projesi ayrı açılır. Kişinin kendi öbür telefonuna giden sessizdir, ekranda görünmez. Bildirimin içi şifrelidir (en çok 4 KB; uzun not girmez), telefonda çözülür. Gitmezse artan aralıklarla 24 saat denenir. Firebase “bu adres artık yok” derse adres silinir ve karşı tarafta “henüz ulaşmadı” yazar.
+İki telefona da Firebase üzerinden gider; Mim’in kendi Firebase projesi vardır. Bildirimin içi şifrelidir (en çok 2.400 bayt; uzun not girmez), telefonda çözülür.
+
+| Tür | Kime | Telefonda |
+| --- | --- | --- |
+| `is` | Karşı üyenin telefonlarına | Görünür, öncelikli |
+| `haber` | Karşı üyenin telefonlarına; haberi kapalı olana `sessiz` gider | Görünür, sessiz |
+| `sessiz` | Karşı üyenin telefonlarına | Görünmez, öncelikli uyandırır |
+| `uyan` | Alanı gören, aynı istekte bildirim almayan bütün telefonlara; kişinin kendi öbür telefonları da | Görünmez, uyandırır |
+
+- **İlk üçünü yazan telefon ister, `uyan` kendiliğinden gider.** Yazan telefona hiçbir şey gitmez. Yinelenen istek veya kaybeden değer bildirim göndermez; kayda yeni bir değer yazılmış olmalıdır.
+- **Uyandırma birleşir:** telefon başına en çok bir tane bekler, arası en az 30 saniyedir. İletideki `alan` bekleyenlerden yalnız biridir; uyanan telefon bütün alanlarını eşitler.
+- **Kuyruk değerlerle aynı işlemde yazılır,** biri kaydedilip öbürü kaybolmaz. Gönderirken işlem açık tutulmaz. Sunucu o sırada kapanırsa aynı ileti en kötü iki kez gider.
+- **Gitmezse** 5 saniyeden 1 saate artan aralıklarla 24 saat denenir, sonra bırakılır. Firebase “bu adres artık yok” derse adres ve bekleyenleri silinir, karşı tarafta “henüz ulaşmadı” yazar.
+- **Ulaştı:** telefon aldıkça söyler, sunucu karşı tarafa en ileri telefonunkini gösterir. Eksiği olmayan telefon yazınca onayı kendi yazdığına da ilerler. Nesil değişince bütün onaylar silinir.
+- **Anahtar:** `MIM_FIREBASE_ANAHTARI`, hizmet hesabının JSON’unun base64’ü. Boşsa adresler ve onaylar çalışır, kuyruğa bir şey girmez. Bozuksa sunucu açılmaz; hata yalnız değişkenin adını söyler.
 
 Kapalı Mim’in bu bildirimle hatırlatma kurabilmesi denenmeden bilinmiyor; [ilk iş o denemedir](urun/birlikte.md#teknik-kararlar).
 
@@ -150,7 +165,7 @@ Kapalı Mim’in bu bildirimle hatırlatma kurabilmesi denenmeden bilinmiyor; [i
 - Her istek jetonun kişisini bulur ve alanın üyesi mi diye bakar; değilse alan yokmuş gibi yanıtlar.
 - IP ve cihaz başına hız sınırı, istek başına en çok 256 KB, alan başına en çok 50 MB.
 - **Yeni kayıt kapatılabilir.** İkiniz bağlandıktan sonra kapatılır; adresi bulan biri sunucuyu kullanamaz.
-- Günlüğe istek gövdesi, jeton, bildirim adresi ve IP yazılmaz; yalnız hangi istek, kaç milisaniye, sonuç kodu.
+- Günlüğe istek gövdesi, jeton, bildirim adresi ve IP yazılmaz; yalnız hangi istek veya bildirim türü, kaç milisaniye, sonuç kodu.
 - Gizli değerler sunucuda `/srv/mim/mim.env` içindedir (izin 600), depoya girmez.
 - Bütün paketler ve taban imajlar sürümle sabittir.
 
@@ -167,6 +182,8 @@ Sunucuyu yöneten (sen) teknik olarak ne zaman, ne büyüklükte değişiklik gi
 - **Sunucu:** gerçek PostgreSQL’e karşı (Testcontainers); sahte, süresi geçmiş veya başka uygulamaya verilmiş giriş belgesi; üye olmayanın erişememesi, davetin iki kez kullanılamaması, aynı isteğin yinelenmesi, silmenin gerçekten silmesi.
 - **Telefonlar:** aynı test içinde üç Mim veritabanı (Sefa’nın iki telefonu, Ayşe’ninki) ve gerçek sunucu. Rastgele sırayla yazılan, kopan ve yinelenen değişikliklerden sonra Sefa’nın ikisi aynı olmalı, Ayşe’ninki yalnız ortak listelerde aynı olmalı.
 - **Kayıpsızlık:** eşitlemeden önceki ve sonraki görevler tek tek karşılaştırılır; bir tane bile eksilirse test düşer.
+- **Ulaştı:** aynı rastgele denemede telefonlar aldıklarını onaylar; hiçbirinin almadığı değer ulaşmış görünmez.
+- **Bildirim:** sahte Firebase ve sahte saatle; kopan ağ, geçersiz adres, gönderirken kapanan sunucu, aynı anda silinen alan ve hesap. Gerçek Firebase’e istek gitmez.
 - **Okunamazlık:** bilinen bir görev adı yazılır, veritabanının tam dökümünde aranır ve bulunmamalıdır.
 
 ## Mağaza kuralları

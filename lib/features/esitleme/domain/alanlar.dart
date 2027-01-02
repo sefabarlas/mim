@@ -71,7 +71,8 @@ final Map<String, Map<String, String>> ortakAlanlar = {
   'uye': const {'ad': 'ad'},
   // `son`: liste ortaklıktan çıktı (`kisisel`) veya silindi (`listesiz`).
   'liste': const {'ad': 'ad', 'renk': 'renk', 'son': 'son'},
-  'gorev': {...esitlenenAlanlar['gorev']!}..remove('etiketler'),
+  'gorev': {...esitlenenAlanlar['gorev']!, 'yapacak': 'yapacak'}
+    ..remove('etiketler'),
   'alt_gorev': esitlenenAlanlar['alt_gorev']!,
 };
 

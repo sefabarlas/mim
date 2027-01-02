@@ -594,7 +594,9 @@ class Tasima {
     bool hepsi = true,
   }) {
     final y = _yeni(k);
-    final yeni = _donustur(tur, a, liste: liste, gorev: gorev);
+    // Kişiselde kimin yapacağı yoktur.
+    final yeni = _donustur(tur, a, liste: liste, gorev: gorev)
+      ..remove('yapacak');
     final ek = _ekler[ekKimligi(k)];
     final ekIzleri = ek == null
         ? const <String, Iz>{}

@@ -31,6 +31,7 @@ final class Tercihler {
     this.haftalikGun = DateTime.sunday,
     this.bolumler = const GunBolumleri(),
     this.adiGizle = false,
+    this.haberler = true,
     this.tema = TemaSecimi.telefon,
   });
 
@@ -51,6 +52,9 @@ final class Tercihler {
 
   /// Bildirimde görevin adı yerine "Bir hatırlatman var" yazsın mı.
   final bool adiGizle;
+
+  /// Verilen işin alındığı ve bittiği, sessiz bir bildirimle görünsün mü.
+  final bool haberler;
 
   /// Tema.
   final TemaSecimi tema;

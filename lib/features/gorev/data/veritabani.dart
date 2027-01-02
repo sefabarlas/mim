@@ -2,6 +2,8 @@ import 'dart:io' show sleep;
 
 import 'package:drift/drift.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
+import 'package:mim/features/gorev/domain/haber.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -62,6 +64,9 @@ class Gorevler extends Table {
   /// Ortak alanda mı. Açık iş listesine uyar; tamamlanmış veya çöpteki iş
   /// olduğu yerde kalır. Alt görevi de onunladır.
   BoolColumn get ortak => boolean().withDefault(const Constant(false))();
+
+  /// Ortak işi kimin yapacağı; belli değilse ve kişisel işte boştur.
+  TextColumn get yapacak => text().map(const YapacakCevirici()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
@@ -352,6 +357,10 @@ class Ortakliklar extends Table {
   /// Karşı tarafın bıraktığı, haberi daha kapatılmamış ortak alan.
   TextColumn get biten => text().nullable()();
 
+  /// Karşıya "aldım" denmiş son sıra; hatırlatmalar kurulduktan sonra
+  /// söylenir.
+  IntColumn get ulastirilan => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {tek};
 
@@ -397,6 +406,65 @@ class KapananListeler extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {kimlik};
+}
+
+/// Gönderilmemiş değişikliği olan ortak işin, karşı tarafın bildiği hâli.
+/// Gönderirken bugünkü hâliyle karşılaştırılır; aradaki farktan haber çıkar.
+@DataClassName('GonderilenHalKaydi')
+class GonderilenHaller extends Table {
+  @override
+  String get tableName => 'gonderilen_hal';
+
+  /// Görevin kimliği; görev artık durmuyor olabilir.
+  TextColumn get gorev => text()();
+
+  /// Kimin yapacağı.
+  TextColumn get yapacak => text().map(const YapacakCevirici()).nullable()();
+
+  /// Günü ve saati; `isZamani`.
+  TextColumn get zaman => text().nullable()();
+
+  /// `IsDurumu` adı; iş karşıya hiç gitmediyse boştur.
+  TextColumn get durum => textEnum<IsDurumu>().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {gorev};
+}
+
+/// Karşıdakine verilmiş, daha ona ulaştığı bilinmeyen işler.
+@DataClassName('UlasmaKaydi')
+class Ulasmalar extends Table {
+  @override
+  String get tableName => 'ulasma';
+
+  /// Görevin kimliği.
+  TextColumn get gorev => text()();
+
+  /// Karşıdakinin buraya kadar alması gerekir.
+  IntColumn get sira => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {gorev};
+}
+
+/// Açık Mim ile arka planda uyanan Mim aynı anda yapmasın diye alınan
+/// kilitler. Yarıda ölen kilitli kalmasın diye süresi dolar.
+@DataClassName('KilitKaydi')
+class Kilitler extends Table {
+  @override
+  String get tableName => 'kilit';
+
+  /// Kilitlenen iş.
+  TextColumn get ad => text()();
+
+  /// Alan.
+  TextColumn get sahip => text()();
+
+  /// Yenilenmezse bittiği an, UTC milisaniye.
+  IntColumn get bitis => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {ad};
 }
 
 /// Bu telefona kurulan görev hatırlatmaları. Anı geçen satır, hatırlatmanın
@@ -477,6 +545,9 @@ void kilidiBekle(CommonDatabase vt) {
     Ortakliklar,
     OrtaklikKayitlari,
     KapananListeler,
+    GonderilenHaller,
+    Ulasmalar,
+    Kilitler,
   ],
 )
 class Veritabani extends _$Veritabani {
@@ -484,7 +555,7 @@ class Veritabani extends _$Veritabani {
   new(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -540,6 +611,16 @@ class Veritabani extends _$Veritabani {
         await m.createTable(ortakliklar);
         await m.createTable(ortaklikKayitlari);
         await m.createTable(kapananListeler);
+      }
+      // 7: ortak işi kimin yapacağı (0.11.0).
+      if (eski < 7) {
+        await m.addColumn(gorevler, gorevler.yapacak);
+        if (eski >= 6) {
+          await m.addColumn(ortakliklar, ortakliklar.ulastirilan);
+        }
+        await m.createTable(gonderilenHaller);
+        await m.createTable(ulasmalar);
+        await m.createTable(kilitler);
       }
       await customStatement('PRAGMA user_version = $yeni');
     }),
@@ -633,4 +714,16 @@ class TekrarCevirici extends TypeConverter<Tekrar, String> {
 
   @override
   String toSql(Tekrar value) => value.kod;
+}
+
+/// [Yapacak] ile kodu arasında çevirir.
+class YapacakCevirici extends TypeConverter<Yapacak, String> {
+  /// Sabit kurucu.
+  const new();
+
+  @override
+  Yapacak fromSql(String fromDb) => Yapacak.coz(fromDb);
+
+  @override
+  String toSql(Yapacak value) => value.kod;
 }

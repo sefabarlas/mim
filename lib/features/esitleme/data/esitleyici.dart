@@ -62,8 +62,18 @@ class _Alan {
 ///
 /// Sıra ve 12–14. kurallar `dilim-09b-ortak-liste.md`, "İki alanın kuralları".
 class Esitleyici {
-  /// [_simdi] telefonun saatidir.
-  new(this._sunucu, this._birlestirici, {required this._simdi});
+  /// [_simdi] telefonun saatidir. `kilitle`, açık Mim ile arka planda uyanan
+  /// Mim'in üst üste eşitlemesini önler. `kur`, hatırlatmaları kurar; karşı
+  /// tarafa işin ulaştığı ondan sonra söylenir.
+  new(
+    this._sunucu,
+    this._birlestirici, {
+    required this._simdi,
+    this._kilitle = _kilitsiz,
+    this._kur,
+  });
+
+  static Future<T> _kilitsiz<T>(Future<T> Function() is_) => is_();
 
   /// Bir istekte giden en çok değer; sözleşmenin sınırı.
   static const enCokDeger = 500;
@@ -74,6 +84,11 @@ class Esitleyici {
   final Sunucu _sunucu;
   final Birlestirici _birlestirici;
   final DateTime Function() _simdi;
+  final Future<T> Function<T>(Future<T> Function()) _kilitle;
+  final Future<bool> Function()? _kur;
+
+  /// Karşının nereye kadar aldığı; son okunan.
+  Ulasti? _ulasan;
 
   final _etkinlik = ValueNotifier<Etkinlik>(const Duruyor());
   Future<EsitlemeSonu>? _suren;
@@ -112,7 +127,7 @@ class Esitleyici {
   /// [is_]i hiçbir eşitlemeyle üst üste binmeden yapar; süren varsa bekler.
   /// İçinden [esitle] beklenmez.
   Future<T> arada<T>(Future<T> Function() is_) {
-    final sonuc = _kilit.then((_) => is_());
+    final sonuc = _kilit.then((_) => _kilitle(is_));
     _kilit = sonuc.then((_) {}, onError: (_) {});
     return sonuc;
   }
@@ -130,6 +145,7 @@ class Esitleyici {
     try {
       _etkinlik.value = const Aliyor();
       await _esitle(dolu: HesapDurumu.oku(h.durum) == HesapDurumu.dolu);
+      await _ulastir();
       await _birlestirici.hesabaYaz(
         HesaplarCompanion(
           durum: const Value(null),
@@ -162,6 +178,24 @@ class Esitleyici {
       _etkinlik.value = const Duruyor();
       rethrow;
     }
+  }
+
+  /// Alınanlar yazıldı ve hatırlatmaları kuruldu; karşı taraf "henüz ulaşmadı"
+  /// yazısını bununla kaldırır. Söylenemezse sonraki eşitlemede söylenir.
+  Future<void> _ulastir() async {
+    final sira = await _birlestirici.ulastirilacak();
+    if (sira == null) return;
+    final (alan, nesil, _, _) = await _yeri(Yer.ortak);
+    try {
+      // Kurulamayan olduysa iş ulaşmış sayılmaz; sonra yeniden denenir.
+      if (!(await _kur?.call() ?? true)) return;
+      await _sunucu.ulasti(alan, nesil: nesil, sira: sira);
+    } on HesapDegisti {
+      rethrow;
+    } on Exception {
+      return;
+    }
+    await _birlestirici.ulastirildi(alan, sira);
   }
 
   Future<EsitlemeSonu> _dur(HesapDurumu durum) async {
@@ -405,6 +439,8 @@ class Esitleyici {
       o = ortaktan;
     }
     final eksik = await _birlestirici.isle(kisisel: k, ortak: o);
+    if (_ulasan case final u? when okunur) await _birlestirici.ulastiYaz(u);
+    _ulasan = null;
     // Anahtarı, hesabın yeni anahtarıyla başka telefon sarmış olabilir.
     final acildi =
         !okunur &&
@@ -460,6 +496,7 @@ class Esitleyici {
       }
       gelen.addAll(o.degerler);
       (sonra, tam) = (o.son, o.tam);
+      if (yer == Yer.ortak) _ulasan = o.ulasti;
       if (o.kalan == 0) break;
       if (bastan && yer == Yer.kisisel) {
         _etkinlik.value = Aliyor(gelen.length / (gelen.length + o.kalan));
@@ -532,6 +569,7 @@ class Esitleyici {
             sonra: sira,
             canlandir: p.canlandir,
             degerler: p.degerler,
+            bildirimler: p.bildirimler,
           ),
         );
       } on _AlanHatasi catch (h) {
@@ -547,6 +585,7 @@ class Esitleyici {
         p,
         y.gecersiz,
         sira: arada ? null : y.son,
+        son: y.son,
       );
       yeniden = yeniden || arada || y.gecersiz.isNotEmpty;
       // Silinmiş görünen iş taşınmış olabilir; nereye gittiği önce okunur.

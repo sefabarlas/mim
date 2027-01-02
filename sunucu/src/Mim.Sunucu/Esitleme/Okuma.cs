@@ -11,7 +11,7 @@ internal sealed class Okuma(NpgsqlDataSource veri, OkumaParcasi parca)
 {
     public async Task<IResult> OkuAsync(Guid alan, Guid kisi, Guid nesil, long sonra, long tam, CancellationToken iptal)
     {
-        // Üç sorgu aynı anı görmeli; yoksa arada yazılan bir değer sayılmadan atlanabilir.
+        // Bütün sorgular aynı anı görmeli; yoksa arada yazılan bir değer sayılmadan atlanabilir.
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await using var islem = await baglanti.BeginTransactionAsync(IsolationLevel.RepeatableRead, iptal);
         if (await AlanKaydi.OkuAsync(baglanti, alan, kisi, iptal) is not { } kayit)
@@ -49,7 +49,8 @@ internal sealed class Okuma(NpgsqlDataSource veri, OkumaParcasi parca)
 
         var son = degerler.Count == 0 ? kayit.Ozet.Son : degerler[^1].Sira;
         var kalan = (long)(await baglanti.TekAsync("select count(*) from deger where alan = $1 and sira > $2", [alan, son], iptal))!;
-        return Results.Ok(new OkumaYaniti(degerler, kalan == 0 ? kayit.Ozet.Son : son, kalan, sonra == 0 ? kayit.Ozet.Son : tam));
+        var ulasti = kayit.Ortak ? await Ulasti.KarsidaAsync(baglanti, alan, kisi, iptal) : null;
+        return Results.Ok(new OkumaYaniti(degerler, kalan == 0 ? kayit.Ozet.Son : son, kalan, sonra == 0 ? kayit.Ozet.Son : tam, ulasti));
     }
 
     public async Task<IResult> SifirlaAsync(Guid alan, Guid kisi, Guid nesil, CancellationToken iptal)

@@ -67,6 +67,55 @@ public sealed class GunlukTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     }
 
     [Fact]
+    public async Task BildirimlerinGunlugundeYalnizTurKodVeSure()
+    {
+        Ortam.FirebaseAc();
+        var (sefa, ayse) = await (await Ortam.GirAsync("sefa", surum: 2)).BirlestirAsync(await Ortam.GirAsync("ayse", "ios", surum: 2));
+        var sefa2 = await Ortam.GirAsync("sefa", surum: 2);
+        const string Adres = "bildirim-adresi:abc";
+        await (await ayse.AdresAsync(Adres)).BosYanitAsync();
+        await (await sefa2.AdresAsync(Adres + "2")).BosYanitAsync();
+        await (await sefa2.AdresAsync(Adres + " bozuk")).HataAsync(400, "gecersiz_istek");
+        var sira = 0;
+        Ortam.Firebase.Yanit = _ => (sira++ % 4) switch
+        {
+            0 => throw new HttpRequestException($"{Adres} için ağ yok"),
+            1 => Task.FromResult<HttpResponseMessage?>(SahteFirebase.Hata(503, ileti: Adres)),
+            2 => Task.FromResult<HttpResponseMessage?>(SahteFirebase.Hata(401)),
+            _ => Task.FromResult<HttpResponseMessage?>(null),
+        };
+        await sefa.BildirAsync([Deger("is", "ad", An, "Eczaneden ilacı al")], Haberi("is", "is", "Eczaneden ilacı al"));
+        await (await ayse.UlastiAsync(1, "is")).BosYanitAsync();
+        await (await ayse.UlastiAsync(9)).HataAsync(400, "gecersiz_istek");
+        for (var i = 0; i < 6; i++)
+        {
+            await Ortam.BosaltAsync(Iptal);
+            Ortam.Saat.Advance(TimeSpan.FromMinutes(5));
+        }
+
+        Ortam.Firebase.Yanit = _ => Task.FromResult<HttpResponseMessage?>(SahteFirebase.Hata(404, "UNREGISTERED", Adres));
+        await sefa.BildirAsync([Deger("is", "saat", An, "x")], Haberi("is", "haber", "Eczaneden ilacı al"));
+        await Ortam.BosaltAsync(Iptal);
+        Assert.Equal(0L, await Ortam.SorAsync<long>("select count(*) from cihaz where bildirim_adresi is not null"));
+
+        var gunluk = string.Join('\n', Ortam.Gunluk);
+        string[] yasak =
+        [
+            Adres, "Eczane", Sifreli("Eczaneden ilacı al"), No("is"), sefa.Alan.ToString(), sefa.Nesil.ToString(), ayse.Cihaz.ToString(), sefa2.Cihaz.ToString(),
+            Ortam.Firebase.GecerliJeton!, SahteFirebase.Ayar, SahteFirebase.Eposta, "PRIVATE KEY", "Exception",
+        ];
+        Assert.All(yasak, y => Assert.DoesNotContain(y, gunluk, StringComparison.Ordinal));
+        foreach (var kalip in new[]
+        {
+            @"^PUT /v1/cihaz/bildirim 204 \d+ms$", @"^PUT /v1/alan/\{a\}/ulasti 204 \d+ms$", @"^Firebase jeton 200 \d+ms$", @"^Firebase is 200 \d+ms$",
+            @"^Firebase (is|uyan) 0 \d+ms$", @"^Firebase (is|uyan) 503 \d+ms$", @"^Firebase haber 404 \d+ms$",
+        })
+        {
+            Assert.Contains(Ortam.Gunluk, s => System.Text.RegularExpressions.Regex.IsMatch(s, kalip));
+        }
+    }
+
+    [Fact]
     public async Task BeklenmeyenHata500()
     {
         var telefon = await Ortam.GirAsync("sefa");

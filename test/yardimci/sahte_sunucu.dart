@@ -97,6 +97,35 @@ class _OrtakAlan extends SahteAlan {
   new(super._id, this.uyeler);
 
   final List<SahteHesap> uyeler;
+
+  /// Telefonların aldığını söylediği sıralar.
+  final ulasanlar = <String, int>{};
+  final tekUlasanlar = <String, Map<String, int>>{};
+
+  @override
+  String basaDon() {
+    ulasanlar.clear();
+    tekUlasanlar.clear();
+    return super.basaDon();
+  }
+
+  Ulasti karsida(SahteHesap kisi) {
+    final karsi = {
+      for (final u in uyeler)
+        if (u != kisi) ...u.cihazlar,
+    };
+    final kayitlar = <String, int>{};
+    for (final c in karsi) {
+      for (final MapEntry(key: k, value: s)
+          in (tekUlasanlar[c] ?? const <String, int>{}).entries) {
+        kayitlar[k] = max(kayitlar[k] ?? 0, s);
+      }
+    }
+    return (
+      sira: [for (final c in karsi) ulasanlar[c] ?? 0].fold(0, max),
+      kayitlar: kayitlar,
+    );
+  }
 }
 
 class _Davet {
@@ -124,6 +153,9 @@ class SahteAlan {
   final _isaretler = <String, _Satir>{};
   final _silinmeAni = <String, DateTime>{};
   final _degerler = <(String, String), _Satir>{};
+
+  /// Alanın son sırası.
+  int get son => _son;
 
   /// Şifreli değer sayısı.
   int get degerSayisi => _degerler.length;
@@ -213,6 +245,13 @@ class SahteBaglanti implements Sunucu {
   /// Giden yazma istekleri.
   final List<({List<SunucuDegeri> canlandir, List<SunucuDegeri> degerler})>
   yazilanlar = [];
+
+  /// Giden yazmalarla sunucuya varan bildirimler.
+  final List<GidenBildirim> bildirimler = [];
+
+  /// Söylenen bildirim adresi ve ayarı.
+  (String?, bool)? adres;
+  SunucuHatasi? adresHatasi;
 
   void _kaybet() {
     if (kaybolacakYanit == 0) return;
@@ -513,12 +552,19 @@ class SahteBaglanti implements Sunucu {
       son: kalan == 0 ? h._son : giden.last.$1,
       kalan: kalan,
       tam: sonra == 0 ? h._son : tam,
+      ulasti: h is _OrtakAlan ? h.karsida(_s._jetonlar[_jeton]!.$1) : null,
     );
     await okurken?.call();
     if (takilanOkuma) {
       // Sınırsız dönen testi durdurur.
       if (istekler.length > 50) throw const Yok();
-      return (degerler: <SunucuDegeri>[], son: sonra, kalan: 1, tam: tam);
+      return (
+        degerler: <SunucuDegeri>[],
+        son: sonra,
+        kalan: 1,
+        tam: tam,
+        ulasti: null,
+      );
     }
     return yanit;
   }
@@ -531,6 +577,7 @@ class SahteBaglanti implements Sunucu {
     required int sonra,
     required List<SunucuDegeri> canlandir,
     required List<SunucuDegeri> degerler,
+    List<GidenBildirim> bildirimler = const [],
   }) async {
     final h = _alan('yaz', alan, nesil, sonra, yazma: true);
     yazilanlar.add((canlandir: canlandir, degerler: degerler));
@@ -614,6 +661,19 @@ class SahteBaglanti implements Sunucu {
       throw const AlanDolu();
     }
     h._iz = iz;
+    final bu = _s._jetonlar[_jeton]!.$2;
+    if (h is _OrtakAlan && h.ulasanlar[bu] == onceki) h.ulasanlar[bu] = h._son;
+    // Yalnız bu istekte gerçekten yazılan kaydın haberi gider.
+    final yazilan = {
+      for (final MapEntry(key: (k, _), value: d) in h._degerler.entries)
+        if (d.sira > onceki) k,
+      for (final MapEntry(key: k, value: d) in h._isaretler.entries)
+        if (d.sira > onceki) k,
+    };
+    this.bildirimler.addAll([
+      for (final b in bildirimler)
+        if (yazilan.contains(_hex(b.kayit))) b,
+    ]);
     final yanit = (
       onceki: onceki,
       son: h._son,
@@ -627,6 +687,25 @@ class SahteBaglanti implements Sunucu {
     await yazarken?.call();
     _kaybet();
     return yanit;
+  }
+
+  @override
+  Future<void> ulasti(
+    String alan, {
+    required String nesil,
+    required int sira,
+  }) async {
+    final h = _alan('ulasti', alan, nesil, 0, yazma: false);
+    if (h is! _OrtakAlan || sira > h._son) throw const GecersizIstek();
+    final bu = _s._jetonlar[_jeton]!.$2;
+    h.ulasanlar[bu] = max(h.ulasanlar[bu] ?? 0, sira);
+  }
+
+  @override
+  Future<void> bildirimAdresi(String? adres, {required bool haber}) async {
+    _oturum('bildirimAdresi');
+    if (adresHatasi case final h?) throw h;
+    this.adres = (adres, haber);
   }
 
   @override

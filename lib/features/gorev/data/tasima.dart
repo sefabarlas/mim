@@ -105,6 +105,7 @@ extension Tasima on Veritabani {
         final seri => kisiselKimlik(alan, seri),
       }),
       ortak: false,
+      yapacak: const Value(null),
     );
     final altlar = [
       for (final a in await _altlari(g.kimlik))

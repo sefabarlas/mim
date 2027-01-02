@@ -2,7 +2,7 @@
 
 Aklında tutma, mim koy. Android ve iPhone için görev ve hatırlatma uygulaması.
 
-Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9a, Hesap ve eşitleme: kod tamam, sunucu 1 Ocak 2027’de kuruldu, telefon denemeleri sürüyor. Dilim 9b, Ortak liste: kod tamam (2 Ocak 2027); sunucuya dağıtımı ve telefon denemesi bekliyor.
+Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapandı (25 Aralık 2026). Dilim 2, Hatırlat, kapandı (26 Aralık 2026). Dilim 3, Tekrarla, Dilim 4, Düzenle, Dilim 5, Ritim, Dilim 6, Hızlı erişim ve Dilim 7, Koru: kod tamam, gündüz denemeleri iki telefonda geçti; birkaç adım bekliyor. Dilim 8, Söyle, kapandı (27 Aralık 2026). Dilim 9a, Hesap ve eşitleme: kod tamam, sunucu 1 Ocak 2027’de kuruldu, telefon denemeleri sürüyor. Dilim 9b, Ortak liste ve Dilim 10, Aldım: kod tamam (2 Ocak 2027); sunucuya dağıtımları ve telefon denemeleri bekliyor.
 
 | Yer | Ne |
 | --- | --- |
@@ -25,11 +25,12 @@ Durum: tasarım ve ilk dilimin planı onaylandı (24 Aralık 2026). Dilim 1 kapa
 | [sunucu/](sunucu/README.md) | Mim’in sunucusu; 1 Ocak 2027’de kuruldu |
 | [docs/dilimler/dilim-09a-telefon.md](docs/dilimler/dilim-09a-telefon.md) | Dilim 9a’nın telefon planı: giriş, eşitleme, yeni telefon |
 | [docs/dilimler/dilim-09b-ortak-liste.md](docs/dilimler/dilim-09b-ortak-liste.md) | Dilim 9b’nin yapım planı: davet, ortak liste, bırakma; kalan adımlar son görevindedir |
+| [docs/dilimler/dilim-10-aldim.md](docs/dilimler/dilim-10-aldim.md) | Dilim 10’un yapım planı: kim yapacak, Aldım, haber veren bildirimler |
 | [docs/hesaplar.md](docs/hesaplar.md) | Dilim 9’un Firebase, Google ve Apple kayıtları |
 | [docs/kurulum.md](docs/kurulum.md) | Telefona kurulum: imza anahtarı, APK, TestFlight |
 | [lib](lib), [test](test) | Uygulama kodu ve testleri |
 | [android](android), [ios](ios) | Widget, kutucuk, kısayol ve Siri; widget'ın içeriği `lib/features/hizli_erisim` içinden gelir |
-| [design/ekranlar](design/ekranlar) | 99 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
+| [design/ekranlar](design/ekranlar) | 108 ekranın görüntüsü, açık ve koyu (`…Koyu.png`) |
 | [design/sistem](design/sistem) | Marka ve Mobil Sistem: renkler, bileşen kılavuzları, Flutter teması |
 | [design/tuval](design/tuval) | Tasarım tuvalinin dosyaları |
 | [design/kaynak](design/kaynak) | Bunları üreten betikler |

@@ -42,7 +42,10 @@ enum Ayar {
   aksamSorusu(varsayilan: true, yedeklenir: true),
 
   /// Haftalık bakış gelsin.
-  haftalikBakis(varsayilan: true, yedeklenir: true);
+  haftalikBakis(varsayilan: true, yedeklenir: true),
+
+  /// Verilen işin alındığı ve bittiği, sessiz bir bildirimle görünsün.
+  haberler(varsayilan: true, yedeklenir: true);
 
   new({this.varsayilan = false, this.yedeklenir = false});
 
@@ -185,6 +188,7 @@ class AyarDeposu {
         gece: saat(SaatAyari.gece, v.bolumler.gece),
       ),
       adiGizle: acikMi(Ayar.adiGizle, d[Ayar.adiGizle.name]),
+      haberler: acikMi(Ayar.haberler, d[Ayar.haberler.name]),
       tema: TemaSecimi.values.asNameMap()[d[_tema]] ?? v.tema,
     );
   }

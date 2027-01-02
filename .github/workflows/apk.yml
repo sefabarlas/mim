@@ -61,7 +61,7 @@ jobs:
           [ "$izi" = "$(echo "$BEKLENEN" | tr -d ':' | tr 'A-F' 'a-f')" ] || { echo "İmza beklenen değil: $izi"; exit 1; }
           # Bir paket sessizce yeni izin getirirse yayın durur.
           izinler=$("$arac/aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='android\.permission\.\(.*\)'/\1/p" | sort | xargs)
-          beklenen="ACCESS_NOTIFICATION_POLICY INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECORD_AUDIO REQUEST_IGNORE_BATTERY_OPTIMIZATIONS SCHEDULE_EXACT_ALARM VIBRATE"
+          beklenen="ACCESS_NETWORK_STATE ACCESS_NOTIFICATION_POLICY INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECORD_AUDIO REQUEST_IGNORE_BATTERY_OPTIMIZATIONS SCHEDULE_EXACT_ALARM VIBRATE WAKE_LOCK"
           [ "$izinler" = "$beklenen" ] || { echo "Paketin izinleri beklenen değil: $izinler"; exit 1; }
       - name: Sürüm
         env:

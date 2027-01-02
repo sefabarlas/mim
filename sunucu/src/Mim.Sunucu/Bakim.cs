@@ -1,10 +1,14 @@
+using Mim.Sunucu.Bildirim;
 using Mim.Sunucu.Esitleme;
 using Mim.Sunucu.Veri;
 using Npgsql;
 
 namespace Mim.Sunucu;
 
-/// <summary>Açılışta ve günde bir: 90 günü dolan silindi bilgisini, süresi geçmiş giriş sayılarını ve davetlerin içindekileri kaldırır.</summary>
+/// <summary>
+/// Açılışta ve günde bir: 90 günü dolan silindi bilgisini, süresi geçmiş giriş sayılarını, davetlerin içindekileri ve
+/// kimsenin göndermediği bildirimleri kaldırır.
+/// </summary>
 internal sealed partial class Bakim(NpgsqlDataSource veri, TimeProvider saat, ILogger<Bakim> gunluk) : BackgroundService
 {
     public async Task CalistirAsync(CancellationToken iptal)
@@ -13,6 +17,10 @@ internal sealed partial class Bakim(NpgsqlDataSource veri, TimeProvider saat, IL
         await using var baglanti = await veri.OpenConnectionAsync(iptal);
         await baglanti.YazAsync("delete from giris_sayisi where bitis < $1", [simdi], iptal);
         await baglanti.YazAsync("update davet set sarili = null, onizleme = null where bitis < $1 and sarili is not null", [simdi], iptal);
+
+        // Gönderen kendi bıraktıklarını siler; bu, Firebase anahtarı kaldırılınca kalanlar içindir. Kilitli satırı beklemez.
+        await baglanti.YazAsync(
+            "delete from bildirim where id in (select id from bildirim where olusma <= $1 for update skip locked)", [simdi - Gonderen.Omur], iptal);
 
         var sinir = simdi - Sinir.SilindiSuresi;
         var alanlar = new List<Guid>();
@@ -45,12 +53,18 @@ internal sealed partial class Bakim(NpgsqlDataSource veri, TimeProvider saat, IL
 
     /// <summary>
     /// Sunucu yedekten dönünce çalıştırılır. Yapılmazsa yedekten sonra verilmiş sıra numaraları yeniden kullanılır
-    /// ve bir telefon değişiklik atlar.
+    /// ve bir telefon değişiklik atlar. Eski sıralara verilmiş onaylar ve bekleyen bildirimler de geçersizdir.
     /// </summary>
     public static async Task NesilYenileAsync(NpgsqlDataSource veri, CancellationToken iptal)
     {
-        await using var komut = veri.Komut("update alan set nesil = gen_random_uuid()");
-        await komut.ExecuteNonQueryAsync(iptal);
+        await using var baglanti = await veri.OpenConnectionAsync(iptal);
+        await using var islem = await baglanti.BeginTransactionAsync(iptal);
+        foreach (var sql in new[] { "update alan set nesil = gen_random_uuid()", "delete from ulasti", "delete from ulasti_kayit", "delete from bildirim" })
+        {
+            await baglanti.YazAsync(sql, [], iptal);
+        }
+
+        await islem.CommitAsync(iptal);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

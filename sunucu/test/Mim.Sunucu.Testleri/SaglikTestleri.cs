@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using Mim.Sunucu.Veri;
 using Npgsql;
 
@@ -47,6 +48,8 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
     [InlineData("MIM_APPLE_UYGULAMASI", "com.sefabarlas.mim")]
     [InlineData("MIM_ANDROID_IMZASI", "AB:CD")]
     [InlineData("MIM_EN_AZ_SURUM", "bir")]
+    [InlineData("MIM_FIREBASE_ANAHTARI", "base64 degil")]
+    [InlineData("MIM_FIREBASE_ANAHTARI", "e30=")]
     public void EksikAyarlaAcilmaz(string ad, string? deger)
     {
         Ortam.Ayar[ad] = deger;
@@ -55,6 +58,29 @@ public sealed class SaglikTestleri(VeritabaniKabi kap) : SunucuTesti(kap)
         if (deger is not null)
         {
             Assert.DoesNotContain(deger, hata.ToString(), StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData("acik-anahtar")]
+    [InlineData("bozuk")]
+    [InlineData("http")]
+    public void BozukFirebaseAnahtariylaAcilmaz_IcerigiYazilmaz(string ne)
+    {
+        using var rsa = RSA.Create(2048);
+        var anahtar = ne switch
+        {
+            "acik-anahtar" => rsa.ExportSubjectPublicKeyInfoPem(),
+            "bozuk" => rsa.ExportPkcs8PrivateKeyPem()[..200],
+            _ => rsa.ExportPkcs8PrivateKeyPem(),
+        };
+        var ayar = SahteFirebase.AyarYaz(anahtar, ne == "http" ? "http://oauth2.googleapis.com/token" : "https://oauth2.googleapis.com/token");
+        Ortam.Ayar["MIM_FIREBASE_ANAHTARI"] = ayar;
+        var hata = Assert.ThrowsAny<Exception>(() => Ortam.CreateClient());
+        Assert.Equal("MIM_FIREBASE_ANAHTARI geçerli değil.", hata.Message);
+        foreach (var gizli in new[] { ayar, SahteFirebase.Eposta, "mim-deneme", anahtar.Split('\n')[1] })
+        {
+            Assert.DoesNotContain(gizli, hata.ToString(), StringComparison.Ordinal);
         }
     }
 }

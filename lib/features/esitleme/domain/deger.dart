@@ -1,4 +1,5 @@
 import 'package:mim/features/esitleme/domain/alanlar.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/shared/oncelik.dart';
 import 'package:mim/shared/tekrar/tekrar.dart';
 import 'package:mim/shared/zaman/gun.dart';
@@ -79,6 +80,7 @@ bool degerGecerli(String alan, Object? deger) => switch (alan) {
   'durum' => deger == null || deger == 'birakiyor',
   'haber' => deger == null || deger == 'katildi' || deger == 'bitti',
   'son' => deger == null || deger == 'kisisel' || deger == 'listesiz',
+  'yapacak' => deger == null || deger is String && Yapacak.gecerli(deger),
   'oncelik' => Oncelik.values.any((o) => o.name == deger),
   'etiketler' =>
     deger is List &&

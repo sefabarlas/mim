@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:mim/app/saglayicilar.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
 import 'package:mim/features/yazma/domain/cozucu.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yazma/domain/gun_bolumleri.dart';
@@ -22,6 +23,7 @@ final class Taslak {
     this.etiketler = const [],
     this.oncelik,
     this.liste,
+    this.kim,
     this.sesli = false,
     this.ornek = false,
     this.kaydedilemedi = false,
@@ -47,6 +49,9 @@ final class Taslak {
 
   /// Elle seçilen listenin kimliği.
   final String? liste;
+
+  /// Ortak listedeki işi kimin yapacağı.
+  final Kisi? kim;
 
   /// Metin söylenerek geldi. Elle düzeltilse de sürer ki telefonun yazdığı
   /// saat ("8.15") kaybolmasın; metin silinince biter.
@@ -82,6 +87,7 @@ final class Taslak {
       ],
       oncelik: oncelik ?? c.oncelik,
       liste: liste,
+      kim: kim,
       isaretler: c.isaretler,
     );
   }
@@ -94,6 +100,7 @@ final class Taslak {
     List<String>? etiketler,
     Oncelik? Function()? oncelik,
     String? Function()? liste,
+    Kisi? Function()? kim,
     bool? sesli,
     bool ornek = false,
     bool? kaydedilemedi,
@@ -105,6 +112,7 @@ final class Taslak {
     etiketler: etiketler ?? this.etiketler,
     oncelik: oncelik == null ? this.oncelik : oncelik(),
     liste: liste == null ? this.liste : liste(),
+    kim: kim == null ? this.kim : kim(),
     sesli: sesli ?? this.sesli,
     ornek: ornek,
     kaydedilemedi: kaydedilemedi ?? this.kaydedilemedi,
@@ -223,8 +231,15 @@ class TaslakDenetimi extends Notifier<Taslak> {
     if (yok) _kapat((i) => i.tur == IsaretTuru.oncelik);
   }
 
-  /// Listeyi seçer; `null` kaldırır.
-  void listeSec(String? kimlik) => state = state._kopya(liste: () => kimlik);
+  /// Listeyi seçer; `null` kaldırır. Başka listede kimin yapacağı yeniden
+  /// seçilir.
+  void listeSec(String? kimlik) => state = state._kopya(
+    liste: () => kimlik,
+    kim: kimlik == state.liste ? null : () => null,
+  );
+
+  /// Kimin yapacağını seçer; `null` belli değildir.
+  void kimSec(Kisi? kim) => state = state._kopya(kim: () => kim);
 
   /// Taslağı boşaltır ve eskisini verir. Bir listenin ekranından yazılıyorsa
   /// sıradaki görev de [liste]yedir.

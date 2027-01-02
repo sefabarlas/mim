@@ -13,6 +13,7 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
 import 'package:mim/features/hatirlatma/data/arka_plan.dart';
+import 'package:mim/features/hatirlatma/data/hatirlatma_saglayicilari.dart';
 import 'package:mim/features/hatirlatma/domain/bildirim.dart';
 import 'package:mim/features/hizli_erisim/data/hizli_erisim.dart';
 import 'package:mim/features/ses/data/ses_dinleyici.dart';
@@ -157,6 +158,60 @@ void main() {
       expect(telefon.hizli.adlar, ['yaz']);
       expect(telefon.hizli.ozetler.last, contains('"ses":true'));
       expect(telefon.kurulu, hasLength(3));
+      // Hesap yokken hiçbir yere gidilmez.
+      expect(telefon.hizli.gonderme, 0);
+    });
+
+    test('hesaptaki telefonda düğme, yapılanı hemen göndertir', () async {
+      final k = await ekle('ara');
+      await vt
+          .into(vt.hesaplar)
+          .insert(HesaplarCompanion.insert(cihaz: 'c', alan: 'a', nesil: 'n'));
+      final kap = ProviderContainer(
+        overrides: [
+          saatSaglayici.overrideWithValue(() => an),
+          veritabaniSaglayici.overrideWithValue(vt),
+          ...telefonla(telefon),
+        ],
+      );
+      addTearDown(kap.dispose);
+      await dugmeyiUygula(kap, (
+        tur: BildirimTuru.gorev,
+        gorev: k,
+        eylem: BildirimEylemi.tamamla,
+      ));
+      expect(telefon.hizli.gonderme, 1);
+      expect(telefon.kurulu, isEmpty);
+    });
+
+    test('gönderme istenemese de biten iş susar', () async {
+      final hatalar = <String>[];
+      final eski = FlutterError.onError;
+      FlutterError.onError = (h) => hatalar.add('${h.exception}');
+      addTearDown(() => FlutterError.onError = eski);
+      final k = await ekle('ara');
+      await vt
+          .into(vt.hesaplar)
+          .insert(HesaplarCompanion.insert(cihaz: 'c', alan: 'a', nesil: 'n'));
+      final kap = ProviderContainer(
+        overrides: [
+          saatSaglayici.overrideWithValue(() => an),
+          veritabaniSaglayici.overrideWithValue(vt),
+          ...telefonla(telefon),
+        ],
+      );
+      addTearDown(kap.dispose);
+      await kap.read(telefonEsitleyiciSaglayici).esitle();
+      expect(telefon.kurulu, hasLength(3));
+      telefon.hizli.gondermeBozuk = true;
+      await dugmeyiUygula(kap, (
+        tur: BildirimTuru.gorev,
+        gorev: k,
+        eylem: BildirimEylemi.tamamla,
+      ));
+      FlutterError.onError = eski;
+      expect(telefon.kurulu, isEmpty);
+      expect(hatalar, ['TelefonHatasi(StateError, kodsuz)']);
     });
   });
 

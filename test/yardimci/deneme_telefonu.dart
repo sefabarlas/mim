@@ -153,7 +153,17 @@ class DenemeTelefonu {
     sunucu,
     _esitleyen,
     simdi: simdi,
+    kur: () async {
+      kurulma++;
+      return kurulur;
+    },
   );
+
+  /// Eşitleme hatırlatmaları kaç kez kurdurdu.
+  int kurulma = 0;
+
+  /// Hatırlatmalar kurulabiliyor mu.
+  bool kurulur = true;
 
   /// Bu telefondaki ortak anahtar; açılamıyorsa boştur.
   Sifreleme? get ortakSifreleme => _ortakSifreleme;
@@ -202,7 +212,9 @@ class DenemeTelefonu {
   Future<void> ortakOl(
     Alan alan,
     Uint8List anahtar, {
+    String uye = 'ben',
     String? karsiUye = 'o',
+    String? ad,
   }) async {
     await vt
         .into(vt.ortakliklar)
@@ -212,7 +224,8 @@ class DenemeTelefonu {
             kisisel: (await hesap()).alan,
             alan: Value(alan.id),
             nesil: Value(alan.nesil),
-            uye: const Value('ben'),
+            uye: Value(uye),
+            ad: Value(ad),
             karsiUye: Value(karsiUye),
           ),
         );
@@ -271,6 +284,7 @@ class DenemeTelefonu {
             sonra: sira,
             canlandir: p.canlandir,
             degerler: p.degerler,
+            bildirimler: p.bildirimler,
           );
           final arada = y.onceki != sira;
           await birlestirici.gonderildi(
@@ -278,6 +292,7 @@ class DenemeTelefonu {
             p,
             y.gecersiz,
             sira: arada ? null : y.son,
+            son: y.son,
           );
           if (arada || y.gecersiz.isNotEmpty) return true;
         }

@@ -17,7 +17,7 @@ import io.flutter.plugin.common.MethodChannel
 /** Bildirim paketinin vermediği işler; Dart tarafı `telefon_kanali.dart`. */
 class TelefonKanali(
     private val context: Context,
-    private val bitti: () -> Unit = {},
+    private val bitti: (Boolean) -> Unit = {},
 ) : MethodChannel.MethodCallHandler {
     private val xiaomi =
         Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco")
@@ -58,7 +58,7 @@ class TelefonKanali(
             }
             "bitti" -> {
                 result.success(null)
-                bitti()
+                bitti(call.arguments as? Boolean ?: true)
             }
             else -> result.notImplemented()
         }

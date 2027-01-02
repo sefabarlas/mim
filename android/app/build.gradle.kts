@@ -7,12 +7,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Davet bağlantısının sunucusu, Dart'a verilen MIM_SUNUCU'dan okunur; depoda durmaz.
-val davetSunucusu = (findProperty("dart-defines") as String?).orEmpty().split(",")
+// Dart'a verilen hesap ayarı (tool/hesap-ayari.sh); depoda durmaz.
+val hesapAyari = (findProperty("dart-defines") as String?).orEmpty().split(",")
     .map { String(Base64.getDecoder().decode(it)) }
-    .firstOrNull { it.startsWith("MIM_SUNUCU=") }
-    ?.let { URI(it.substringAfter("=")).host }
-    ?: "hesapsiz.invalid"
+    .associate { it.substringBefore("=") to it.substringAfter("=") }
+
+// Davet bağlantısının sunucusu.
+val davetSunucusu = hesapAyari["MIM_SUNUCU"]?.let { URI(it).host } ?: "hesapsiz.invalid"
 
 android {
     namespace = "com.sefabarlas.mim"
@@ -37,6 +38,15 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["davetSunucusu"] = davetSunucusu
+        // Firebase istemcisi (Firebase.kt). Boşsa bildirim gelmez, eşitleme çalışır.
+        for (ad in listOf("PROJE", "GONDEREN", "UYGULAMA", "ANAHTAR")) {
+            val deger = hesapAyari[if (ad in listOf("PROJE", "GONDEREN")) "MIM_FIREBASE_$ad" else "MIM_FIREBASE_ANDROID_$ad"]
+            buildConfigField("String", "FIREBASE_$ad", "\"${deger.orEmpty()}\"")
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Yayın anahtarı depoda durmaz; yolu ve parolası ortam değişkeninden gelir (docs/kurulum.md).
@@ -70,6 +80,7 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517") // Android'inki testte yalnız boş gövdedir.
 }

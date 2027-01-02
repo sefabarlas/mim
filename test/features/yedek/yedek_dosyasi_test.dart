@@ -72,7 +72,7 @@ void main() {
       expect(utf8.encode(satir).length, lessThan(yedekOzetBoyu));
       expect(jsonDecode('${satir.substring(0, satir.length - 1)}}'), {
         'uygulama': 'com.sefabarlas.mim',
-        'bicim': 2,
+        'bicim': 3,
         'surum': '0.7.0',
         'tur': 'gunluk',
         'an': an.toUtc().toIso8601String(),

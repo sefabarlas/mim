@@ -19,11 +19,11 @@ void main() {
   late SchemaVerifier denetci;
   setUpAll(() => denetci = SchemaVerifier(GeneratedHelper()));
 
-  for (final eski in [1, 2, 3, 4, 5]) {
-    test('$eski. sürümün şeması 6 olur', () async {
+  for (final eski in [1, 2, 3, 4, 5, 6]) {
+    test('$eski. sürümün şeması 7 olur', () async {
       final vt = Veritabani(await denetci.startAt(eski));
       addTearDown(vt.close);
-      await denetci.migrateAndValidate(vt, 6);
+      await denetci.migrateAndValidate(vt, 7);
     });
   }
 
@@ -203,6 +203,26 @@ void main() {
       addTearDown(vt.close);
       await hepsiYerinde(vt);
     });
+  });
+
+  test('0.10.0’daki ortaklık durur, kimin yapacağı belli değildir', () async {
+    final sema = await denetci.schemaAt(6);
+    sema.rawDatabase
+      ..execute("INSERT INTO liste VALUES ('l1', 'Ev', 'cam', 1, 1)")
+      ..execute(
+        'INSERT INTO gorev (kimlik, ad, oncelik, sira, liste, ortak) '
+        "VALUES ('g1', 'süt', 'yok', 1, 'l1', 1)",
+      )
+      ..execute(
+        'INSERT INTO ortaklik (tek, kisisel, alan, nesil, sira, ilk, uye) '
+        "VALUES (1, 'k', 'o', 'n', 42, 0, 'u')",
+      );
+    final vt = Veritabani(sema.newConnection());
+    addTearDown(vt.close);
+    final g = await vt.select(vt.gorevler).getSingle();
+    expect((g.ad, g.ortak, g.yapacak), ('süt', true, null));
+    final o = await vt.select(vt.ortakliklar).getSingle();
+    expect((o.alan, o.sira, o.uye, o.ulastirilan), ('o', 42, 'u', 0));
   });
 
   test('0.1.0’daki kayıtlar geçişten aynen çıkar', () async {

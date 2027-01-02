@@ -25,6 +25,9 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
     /// <summary>Gönderilip yanıtı alınamayan yeni kayıtlar; sunucuya ulaşıp ulaşmadığını telefon bilmez.</summary>
     private readonly HashSet<string> _belkiGitti = [];
 
+    /// <summary>Bu telefonun yazdığı veya sunucudan aldığı bütün değerler. Ulaştı onayı bunun dışına çıkmamalıdır.</summary>
+    public HashSet<(string Kayit, string Etiket, long Zaman, string Veri)> Gordu { get; } = [];
+
     private Guid _nesil = telefon.Nesil;
     private long _sonra;
 
@@ -90,6 +93,7 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
         var giden = _bekleyen.ToDictionary(a => a, a => _elinde[a]);
         var silmeler = new Dictionary<string, long>(_bekleyenSilme);
         var canlandirmalar = new Dictionary<string, long>(_bekleyenCanlandirma);
+        Gordu.UnionWith(giden.Select(d => (d.Key.Kayit, d.Key.Etiket, d.Value.Zaman, d.Value.Veri)));
         var yanit = await telefon.GonderAsync(
             [.. giden.Select(d => Deger(d.Key.Kayit, d.Key.Etiket, d.Value.Zaman, d.Value.Veri)), .. silmeler.Select(s => Silme(s.Key, s.Value))],
             _sonra, [.. canlandirmalar.Select(c => (c.Key, c.Value))], _nesil);
@@ -163,6 +167,23 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
 
         (_sonra, _okunan) = (_imlec, null);
         return true;
+    }
+
+    /// <summary>“Kaldığım sıraya kadar hepsini aldım.”</summary>
+    public async Task UlastirAsync() => await (await (telefon with { Nesil = _nesil }).UlastiAsync(_sonra)).BosYanitAsync();
+
+    /// <summary>iPhone’un bildirim eklentisi: kaydın o anki değerleri bildirimle gelir, yalnız o kayıt onaylanır.</summary>
+    public async Task BildirimleAlAsync(string kayit, long sira, IEnumerable<(string Etiket, long Zaman, string Veri)> degerler)
+    {
+        Gordu.UnionWith(degerler.Select(d => (kayit, d.Etiket, d.Zaman, d.Veri)));
+        await (await (telefon with { Nesil = _nesil }).UlastiAsync(sira, kayit)).BosYanitAsync();
+    }
+
+    /// <summary>Karşı tarafa ulaştığı söylenenler.</summary>
+    public async Task<(long Sira, Dictionary<string, long> Kayitlar)> KarsidaAsync()
+    {
+        var ulasti = (await (await telefon.AlAsync(0, _nesil)).TamamAsync()).GetProperty("ulasti");
+        return (ulasti.GetProperty("sira").GetInt64(), ulasti.GetProperty("kayitlar").EnumerateArray().ToDictionary(k => Ad(k.Kayit()), k => k.GetProperty("sira").GetInt64()));
     }
 
     public async Task SifirlaAsync() => await telefon.SifirlaAsync(_nesil);
@@ -269,6 +290,7 @@ internal sealed class TelefonModeli(Telefon telefon, SunucuOrtami ortam)
         }
 
         var anahtar = (kayit, Ad(d.Etiket()!));
+        Gordu.Add((kayit, anahtar.Item2, d.Zaman(), d.Veri()!));
         if (!_bekleyen.Contains(anahtar) && !_bekleyenSilme.ContainsKey(kayit))
         {
             _elinde[anahtar] = (d.Zaman(), d.Veri()!);

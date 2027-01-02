@@ -18,6 +18,9 @@ import 'package:mim/features/gorev/data/gorev_saglayicilari.dart';
 import 'package:mim/features/gorev/data/liste_deposu.dart';
 import 'package:mim/features/gorev/domain/bugun_listesi.dart';
 import 'package:mim/features/gorev/domain/gorev.dart';
+import 'package:mim/features/gorev/domain/yapacak.dart';
+import 'package:mim/features/gorev/presentation/gorev_ekrani.dart';
+import 'package:mim/features/gorev/presentation/kim_sayfasi.dart';
 import 'package:mim/features/hatirlatma/presentation/izin_saglayicilari.dart';
 import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
 import 'package:mim/features/hesap/presentation/giris_ekrani.dart';
@@ -59,6 +62,49 @@ const _gorevler = [
   Gorev(kimlik: '3', ad: 'Rapor gönder', tarih: _bugun, liste: _is),
 ];
 
+/// Ortak listede kimin yapacağı belli olan ve olmayan işler.
+const _kimler = [
+  Gorev(
+    kimlik: 'k1',
+    ad: 'Eczaneden ilacı al',
+    tarih: _bugun,
+    saat: GunSaati(18, 0),
+    liste: _ev,
+    kimde: Kimde.ondaUlasmadi,
+  ),
+  Gorev(
+    kimlik: 'k2',
+    ad: 'Market alışverişi',
+    tarih: _bugun,
+    saat: GunSaati(18, 30),
+    liste: _ev,
+    kimde: Kimde.sende,
+  ),
+  Gorev(
+    kimlik: 'k3',
+    ad: 'Kirayı yatır',
+    tarih: Gun(2027, 1, 1),
+    liste: _ev,
+    kimde: Kimde.ondaAldi,
+  ),
+  Gorev(
+    kimlik: 'k4',
+    ad: 'Su filtresini değiştir',
+    tarih: Gun(2027, 1, 15),
+    liste: _ev,
+    kimde: Kimde.onda,
+  ),
+  Gorev(kimlik: 'k5', ad: 'Salonun ampulünü değiştir', liste: _ev),
+  Gorev(
+    kimlik: 'k6',
+    ad: 'Eczaneden ilacı al',
+    tarih: _bugun,
+    saat: GunSaati(18, 0),
+    liste: _ev,
+    kimde: Kimde.sendeVerildi,
+  ),
+];
+
 const _ayse = Birlikte('Ayşe', yeni: false, davetEden: true, adim: 'Sefa');
 
 Widget _ekran(
@@ -92,6 +138,16 @@ Widget _ekran(
           if (g.liste == _ev) g,
       ]),
     ),
+    listeGorevleriSaglayici('kim')
+        .overrideWithValue(AsyncData(_kimler.sublist(0, 5))),
+    listeSaglayici('kim').overrideWithValue(
+      const AsyncData((
+        liste: Liste(kimlik: 'kim', ad: 'Ev', renk: Renk.cam, ortak: true),
+        acik: 5,
+      )),
+    ),
+    for (final g in _kimler)
+      gorevSaglayici(g.kimlik).overrideWithValue(AsyncData(g)),
     uyariSaglayici.overrideWithValue(null),
     yedekUyarisiSaglayici.overrideWithValue(false),
     mikrofonVarSaglayici.overrideWithValue(true),
@@ -241,6 +297,16 @@ Future<void> main() async {
       bilgi: katildi,
       yazi: yazi,
     );
+    await _golden('kim_liste$ek', const ListeEkrani(kimlik: 'kim'), yazi: yazi);
+    await _golden(
+      'kim_verilen$ek',
+      const GorevEkrani(kimlik: 'k1'),
+      yazi: yazi,
+    );
+    await _golden('kim_sana$ek', const GorevEkrani(kimlik: 'k6'), yazi: yazi);
+    await _sayfaGolden('kim_sayfasi$ek', [
+      for (final k in [null, ...Kisi.values]) KimSayfasi(ad: 'Ayşe', secili: k),
+    ], yazi: yazi);
     await _sayfaGolden('birlikte_sayfalari$ek', [
       paylasSayfasi(_isOzeti, kisi: 'Ayşe', paylas: () async {}),
       cikarSayfasi(_evOzeti, cikar: () async => null),

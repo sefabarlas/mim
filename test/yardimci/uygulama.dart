@@ -48,6 +48,7 @@ Future<void> uygulamaKur(
   Size boyut = const Size(390, 844),
   TargetPlatform platform = TargetPlatform.android,
   Brightness parlaklik = Brightness.light,
+  List<Override> ekler = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = boyut;
@@ -59,6 +60,7 @@ Future<void> uygulamaKur(
         saatSaglayici.overrideWithValue(simdi),
         veritabaniSaglayici.overrideWithValue(vt),
         ...telefonla(telefon ?? SahteTelefon()),
+        ...ekler,
       ],
       child: MaterialApp(
         theme: tema.copyWith(platform: platform),

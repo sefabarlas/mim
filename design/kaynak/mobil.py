@@ -59,13 +59,14 @@ c('TaskRing','Görev',120,S_+'["bos","bekliyor","tamam"].map(function(d){return 
 G=[{'ad':'Çamaşırı as','zaman':'Dün','geciken':1},{'ad':'İlacı iç','zaman':'09:00','tekrar':'Her gün','durum':'tamam'},{'ad':'Ayşe’yi ara','zaman':'15:00','durum':'bekliyor'},{'ad':'Rapor gönder','zaman':'Saatsiz','oncelik':'yuksek','etiketler':[{'ad':'iş','renk':'gok'}]},{'ad':'Market','zaman':'','alt':'2/5','etiketler':[{'ad':'ev','renk':'cam'}]}]
 c('TaskItem','Görev',360,S_+KO+'"<div>"+'+j(G)+'.map(M.TaskItem).join("")+"</div>"'+X+E_,"""Listelerdeki görev satırı: zaman solda, ad ortada, halka sağda.
 
-- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `ortak`, `etiketler`.
+- Alanlar: `ad`, `zaman`, `durum`, `geciken`, `tekrar`, `alt` ("2/5"), `oncelik`, `liste`, `ortak`, `kim`, `etiketler`.
 - `ortak` liste adının önüne iki kişi simgesi koyar: görev öbür kişinin telefonunda da görünür. Ekran okuyucu “Ortak” der.
+- `kim`: ortak işte kim yapacağı: “Sende”, “Ayşe”, “Ayşe aldı”, “Ayşe · henüz ulaşmadı”. Belli değilse yazmaz.
 - Halka sağdadır, çünkü tek elle kullanırken başparmak oraya ulaşır.
 - `zaman` verilmezse sütun hiç açılmaz (Gelen kutusu). Saatsiz görevlerin yalnız ilkinde "Saatsiz" yazar, sonrakilerde sütun boş kalır (`zaman: ""`).
 - Uzun zaman iki satıra iner: "Bugün 18:30". Ekran okuyucu satırı zaman, ad, ayrıntı sırasıyla okur.
 - Satır kart değildir ve çizgiyle ayrılmaz. Ad kesilmez, alt satıra iner.
-- Alt bilgi sırası sabittir: tekrar, alt görev, öncelik, liste, etiket. Olmayan bilgi yer tutmaz.
+- Alt bilgi sırası sabittir: tekrar, alt görev, öncelik, liste, kim, etiket. Olmayan bilgi yer tutmaz.
 - Gecikende yalnız zaman `geciken` renginde ve kalındır.
 - Sağa kaydırma tamamlar, sola kaydırma yarına alır. İkisinin de görev ayrıntısında buton karşılığı vardır.""","`GorevSatiri`; kaydırma `Dismissible`, onaysız ve `UndoBar` ile geri alınır.")
 c('FocusTask','Görev',300,S_+KO+'M.FocusTask({durum:"bekliyor",ust:"15:00’te hatırlattı",ad:"Ayşe’yi ara"})'+X+'+'+KO+'M.FocusTask({ust:"Sıradaki, 18:30",ad:"Market alışverişi",alt:"2/5, Ev"})'+X+E_,"""Bugün ekranının başındaki blok: şimdi ilgilenmen gereken tek iş.
@@ -96,7 +97,7 @@ c('QuickAdd','Görev',250,S_+KO+'M.QuickAdd({parcalar:[{mim:"yarın 15’te"}," 
 
 - `parcalar`: düz metin veya `{mim: "yarın 15'te"}`. Tanınan sözcük `zemin-isaret` ile işaretlenir, yani üstüne mim konur.
 - İşarete dokununca tarih kalkar, sözcük görev adında kalır. Çipteki çarpı da aynı işi yapar.
-- `cipler`: anlaşılan bilgi. `secenekler`: henüz verilmeyenler (`zaman`, `liste`, `etiket`, `oncelik`), simge olarak. Bilgi verilince simgenin yerini çip alır. Hiçbiri zorunlu değildir.
+- `cipler`: anlaşılan bilgi. `secenekler`: henüz verilmeyenler (`zaman`, `liste`, `etiket`, `oncelik`; ortak listede `kim` de), simge olarak. Bilgi verilince simgenin yerini çip alır. Hiçbiri zorunlu değildir.
 - Simgelerin adını ekran okuyucu okur; uzun basınca da ad görünür.
 - Klavyenin 8 üstünde, kenarlardan 8 içeride yüzer. Arkadaki ekran `zemin` rengiyle solar, kararmaz.
 - Enter kaydeder ve alanı yeni görev için boş bırakır; aşağı kaydırma kapatır.
