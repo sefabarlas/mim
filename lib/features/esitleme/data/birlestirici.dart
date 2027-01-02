@@ -94,6 +94,7 @@ final class YarimKatilma extends YarimOrtaklik {
     required this.gizli,
     required this.anahtar,
     required this.ad,
+    required this.vazgecildi,
   });
 
   /// Davetin numarası.
@@ -107,6 +108,9 @@ final class YarimKatilma extends YarimOrtaklik {
 
   /// Kişinin yazdığı ad.
   final String ad;
+
+  /// Kişi katılmaktan vazgeçti; katılınmışsa çıkılacak.
+  final bool vazgecildi;
 }
 
 /// Veritabanı ile sunucunun şifreli değerleri arasındaki çevirmen: geleni
@@ -425,6 +429,7 @@ class Birlestirici {
 
   static const _aciliyor = 'aciliyor';
   static const _katiliyor = 'katiliyor';
+  static const _vazgeciliyor = 'vazgeciliyor';
   static const _acilamiyor = 'acilamiyor';
 
   /// İki kişinin ortak alanda yazan adları.
@@ -535,7 +540,7 @@ class Birlestirici {
     final o = await _ortaklik();
     if (o == null) return null;
     if (o.durum == _aciliyor) return YarimAcilis(o.alan!);
-    if (o.durum != _katiliyor) return null;
+    if (o.durum != _katiliyor && o.durum != _vazgeciliyor) return null;
     final gizli = await _sariliyiAc(
       sifreleme,
       'davet',
@@ -552,32 +557,52 @@ class Birlestirici {
       await yarimiBirak();
       return null;
     }
-    return YarimKatilma(o.davet!, gizli: gizli, anahtar: anahtar, ad: o.ad!);
+    return YarimKatilma(
+      o.davet!,
+      gizli: gizli,
+      anahtar: anahtar,
+      ad: o.ad!,
+      vazgecildi: o.durum == _vazgeciliyor,
+    );
   }
+
+  /// Yarım kalan katılmadan vazgeçildi; katılınıp katılınmadığı eşitlenince
+  /// öğrenilir. Katılınmış veya hiç başlanmamışsa bir şey yapmaz.
+  Future<void> katilmaktanVazgec() => _islem(
+    () =>
+        (_vt.update(_vt.ortakliklar)..where((o) => o.durum.equals(_katiliyor)))
+            .write(const OrtakliklarCompanion(durum: Value(_vazgeciliyor))),
+  );
+
+  /// Süren ortaklık [davet] ile mi kuruldu.
+  Future<bool> katildiMi(String davet) async =>
+      (await ortaklik())?.davet == davet;
 
   /// Yarım kalandan iz bırakmaz; kişinin adı durur.
   Future<void> yarimiBirak() => _islem(
     () =>
-        (_vt.update(
-          _vt.ortakliklar,
-        )..where((o) => o.durum.isIn(const [_aciliyor, _katiliyor]))).write(
-          const OrtakliklarCompanion(
-            alan: Value(null),
-            anahtar: Value(null),
-            durum: Value(null),
-            davet: Value(null),
-            davetGizlisi: Value(null),
-          ),
-        ),
+        (_vt.update(_vt.ortakliklar)..where(
+              (o) => o.durum.isIn(const [_aciliyor, _katiliyor, _vazgeciliyor]),
+            ))
+            .write(
+              const OrtakliklarCompanion(
+                alan: Value(null),
+                anahtar: Value(null),
+                durum: Value(null),
+                davet: Value(null),
+                davetGizlisi: Value(null),
+              ),
+            ),
   );
 
-  /// Ortak alan açıldı veya ona katılındı. [davet] yalnız açandadır. [ayrica]
-  /// aynı işlemde çalışır.
+  /// Ortak alan açıldı veya ona katılındı. [davet] yalnız açandadır, katılanda
+  /// [katilinan] davetin numarasıdır. [ayrica] aynı işlemde çalışır.
   Future<void> ortakligiKur(
     Alan alan,
     Uint8List anahtar, {
     required String ad,
     AcikDavet? davet,
+    String? katilinan,
     Future<void> Function()? ayrica,
   }) async {
     final sarili = base64Encode(await _sar('anahtar', alan.id, anahtar));
@@ -589,6 +614,7 @@ class Birlestirici {
         ad: ad,
         alan: alan.id,
         nesil: alan.nesil,
+        davet: katilinan,
         uye: uye,
         // Katılanın karşısında her zaman davet eden vardır.
         karsiUye: davet == null ? '' : null,

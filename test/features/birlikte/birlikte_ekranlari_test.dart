@@ -502,6 +502,14 @@ void main() {
       expect(birlikte.istenenler, hasLength(1));
     });
 
+    testWidgets('hesaptan çıkılmışken de iki telefondan sorar', (tester) async {
+      hesap.goster(const Girilmemis());
+      await sayfa(tester, const Yalniz());
+      expect(find.text('“Ev” iki telefondan da silinsin mi?'), findsOneWidget);
+      await bas(tester, 'Yalnız ortaklıktan çıkar');
+      expect(birlikte.istenenler, ['çıkar l1']);
+    });
+
     testWidgets('katılan yokken iki telefondan söz etmez', (tester) async {
       await sayfa(tester, DavetBekliyor(DateTime(2026, 12, 25, 14, 20)));
       expect(find.text('“Ev” silinsin mi?'), findsOneWidget);

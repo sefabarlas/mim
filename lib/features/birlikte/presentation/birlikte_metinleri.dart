@@ -53,6 +53,7 @@ String? birlikteSorunu(Object hata) => switch (hata) {
   Ulasilamadi(internetYok: true) => 'İnternet yok. Bağlanınca yeniden dene.',
   ZatenBirlikte() =>
     'Birlikte kullanım başka telefonunda başlamış. Birazdan burada da görünür.',
+  Yok() => 'Birlikte kullanım bitmiş. Liste yalnız sende duruyor.',
   AcilamadiHatasi() =>
     'Görevlerini açan anahtar yok. Ayarlar, Hesap içinden bakabilirsin.',
   AlanDolu() => 'Hesabın doldu. Çöpü boşaltırsan yer açılır.',

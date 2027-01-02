@@ -131,7 +131,8 @@ class ListeEkrani extends ConsumerWidget {
       context,
       (_) => ortakSilSayfasi(
         ozet,
-        katilan: bilgi is Birlikte || bilgi is Acilamiyor,
+        // Hesaptan çıkılmışsa ortaklık görünmez ama karşıda sürer.
+        katilan: bilgi is! DavetBekliyor,
         davetBekliyor: bilgi is DavetBekliyor,
         sil: () =>
             hizmet?.listeSil(kimlik) ??

@@ -10,6 +10,7 @@ import 'package:mim/features/esitleme/domain/davet.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/hesap/data/hesap_bilgisi.dart';
 import 'package:mim/features/hesap/data/hesap_saglayicilari.dart';
+import 'package:mim/shared/bilesenler/donen_halka.dart';
 import 'package:mim/shared/bilesenler/ekle_dugmesi.dart';
 import 'package:mim/shared/paylasim.dart';
 import 'package:mim/shared/renk.dart';
@@ -216,6 +217,52 @@ void main() {
     expect(find.text('Bu davet artık geçerli değil'), findsOneWidget);
   });
 
+  group('yanıtı kaybolan katılma', () {
+    Future<void> kaybet(WidgetTester tester) async {
+      birlikte.goster(const Yalniz(adim: 'Ayşe'));
+      await ac(tester);
+      await iste(tester, baglanti);
+      birlikte.is_ = () async => throw const Ulasilamadi();
+      await bas(tester, 'Katıl');
+      expect(find.text('Katılma tamamlanamadı'), findsOneWidget);
+      birlikte
+        ..is_ = (() async {})
+        ..istenenler.clear();
+    }
+
+    testWidgets('arkadan tamamlanınca listeyi açar', (tester) async {
+      await kaybet(tester);
+      await testListeDeposu(vt, () => simdi).listeAc('Ev', Renk.cam);
+      await vt.customStatement('UPDATE liste SET ortak = 1');
+      birlikte.goster(const Birlikte('Sefa', yeni: true, adim: 'Ayşe'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sefa ile birliktesin'), findsOneWidget);
+      expect(find.byType(DavetEkrani), findsNothing);
+      expect(birlikte.istenenler, isEmpty);
+    });
+
+    for (final (ad, kapat) in [
+      ('Şimdi değil', (WidgetTester t) => t.tap(find.text('Şimdi değil'))),
+      ('geri', (WidgetTester t) => t.tap(find.byTooltip('Geri'))),
+    ]) {
+      testWidgets('$ad denince katılmaktan vazgeçer', (tester) async {
+        await kaybet(tester);
+        await kapat(tester);
+        await tester.pumpAndSettle();
+        expect(bugun, findsOneWidget);
+        expect(birlikte.istenenler, ['vazgeç']);
+      });
+    }
+  });
+
+  testWidgets('bilgi okunamazsa halka yerine hata görünür', (tester) async {
+    birlikte.bozul();
+    await ac(tester);
+    await iste(tester, baglanti);
+    expect(find.text('Davet açılamadı'), findsOneWidget);
+    expect(find.byType(DonenHalka), findsNothing);
+  });
+
   group('katılınamaz', () {
     for (final (ad, bilgi, hata, baslik) in [
       (
@@ -233,7 +280,7 @@ void main() {
       (
         'kendi açık daveti varken',
         DavetBekliyor(DateTime(2026, 12, 25)),
-        null,
+        const ZatenBirlikte(),
         'Açık bir davetin var',
       ),
       (

@@ -67,12 +67,37 @@ class _DavetEkraniDurumu extends ConsumerState<DavetEkrani> {
   bool _katiliyor = false;
   bool _bakiliyor = false;
 
+  /// Katılmanın yanıtı gelmedi; sunucuda olmuş olabilir. Ekran böyle kapanırsa
+  /// bundan vazgeçilir.
+  BirlikteHizmeti? _yarim;
+
   @override
   void initState() {
     super.initState();
     ref
       ..listenManual(hesaptaSaglayici, (_, _) => _bak(), fireImmediately: true)
-      ..listenManual(birlikteBilgisiSaglayici, (_, _) => _bak());
+      ..listenManual(birlikteBilgisiSaglayici, (_, b) {
+        // Yarım kalan katılmayı eşitleme tamamlamış.
+        if (_yarim != null && !_katiliyor && b.value is Birlikte) {
+          _yarim = null;
+          _katiliyor = true;
+          return unawaited(_listeyeGit());
+        }
+        _bak();
+      });
+  }
+
+  @override
+  void dispose() {
+    _vazgec();
+    super.dispose();
+  }
+
+  void _vazgec() {
+    final hizmet = _yarim;
+    _yarim = null;
+    if (hizmet == null) return;
+    unawaited(hizmet.katilmaktanVazgec().onError<Object>(hatayiBildir));
   }
 
   /// Girilmiş ve kimseyle birlikte değilse davete bir kez bakar.
@@ -91,9 +116,11 @@ class _DavetEkraniDurumu extends ConsumerState<DavetEkrani> {
     String? neden;
     try {
       onizleme = await hizmet.davetBak(_baglanti!);
-      if (bekleyenVar) engel = _Engel.davetin;
     } on KendiDavetin {
       engel = _Engel.kendi;
+    } on ZatenBirlikte catch (h) {
+      // Açık davet de sunucuda bir ortaklıktır.
+      bekleyenVar ? engel = _Engel.davetin : neden = birlikteSorunu(h);
     } on DavetYok {
       engel = _Engel.gecmiyor;
     } on Ulasilamadi catch (h) {
@@ -117,32 +144,37 @@ class _DavetEkraniDurumu extends ConsumerState<DavetEkrani> {
 
   Future<void> _katil(String ad) async {
     final hizmet = ref.read(birlikteSaglayici)!;
-    final yollar = GoRouter.of(context);
     setState(() => _katiliyor = true);
     String? neden;
     _Engel? engel;
-    String? liste;
     var oldu = false;
     await birlikteYap(ref, () async {
       try {
         await hizmet.katil(_baglanti!, ad: ad);
         oldu = true;
+        _yarim = null;
         // Liste bulunana kadar düğme yeniden basılamaz.
-        liste = await _ortakListe();
+        if (mounted) await _listeyeGit();
       } on DavetYok {
         engel = _Engel.gecmiyor;
       } on KendiDavetin {
         engel = _Engel.kendi;
       }
     }, olmadi: (n) => neden = n);
+    if (oldu) return;
+    _yarim = neden == null ? null : hizmet;
+    if (!mounted) return _vazgec();
+    setState(() {
+      _katiliyor = false;
+      _engel = engel;
+      _neden = neden;
+    });
+  }
+
+  Future<void> _listeyeGit() async {
+    final yollar = GoRouter.of(context);
+    final liste = await _ortakListe();
     if (!mounted) return;
-    if (!oldu) {
-      return setState(() {
-        _katiliyor = false;
-        _engel = engel;
-        _neden = neden;
-      });
-    }
     yollar.go('/');
     unawaited(yollar.push(liste == null ? '/birlikte' : '/liste/$liste'));
   }
@@ -157,8 +189,10 @@ class _DavetEkraniDurumu extends ConsumerState<DavetEkrani> {
 
   @override
   Widget build(BuildContext context) {
-    final hesap = ref.watch(hesapBilgisiSaglayici).value;
-    final bilgi = ref.watch(birlikteBilgisiSaglayici).value;
+    final hesapOkumasi = ref.watch(hesapBilgisiSaglayici);
+    final bilgiOkumasi = ref.watch(birlikteBilgisiSaglayici);
+    final hesap = hesapOkumasi.value;
+    final bilgi = bilgiOkumasi.value;
     final hesapta = ref.watch(hesaptaSaglayici);
     final engel = _engel;
     if (engel == _Engel.gecmiyor) {
@@ -206,6 +240,12 @@ class _DavetEkraniDurumu extends ConsumerState<DavetEkrani> {
       );
     }
     if (_neden case final neden?) return _dur('Davet açılamadı', neden);
+    if (!_bakiliyor && (hesapOkumasi.hasError || bilgiOkumasi.hasError)) {
+      return _dur(
+        'Davet açılamadı',
+        'Mim’i kapatıp aç, sonra bağlantıya yeniden dokun.',
+      );
+    }
     return Scaffold(
       body: SafeArea(
         child: Column(

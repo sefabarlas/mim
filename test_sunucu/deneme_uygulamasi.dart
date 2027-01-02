@@ -26,18 +26,24 @@ import 'package:mim/features/yazma/domain/cozum.dart';
 ///
 /// `flutter run -t test_sunucu/deneme_uygulamasi.dart`; Android'de önce
 /// `adb reverse tcp:5480 tcp:5480`. `--dart-define=MIM_DENEME_GOREV=1000` boş
-/// telefona o kadar görev yazar.
+/// telefona o kadar görev yazar; `MIM_DENEME_KIM` başka bir kişiyle girer.
 const _sunucu = String.fromEnvironment(
   'MIM_DENEME_SUNUCU',
   defaultValue: 'http://localhost:5480',
 );
 const _gorev = int.fromEnvironment('MIM_DENEME_GOREV');
+const _kim = String.fromEnvironment('MIM_DENEME_KIM', defaultValue: 'deneme');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final adres = Uri.parse(_sunucu);
   final kap = ProviderContainer(
     overrides: [
+      // Davet bağlantısının adresi.
+      hesapAyariSaglayici.overrideWithValue((
+        sunucu: adres,
+        google: (sunucu: 'deneme', iphone: null),
+      )),
       hesapSaglayici.overrideWith(
         (ref) => Hesap(
           ref.watch(veritabaniSaglayici),
@@ -130,10 +136,10 @@ class _DenemeKimligi implements Kimlik {
         'GET',
         _adres.replace(
           path: '/deneme/belge',
-          queryParameters: {'kim': 'deneme', 'sayi': sayi},
+          queryParameters: {'kim': _kim, 'sayi': sayi},
         ),
       );
-      return GoogleGirisi(belge: belge, hesap: 'deneme');
+      return GoogleGirisi(belge: belge, hesap: _kim);
     } on IOException {
       throw const KimlikHatasi();
     }
@@ -160,7 +166,7 @@ class _DenemeDolabi implements Dolap {
 
   Uri _yol([String? ad]) => _adres.replace(
     path: '/deneme/dolap',
-    queryParameters: ad == null ? null : {'ad': ad},
+    queryParameters: ad == null ? null : {'ad': '$_kim/$ad'},
   );
 
   Future<String> _yap(String yontem, Uri adres, [String? govde]) async {
@@ -173,7 +179,10 @@ class _DenemeDolabi implements Dolap {
 
   Future<List<Map<String, Object?>>> _hepsi() async =>
       (jsonDecode(await _yap('GET', _yol())) as List)
-          .cast<Map<String, Object?>>();
+          .cast<Map<String, Object?>>()
+          .where((d) => (d['ad']! as String).startsWith('$_kim/'))
+          .map((d) => {...d, 'ad': (d['ad']! as String).split('/').last})
+          .toList();
 
   @override
   Future<List<DolapDosyasi>> listele() async => [

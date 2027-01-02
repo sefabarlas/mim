@@ -30,7 +30,8 @@ void main() {
   /// Dosyalar telefonlar arasında taşınabilir.
   late SahteYedekKlasoru klasor;
 
-  void ilerle() => simdi = simdi.add(const Duration(minutes: 1));
+  void ilerle([Duration sure = const Duration(minutes: 1)]) =>
+      simdi = simdi.add(sure);
 
   HesapTelefonu telefon(int tohum, String hesap) {
     final t = HesapTelefonu(
@@ -48,7 +49,10 @@ void main() {
     klasor,
     simdi: () => simdi,
     surum: '0.10.0',
-    onceEsitle: () async => await t.hesap.esitle() is Bitti,
+    // Girilmemişse beklenecek bir şey yoktur; uygulamada da öyledir.
+    onceEsitle: () async =>
+        await t.hesap.izle().first is! Girilmis ||
+        await t.hesap.esitle() is Bitti,
     yuklendi: () async {},
   );
 
@@ -329,6 +333,7 @@ void main() {
       await hazirla();
       await y.gorevler.guncelle(sut, ad: 'iki süt');
       await y.hesap.esitle();
+      ilerle();
       final yeni = telefon(4, 'sefa@ornek.test');
       await yukle(yeni);
       await gir(yeni);
@@ -337,6 +342,46 @@ void main() {
       expect(await yeni.isler(), [('iki süt', true, 'Ev')]);
       await durulsun();
       expect(await s1.isler(), [('iki süt', true, 'Ev')]);
+    });
+
+    test('girmeden önce yapılan düzenleme ortaktakine eklenir', () async {
+      await hazirla();
+      await y.gorevler.guncelle(sut, ad: 'iki süt');
+      await y.hesap.esitle();
+      ilerle();
+      final yeni = telefon(4, 'sefa@ornek.test');
+      await yukle(yeni);
+      await yeni.gorevler.guncelle(sut, not: 'soğuk');
+      ilerle();
+      await gir(yeni);
+      await durulsun();
+      for (final t in [yeni, s1, y]) {
+        final g = (await t.gorevler.hepsi().first).single;
+        expect((g.ad, g.not), ('iki süt', 'soğuk'));
+      }
+    });
+
+    test('ortakta silinmişse girince de yedekten gelen durur', () async {
+      await hazirla();
+      await y.birlikte.listeSil(ev);
+      await esitle([y, s1, s2]);
+      // İşin yeni kimliği kişiseldedir; iki kişi de onu siler.
+      for (final t in [s1, y]) {
+        await t.hesap.esitle();
+        final k = (await t.gorevler.hepsi().first).single.kimlik;
+        await t.gorevler.sil(k);
+        await t.cop.bosalt([k]);
+        await t.hesap.esitle();
+      }
+      ilerle();
+      final yeni = telefon(4, 'sefa@ornek.test');
+      await yukle(yeni);
+      await gir(yeni);
+      await esitle([yeni]);
+      await durulsun();
+      await kisisel(yeni);
+      await kisisel(s1);
+      expect(await y.isler(), isEmpty);
     });
 
     test('ortaklık bittiyse kişisel kopyanın üstüne gelir', () async {

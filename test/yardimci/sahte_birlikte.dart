@@ -36,6 +36,14 @@ class SahteBirlikte implements BirlikteHizmeti {
     _akis.add(b);
   }
 
+  /// Bilgi artık okunamıyor.
+  void bozul() {
+    _bozuk = true;
+    _akis.addError(StateError('bozuk'));
+  }
+
+  bool _bozuk = false;
+
   Future<T> _yap<T>(String ne, T sonuc) async {
     istenenler.add(ne);
     await is_();
@@ -45,8 +53,8 @@ class SahteBirlikte implements BirlikteHizmeti {
 
   @override
   Stream<BirlikteBilgisi> izle() => Stream.multi((d) {
-    d.add(_bilgi);
-    final dinlenen = _akis.stream.listen(d.add);
+    _bozuk ? d.addError(StateError('bozuk')) : d.add(_bilgi);
+    final dinlenen = _akis.stream.listen(d.add, onError: d.addError);
     d.onCancel = dinlenen.cancel;
   });
 
@@ -70,6 +78,9 @@ class SahteBirlikte implements BirlikteHizmeti {
   @override
   Future<void> katil(DavetBaglantisi baglanti, {required String ad}) =>
       _yap('katıl $ad', null);
+
+  @override
+  Future<void> katilmaktanVazgec() => _yap('vazgeç', null);
 
   @override
   Future<void> paylas(String liste) => _yap('paylaş $liste', null);

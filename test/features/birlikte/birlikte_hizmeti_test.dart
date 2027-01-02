@@ -152,6 +152,29 @@ void main() {
       },
     );
 
+    test(
+      'katılanın ilk değişikliği davet edene tek eşitlemede gelir',
+      () async {
+        final ev = await liste(s1, 'Ev', ['süt', 'kira']);
+        final baglanti = await s1.birlikte.davetEt(ev, ad: 'Sefa');
+        ilerle();
+        await y.birlikte.katil(oku(baglanti), ad: 'Ayşe');
+        // Katıldığını öğrenmeden önce ve öğrendikten sonra.
+        for (final ad in ['süt', 'kira']) {
+          final g = (await y.vt.select(y.vt.gorevler).get()).firstWhere(
+            (g) => g.ad == ad,
+          );
+          await y.gorevler.tamamla(g.kimlik);
+          await y.hesap.esitle();
+          await s1.hesap.esitle();
+          final k = await (s1.vt.select(
+            s1.vt.gorevler,
+          )..where((t) => t.kimlik.equals(g.kimlik))).getSingle();
+          expect(k.tamamlanma, isNotNull, reason: ad);
+        }
+      },
+    );
+
     test('gönderilemezse liste kişisel kalır', () async {
       final ev = await liste(s1, 'Ev', ['süt']);
       s1.internet(var_: false);
@@ -228,6 +251,63 @@ void main() {
       expect(await y.isler(), [('süt', true, 'Ev')]);
       await esitle([s1]);
       expect(await s1.birlikteBilgisi(), birlikte('Ayşe', yeni: true));
+    });
+
+    group('yanıtı kaybolan katılma', () {
+      late DavetBaglantisi b;
+      setUp(() async {
+        final ev = await liste(s1, 'Ev', ['süt']);
+        b = oku(await s1.birlikte.davetEt(ev, ad: 'Sefa'));
+        y.baglantilar.last.kaybolacakYanit = 1;
+        await expectLater(
+          y.birlikte.katil(b, ad: 'Ayşe'),
+          throwsA(isA<Ulasilamadi>()),
+        );
+      });
+
+      test('yeniden Katıl denince olmuş sayılır', () async {
+        await y.birlikte.katil(b, ad: 'Ayşe');
+        expect(await y.isler(), [('süt', true, 'Ev')]);
+      });
+
+      test('arada eşitleme tamamladıysa da olmuş sayılır', () async {
+        await esitle([y]);
+        await y.birlikte.katil(b, ad: 'Ayşe');
+        expect(await y.isler(), [('süt', true, 'Ev')]);
+      });
+
+      test('vazgeçilirse çıkılır, arkadan katılınmaz', () async {
+        y.internet(var_: false);
+        await y.birlikte.katilmaktanVazgec();
+        y.internet(var_: true);
+        await esitle([y, y, s1]);
+        expect(await y.isler(), isEmpty);
+        expect(await y.birlikteBilgisi(), yalniz());
+        expect(sunucu.ortakAlanlar, isEmpty);
+        await kisiselKaldi(s1);
+      });
+    });
+
+    test('ulaşmamış katılmadan vazgeçince davet durur', () async {
+      final ev = await liste(s1, 'Ev', ['süt']);
+      final b = oku(await s1.birlikte.davetEt(ev, ad: 'Sefa'));
+      // Önizleme gelir, katılma isteği gidemez.
+      y.baglantilar.last.kalanIstek = 2;
+      await expectLater(
+        y.birlikte.katil(b, ad: 'Ayşe'),
+        throwsA(isA<Ulasilamadi>()),
+      );
+      y.baglantilar.last.kalanIstek = null;
+      await y.birlikte.katilmaktanVazgec();
+      await esitle([y, s1]);
+      expect(await y.birlikteBilgisi(), yalniz());
+      expect(await s1.birlikteBilgisi(), isA<DavetBekliyor>());
+      await y.birlikte.katil(b, ad: 'Ayşe');
+      expect(await y.isler(), [('süt', true, 'Ev')]);
+      // Katılmış olan vazgeçemez; o bırakır.
+      await y.birlikte.katilmaktanVazgec();
+      await esitle([y, s1]);
+      expect(await s1.birlikteBilgisi(), isA<Birlikte>());
     });
 
     test('yarım katılmanın daveti artık geçmiyorsa iz kalmaz', () async {
@@ -314,6 +394,27 @@ void main() {
   });
 
   group('ortak listeler', () {
+    test('artık alan silinirken biri katıldıysa dokunulmaz', () async {
+      final ev = await liste(s1, 'Ev', ['süt']);
+      final b = oku(await s1.birlikte.davetEt(ev, ad: 'Sefa'));
+      final yol = await liste(s2, 'Yol');
+      // s2 eşitlendikten sonra, kişinin alanlarını sorarken Ayşe katılır.
+      await s2.hesap.esitle();
+      await s2.vt.delete(s2.vt.ortakliklar).go();
+      await s2.vt.delete(s2.vt.ortaklikKayitlari).go();
+      s2.baglantilar.last.benden = () async {
+        s2.baglantilar.last.benden = null;
+        await y.birlikte.katil(b, ad: 'Ayşe');
+      };
+      await expectLater(
+        s2.birlikte.davetEt(yol, ad: 'Sefa'),
+        throwsA(isA<ZatenBirlikte>()),
+      );
+      expect(sunucu.ortakAlanlar, hasLength(1));
+      await esitle([y]);
+      expect(await y.isler(), [('süt', true, 'Ev')]);
+    });
+
     test('ikinci liste paylaşılır, kişisel olan karşıya geçmez', () async {
       await birlikteOl();
       final yol = await liste(s2, 'Yol', ['bilet']);
@@ -326,7 +427,7 @@ void main() {
 
     test('ortaklık yokken paylaşılmaz', () async {
       final ev = await liste(s1, 'Ev', ['süt']);
-      await s1.birlikte.paylas(ev);
+      await expectLater(s1.birlikte.paylas(ev), throwsA(isA<Yok>()));
       await kisiselKaldi(s1);
     });
 
@@ -413,6 +514,22 @@ void main() {
       expect(sunucu.ortakAlanlar, hasLength(1));
     });
 
+    for (final hata in const [AlanDolu(), CokBuyuk(), GecersizIstek()]) {
+      test('ortak alana yazılamasa da bırakılır: $hata', () async {
+        final ev = await birlikteOl();
+        final ortak = sunucu.ortakAlanlar.single;
+        await s1.gorevler.ekle(Cozum(ad: 'un', liste: ev));
+        s1.baglantilar.last.alanHatasi = (ne, alan) =>
+            ne == 'yaz' && alan == ortak ? hata : null;
+        await s1.birlikte.birak();
+        expect(sunucu.ortakAlanlar, isEmpty);
+        expect(await s1.birlikteBilgisi(), yalniz());
+        expect(await s1.isler(), [('süt', false, 'Ev'), ('un', false, 'Ev')]);
+        await esitle([y]);
+        await kisiselKaldi(y);
+      });
+    }
+
     test('karar gidemeden koparsa vazgeçilir', () async {
       await birlikteOl();
       await s1.hesap.esitle();
@@ -482,6 +599,36 @@ void main() {
       await gir(s1);
       expect(await s1.isler(), [('süt', true, 'Ev')]);
       expect(await s1.birlikteBilgisi(), isA<Birlikte>());
+    });
+
+    test('karşıdaki bırakmışken çıkıp silmek listeyi götürmez', () async {
+      await s2.hesap.cik(sil: false);
+      await birlikteOl();
+      await y.birlikte.birak();
+      await s1.hesap.cik(sil: true);
+      await gir(s1);
+      await kisiselKaldi(s1);
+    });
+
+    test('ortak alan sorulamazken çıkıp silmek önce uyarır', () async {
+      await birlikteOl();
+      await y.birlikte.birak();
+      s1.internet(var_: false);
+      late int bekleyen;
+      await expectLater(
+        s1.hesap.cik(sil: true),
+        throwsA(
+          isA<GonderilmemisVar>().having(
+            (h) => bekleyen = h.bekleyen,
+            'bekleyen',
+            greaterThan(0),
+          ),
+        ),
+      );
+      expect(await s1.listeAdlari(), [('Ev', true)]);
+      // Bilerek silen silebilir.
+      await s1.hesap.cik(sil: true, bekleyen: bekleyen);
+      expect(await s1.isler(), isEmpty);
     });
 
     test('başka hesaba girince ortak işler kişisel olur', () async {

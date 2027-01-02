@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:mim/features/birlikte/domain/birlikte_bilgisi.dart';
 import 'package:mim/features/esitleme/data/birlestirici.dart';
+import 'package:mim/features/esitleme/data/esitleyici.dart';
 import 'package:mim/features/esitleme/data/sunucu.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
 import 'package:mim/features/esitleme/domain/davet.dart';
@@ -193,10 +194,12 @@ class BirlikteHizmeti {
     }
   }
 
-  /// Davete katılır; ortak listeler gelir.
+  /// Davete katılır; ortak listeler gelir. Yanıtı kaybolmuş katılma
+  /// tamamlandıysa yeniden istemek de olmuş sayılır.
   Future<void> katil(DavetBaglantisi baglanti, {required String ad}) =>
       _hesap.ortaklikta((h) async {
         await _esitle(h);
+        if (await h.birlestirici.katildiMi(baglanti.no)) return;
         await h.esitleyici.arada(() async {
           if (await h.birlestirici.ortaklik() != null) {
             throw const ZatenBirlikte();
@@ -217,12 +220,19 @@ class BirlikteHizmeti {
         await h.esitleyici.esitle();
       });
 
+  /// Yanıtı kaybolan katılmadan vazgeçer; internet gerekmez. Sunucuda
+  /// katılınmışsa sonraki eşitlemede çıkılır. Katılma bittiyse dokunmaz.
+  Future<void> katilmaktanVazgec() =>
+      _hesap.ortaklikta((h) => h.birlestirici.katilmaktanVazgec());
+
   // --- Ortak listeler ---
 
-  /// Ortaklık sürüyorsa [liste]yi de ortak yapar; internet gerekmez.
+  /// [liste]yi de ortak yapar; internet gerekmez. Ortaklık bu arada bittiyse
+  /// [Yok] atar.
   Future<void> paylas(String liste) async {
     final o = await _vt.select(_vt.ortakliklar).getSingleOrNull();
-    if (o?.nesil != null) await _listeler.ortakYap(liste);
+    if (o?.nesil == null) throw const Yok();
+    await _listeler.ortakYap(liste);
   }
 
   /// [liste]yi ortaklıktan çıkarır: iki kişide de kendi kopyası kalır. Yeni
@@ -249,9 +259,14 @@ class BirlikteHizmeti {
   // --- Bırakma ---
 
   /// Birlikte kullanmayı bırakır. Ortak listeler iki kişide de kişisel olarak
-  /// kalır, sunucudaki kopya silinir.
+  /// kalır, sunucudaki kopya silinir. Ortak alanın yazılanı almaması bırakmaya
+  /// engel değildir.
   Future<void> birak() => _hesap.ortaklikta((h) async {
-    await _esitle(h);
+    try {
+      await _esitle(h);
+    } on SunucuHatasi catch (hata) {
+      if (!Esitleyici.yazilamadi(hata)) rethrow;
+    }
     if (await h.birlestirici.ortaklik() == null) return;
     await h.birlestirici.birakmayaHazirla();
     try {
@@ -274,11 +289,7 @@ class BirlikteHizmeti {
   /// Eşitler; olmadıysa nedenini atar.
   static Future<void> _esitle(AcikHesap h) async {
     final son = await h.esitleyici.esitle();
-    if (son is Bitti) return;
-    throw switch (h.esitleyici.etkinlik.value) {
-      Ulasamadi(:final internetYok) => Ulasilamadi(internetYok: internetYok),
-      _ => const Ulasilamadi(),
-    };
+    if (son is! Bitti) throw h.esitleyici.hata ?? const Ulasilamadi();
   }
 
   /// [is_], kişinin bitmiş veya yarım kalmış ortak alanı yüzünden olmazsa onu
@@ -304,10 +315,16 @@ class BirlikteHizmeti {
   /// dokunmaz, `false` döner: başka telefon az önce katılmış olabilir.
   static Future<bool> _artiklariSil(AcikHesap h) async {
     for (final (:alan, :uye) in (await h.sunucu.ben()).ortaklar) {
-      if (uye > 1 && !await h.birlestirici.ortaklikBittiMi(alan.id)) {
+      if (await h.birlestirici.ortaklikBittiMi(alan.id)) {
+        await h.sunucu.alanSil(alan.id);
+        continue;
+      }
+      if (uye > 1) return false;
+      try {
+        await h.sunucu.davetIptal(alan.id);
+      } on Katildi {
         return false;
       }
-      await h.sunucu.alanSil(alan.id);
     }
     return true;
   }

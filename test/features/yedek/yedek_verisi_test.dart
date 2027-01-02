@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/ayarlar/domain/tercihler.dart';
+import 'package:mim/features/esitleme/domain/deger.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
 import 'package:mim/features/yazma/domain/cozum.dart';
 import 'package:mim/features/yedek/data/yedek_verisi.dart';
@@ -478,10 +479,26 @@ void main() {
           'alt_gorev a-1 ad',
           'alt_gorev a-1 sira',
         });
-        expect(
-          {for (final d in await vt.select(vt.degisiklikler).get()) d.zaman},
-          {an.millisecondsSinceEpoch},
-        );
+        // Ortak kayıt, girilecek hesapta hâlâ ortak olabilir; yedek oradaki
+        // değişikliklerden eski sayılır.
+        final ortak = {
+          for (final tablo in ['liste', 'gorev'])
+            for (final s in veri[tablo]!)
+              if (s['ortak'] == 1) s['kimlik'],
+        };
+        expect(ortak, isNotEmpty);
+        final altlar = {
+          for (final a in veri['alt_gorev']!) a['kimlik']: a['gorev'],
+        };
+        for (final d in await vt.select(vt.degisiklikler).get()) {
+          expect(
+            d.zaman,
+            ortak.contains(altlar[d.kayit] ?? d.kayit)
+                ? olusmaAni(d.kayit)
+                : an.millisecondsSinceEpoch,
+            reason: '${d.kayit} ${d.alan}',
+          );
+        }
       },
     );
 

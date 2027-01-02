@@ -57,6 +57,8 @@ Tasarımda yazmayan veya onu netleştiren seçimler. Ürün sahibi 1 Ocak 2027�
 | Davet et, Katıl, Bırak | Sunucu yanıt vermiyor | “Mim’in sunucusuna ulaşılamadı. Biraz sonra yeniden dene.” |
 | Katıl, Bırak | İnternet yok | “Katılma tamamlanamadı” veya “Bırakılamadı” · “İnternet yok. Bağlanınca yeniden dene.” |
 | Davet bağlantısı | Kendi davetin | “Bu davet senin” · “Bağlantıyı birlikte kullanacağın kişi açmalı.” |
+| | Açık davetin varken | “Açık bir davetin var” · “Bu davete katılmak için önce kendi davetini iptal et.” |
+| | Hesap bilgisi okunamadı | “Davet açılamadı” · “Mim’i kapatıp aç, sonra bağlantıya yeniden dokun.” |
 | | Zaten birlikte | “Zaten Ayşe ile birliktesin” · “Mim’de birlikte kullanım tek kişiyledir. Bu davete katılmak için önce onu bırakman gerekir.” |
 | | Kendi açık davetin var | “Açık bir davetin var” · “Bu davete katılmak için önce kendi davetini iptal et.” |
 | | İnternet yok | “Davet açılamadı” · “İnternet yok. Bağlanınca bağlantıya yeniden dokun.” |

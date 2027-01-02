@@ -102,8 +102,14 @@ class Tasima {
           hazir: _,
         )) {
           // Paylaşılmış, sonra ortakta silinmiş veya kişisele alınmış. Yalnız
-          // ondan sonra yedekten geri gelen durur: bütün alanları yenidir.
+          // ondan sonra yedekten geri gelen durur: bütün alanları yenidir veya
+          // kişiselde yeniden açılmıştır.
           if (_enEski(_kb.izleri(k)) > zaman) continue;
+          if (_kb.isaret(k)
+              case (silindi: false, zaman: final acilma, bekliyor: _, hazir: _)
+              when acilma > zaman) {
+            continue;
+          }
           _sil(_kb, k);
         }
       }

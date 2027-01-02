@@ -88,6 +88,10 @@ class Esitleyici {
   /// Şu an ne yapıldığı.
   ValueListenable<Etkinlik> get etkinlik => _etkinlik;
 
+  /// Son eşitlemeyi durduran hata; bittiyse `null`.
+  SunucuHatasi? get hata => _hata;
+  SunucuHatasi? _hata;
+
   /// Eşitler. Süren varsa o bitince bir kez daha çalışır: istek, süren
   /// eşitlemenin okuduğundan sonra yazılmış bir değişiklik için olabilir.
   Future<EsitlemeSonu> esitle() {
@@ -122,6 +126,7 @@ class Esitleyici {
     if (_bekleme.kalan(_simdi()) case final kalan?) {
       return Olmadi(bekle: kalan);
     }
+    _hata = null;
     try {
       _etkinlik.value = const Aliyor();
       await _esitle(dolu: HesapDurumu.oku(h.durum) == HesapDurumu.dolu);
@@ -137,11 +142,14 @@ class Esitleyici {
       return await _dur(HesapDurumu.cikarildi);
     } on AnahtarFarkli {
       return await _dur(HesapDurumu.acilamadi);
-    } on Guncelle {
+    } on Guncelle catch (h) {
+      _hata = h;
       return await _dur(HesapDurumu.guncelle);
-    } on AlanDolu {
+    } on AlanDolu catch (h) {
+      _hata = h;
       return await _dur(HesapDurumu.dolu);
     } on SunucuHatasi catch (h) {
+      _hata = h;
       if (h case Yavasla(:final sure)) _bekleme.baslat(_simdi(), sure);
       _etkinlik.value = Ulasamadi(
         internetYok: h is Ulasilamadi && h.internetYok,
@@ -198,9 +206,9 @@ class Esitleyici {
   static bool _telefonun(SunucuHatasi h) =>
       h is GirisGerekli || h is Guncelle || h is Yavasla;
 
-  /// Yanıtı gelmeden kesilmiş açmayı siler, katılmayı tamamlar. Yalnız
-  /// [arada] içinden çağrılır. Davet artık geçmiyorsa iz bırakmaz; hatayı yine
-  /// atar.
+  /// Yanıtı gelmeden kesilmiş açmayı siler, katılmayı tamamlar; katılmaktan
+  /// vazgeçilmişse onu geri alır. Yalnız [arada] içinden çağrılır. Davet artık
+  /// geçmiyorsa iz bırakmaz; hatayı yine atar.
   Future<void> yarimiTamamla() async {
     switch (await _birlestirici.yarimKalan()) {
       case null:
@@ -210,9 +218,15 @@ class Esitleyici {
         await _birlestirici.yarimiBirak();
       case final YarimKatilma k:
         final gizli = await DavetGizlisi.kur(k.gizli);
+        if (k.vazgecildi) return await _katilmayiGeriAl(k.davet, gizli.kanit);
         try {
           final alan = await _sunucu.davetKatil(k.davet, kanit: gizli.kanit);
-          await _birlestirici.ortakligiKur(alan, k.anahtar, ad: k.ad);
+          await _birlestirici.ortakligiKur(
+            alan,
+            k.anahtar,
+            ad: k.ad,
+            katilinan: k.davet,
+          );
         } on SunucuHatasi catch (h) {
           if (h is DavetYok ||
               h is KendiDavetin ||
@@ -225,10 +239,31 @@ class Esitleyici {
     }
   }
 
+  /// Davet hâlâ açıksa katılma sunucuya ulaşmamıştır. Açık değilse ya bu kişi
+  /// katılmıştır, ki sunucu ona ortak alanı yine verir, ya da davet bitmiştir.
+  Future<void> _katilmayiGeriAl(String davet, Uint8List kanit) async {
+    try {
+      await _sunucu.davetBak(davet, kanit: kanit);
+    } on DavetYok {
+      try {
+        final alan = await _sunucu.davetKatil(davet, kanit: kanit);
+        await _sunucu.alanSil(alan.id);
+      } on DavetYok {
+        // Katılınmamış.
+      }
+    } on KendiDavetin {
+      // Katılınmamış.
+    } on ZatenBirlikte {
+      // Kişi başka telefonunda başkasıyla birlikte.
+    }
+    await _birlestirici.yarimiBirak();
+  }
+
   /// Kişi bırakmaya karar verdiyse ortak alanı siler; karar hesaba ve son
-  /// değişiklikler karşıya gittikten sonra. Silindiyse `true`.
+  /// değişiklikler karşıya gittikten sonra. Ortak alana artık yazılamıyorsa
+  /// beklenmez: gönderilemeyen kişide kalır. Silindiyse `true`.
   Future<bool> _birakilaniSil(_Alan ortak) async {
-    if (ortak.hata != null) return false;
+    if (ortak.hata case final h? when !yazilamadi(h)) return false;
     final alan = await _birlestirici.birakilanAlan();
     if (alan == null) return false;
     await _sunucu.alanSil(alan);
@@ -268,16 +303,15 @@ class Esitleyici {
       case Yok() when ortakta:
         await _ortaklikSoruldu(a);
       case _ when ortakta:
-        _durdur(
-          a,
-          hata,
-          yalnizYazma:
-              hata is CokBuyuk || hata is AlanDolu || hata is GecersizIstek,
-        );
+        _durdur(a, hata, yalnizYazma: yazilamadi(hata));
       case _:
         throw hata;
     }
   }
+
+  /// Alan okunuyor ama yazılanı almıyor.
+  static bool yazilamadi(SunucuHatasi h) =>
+      h is CokBuyuk || h is AlanDolu || h is GecersizIstek;
 
   void _durdur(_Alan a, SunucuHatasi hata, {bool yalnizYazma = false}) => a
     ..okunmaz = a.okunmaz || !yalnizYazma
@@ -342,6 +376,7 @@ class Esitleyici {
     }
     if (ortak.bitti) {
       ortak.sifirla();
+      _gonderme[Yer.ortak] = Bekleme();
       // Yenisi varsa oraya geçen işler ancak o okununca bilinir.
       await _birlestirici.isle(
         kisisel: adaylar.isEmpty ? k : await _birlestirici.okunmus(),

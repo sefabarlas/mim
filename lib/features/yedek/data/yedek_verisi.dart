@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:mim/features/ayarlar/data/ayar_deposu.dart';
 import 'package:mim/features/esitleme/domain/alanlar.dart';
+import 'package:mim/features/esitleme/domain/deger.dart';
 import 'package:mim/features/gorev/data/degisiklik.dart';
 import 'package:mim/features/gorev/data/depo.dart';
 import 'package:mim/features/gorev/data/veritabani.dart';
@@ -83,7 +84,7 @@ Future<void> yedekVerisiYaz(
             ))
             .go();
       }
-      final yeni = await ortagaDokunmadan(vt, eski, veri);
+      final (:yeni, :ortaktan) = await ortagaDokunmadan(vt, eski, veri);
       await _yaz(vt, yeni);
       final duran = {for (final g in yeni['gorev']!) g['kimlik']};
       await vt.batch(
@@ -98,6 +99,7 @@ Future<void> yedekVerisiYaz(
         await yedekVerisiOku(vt),
         an,
         butun: butun,
+        ortaktan: ortaktan,
       );
     });
   } on YedekHatasi {
@@ -181,14 +183,20 @@ Future<void> _denetle(
 }
 
 /// Yüklemenin değiştirdiği alanları `degisiklik` tablosunda işaretler;
-/// eşitleme yüklemeyi de böyle görür.
+/// eşitleme yüklemeyi de böyle görür. [ortaktan] gelen kayıt açıldığı andan
+/// beri öyledir: ortakta hâlâ duruyorsa, iki kişinin oradaki değişiklikleri
+/// yedeğin üstüne gelir.
 Future<void> _degisiklikleriYaz(
   Veritabani vt,
   YedekVerisi eski,
   YedekVerisi yeni,
   DateTime an, {
   required bool butun,
+  required Set<String> ortaktan,
 }) async {
+  DateTime degisme(String kayit) => ortaktan.contains(kayit)
+      ? DateTime.fromMillisecondsSinceEpoch(olusmaAni(kayit))
+      : an;
   final silinen = <(String, String)>[];
   final degisen = <(String, String), Set<String>>{};
   final ortaklar = {
@@ -242,7 +250,7 @@ Future<void> _degisiklikleriYaz(
     }
     for (final MapEntry(key: (tur, kayit), value: sutunlar)
         in degisen.entries) {
-      b.degisti(Yer.kisisel, tur, kayit, sutunlar, an);
+      b.degisti(Yer.kisisel, tur, kayit, sutunlar, degisme(kayit));
       // Hesaba ulaştığı bilinmeyen kaydı, sonradan öğrenilen silme götürmez.
       if (butun) {
         b.customStatement(

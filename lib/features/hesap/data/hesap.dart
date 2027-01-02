@@ -410,20 +410,36 @@ class Hesap {
   });
 
   /// Hesaptaki kopya bu arada yenilenmişse telefondakiler orada olmayabilir;
-  /// hepsi gönderilmemiş sayılır. İnternet yoksa en son bilinene güvenilir.
+  /// hepsi gönderilmemiş sayılır. İnternet yoksa kişisel işlerde en son
+  /// bilinene güvenilir. Ortak listelere güvenilmez: karşıdaki bıraktıysa
+  /// sunucudaki kopya silinmiştir, kişininki yalnız burada kalmış olabilir.
   Future<void> _hesapDuruyor(_Oturum oturum) async {
     if (await _durum() == HesapDurumu.cikarildi) throw const GirisGerekli();
+    final b = oturum.birlestirici;
+    final o = await b?.ortaklik();
     try {
-      final alan = (await _sunucuda(oturum, (s) => s.ben())).alan;
+      final ben = await _sunucuda(oturum, (s) => s.ben());
       final h = await _satir();
-      if (h != null && (alan.nesil != h.nesil || alan.son < h.sira)) {
-        await oturum.birlestirici?.hepsiBeklesin();
+      if (h != null && (ben.alan.nesil != h.nesil || ben.alan.son < h.sira)) {
+        await b?.hepsiBeklesin();
       }
+      if (o == null ||
+          ben.ortaklar.any(
+            (a) =>
+                a.alan.id == o.alan &&
+                a.alan.nesil == o.nesil &&
+                a.alan.son >= o.sira,
+          )) {
+        return;
+      }
+      // Eşitlenince ortak listeler kişisel olup hesaba gider.
+      if (await oturum.esitleyici!.esitle() is Bitti) return;
     } on GirisGerekli {
       rethrow;
     } on SunucuHatasi {
       // Sorulamadı.
     }
+    if (o != null) await b!.hepsiBeklesin(Yer.ortak);
   }
 
   /// Hesabı ve sunucudaki kopyayı siler. Görevler telefonlarda kalır. Sunucu

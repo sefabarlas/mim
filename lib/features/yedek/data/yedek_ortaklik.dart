@@ -11,7 +11,10 @@ typedef _Satir = Map<String, Object?>;
 /// Şu an ortak olan liste ve işler olduğu gibi kalır, yedekteki hâlleri
 /// atlanır. Yedekte ortak olup artık olmayan liste ve işler kişisel gelir.
 /// Ortak bir listeye yüklemeyle iş eklenmez.
-Future<YedekVerisi> ortagaDokunmadan(
+///
+/// `ortaktan`, ortaklığı hiç görmemiş telefona yedekteki kimliğiyle gelen
+/// ortak kayıtlardır; girilecek hesapta hâlâ ortak olabilirler.
+Future<({YedekVerisi yeni, Set<String> ortaktan})> ortagaDokunmadan(
   Veritabani vt,
   YedekVerisi eski,
   YedekVerisi veri,
@@ -19,12 +22,21 @@ Future<YedekVerisi> ortagaDokunmadan(
   final birlikteOldu =
       await vt.select(vt.ortakliklar).getSingleOrNull() != null;
   if (!birlikteOldu) {
-    final ortakVar = [
-      for (final tablo in ['liste', 'gorev']) ...?veri[tablo],
-    ].any(_ortak);
-    if (!ortakVar) return veri;
+    final ortaklar = {
+      for (final tablo in ['liste', 'gorev'])
+        for (final s in veri[tablo] ?? const <_Satir>[])
+          if (_ortak(s)) s['kimlik']! as String,
+    };
+    if (ortaklar.isEmpty) return (yeni: veri, ortaktan: const <String>{});
     // Kimlikler durur: aynı hesaba girilirse ortaktakiyle iki kez görünmez.
-    return _Uyarlama(eski, veri, const {}, null).yap();
+    return (
+      yeni: _Uyarlama(eski, veri, const {}, null).yap(),
+      ortaktan: {
+        ...ortaklar,
+        for (final a in veri['alt_gorev']!)
+          if (ortaklar.contains(a['gorev'])) a['kimlik']! as String,
+      },
+    );
   }
   // Ortak alanda bir ara durmuş kayıtlar. Kişiselde silinmiş görünen de
   // paylaşılmış olabilir: liste ortaklıktan çıkınca ortaktaki izi kalmaz.
@@ -38,7 +50,10 @@ Future<YedekVerisi> ortagaDokunmadan(
             .get())
       s.read<String>('kayit'),
   };
-  return _Uyarlama(eski, veri, izli, await vt.kisiselAlan() ?? '').yap();
+  return (
+    yeni: _Uyarlama(eski, veri, izli, await vt.kisiselAlan() ?? '').yap(),
+    ortaktan: const <String>{},
+  );
 }
 
 bool _ortak(_Satir s) => s['ortak'] == 1;
