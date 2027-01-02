@@ -386,7 +386,7 @@ Gerçek görevler iki iPhone’dadır; Redmi yalnız deneme telefonudur.
 - [ ] İki iPhone’daki 0.9 yeni sunucuyla eskisi gibi eşitleniyor mu. Sefa’nın iPhone’u 2 Ocak 2027’de okudu ve yazdı, görevleri yerinde; Ayşe’nin telefonu daha bağlanmadı
 - [x] `.well-known` dosyaları dışarıdan açılır; Google’ın denetimi bağlı diyor, Apple’ın kopyası doğru (2 Ocak 2027)
 - [x] **Onay:** Apple’da Mim’in kaydına **Associated Domains** yetkisini eklemek (2 Ocak 2027)
-- [ ] **Onay:** Redmi’ye imzalı 0.10.0 kurmak; 0.9 verisi yerinde mi bakılır
+- [ ] **Onay:** Redmi’ye imzalı sürüm kurmak. 2 Ocak 2027’de 0.9.0’ın üstüne 0.11.0 (6) kuruldu; açıldı, eşitlendi, davet bağlantısı doğrulandı. 0.9 verisi yerinde mi bakılır
 - [ ] **Sen ve Ayşe:** 0.10.0 yüklenmeden önce iki iPhone’da **Şimdi yedekle**, dosya Mim klasörünün dışına kopyalanır, görev sayısı yazılır
 - [ ] **Onay:** TestFlight’a 0.10.0 göndermek (**ios** iş akışı). İki iPhone’da da görev sayısı aynı mı bakılır
 - [ ] **Deneme listesi:** iki uydurma işli “Deneme” listesi açılır, bağlantı WhatsApp’tan gönderilir. Davetten listeyi görmeye kadar süre ölçülür (hedef bir dakika). Önizleme daveti harcamamış olmalı
